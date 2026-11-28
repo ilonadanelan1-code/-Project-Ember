@@ -3283,7 +3283,7 @@ func _handle_system_back() -> void:
 	_open_settings()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if CampaignState.campaign_lost or CampaignState.battle_in_progress or OS.has_feature("mobile"):
+	if CampaignState.battle_in_progress or OS.has_feature("mobile"):
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -3707,15 +3707,17 @@ func _refresh_ui() -> void:
 		_attack_button.disabled = CampaignState.campaign_lost or not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
 	if is_instance_valid(_turn_button):
 		_turn_button.disabled = CampaignState.campaign_lost or CampaignState.campaign_winner_id != -2
+	if is_instance_valid(_map_more_button):
+		_map_more_button.disabled = CampaignState.campaign_lost
 	if is_instance_valid(_selection_button):
 		_selection_button.disabled = CampaignState.campaign_lost or CampaignState.player_armies.is_empty()
 	if is_instance_valid(_split_army_button):
-		_split_army_button.disabled = not CampaignState.can_create_player_army()
+		_split_army_button.disabled = CampaignState.campaign_lost or not CampaignState.can_create_player_army()
 	if is_instance_valid(_city_button):
 		_city_button.disabled = CampaignState.cities.is_empty() or CampaignState.campaign_lost
 	if is_instance_valid(_found_city_button):
 		var can_found_any_settlement := CampaignState.settler_active and (CampaignState.can_found_city(CampaignState.settler_cell) or CampaignState.can_found_outpost(CampaignState.settler_cell))
-		_found_city_button.disabled = not can_found_any_settlement or not _is_traversable(CampaignState.settler_cell)
+		_found_city_button.disabled = CampaignState.campaign_lost or not can_found_any_settlement or not _is_traversable(CampaignState.settler_cell)
 	if is_instance_valid(_city_panel) and _city_panel.visible:
 		_refresh_city_panel()
 	if is_instance_valid(_kingdoms_panel) and _kingdoms_panel.visible:
