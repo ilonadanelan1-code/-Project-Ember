@@ -179,6 +179,9 @@ func _ready() -> void:
 func _resume_pending_city_defense_if_needed() -> void:
 	if CampaignState.resume_pending_player_city_defense_battle():
 		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+	elif CampaignState.campaign_lost:
+		_message_text = "Столица захвачена. Кампания завершена." if CampaignState.player_capital_lost else "Все армии и гарнизоны уничтожены. Кампания завершена."
+		_show_defeat_screen()
 
 
 func _draw() -> void:
