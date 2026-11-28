@@ -198,7 +198,7 @@ jobs:
           Restore the owner-provided Tiny Swords (Free Pack) ZIP and run:
           bash project_ember/tools/assets/package_playable_release.sh
           EOF
-          zip -qr "dist/Project-Ember-${BUILD_TAG}-source.zip" project_ember README.md project_ember/CHANGELOG.md project_ember/TASKS.md dist/BUILD-LIMITATIONS.txt
+          zip -qr "dist/Project-Ember-${BUILD_TAG}-source.zip" project_ember README.md dist/BUILD-LIMITATIONS.txt
           unzip -tq "dist/Project-Ember-${BUILD_TAG}-source.zip"
 
       - name: Upload source-only archive

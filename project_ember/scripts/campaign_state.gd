@@ -12,6 +12,7 @@ const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const KingdomAIScript = preload("res://scripts/kingdom_ai.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const WorldEventCatalogScript = preload("res://scripts/world_event_catalog.gd")
+const WorldEventDirectorScript = preload("res://scripts/world_event_director.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const LordCatalogScript = preload("res://scripts/lord_catalog.gd")
@@ -115,6 +116,7 @@ var neutral_locations: Array[Dictionary] = []
 var pending_world_event: Dictionary = {}
 var last_world_event_text: String = ""
 var world_events_resolved: int = 0
+var world_event_director_state: Dictionary = {}
 var battle_kingdom_id: int = -1
 var battle_target_type: String = "kingdom"
 var battle_location_id: String = ""
@@ -284,6 +286,7 @@ func new_campaign(persist: bool = true) -> void:
 	pending_world_event.clear()
 	last_world_event_text = ""
 	world_events_resolved = 0
+	world_event_director_state = WorldEventDirectorScript.create_state()
 	last_kingdom_events.clear()
 	battle_kingdom_id = -1
 	battle_target_type = "kingdom"
@@ -3596,9 +3599,39 @@ func _apply_neutral_mine_income() -> void:
 
 
 func _queue_world_event_if_due() -> void:
-	if not pending_world_event.is_empty() or not WorldEventCatalogScript.is_event_turn(turn_number):
+	if not pending_world_event.is_empty():
 		return
-	pending_world_event = WorldEventCatalogScript.get_event_for_turn(world_seed, turn_number)
+	var active_wars := 0
+	for kingdom_index in range(kingdoms.size()):
+		var relation := DiplomacyCatalogScript.get_record(
+			diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, kingdom_index
+		)
+		if str(relation.get("treaty", "peace")) == "war":
+			active_wars += 1
+	var snapshot := {
+		"gold": city_gold,
+		"food": city_food,
+		"production": city_production_bank,
+		"population": city_population,
+		"army_count": get_player_army_total_units(),
+		"war_count": active_wars,
+		"city_count": cities.size(),
+		"explored_cells": get_explored_cell_count(),
+		"turn_number": turn_number,
+	}
+	var decision := WorldEventDirectorScript.evaluate(
+		snapshot, world_event_director_state, world_seed, turn_number
+	)
+	if not bool(decision.get("trigger", false)):
+		return
+	var event_id := str(decision.get("event_id", ""))
+	var event_data := WorldEventCatalogScript.get_event_by_id(event_id)
+	if event_data.is_empty():
+		return
+	pending_world_event = event_data
+	var next_state: Variant = decision.get("state", {})
+	if next_state is Dictionary:
+		world_event_director_state = next_state
 
 
 func can_resolve_world_event(choice_id: String) -> bool:
@@ -3956,6 +3989,7 @@ func save_campaign() -> bool:
 		"pending_world_event": pending_world_event,
 		"last_world_event_text": last_world_event_text,
 		"world_events_resolved": world_events_resolved,
+		"world_event_director_state": world_event_director_state,
 		"kingdoms": kingdoms,
 		"player_diplomacy_profile": player_diplomacy_profile,
 		"arcane_victory_progress": arcane_victory_progress,
@@ -4174,6 +4208,9 @@ func load_campaign() -> bool:
 	pending_world_event = WorldEventCatalogScript.normalize_event(data.get("pending_world_event", {}))
 	last_world_event_text = str(data.get("last_world_event_text", ""))
 	world_events_resolved = maxi(0, int(data.get("world_events_resolved", 0)))
+	world_event_director_state = WorldEventDirectorScript.normalize_state(
+		data.get("world_event_director_state", {}), turn_number
+	)
 	var default_kingdoms: Array[Dictionary] = KingdomAIScript.create_initial_kingdoms(world_seed)
 	kingdoms.clear()
 	var saved_kingdoms: Variant = data.get("kingdoms", [])

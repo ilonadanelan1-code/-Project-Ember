@@ -16,7 +16,7 @@ Godot 4 fantasy 4X strategy with real-time tactical combat.
 - [Development changelog](project_ember/CHANGELOG.md)
 - [Development task list](project_ember/TASKS.md)
 
-v0.39.0-dev adds the diplomatic leader profiles, casus belli and allied war calls, arcane victory race and containment, relationship memory and gifts, containment coalitions, battle forecast, quick city switching, internal trade routes, peace-time defensive readiness, and integrated pixel-art visual atlas.
+v0.39.0-dev adds the diplomatic leader profiles, casus belli and allied war calls, arcane victory race and containment, relationship memory and gifts, containment coalitions, battle forecast, quick city switching, internal trade routes, peace-time defensive readiness, integrated pixel-art visuals, and a campaign-aware event director.
 
 The campaign save version remains `SAVE_VERSION = 1`. The current CI run passed Godot 4.7.2 import, project-context GDScript parsing, smoke tests, and four strategic-map visual captures. Android touch behavior, on-device FPS, and long-session stability remain unverified and must be checked on the target phone before release.
 

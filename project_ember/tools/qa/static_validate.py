@@ -606,6 +606,20 @@ check(all(token in strategy_map_perf_text for token in [
     "_mark_map_motion()",
 ]), "map drag uses a temporary low-cost render mode while preserving fog-of-war visibility")
 
+director_path = ROOT / "scripts/world_event_director.gd"
+director_text = director_path.read_text(encoding="utf-8") if director_path.is_file() else ""
+check(director_path.is_file() and all(token in director_text for token in [
+    "func get_pressure(", "func get_min_interval(", "func get_trigger_chance(",
+    "func evaluate(", "func choose_event_id(", "_deterministic_roll",
+]), "adaptive world-event director provides deterministic pacing and weighted event selection")
+check(all(token in campaign_state_text for token in [
+    "WorldEventDirectorScript.evaluate", "world_event_director_state",
+    '"world_event_director_state": world_event_director_state',
+]), "campaign scheduler persists adaptive event cooldown and short history")
+check((ROOT / "tests/world_event_smoke_test.gd").is_file() and all(token in (ROOT / "tests/world_event_smoke_test.gd").read_text(encoding="utf-8") for token in [
+    "adaptive director schedules multiple events", "cooldown survives save and load",
+]), "world-event regression tests cover adaptive pacing and persistence")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

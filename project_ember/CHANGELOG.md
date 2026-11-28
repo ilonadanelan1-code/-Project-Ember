@@ -1,3 +1,11 @@
+## v0.39 — Block 11: Adaptive world-event director
+
+- Replaces fixed every-fifth-turn event delivery with a deterministic campaign-aware storyteller.
+- Calculates campaign pressure from treasury, food, production, army size, active wars and settlement footprint; tighter cooldowns and higher trigger odds apply during crises.
+- Weights the existing event catalogue toward the realm's needs and avoids repeating the last three event types.
+- Persists the director cooldown and short event history as an optional save field; old campaigns receive a safe fresh cooldown and `SAVE_VERSION = 1` is unchanged.
+- Adds deterministic cadence, event variety, CampaignState integration and save/load regression coverage.
+
 ## v0.39 — Visual Integration: medieval atlas, monster factions and heraldry
 
 - Integrates five owner-supplied licensed packs into one 1024×960 lossless WebP runtime atlas. The atlas is decoded once by Godot and individual sprite regions are cached for mobile use.

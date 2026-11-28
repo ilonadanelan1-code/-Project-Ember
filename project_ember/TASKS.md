@@ -1,3 +1,12 @@
+## v0.39 — Block 11: Adaptive world-event director
+
+- [x] Replace fixed event cadence with deterministic pressure-aware cooldowns and trigger probability.
+- [x] Score the player realm's economy, army, active wars and settlement footprint without adding resources.
+- [x] Weight existing story events by current campaign needs and prevent immediate/recent repeats.
+- [x] Persist optional director cooldown/history while keeping `SAVE_VERSION = 1`.
+- [x] Add deterministic crisis pacing, scheduler integration, event variety and save/load smoke coverage.
+- [ ] Tune event frequency and story-event balance in long Android campaigns.
+
 ## v0.39 — Block 10: Integrated visual asset packs
 
 - [x] Pack the five licensed owner-supplied visual resources into one lossless mobile runtime atlas with cached texture regions.
