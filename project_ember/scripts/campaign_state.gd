@@ -1266,6 +1266,7 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 		KingdomAIScript._capture_city_for_kingdom(kingdoms, attacker_kingdom_id, DiplomacyCatalogScript.PLAYER_ID, city_index, cities, attackers, turn_number, diplomacy_relations)
 		if city_cell_value == player_capital_cell:
 			player_capital_lost = true
+		campaign_lost = player_capital_lost or (get_player_army_total_units() <= 0 and not has_surviving_player_garrisons())
 		if cities.is_empty():
 			active_city_id = -1
 			city_garrison.clear()
@@ -3198,6 +3199,7 @@ func _begin_pending_player_city_defense_battle() -> bool:
 				kingdom = kingdoms[kingdom_id]
 				kingdom.erase("pending_player_siege")
 				kingdoms[kingdom_id] = kingdom
+				return false
 			last_kingdom_events.append("%s осадил твой город. Открывается ручная оборона." % str(kingdom.get("name", "Вражеская держава")))
 			return true
 	return false
