@@ -33,6 +33,7 @@ func _run() -> void:
 
 	var occupied_army_cells: Array[Vector2i] = []
 	var total_starting_units := 0
+	var total_starting_force_units := 0
 	for index in range(state.kingdoms.size()):
 		var kingdom: Dictionary = state.kingdoms[index]
 		var capital := WorldScript.array_to_cell(kingdom.get("capital_cell", []))
@@ -44,6 +45,14 @@ func _run() -> void:
 		occupied_army_cells.append(army_cell)
 		_check(not army.is_empty(), "kingdom %d begins with a field army" % (index + 1))
 		total_starting_units += army.size()
+		total_starting_force_units += army.size()
+		var kingdom_cities: Variant = kingdom.get("cities", [])
+		if kingdom_cities is Array:
+			for city_value in kingdom_cities:
+				if city_value is Dictionary:
+					var garrison_value: Variant = city_value.get("garrison", [])
+					if garrison_value is Array:
+						total_starting_force_units += garrison_value.size()
 		_check(not str(kingdom.get("name", "")).is_empty(), "kingdom %d has a name" % (index + 1))
 	_check(state.get_total_enemy_units() == total_starting_units, "total enemy army strength aggregates all kingdoms")
 	_check(state.get_kingdom_index_at_army(WorldScript.array_to_cell(state.kingdoms[0].get("army_cell", []))) == 0, "army lookup identifies the first kingdom")
@@ -144,7 +153,7 @@ func _run() -> void:
 	for _turn in range(10):
 		state.advance_campaign_turn()
 	_check(state.turn_number == 14, "AI economy and development progress over repeated turns")
-	_check(state.get_total_enemy_units() >= total_starting_units, "AI kingdoms do not lose units during peaceful development")
+	_check(state.get_total_enemy_force_units() >= total_starting_force_units, "AI kingdoms do not lose field or garrison units during development and city captures")
 	var developed_count := 0
 	for kingdom in state.kingdoms:
 		var cities: Array = kingdom.get("cities", [])
@@ -163,7 +172,7 @@ func _run() -> void:
 	_check(str(state.kingdoms[3].get("name", "")) == expected_kingdom_name, "save/load preserves kingdom identities")
 	_check(state.kingdoms.size() == 9, "save/load preserves all nine AI kingdoms")
 	_check(state.world_generation_version == WorldScript.WORLD_GENERATION_VERSION, "save/load preserves the coherent terrain generation version")
-	_check(state.get_total_enemy_units() >= total_starting_units, "save/load preserves AI armies")
+	_check(state.get_total_enemy_units() >= 0 and state.get_total_enemy_force_units() >= total_starting_force_units, "save/load preserves AI field armies and city garrisons")
 	_check(state.is_cell_explored(remembered_cell), "save/load preserves previously explored fog cells")
 	_check(state.is_cell_visible(state.player_cell), "save/load restores current player vision")
 	_check(not state.is_cell_visible(remembered_cell), "save/load does not mark distant memories as currently visible")

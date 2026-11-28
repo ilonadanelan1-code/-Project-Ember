@@ -4307,6 +4307,16 @@ func get_player_army_total_power() -> float:
 	return total_power
 
 func get_total_enemy_units() -> int:
+	# Preserve the legacy meaning: squads currently assigned to field armies.
+	var total := 0
+	for kingdom in kingdoms:
+		var army_value: Variant = kingdom.get("army", [])
+		if army_value is Array:
+			total += army_value.size()
+	return total
+
+
+func get_total_enemy_force_units() -> int:
 	# Count every surviving hostile squad, whether it is on campaign march
 	# or assigned to a city garrison after a successful siege.
 	var total := 0
