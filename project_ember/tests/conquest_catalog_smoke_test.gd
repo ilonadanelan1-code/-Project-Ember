@@ -89,6 +89,9 @@ func _run() -> void:
 	_check(not bool(duplicate_selection.get("success", true)) and str(duplicate_selection.get("error", "")) == "invalid_index", "duplicate source indices are rejected")
 	var empty_selection := ConquestCatalogScript.transfer_to_garrison(army, [], [])
 	_check(not bool(empty_selection.get("success", true)) and str(empty_selection.get("error", "")) == "empty_selection", "an empty selection does not create a transfer")
+	var malformed_army: Array = [{"role": "unknown"}]
+	var malformed_transfer := ConquestCatalogScript.transfer_to_garrison(malformed_army, [], [0])
+	_check(not bool(malformed_transfer.get("success", true)) and str(malformed_transfer.get("error", "")) == "invalid_unit", "unit records with unknown stable roles cannot enter a garrison")
 
 	if _failures == 0:
 		print("All %d conquest catalog checks passed." % _checks)
