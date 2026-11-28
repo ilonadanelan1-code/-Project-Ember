@@ -620,6 +620,33 @@ check((ROOT / "tests/world_event_smoke_test.gd").is_file() and all(token in (ROO
     "adaptive director schedules multiple events", "cooldown survives save and load",
 ]), "world-event regression tests cover adaptive pacing and persistence")
 
+# Conquest foundation: keep garrison rules isolated and the long peaceful-AI regression active.
+conquest_catalog_path = ROOT / "scripts" / "conquest_catalog.gd"
+conquest_catalog_text = conquest_catalog_path.read_text(encoding="utf-8") if conquest_catalog_path.is_file() else ""
+conquest_test_path = ROOT / "tests" / "conquest_catalog_smoke_test.gd"
+conquest_test_text = conquest_test_path.read_text(encoding="utf-8") if conquest_test_path.is_file() else ""
+check(conquest_catalog_path.is_file() and all(token in conquest_catalog_text for token in [
+    "class_name EmberConquestCatalog", "GARRISON_CAPACITY := 12",
+    "GARRISON_UPKEEP_MULTIPLIER := 1.0", "func normalize_garrison(",
+    "func get_garrison_upkeep(", "func transfer_to_garrison(",
+    "func transfer_from_garrison(", "func transfer_units(",
+]), "conquest catalog centralizes garrison capacity, upkeep and safe unit transfers")
+check(conquest_test_path.is_file() and all(token in conquest_test_text for token in [
+    "normalize_garrison", "get_garrison_upkeep", "transfer_to_garrison",
+    "transfer_from_garrison", "capacity_exceeded", "invalid_index",
+]), "conquest smoke tests cover garrison normalization, upkeep, transfers and failure paths")
+strategic_ai_test_path = ROOT / "tests" / "strategic_ai_smoke_test.gd"
+strategic_ai_test_text = strategic_ai_test_path.read_text(encoding="utf-8") if strategic_ai_test_path.is_file() else ""
+check(all(token in strategic_ai_test_text for token in [
+    "for growth_turn in range(1, 181):",
+    "AI kingdoms found additional cities within 180 peaceful turns",
+    "AI expansion is distributed across several kingdoms",
+]), "the 180-turn peaceful AI expansion regression remains enabled")
+qa_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
+qa_runner_text = qa_runner_path.read_text(encoding="utf-8") if qa_runner_path.is_file() else ""
+check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd' | sort" in qa_runner_text,
+    "the QA runner automatically discovers the new conquest smoke test")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

@@ -1,3 +1,12 @@
+## Unreleased — Conquest foundation (Stage 0)
+
+- Adds a dedicated `EmberConquestCatalog` with a 12-squad city-garrison capacity and full-rate garrison upkeep.
+- Adds safe normalization plus non-mutating squad-transfer helpers for future city-panel deployment and withdrawal.
+- Adds isolated smoke coverage for legacy defaults, capacity, upkeep, unit-record preservation, transfer order and rejected transfers.
+- Extends static QA to guard the conquest catalog and retain the existing 180-turn peaceful AI expansion regression.
+- Does not connect the new catalog to campaign gameplay; city behaviour and `SAVE_VERSION = 1` remain unchanged.
+- Verified on GitHub Actions with Godot 4.7.2: 42/42 smoke suites passed (26/26 conquest catalog checks; 34/34 strategic AI checks including the 180-turn peaceful expansion regression), static QA 273/273, and strategic-map visual captures 4/4. `SAVE_VERSION = 1` is unchanged.
+
 ## v0.39 — Block 11: Adaptive world-event director
 
 - Replaces fixed every-fifth-turn event delivery with a deterministic campaign-aware storyteller.
