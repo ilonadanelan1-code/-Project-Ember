@@ -3313,6 +3313,11 @@ func advance_campaign_turn() -> void:
 		refresh_fog_of_war()
 		return
 	_begin_pending_player_city_defense_battle()
+	if campaign_lost or player_capital_lost:
+		campaign_lost = true
+		_sync_primary_kingdom()
+		refresh_fog_of_war()
+		return
 	_apply_affinity_improvement_claims()
 	_advance_arcane_victory_race()
 	_apply_diplomacy_economy()
