@@ -4307,9 +4307,23 @@ func get_player_army_total_power() -> float:
 	return total_power
 
 func get_total_enemy_units() -> int:
+	# Count every surviving hostile squad, whether it is on campaign march
+	# or assigned to a city garrison after a successful siege.
 	var total := 0
 	for kingdom in kingdoms:
-		total += kingdom.get("army", []).size()
+		if not bool(kingdom.get("alive", true)):
+			continue
+		var army_value: Variant = kingdom.get("army", [])
+		if army_value is Array:
+			total += army_value.size()
+		var cities_value: Variant = kingdom.get("cities", [])
+		if cities_value is Array:
+			for city_value in cities_value:
+				if not city_value is Dictionary:
+					continue
+				var garrison_value: Variant = city_value.get("garrison", [])
+				if garrison_value is Array:
+					total += garrison_value.size()
 	return total
 
 
