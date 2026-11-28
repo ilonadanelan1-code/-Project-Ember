@@ -146,6 +146,8 @@ var _faction_name_edit: LineEdit
 var _faction_auto_name: String = ""
 var _faction_confirm_button: Button
 var _bottom_panel: PanelContainer
+var _defeat_overlay: ColorRect
+var _defeat_body_label: Label
 
 
 func _ready() -> void:
@@ -164,11 +166,14 @@ func _ready() -> void:
 	if CampaignState.last_battle_report_pending:
 		_show_last_battle_report()
 	elif CampaignState.campaign_lost:
-		_message_text = "Армия уничтожена. Начни новую кампанию."
+		_message_text = "Кампания завершена."
 	_refresh_ui()
 	_refresh_world_event_panel()
 	queue_redraw()
-	call_deferred("_resume_pending_city_defense_if_needed")
+	if CampaignState.campaign_lost:
+		call_deferred("_show_defeat_screen")
+	else:
+		call_deferred("_resume_pending_city_defense_if_needed")
 
 
 func _resume_pending_city_defense_if_needed() -> void:
@@ -1072,6 +1077,7 @@ func _create_ui() -> void:
 	_create_kingdoms_panel(root)
 	_create_battle_estimate_panel(root)
 	_create_world_event_panel(root)
+	_create_defeat_panel(root)
 	_create_faction_setup_panel(root)
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = false
@@ -1079,6 +1085,7 @@ func _create_ui() -> void:
 	_restart_confirm_dialog = ConfirmDialogScript.new()
 	_restart_confirm_dialog.configure("Новая кампания", "Текущий прогресс будет стёрт. Удерживай красную кнопку одну секунду, чтобы начать заново.", "СТЕРЕТЬ ПРОГРЕСС", "ОТМЕНА", true)
 	_restart_confirm_dialog.confirmed.connect(_perform_restart_campaign)
+	_restart_confirm_dialog.z_index = 80
 	root.add_child(_restart_confirm_dialog)
 	_exit_confirm_dialog = ConfirmDialogScript.new()
 	_exit_confirm_dialog.configure("Закрыть игру?", "Кампания сохранена. Закрыть Project Ember?", "ВЫЙТИ", "ОСТАТЬСЯ", false)
@@ -1249,7 +1256,7 @@ func _refresh_world_event_panel() -> void:
 	if not is_instance_valid(_world_event_panel):
 		return
 	var event_data: Dictionary = CampaignState.pending_world_event
-	_world_event_panel.visible = not event_data.is_empty()
+	_world_event_panel.visible = not CampaignState.campaign_lost and not event_data.is_empty()
 	if event_data.is_empty():
 		return
 	_world_event_title_label.text = str(event_data.get("title", "Событие мира"))
@@ -1268,6 +1275,8 @@ func _refresh_world_event_panel() -> void:
 
 
 func _resolve_world_event_choice(choice_index: int) -> void:
+	if CampaignState.campaign_lost:
+		return
 	var choices: Array = CampaignState.pending_world_event.get("choices", [])
 	if choice_index < 0 or choice_index >= choices.size() or not choices[choice_index] is Dictionary:
 		return
@@ -3301,7 +3310,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_map_tap(screen_position: Vector2) -> void:
-	if CampaignState.faction_setup_pending or CampaignState.battle_in_progress:
+	if CampaignState.campaign_lost or CampaignState.faction_setup_pending or CampaignState.battle_in_progress:
 		return
 	var cell := _screen_to_cell(screen_position)
 	if cell == Vector2i(9999, 9999):
@@ -3543,6 +3552,13 @@ func _advance_turn() -> void:
 	if CampaignState.battle_in_progress:
 		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
 		return
+	if CampaignState.campaign_lost:
+		_message_text = "Столица захвачена. Кампания завершена." if CampaignState.player_capital_lost else "Все армии и гарнизоны уничтожены. Кампания завершена."
+		_refresh_world_event_panel()
+		_refresh_ui()
+		_show_defeat_screen()
+		queue_redraw()
+		return
 	var nearest_kingdom := -1
 	var nearest_distance := 9999
 	for index in range(CampaignState.kingdoms.size()):
@@ -3596,6 +3612,8 @@ func _restart_campaign() -> void:
 
 
 func _perform_restart_campaign() -> void:
+	if is_instance_valid(_defeat_overlay):
+		_defeat_overlay.visible = false
 	_close_city()
 	CampaignState.prepare_new_campaign(false)
 	if is_instance_valid(_hex_tileset_renderer):
@@ -3624,7 +3642,7 @@ func _show_last_battle_report() -> void:
 		if bool(result.get("city_defended", false)):
 			_message_text = "Осада отбита. Город удержан. Выживших защитников: %d. Полевая армия не затронута." % survivors
 		else:
-			_message_text = "Город захвачен вражеской державой. Выживших в гарнизоне: %d. Столица потеряна — поражение кампании будет обработано следующим этапом." % survivors
+			_message_text = "Город захвачен вражеской державой. Выживших в гарнизоне: %d. Столица потеряна. Кампания завершена." % survivors
 	elif target_type == "city":
 		if bool(result.get("city_captured", false)):
 			_message_text = "Город захвачен! Теперь он входит в состав твоей державы. Выживших: %d. Потери: %d." % [survivors, losses]
@@ -3662,7 +3680,10 @@ func _get_alive_kingdom_count() -> int:
 func _refresh_ui() -> void:
 	if not is_instance_valid(_status_label):
 		return
-	if CampaignState.campaign_winner_id != -2:
+	if CampaignState.campaign_lost:
+		_status_label.text = "ПОРАЖЕНИЕ · КАМПАНИЯ ЗАВЕРШЕНА"
+		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
+	elif CampaignState.campaign_winner_id != -2:
 		_status_label.text = "МАГИЧЕСКАЯ ПОБЕДА: " + CampaignState.get_campaign_winner_name()
 		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
 	else:
@@ -3680,7 +3701,7 @@ func _refresh_ui() -> void:
 	if is_instance_valid(_attack_button):
 		var selected_kingdom_valid := _selected_kingdom_id >= 0 and _selected_kingdom_id < CampaignState.kingdoms.size()
 		var selected_army_cell := WorldGeneratorScript.array_to_cell(CampaignState.kingdoms[_selected_kingdom_id].get("army_cell", [])) if selected_kingdom_valid else CampaignState.enemy_cell
-		_attack_button.disabled = not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
+		_attack_button.disabled = CampaignState.campaign_lost or not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
 	if is_instance_valid(_turn_button):
 		_turn_button.disabled = CampaignState.campaign_lost or CampaignState.campaign_winner_id != -2
 	if is_instance_valid(_selection_button):
@@ -3722,3 +3743,94 @@ func _hex_distance(a: Vector2i, b: Vector2i) -> int:
 	# The axial hex-distance sum is always even, so shifting right by one
 	# performs exact integer halving without a division warning.
 	return axial_distance_sum >> 1
+
+
+func _create_defeat_panel(root: Control) -> void:
+	_defeat_overlay = ColorRect.new()
+	_defeat_overlay.name = "CampaignDefeatOverlay"
+	_defeat_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_defeat_overlay.color = Color(0.012, 0.016, 0.023, 0.88)
+	_defeat_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_defeat_overlay.visible = false
+	_defeat_overlay.z_index = 60
+	root.add_child(_defeat_overlay)
+
+	var panel := PanelContainer.new()
+	panel.name = "CampaignDefeatPanel"
+	panel.anchor_left = 0.07
+	panel.anchor_top = 0.30
+	panel.anchor_right = 0.93
+	panel.anchor_bottom = 0.70
+	panel.custom_minimum_size = Vector2(UiMetrics.dp(280.0), UiMetrics.dp(218.0))
+	_defeat_overlay.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(14.0)))
+	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(12.0)))
+	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(14.0)))
+	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(12.0)))
+	panel.add_child(margin)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(layout)
+
+	var title := Label.new()
+	title.text = "ПОРАЖЕНИЕ"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(24))
+	title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	layout.add_child(title)
+
+	_defeat_body_label = Label.new()
+	_defeat_body_label.name = "DefeatDescription"
+	_defeat_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defeat_body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_defeat_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_defeat_body_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	layout.add_child(_defeat_body_label)
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(actions)
+
+	var map_button := _add_button(actions, "ОСТАТЬСЯ НА КАРТЕ", _dismiss_defeat_screen)
+	map_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_button.custom_minimum_size.y = UiMetrics.dp(48.0)
+	var restart_button := _add_button(actions, "НОВАЯ КАМПАНИЯ", _restart_campaign)
+	restart_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	restart_button.custom_minimum_size.y = UiMetrics.dp(48.0)
+
+
+func _show_defeat_screen() -> void:
+	if not CampaignState.campaign_lost or not is_instance_valid(_defeat_overlay):
+		return
+	if is_instance_valid(_city_panel):
+		_city_panel.visible = false
+	if is_instance_valid(_outpost_panel):
+		_outpost_panel.visible = false
+	if is_instance_valid(_kingdoms_panel):
+		_kingdoms_panel.visible = false
+	if is_instance_valid(_diplomacy_panel):
+		_diplomacy_panel.visible = false
+	if is_instance_valid(_world_event_panel):
+		_world_event_panel.visible = false
+	if is_instance_valid(_map_more_panel):
+		_map_more_panel.visible = false
+	if is_instance_valid(_defeat_body_label):
+		if CampaignState.player_capital_lost:
+			_defeat_body_label.text = "Столица захвачена вражеской державой. Без своего политического центра королевство не может продолжать кампанию."
+		else:
+			_defeat_body_label.text = "Все боеспособные полевые армии и городские гарнизоны уничтожены. Королевство больше не может вести кампанию."
+		_defeat_body_label.text += "\n\nТы можешь осмотреть карту или начать новую кампанию."
+	_defeat_overlay.visible = true
+	_refresh_ui()
+
+
+func _dismiss_defeat_screen() -> void:
+	if is_instance_valid(_defeat_overlay):
+		_defeat_overlay.visible = false
+	_refresh_ui()
