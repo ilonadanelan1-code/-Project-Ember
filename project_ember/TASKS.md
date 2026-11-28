@@ -1,3 +1,26 @@
+## Conquest system — staged rollout
+
+### Stage 0 — shared catalog foundation
+- [x] Add `scripts/conquest_catalog.gd` with a central 12-squad garrison cap and full-rate upkeep.
+- [x] Add safe garrison normalization and non-mutating transfer helpers for moving existing squads in either direction.
+- [x] Add a dedicated conquest catalog smoke test for capacity, upkeep, copying, transfer order and atomic failure.
+- [x] Extend static QA to guard the conquest catalog and preserve the 180-turn peaceful AI regression.
+- [ ] Run the Godot 4.7.2 parser, every smoke suite and the 180-turn peaceful simulation in GitHub Actions.
+
+### Stage 1a — player garrisons and city capture
+- [ ] Add persistent optional garrison records to player and AI cities; absent fields default to an empty roster.
+- [ ] Add mobile city-panel controls to transfer existing squads between the selected field army and city garrison.
+- [ ] Include garrison upkeep in the existing economy summary and turn payment.
+- [ ] Let the player capture an AI city after defeating its field army and city garrison.
+
+### Stage 1b — AI sieges and realm elimination
+- [ ] Let AI armies select and approach valid enemy cities, then resolve attacks against the city garrison.
+- [ ] Add the campaign option for automatic city defence or a manually played tactical battle.
+- [ ] Eliminate an AI realm with no cities, disband its remaining field force and close its diplomatic records.
+
+### Stage 1c — capital defeat
+- [ ] Trigger player defeat when the player's capital is captured, with a clear result and restart flow.
+
 ## v0.39 — Block 11: Adaptive world-event director
 
 - [x] Replace fixed event cadence with deterministic pressure-aware cooldowns and trigger probability.
