@@ -111,6 +111,10 @@ static func transfer_units(
 		if not source_copy[index] is Dictionary:
 			result["error"] = "invalid_unit"
 			return result
+		var role_id := str(source_copy[index].get("role", ""))
+		if not UnitCatalogScript.is_valid_role(role_id):
+			result["error"] = "invalid_unit"
+			return result
 		selected.append(index)
 
 	if destination_capacity >= 0 and destination_copy.size() + selected.size() > destination_capacity:
