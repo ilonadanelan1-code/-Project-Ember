@@ -229,6 +229,22 @@ static func normalize_kingdom(raw: Dictionary, fallback: Dictionary, world_seed:
 	)
 	result["arcane_victory_progress"] = clampi(int(raw.get("arcane_victory_progress", result.get("arcane_victory_progress", 0))), 0, 120)
 	result["neutral_target_id"] = str(raw.get("neutral_target_id", result.get("neutral_target_id", "")))
+	var pending_siege_value: Variant = raw.get("pending_player_siege", {})
+	if pending_siege_value is Dictionary and not pending_siege_value.is_empty():
+		var pending_city_index := int(pending_siege_value.get("city_index", -1))
+		if pending_city_index >= 0 and pending_city_index < SettlementCatalog.MAX_PLAYER_SETTLEMENTS:
+			var pending_siege := {
+				"city_index": pending_city_index,
+				"turn": clampi(int(pending_siege_value.get("turn", 1)), 1, 100000000),
+			}
+			var pending_cell := World.array_to_cell(pending_siege_value.get("cell", []), Vector2i(9999, 9999))
+			if World.is_inside_world(pending_cell):
+				pending_siege["cell"] = World.cell_to_array(pending_cell)
+			result["pending_player_siege"] = pending_siege
+		else:
+			result.erase("pending_player_siege")
+	else:
+		result.erase("pending_player_siege")
 	return result
 
 
@@ -407,6 +423,9 @@ static func process_turns(
 			cities[city_index] = upkeep_city
 		kingdom["cities"] = cities
 		kingdom["army"] = army
+		# Store this turn's economy, construction and roster changes before the
+		# war handler mutates the kingdoms array to transfer cities or armies.
+		kingdoms[index] = kingdom
 		var next_move := int(kingdom.get("next_move_turn", 2))
 		if turn_number >= next_move:
 			var movement := _move_army(kingdom, kingdoms, player_cell, player_city_cells, world_seed, world_generation_version, neutral_location_cells, diplomacy_relations, neutral_locations, turn_number, player_cities, player_city_defense_mode)
