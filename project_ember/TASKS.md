@@ -5,7 +5,7 @@
 - [x] Add safe garrison normalization and non-mutating transfer helpers for moving existing squads in either direction.
 - [x] Add a dedicated conquest catalog smoke test for capacity, upkeep, copying, transfer order and atomic failure.
 - [x] Extend static QA to guard the conquest catalog and preserve the 180-turn peaceful AI regression.
-- [ ] Run the Godot 4.7.2 parser, every smoke suite and the 180-turn peaceful simulation in GitHub Actions.
+- [x] Verify in GitHub Actions: Godot 4.7.2 parser passed; 42/42 smoke suites passed (including 26/26 conquest catalog checks and the 180-turn peaceful AI regression); static QA 273/273; map visual captures 4/4.
 
 ### Stage 1a — player garrisons and city capture
 - [ ] Add persistent optional garrison records to player and AI cities; absent fields default to an empty roster.
