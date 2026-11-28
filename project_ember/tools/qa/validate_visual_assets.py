@@ -85,7 +85,7 @@ check(red_knight.get("cell") == [71, 54] and all(animations.get(key, {}).get("fr
 for source, tokens, label in [
     (SCRIPTS / "visual_asset_catalog.gd", ["ATLAS_TEXTURE", "visual_assets_runtime.json", "get_monster_frames", "get_faction_banner"], "runtime atlas loader"),
     (SCRIPTS / "game_icon_catalog.gd", ["medieval_prop_icon", "faction_banner_icon", "VisualAssetCatalogScript"], "game icon integration"),
-    (SCRIPTS / "strategy_map.gd", ["medieval_prop_icon", "faction_banner_icon", "get_map_icon"], "strategic map visual integration"),
+    (SCRIPTS / "strategy_map.gd", ["faction_settlement_icon", "faction_standard_icon", "kingdom_standard_icon", "world_location_icon", "neutral_guard_icon", "func _draw_army_marker", "standard: Texture2D = null", "var target_long_side := 32.0 * _map_zoom", "var target_long_side := maxf(14.0, 26.0 * _map_zoom)"], "strategic map faction and neutral-site visual integration"),
     (SCRIPTS / "battle_unit.gd", ["visual_override_id", "get_monster_frames", "get_red_knight_frames"], "battle unit visual overrides"),
     (SCRIPTS / "combat_test.gd", ["get_guard_visual_ids", "get_guardian_visual_id"], "neutral encounter sprite assignment"),
     (SCRIPTS / "world_location_catalog.gd", ["get_map_icon", "get_guard_visual_ids", "get_guardian_visual_id"], "neutral site visual catalog"),
@@ -100,6 +100,55 @@ credits_path = ASSETS / "ASSET_CREDITS.md"
 credits = credits_path.read_text(encoding="utf-8") if credits_path.is_file() else ""
 check(credits_path.is_file() and all(name in credits for name in ["reodesuxz", "Antahonist", "Scrython"]), "visual asset creators and licence notes are credited")
 check("coa-shields.zip" in credits and "9 Heraldry constructor.zip" in credits, "unlicensed heraldry archives are documented as excluded")
+
+# Faction-native map graphics are stored in one compact lossless texture so the
+# Android runtime opens a single image and creates cached AtlasTexture regions.
+faction_root = ROOT / "assets/faction_biomes"
+faction_atlas_path = faction_root / "faction_map_atlas.webp"
+faction_manifest_path = faction_root / "asset_manifest.json"
+faction_atlas_bytes = faction_atlas_path.read_bytes() if faction_atlas_path.is_file() else b""
+check(faction_atlas_path.is_file(), "faction-specific map atlas exists")
+check(faction_atlas_bytes.startswith(b"RIFF") and faction_atlas_bytes[8:12] == b"WEBP", "faction map atlas has a valid WebP signature")
+try:
+    faction_manifest = json.loads(faction_manifest_path.read_text(encoding="utf-8")) if faction_manifest_path.is_file() else {}
+    check(bool(faction_manifest), "faction map atlas manifest is valid JSON")
+except json.JSONDecodeError as exc:
+    faction_manifest = {}
+    check(False, f"faction map atlas manifest is valid JSON ({exc})")
+check(faction_manifest.get("atlas_size") == [512, 512], "faction map atlas is exactly 512x512")
+check(__import__("hashlib").sha256(faction_atlas_bytes).hexdigest() == faction_manifest.get("atlas_sha256"), "faction map atlas checksum matches the manifest")
+faction_sprites = faction_manifest.get("sprites", {})
+check(isinstance(faction_sprites, dict) and len(faction_sprites) == 33, "all 33 faction and map sprites are indexed")
+for sprite_id, entry in faction_sprites.items() if isinstance(faction_sprites, dict) else []:
+    region = entry.get("region", []) if isinstance(entry, dict) else []
+    source_size = entry.get("source_size", []) if isinstance(entry, dict) else []
+    check(isinstance(region, list) and len(region) == 4 and region[0] >= 0 and region[1] >= 0 and region[2] > 0 and region[3] > 0 and region[0] + region[2] <= 512 and region[1] + region[3] <= 512, f"{sprite_id} remains inside the faction atlas")
+    check(source_size == region[2:4], f"{sprite_id} keeps native source dimensions")
+faction_people = faction_manifest.get("factions", {})
+check(set(faction_people) == {"riverfolk", "stoneborn", "steppe_clans", "woodland_kin"}, "four playable peoples have faction-specific building sets")
+for people_id, variants in faction_people.items():
+    for variant in ("capital", "town", "banner"):
+        sprite_id = variants.get(variant, "")
+        check(sprite_id in faction_sprites, f"{people_id} {variant} sprite is packed into the atlas")
+check(len(faction_manifest.get("ai_kingdom_banners", [])) == 9, "nine AI kingdom banners are indexed")
+all_banner_sprites = [entry.get("banner", "") for entry in faction_people.values()] + [entry.get("sprite", "") for entry in faction_manifest.get("ai_kingdom_banners", [])]
+check(len(all_banner_sprites) == 13 and len(set(all_banner_sprites)) == 13, "13 player and AI banners use unique sprite entries")
+for sprite_id in all_banner_sprites:
+    dimensions = faction_sprites.get(sprite_id, {}).get("source_size", [])
+    check(dimensions == [16, 32], f"{sprite_id} retains native 16x32 heraldry ratio")
+for category, expected in [
+    ("world_locations", {"ancient_ruins": [32, 32], "monster_lair": [32, 32], "abandoned_mine": [32, 32], "forgotten_shrine": [32, 32], "mercenary_camp": [32, 32], "leyline_nexus": [32, 32]}),
+    ("province_improvements", {"farm_plot": [32, 32], "trade_post": [32, 32], "woodland_camp": [40, 40], "stone_quarry": [24, 20], "watchtower": [32, 64], "arcane_conduit": [32, 32]}),
+]:
+    mapping = faction_manifest.get(category, {})
+    for marker_id, expected_size in expected.items():
+        sprite_id = mapping.get(marker_id, "") if isinstance(mapping, dict) else ""
+        actual_size = faction_sprites.get(sprite_id, {}).get("source_size", []) if sprite_id in faction_sprites else []
+        check(actual_size == expected_size, f"{category} native dimensions are correct for {marker_id}")
+check(faction_manifest.get("filter") == "nearest" and faction_manifest.get("scale_policy") == "aspect_ratio_preserved_fit_by_longest_side", "faction graphics use nearest filtering and aspect-preserving sizing")
+faction_catalog = (SCRIPTS / "game_icon_catalog.gd").read_text(encoding="utf-8") if (SCRIPTS / "game_icon_catalog.gd").is_file() else ""
+check(all(token in faction_catalog for token in ["_FACTION_MAP_ATLAS", "asset_manifest.json", "AtlasTexture.new", "_get_faction_map_sprite", "texture.filter_clip = true"]), "faction map atlas loads through cached native Godot AtlasTexture regions")
+check((faction_root / "LICENSES/WILD_LANDS_LICENSE.txt").is_file() and (faction_root / "LICENSES/ANDEL_RODIS_BANNER_PACK_LICENSE.txt").is_file() and (faction_root / "ASSET_CREDITS.md").is_file(), "new faction atlas ships both upstream licences and asset credits")
 
 print(f"\nVisual atlas validation: {checks - len(failures)}/{checks} checks passed")
 if failures:

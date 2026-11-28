@@ -298,3 +298,14 @@
 - Requires a separate confirmation to enter the existing tactical scene. The forecast never auto-resolves a battle and never changes campaign state.
 - Documents the limits: formations, flanking, real-time orders and ability timing can change the actual result. Save schema remains version 1.
 - Adds `battle_estimator_smoke_test.gd` for deterministic calculations, matchups, terrain, commanders and non-mutation.
+
+## v0.39.1 — Faction-native pixel graphics
+
+- Replaces the generic map capital/town markers with four faction-specific architecture families: Riverfolk, Stoneborn, Steppe Clans and Woodland Kin. Capital and ordinary town sprites use different silhouettes.
+- Gives the four playable peoples their own 16×32 standard and assigns nine additional unique standards to the nine AI kingdoms. Owner banners are visible on cities, outposts and moving army markers.
+- Replaces placeholder neutral-site symbols with separate ruins, lair, mine, shrine, mercenary camp and leyline icons. Uncleared sites also show a type-specific guardian portrait.
+- Gives farms, trade posts, forest camps, quarries, watchtowers and arcane conduits separate strategic-map icons.
+- Packs 33 selected source sprites at their native dimensions into a 512×512 lossless WebP atlas; the runtime caches AtlasTexture regions. The strategic map uses nearest filtering and fits buildings by their longest side without squashing their proportions.
+- Includes both supplied source licences and credits. The source archives and individual sprite files are not redistributed.
+- Does not change gameplay IDs, combat logic or campaign save version 1.
+- Local validation: Python static QA **408/408**; visual-asset validator **145/145**. Godot 4.7.2 import, parser, runtime smoke tests and in-engine map captures remain tracked in CI; Android performance requires device testing.

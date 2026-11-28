@@ -1,23 +1,25 @@
-Project Ember v0.38.2 — Godot Audit Hotfix
+Project Ember v0.39.1 — Faction Graphics Update
+Godot 4.7.2 stable / GL Compatibility source project for Android landscape. This is a complete playable Godot source archive, not an APK.
 
-Godot 4.7.2 stable / GL Compatibility source project for Android landscape. This is a full playable source archive, not an APK.
+Graphics update:
+- Four separate faction architecture families, each with a capital and normal settlement sprite.
+- Four player-culture banners plus nine unique AI kingdom banners; flags follow owners across cities, outposts and moving armies.
+- Six distinct structure-based neutral point-of-interest icons and six province-improvement icons. Uncleared neutral sites show a type-specific guardian portrait and use a readable dark-backed map marker.
+- Source pixels are not resampled; the map uses nearest-neighbour filtering and aspect-preserving maximum-side fitting instead of square stretching.
 
-Included gameplay:
-- Nine AI kingdoms with strategic economy, diplomacy, neutral-site expeditions and long-term settlement expansion.
-- Player and AI cities and frontier outposts.
-- Outpost stock, income, upkeep, annexation into a nearby city and upgrade into a full city.
-- Dynamic territorial influence: city > outpost > field army, with ownership resolved on demand.
-- Existing army progression, recruitable lords, equipment, tactical combat, neutral locations and world events.
-
-Audit fixes in v0.38.2:
-- GDScript syntax fix in kingdom_ai.gd.
-- Explicit typed campaign kingdom fallback.
-- Three smoke-test fixture corrections (campaign foundation reserve, save-enabled settlement test, AI kingdom index in territory test).
-- Current build and import metadata replace stale v0.31.0 descriptions.
+Existing gameplay retained:
+- Nine AI kingdoms, adaptive world events, diplomacy and magical victory race.
+- Player/AI cities, frontier outposts, territorial influence, roads and trade routes.
+- Army veterancy, upgrades, heroes, equipment, neutral-site encounters and tactical combat.
 
 Compatibility:
-- SAVE_VERSION remains 1. Older campaign saves keep additive defaults for optional settlement and AI fields.
-- No new campaign resource or save version introduced.
-- Required Tiny Swords combat atlas and manifest are included in this playable ZIP. Their binaries remain excluded from the public Git source repository under the project's asset policy.
+- SAVE_VERSION remains 1.
+- No unit, faction, settlement, event, building or resource IDs are changed.
+- The imported asset files are included with the project only as modified game visuals. Original licence texts and credits are included under assets/faction_biomes/.
+- This project archive is not an APK. Open project.godot in Godot 4.7.2 Android Editor or desktop Godot.
 
-Verification: Godot 4.7.2 import passed; GDScript parser 91/91; smoke suites 37/37; 1,452 passing assertions; static QA 233/233; visual QA 4/4 zoom levels; package ZIP integrity passed. Android device performance remains to be checked on the target phone.
+Validation status:
+- Python static QA: 408/408 checks passed.
+- Pixel visual asset validator: 145/145 checks passed, including atlas bounds, native dimensions, banner uniqueness and licence files.
+- The GitHub Actions Godot 4.7.2 import, parser, runtime smoke tests and in-engine map captures are the authoritative release gate; results are linked from the repository README after CI completes.
+- Android phone FPS, safe-area rendering, touch interaction and long-session stability require on-device validation.

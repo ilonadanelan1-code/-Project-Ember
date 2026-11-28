@@ -215,7 +215,8 @@ func _draw() -> void:
 		var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
 		var center := _hex_center(cell)
 		if CampaignState.is_cell_explored(cell) and _point_is_visible(center, 36.0 * _map_zoom):
-			_draw_city_marker(center, PLAYER_TEAM_COLOR, city_index == 0, true, 1)
+			var player_people_id := str(CampaignState.player_faction.get("people_id", "stoneborn"))
+			_draw_city_marker(center, PLAYER_TEAM_COLOR, city_index == 0, true, 1, player_people_id)
 			if not _map_motion_active and StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
 				_draw_city_label(center, str(city_data.get("name", "Поселение")), PLAYER_TEAM_COLOR)
 
@@ -223,7 +224,12 @@ func _draw() -> void:
 		var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
 		var outpost_center := _hex_center(outpost_cell)
 		if CampaignState.is_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
-			_draw_outpost_marker(outpost_center, PLAYER_TEAM_COLOR)
+			var player_outpost_people_id := str(CampaignState.player_faction.get("people_id", "stoneborn"))
+			_draw_outpost_marker(
+				outpost_center,
+				PLAYER_TEAM_COLOR,
+				GameIconCatalogScript.faction_standard_icon(player_outpost_people_id)
+			)
 			if not _map_motion_active and _map_zoom >= 0.55:
 				_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), Color(0.95, 0.78, 0.36))
 
@@ -237,7 +243,10 @@ func _draw() -> void:
 			var center := _hex_center(cell)
 			if CampaignState.is_cell_explored(cell) and _point_is_visible(center, 36.0 * _map_zoom):
 				var remembered_color := faction_color if CampaignState.is_cell_visible(cell) else faction_color.darkened(0.34)
-				_draw_city_marker(center, remembered_color, city_index == 0, false, kingdom_index + 2)
+				var map_faction_value: Variant = kingdom.get("faction", {})
+				var map_faction_record: Dictionary = map_faction_value if map_faction_value is Dictionary else {}
+				var map_people_id := str(map_faction_record.get("people_id", "stoneborn"))
+				_draw_city_marker(center, remembered_color, city_index == 0, false, kingdom_index + 2, map_people_id)
 				if not _map_motion_active and StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
 					_draw_city_label(center, str(city_data.get("name", "Поселение")), remembered_color)
 		var ai_outposts: Array = kingdom.get("outposts", [])
@@ -248,7 +257,11 @@ func _draw() -> void:
 			var outpost_center := _hex_center(outpost_cell)
 			if CampaignState.is_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
 				var marker_color := faction_color if CampaignState.is_cell_visible(outpost_cell) else faction_color.darkened(0.34)
-				_draw_outpost_marker(outpost_center, marker_color)
+				_draw_outpost_marker(
+					outpost_center,
+					marker_color,
+					GameIconCatalogScript.kingdom_standard_icon(kingdom_index)
+				)
 				if not _map_motion_active and _map_zoom >= 0.55:
 					_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), marker_color.lightened(0.25))
 		var army: Array = kingdom.get("army", [])
@@ -256,7 +269,7 @@ func _draw() -> void:
 			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []))
 			var army_center := _hex_center(army_cell)
 			if CampaignState.is_cell_visible(army_cell) and _point_is_visible(army_center, 30.0 * _map_zoom):
-				_draw_army_marker(army_cell, faction_color, str(kingdom_index + 1))
+				_draw_army_marker(army_cell, faction_color, str(kingdom_index + 1), GameIconCatalogScript.kingdom_standard_icon(kingdom_index))
 
 	if CampaignState.settler_active:
 		var settler_center := _hex_center(CampaignState.settler_cell)
@@ -272,7 +285,12 @@ func _draw() -> void:
 		if _point_is_visible(army_center, 30.0 * _map_zoom):
 			var is_selected := str(army_record.get("id", "")) == CampaignState.selected_player_army_id
 			var marker := "P" if is_selected else str(army_index + 1)
-			_draw_army_marker(army_cell, PLAYER_TEAM_COLOR if is_selected else PLAYER_TEAM_COLOR.darkened(0.20), marker)
+			_draw_army_marker(
+				army_cell,
+				PLAYER_TEAM_COLOR if is_selected else PLAYER_TEAM_COLOR.darkened(0.20),
+				marker,
+				GameIconCatalogScript.faction_standard_icon(str(CampaignState.player_faction.get("people_id", "stoneborn")))
+			)
 
 	if _army_selected:
 		for offset in NEIGHBOR_OFFSETS:
@@ -373,7 +391,7 @@ func _kingdom_color(index: int) -> Color:
 	return Color.from_hsv(float(posmod(index, WorldGeneratorScript.KINGDOM_COUNT)) / float(WorldGeneratorScript.KINGDOM_COUNT), 0.68, 0.92, 1.0)
 
 
-func _draw_outpost_marker(center: Vector2, marker_color: Color) -> void:
+func _draw_outpost_marker(center: Vector2, marker_color: Color, standard: Texture2D = null) -> void:
 	var marker_size := maxf(3.0, 8.0 * _map_zoom)
 	var points := PackedVector2Array([
 		center + Vector2(0.0, -marker_size),
@@ -392,6 +410,13 @@ func _draw_outpost_marker(center: Vector2, marker_color: Color) -> void:
 	draw_colored_polygon(inner, marker_color)
 	draw_line(center + Vector2(-inner_size * 0.55, 0.0), center + Vector2(inner_size * 0.55, 0.0), Color(0.12, 0.10, 0.08), maxf(1.0, 1.3 * _map_zoom), true)
 	draw_line(center + Vector2(0.0, -inner_size * 0.55), center + Vector2(0.0, inner_size * 0.55), Color(0.12, 0.10, 0.08), maxf(1.0, 1.3 * _map_zoom), true)
+	if _map_zoom >= 0.42 and is_instance_valid(standard):
+		var flag_scale := clampf(_map_zoom * 0.52, 0.28, 0.64)
+		var flag_size := Vector2(16.0, 32.0) * flag_scale
+		var flag_position := center + Vector2(5.5, -17.0) * _map_zoom
+		var pole_x := flag_position.x - 0.8 * flag_scale
+		draw_line(Vector2(pole_x, flag_position.y + flag_size.y), Vector2(pole_x, flag_position.y - 1.5 * flag_scale), Palette.MAP_CITY_FLAG_POLE, maxf(0.8, 1.0 * flag_scale))
+		draw_texture_rect(standard, Rect2(flag_position, flag_size), false, Color.WHITE)
 
 
 func _draw_city_marker(
@@ -399,7 +424,8 @@ func _draw_city_marker(
 		banner_color: Color = Palette.MAP_CITY_FLAG,
 		is_capital: bool = false,
 		is_player_city: bool = false,
-		faction_index: int = -1
+		faction_index: int = -1,
+		faction_people_id: String = "stoneborn"
 ) -> void:
 	if _map_zoom < 0.28:
 		var dot_radius := maxf(3.0, (9.0 if is_capital else 7.0) * _map_zoom)
@@ -409,34 +435,54 @@ func _draw_city_marker(
 			draw_circle(center, maxf(1.2, dot_radius * 0.34), Palette.GOLD_LIGHT)
 		return
 
-	var marker_scale := _map_zoom * (1.0 if is_capital else 0.84)
-	# Medieval Pixel Castle props distinguish capitals from ordinary towns.
-	var settlement_texture := GameIconCatalogScript.medieval_prop_icon("castle_tower" if is_capital else "cottage")
-	var sprite_base_size := 88.0 if is_capital else 72.0
-	var sprite_size := Vector2.ONE * sprite_base_size * marker_scale
-	var sprite_position := center - Vector2(sprite_size.x * 0.5, sprite_size.y * 0.70)
-	draw_circle(center + Vector2(0.0, 8.0) * marker_scale, 19.0 * marker_scale, Palette.MAP_OBJECT_SHADOW)
-	if settlement_texture != null:
-		draw_texture_rect(settlement_texture, Rect2(sprite_position, sprite_size), false, Color.WHITE)
-	else:
-		var source_x := 0.0 if is_capital else 256.0
-		var source_rect := Rect2(Vector2(source_x, 0.0), Vector2(256.0, 256.0))
-		draw_texture_rect_region(CITY_MARKER_ATLAS, Rect2(sprite_position, sprite_size), source_rect, Color.WHITE)
+	var people_id := faction_people_id
+	if people_id not in ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]:
+		var legacy_people: Array[String] = ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]
+		people_id = legacy_people[posmod(maxi(0, faction_index), legacy_people.size())]
 
-	# The heraldic banner identifies the player realm and every AI faction.
-	var flag_pole := center + Vector2(22.0, -26.0) * marker_scale
-	var flag_tip := flag_pole + Vector2(0.0, -19.0) * marker_scale
-	draw_line(flag_pole, flag_tip, Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.4 * marker_scale))
-	var faction_banner := GameIconCatalogScript.faction_banner_icon(maxi(0, faction_index))
+	var marker_scale := _map_zoom * (1.0 if is_capital else 0.84)
+	var settlement_texture := GameIconCatalogScript.faction_settlement_icon(people_id, is_capital)
+	if not is_instance_valid(settlement_texture):
+		settlement_texture = GameIconCatalogScript.medieval_prop_icon("castle_tower" if is_capital else "cottage")
+	if not is_instance_valid(settlement_texture):
+		return
+
+	# Fit every faction building by its longest side; never stretch different
+	# building silhouettes into identical squares.
+	var source_size := Vector2(settlement_texture.get_width(), settlement_texture.get_height())
+	var target_long_side := 90.0 if is_capital else 76.0
+	var pixel_scale := target_long_side / maxf(source_size.x, source_size.y)
+	var sprite_size := source_size * pixel_scale * marker_scale
+	var sprite_position := center - Vector2(sprite_size.x * 0.5, sprite_size.y * 0.76)
+	var shadow_radius := maxf(12.0, sprite_size.x * 0.34)
+	draw_circle(center + Vector2(0.0, 7.0) * marker_scale, shadow_radius, Palette.MAP_OBJECT_SHADOW)
+	draw_texture_rect(settlement_texture, Rect2(sprite_position, sprite_size), false, Color.WHITE)
+
+	# Player houses use their people's crest; every AI kingdom owns a unique standard.
+	var faction_banner: Texture2D = (
+		GameIconCatalogScript.faction_standard_icon(people_id)
+		if is_player_city
+		else GameIconCatalogScript.kingdom_standard_icon(maxi(0, faction_index - 2))
+	)
 	if is_instance_valid(faction_banner):
-		var flag_size := Vector2(12.0, 18.0) * marker_scale
-		draw_texture_rect(faction_banner, Rect2(flag_tip + Vector2(1.0, 0.0) * marker_scale, flag_size), false, banner_color)
+		var flag_scale := marker_scale * (1.0 if is_capital else 0.92)
+		var flag_size := Vector2(16.0, 32.0) * flag_scale
+		var flag_position := sprite_position + Vector2(sprite_size.x * 0.78, sprite_size.y * 0.10)
+		var pole_x := flag_position.x - 1.2 * flag_scale
+		var pole_top := flag_position.y - 3.0 * flag_scale
+		var pole_bottom := flag_position.y + flag_size.y * 0.96
+		draw_line(Vector2(pole_x, pole_bottom), Vector2(pole_x, pole_top), Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.35 * flag_scale))
+		draw_texture_rect(faction_banner, Rect2(flag_position, flag_size), false, Color.WHITE)
 	else:
+		var flag_pole := center + Vector2(22.0, -26.0) * marker_scale
+		var flag_tip := flag_pole + Vector2(0.0, -19.0) * marker_scale
+		draw_line(flag_pole, flag_tip, Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.4 * marker_scale))
 		draw_colored_polygon(PackedVector2Array([
 			flag_tip,
 			flag_tip + Vector2(12.0, 3.0) * marker_scale,
 			flag_tip + Vector2(0.0, 7.0) * marker_scale,
 		]), banner_color)
+
 	if is_capital:
 		draw_circle(center + Vector2(0.0, 17.0) * marker_scale, maxf(1.0, 2.0 * marker_scale), Palette.GOLD_LIGHT)
 	if is_player_city:
@@ -600,9 +646,9 @@ func _draw_territory_borders() -> void:
 func _draw_province_improvements() -> void:
 	var cities_to_draw: Array[Dictionary] = CampaignState.cities.duplicate()
 	for kingdom in CampaignState.kingdoms:
-		var kingdom_cities: Variant = kingdom.get("cities", [])
-		if kingdom_cities is Array:
-			for city_value in kingdom_cities:
+		var kingdom_cities_value: Variant = kingdom.get("cities", [])
+		if kingdom_cities_value is Array:
+			for city_value in kingdom_cities_value:
 				if city_value is Dictionary:
 					cities_to_draw.append(city_value)
 	for city_data in cities_to_draw:
@@ -610,25 +656,35 @@ func _draw_province_improvements() -> void:
 			var cell := WorldGeneratorScript.array_to_cell(improvement.get("cell", []))
 			if not CampaignState.is_cell_explored(cell):
 				continue
-			var center := _hex_center(cell)
-			var screen_point := center
+			var screen_point := _hex_center(cell)
 			if not _point_is_visible(screen_point, 16.0 * _map_zoom):
 				continue
 			var improvement_id := str(improvement.get("id", ""))
-			var marker_color := Color("#d9b65d")
-			match improvement_id:
-				"farm_plot": marker_color = Color("#8fb66b")
-				"trade_post": marker_color = Color("#e0c16c")
-				"woodland_camp": marker_color = Color("#79a879")
-				"stone_quarry": marker_color = Color("#a6aab0")
-				"watchtower": marker_color = Color("#e5a14a")
-				"arcane_conduit": marker_color = Color("#82d7e8")
-			draw_circle(screen_point, maxf(2.2, 3.0 * _map_zoom), marker_color)
-			draw_arc(screen_point, maxf(3.0, 4.0 * _map_zoom), 0.0, TAU, 12, Color(0.08, 0.07, 0.05, 0.9), 1.0)
-			if improvement_id == "watchtower":
-				var tower_height := maxf(3.0, 4.2 * _map_zoom)
-				draw_rect(Rect2(screen_point + Vector2(-tower_height * 0.45, -tower_height * 0.25), Vector2(tower_height * 0.9, tower_height * 1.1)), marker_color, true)
-				draw_line(screen_point + Vector2(0.0, -tower_height * 0.25), screen_point + Vector2(0.0, -tower_height * 1.05), marker_color, maxf(0.8, _map_zoom))
+			var improvement_icon := GameIconCatalogScript.province_improvement_icon(improvement_id)
+			if _map_zoom < 0.30:
+				var small_color := Color("#d9b65d")
+				if improvement_id == "farm_plot":
+					small_color = Color("#8fb66b")
+				elif improvement_id == "trade_post":
+					small_color = Color("#e0c16c")
+				elif improvement_id == "woodland_camp":
+					small_color = Color("#79a879")
+				elif improvement_id == "stone_quarry":
+					small_color = Color("#a6aab0")
+				elif improvement_id == "watchtower":
+					small_color = Color("#e5a14a")
+				elif improvement_id == "arcane_conduit":
+					small_color = Color("#82d7e8")
+				draw_circle(screen_point, maxf(2.2, 3.0 * _map_zoom), small_color)
+				continue
+			if is_instance_valid(improvement_icon):
+				var source_size := Vector2(improvement_icon.get_width(), improvement_icon.get_height())
+				var target_long_side := maxf(14.0, 26.0 * _map_zoom)
+				var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
+				draw_circle(screen_point + Vector2(0.0, 2.0 * _map_zoom), maxf(icon_size.x, icon_size.y) * 0.49, Palette.MAP_OBJECT_SHADOW)
+				draw_texture_rect(improvement_icon, Rect2(screen_point - icon_size * 0.5, icon_size), false, Color.WHITE)
+			else:
+				draw_circle(screen_point, maxf(3.0, 4.0 * _map_zoom), Palette.MAP_OBJECT_SHADOW)
 
 
 func _draw_neutral_locations() -> void:
@@ -637,19 +693,22 @@ func _draw_neutral_locations() -> void:
 		if not CampaignState.is_cell_explored(cell):
 			continue
 		var center := _hex_center(cell)
-		if not _point_is_visible(center, 14.0 * _map_zoom):
+		if not _point_is_visible(center, 20.0 * _map_zoom):
 			continue
 		var type_id := str(location.get("type", "ancient_ruins"))
 		var marker_color := WorldLocationCatalogScript.get_color(type_id)
-		if bool(location.get("cleared", false)):
+		var is_cleared := bool(location.get("cleared", false))
+		var currently_visible := CampaignState.is_cell_visible(cell)
+		if is_cleared:
 			marker_color = marker_color.darkened(0.58)
-		elif not CampaignState.is_cell_visible(cell):
+		elif not currently_visible:
 			marker_color = marker_color.darkened(0.30)
-		var radius := maxf(4.0, 8.5 * _map_zoom)
+		var radius := maxf(8.0, 16.0 * _map_zoom)
 		if _map_zoom < 0.30:
 			radius = maxf(2.3, 3.2 * _map_zoom)
 			draw_circle(center, radius, marker_color)
 			continue
+
 		var diamond := PackedVector2Array([
 			center + Vector2(0.0, -radius),
 			center + Vector2(radius * 0.82, 0.0),
@@ -658,15 +717,29 @@ func _draw_neutral_locations() -> void:
 		])
 		draw_colored_polygon(diamond, Color("#171b20"))
 		draw_polyline(_closed_polygon(diamond), marker_color, maxf(1.0, 1.4 * _map_zoom), true)
-		var poi_icon := GameIconCatalogScript.medieval_prop_icon(WorldLocationCatalogScript.get_map_icon(type_id))
+		var poi_icon := GameIconCatalogScript.world_location_icon(type_id)
 		if is_instance_valid(poi_icon):
-			var icon_size := Vector2.ONE * 30.0 * _map_zoom
-			draw_texture_rect(poi_icon, Rect2(center - icon_size * 0.5, icon_size), false, marker_color)
+			var source_size := Vector2(poi_icon.get_width(), poi_icon.get_height())
+			var target_long_side := 32.0 * _map_zoom
+			var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
+			var icon_tint := Color.WHITE if currently_visible and not is_cleared else Color(0.62, 0.62, 0.62, 0.92)
+			draw_texture_rect(poi_icon, Rect2(center - icon_size * 0.5, icon_size), false, icon_tint)
 		else:
 			draw_circle(center, maxf(1.6, 2.2 * _map_zoom), marker_color)
 			if _map_zoom >= 0.56:
 				var marker := WorldLocationCatalogScript.get_marker(type_id)
 				draw_string(ThemeDB.fallback_font, center + Vector2(-3.5, 4.0) * _map_zoom, marker, HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(10.0 * _map_zoom)), Palette.UI_TEXT_PURE)
+
+		# An uncleared neutral site displays its guardian silhouette, not only a
+		# generic dot. The badge remains separate from the POI icon.
+		if not is_cleared and _map_zoom >= 0.48:
+			var guard_icon := GameIconCatalogScript.neutral_guard_icon(type_id)
+			if is_instance_valid(guard_icon):
+				var badge_size := Vector2.ONE * maxf(16.0, 21.0 * _map_zoom)
+				var badge_center := center + Vector2(radius * 0.88, radius * 0.78)
+				draw_circle(badge_center, badge_size.x * 0.62, Color("#1b1715"))
+				draw_arc(badge_center, badge_size.x * 0.62, 0.0, TAU, 18, Color("#b84e40"), maxf(1.0, 1.25 * _map_zoom), true)
+				draw_texture_rect(guard_icon, Rect2(badge_center - badge_size * 0.5, badge_size), false, Color.WHITE)
 
 
 func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) -> void:
@@ -695,7 +768,7 @@ func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) 
 
 
 
-func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String) -> void:
+func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, standard: Texture2D = null) -> void:
 	var center := _hex_center(cell)
 	if _map_zoom < 0.22:
 		draw_circle(center, maxf(3.0, 10.0 * _map_zoom), marker_color)
@@ -707,6 +780,13 @@ func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String) -> v
 	if army_icon != null:
 		var icon_size := Vector2.ONE * 30.0 * _map_zoom
 		draw_texture_rect(army_icon, Rect2(center - icon_size * 0.5, icon_size), false, Color.WHITE)
+	# Keep the owner banner visible on moving armies as well as settlements.
+	if is_instance_valid(standard):
+		var flag_size := Vector2(12.0, 24.0) * _map_zoom
+		var flag_position := center + Vector2(13.0, -22.0) * _map_zoom
+		var pole_x := flag_position.x - 0.9 * _map_zoom
+		draw_line(Vector2(pole_x, flag_position.y + flag_size.y), Vector2(pole_x, flag_position.y - 2.0 * _map_zoom), Palette.MAP_CITY_FLAG_POLE, maxf(0.8, _map_zoom))
+		draw_texture_rect(standard, Rect2(flag_position, flag_size), false, Color.WHITE)
 	draw_string(
 		ThemeDB.fallback_font,
 		center + Vector2(-4.0, 23.0) * _map_zoom,

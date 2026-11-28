@@ -1,1 +1,1 @@
-Project Ember v0.39.0-dev — Development Build (PR #9)
+Project Ember v0.39.1 — Faction Graphics Update

@@ -96,6 +96,9 @@ jobs:
           set -euo pipefail
           python3 project_ember/tools/qa/static_validate.py
 
+      - name: Validate faction graphics atlas, native pixel sizes and licences
+        run: python3 project_ember/tools/qa/validate_visual_assets.py project_ember
+
       - name: Import and parse all Godot scripts (fail on engine errors)
         shell: bash
         run: |

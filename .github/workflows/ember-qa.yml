@@ -105,6 +105,12 @@ jobs:
           mkdir -p "$EMBER_QA_ARTIFACTS"
           python3 project_ember/tools/qa/static_validate.py project_ember | tee "$EMBER_QA_ARTIFACTS/static-validation.txt"
 
+      - name: Validate faction graphics atlas, native pixel sizes and licences
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project_ember/tools/qa/validate_visual_assets.py project_ember | tee "$EMBER_QA_ARTIFACTS/faction-graphics-validation.txt"
+
       - name: Import all Godot resources and compile editor-side scripts
         shell: bash
         run: |
