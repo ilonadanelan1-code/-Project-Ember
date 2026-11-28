@@ -25,7 +25,7 @@ func _check(condition: bool, description: String) -> void:
 func _run() -> void:
 	var state := CampaignStateScript.new()
 	root.add_child(state)
-	state.new_campaign(false)
+	state.new_campaign(true)
 
 	state.player_cell = state.city_cell
 	_check(state.can_manage_active_city_garrison(), "the player can manage the active city garrison while adjacent to its city")
@@ -63,6 +63,7 @@ func _run() -> void:
 	var target_kingdom: Dictionary = state.kingdoms[0]
 	var target_cities: Array = target_kingdom.get("cities", [])
 	var target_city: Dictionary = target_cities[0]
+	var target_city_count_before := target_cities.size()
 	var target_cell := World.array_to_cell(target_city.get("cell", []))
 	target_kingdom["army"] = [{"role": "melee", "health": 100.0, "experience": 0}]
 	state.kingdoms[0] = target_kingdom
@@ -82,7 +83,7 @@ func _run() -> void:
 	var no_enemy_survivors: Array[Dictionary] = []
 	state.complete_battle(state.player_units, no_enemy_survivors, true, {"player_kills": 2, "player_damage": 30.0})
 	_check(state.cities.size() == player_city_count_before + 1, "winning the city battle adds one player-owned settlement")
-	_check(state.kingdoms[0].get("cities", []).size() == target_cities.size() - 1, "the conquered city is removed from the former kingdom instead of being restored")
+	_check(state.kingdoms[0].get("cities", []).size() == target_city_count_before - 1, "the conquered city is removed from the former kingdom instead of being restored")
 	_check(state.get_city_index_at(target_cell) >= 0, "the conquered city remains on its original strategic-map hex")
 	_check(state.cities[state.get_city_index_at(target_cell)].get("garrison", []).is_empty(), "the newly conquered city starts with an empty garrison after its defenders are defeated")
 	_check(bool(state.last_battle_result.get("city_captured", false)), "the battle report records a successful city capture")
@@ -90,7 +91,7 @@ func _run() -> void:
 	# A city with an empty garrison is captured without opening an empty battle.
 	var empty_state := CampaignStateScript.new()
 	root.add_child(empty_state)
-	empty_state.new_campaign(false)
+	empty_state.new_campaign(true)
 	var empty_kingdom: Dictionary = empty_state.kingdoms[0]
 	var empty_cities: Array = empty_kingdom.get("cities", [])
 	var empty_city: Dictionary = empty_cities[0]
