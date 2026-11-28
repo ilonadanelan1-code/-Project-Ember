@@ -42,8 +42,9 @@ func _run() -> void:
 	_check(state.can_manage_active_city_garrison(), "garrison controls remain available while the field army is empty")
 	state.player_units.clear()
 	state._sync_selected_player_army_from_legacy()
+	var garrison_size_before_recall := state.city_garrison.size()
 	_check(state.transfer_unit_from_active_city_garrison(0), "a squad can be recalled from a garrison into an empty field army")
-	_check(state.player_units.size() == 1 and state.city_garrison.size() == original_army_size - 1, "recalling a squad updates both rosters without duplication")
+	_check(state.player_units.size() == 1 and state.city_garrison.size() == garrison_size_before_recall - 1, "recalling a squad updates both rosters without duplication")
 
 	var legacy_kingdoms := KingdomAI.create_initial_kingdoms(86123)
 	var first_ai_city: Dictionary = legacy_kingdoms[0]["cities"][0]
