@@ -1681,6 +1681,7 @@ func complete_battle(
 					elif active_city_id > battle_city_index:
 						active_city_id -= 1
 					_load_active_city()
+		attacker.erase("pending_player_siege")
 		if enemy_commander_health >= 0.0:
 			var attacker_hero: Dictionary = attacker.get("hero", {})
 			attacker_hero["health"] = clampf(enemy_commander_health, 0.0, 210.0)
@@ -3192,12 +3193,18 @@ func _begin_pending_player_city_defense_battle() -> bool:
 		if not pending_value is Dictionary or pending_value.is_empty():
 			continue
 		var city_index := int(pending_value.get("city_index", -1))
-		kingdom.erase("pending_player_siege")
-		kingdoms[kingdom_id] = kingdom
 		if begin_player_city_defense_battle(kingdom_id, city_index):
+			if not battle_in_progress:
+				kingdom = kingdoms[kingdom_id]
+				kingdom.erase("pending_player_siege")
+				kingdoms[kingdom_id] = kingdom
 			last_kingdom_events.append("%s осадил твой город. Открывается ручная оборона." % str(kingdom.get("name", "Вражеская держава")))
 			return true
 	return false
+
+
+func resume_pending_player_city_defense_battle() -> bool:
+	return _begin_pending_player_city_defense_battle()
 
 
 func _remove_pending_offers_for_kingdom(kingdom_id: int) -> void:

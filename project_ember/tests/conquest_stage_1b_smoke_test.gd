@@ -114,19 +114,23 @@ func _run() -> void:
 	defense_state.city_garrison = _force(2)
 	defense_state._save_active_city()
 	var field_army_before: Array[Dictionary] = defense_state._copy_unit_records(defense_state.player_units)
+	defense_state.set_city_defense_mode("manual")
 	var defense_kingdom: Dictionary = defense_state.kingdoms[0]
 	defense_kingdom["army"] = _force(4)
 	defense_kingdom["army_cell"] = World.cell_to_array(defense_state.city_cell + Vector2i(1, 0))
+	defense_kingdom["pending_player_siege"] = {"city_index": 0, "turn": defense_state.turn_number}
 	defense_state.kingdoms[0] = defense_kingdom
-	_check(defense_state.begin_player_city_defense_battle(0, 0), "manual defense opens the existing tactical battle scene for a besieged city")
+	_check(defense_state.resume_pending_player_city_defense_battle(), "manual defense opens the existing tactical battle scene for a besieged city")
 	_check(defense_state.battle_target_type == "player_city_defense" and defense_state.get_battle_player_units().size() == 2, "manual city defense spawns the city's garrison rather than the field army")
 	_check(defense_state.player_units.size() == field_army_before.size(), "starting a city defense battle leaves the field army untouched")
+	_check(defense_state.kingdoms[0].has("pending_player_siege"), "an unfinished manual siege remains saved while its tactical battle is active")
 	var no_attackers: Array[Dictionary] = []
 	var defending_survivors := defense_state.get_battle_player_units()
 	defense_state.complete_battle(defending_survivors, no_attackers, true, {"player_kills": 4, "player_damage": 50.0})
 	_check(defense_state.cities.size() == 1 and defense_state.city_garrison.size() == 2, "successful manual defense preserves the city and surviving garrison")
 	_check(defense_state.player_units.size() == field_army_before.size(), "winning a manual defense battle does not replace the field army with garrison survivors")
 	_check(bool(defense_state.last_battle_result.get("city_defended", false)), "manual defense result is recorded in the battle report")
+	_check(not defense_state.kingdoms[0].has("pending_player_siege"), "completed manual defense removes its pending siege marker")
 
 	# If the city falls, survivors of the attacking army occupy it. The original
 	# player field army remains separate; losing the capital is recorded for 1c.

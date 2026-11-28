@@ -489,7 +489,7 @@ combat_test_text = (ROOT / "scripts" / "combat_test.gd").read_text(encoding="utf
 check(all(token in kingdom_ai_text for token in [
     "static func _resolve_ai_siege_battle(", "static func _capture_city_for_kingdom(",
     '"pending_player_siege"', 'player_city_defense_mode == "manual"',
-    'player_city_defense_mode == "auto"', "ConquestCatalog.GARRISON_CAPACITY",
+    'player_city_defense_mode: String = "auto"', "ConquestCatalog.GARRISON_CAPACITY",
 ]), "AI movement resolves field battles and city sieges while supporting automatic and pending manual defense")
 check(all(token in planner_text for token in [
     '"target_kind": best_target_kind', '"city_index": best_city_index',
@@ -695,7 +695,7 @@ check(all(token in conquest_stage_test_text for token in [
     "does not reduce total military upkeep", "last field squad cannot be stranded",
     "city cannot be assaulted while its kingdom still has a field army", "city defense uses the existing tactical battle state",
     "conquered city is removed from the former kingdom", "empty city garrisons do not start",
-    "final city is not silently recreated", "remains safely dormant until the kingdom-elimination stage",
+    "final city is not silently recreated", "cityless defeated realm is eliminated safely during turn processing",
 ]), "Stage 1a smoke tests cover garrison management, upkeep and player city capture")
 check("func get_kingdom_field_army_units(" in campaign_state_text and "get_kingdom_field_army_units(enemy_kingdom_id)" in strategy_map_text,
     "strategic-map assaults require the defending field army to be defeated first")

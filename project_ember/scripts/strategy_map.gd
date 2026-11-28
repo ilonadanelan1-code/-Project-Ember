@@ -168,6 +168,12 @@ func _ready() -> void:
 	_refresh_ui()
 	_refresh_world_event_panel()
 	queue_redraw()
+	call_deferred("_resume_pending_city_defense_if_needed")
+
+
+func _resume_pending_city_defense_if_needed() -> void:
+	if CampaignState.resume_pending_player_city_defense_battle():
+		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
 
 
 func _draw() -> void:

@@ -383,34 +383,51 @@ static func select_war_target(
 		kingdoms: Array[Dictionary],
 		diplomacy_relations: Dictionary,
 		player_cell: Vector2i,
-		_player_city_cells: Array[Vector2i]
+		player_city_cells: Array[Vector2i]
 ) -> Dictionary:
 	var kingdom_id := int(kingdom.get("id", -1))
 	var current := World.array_to_cell(kingdom.get("army_cell", []))
 	var cities_value: Variant = kingdom.get("cities", [])
-	var cities: Array = cities_value if cities_value is Array else []
 	var own_city_cells: Array[Vector2i] = []
-	for city_value in cities:
-		if city_value is Dictionary:
-			own_city_cells.append(World.array_to_cell(city_value.get("cell", [])))
+	if cities_value is Array:
+		for city_value in cities_value:
+			if city_value is Dictionary:
+				own_city_cells.append(World.array_to_cell(city_value.get("cell", [])))
 	var own_strength := estimate_force_strength(kingdom.get("army", []))
 	var war_active := false
 	var best_score := -999999.0
 	var best_cell := INVALID_CELL
 	var best_target_id := -99
+	var best_target_kind := "none"
+	var best_city_index := -1
 
+	# A player war targets a real settlement whenever one exists. If all cities
+	# have fallen, the army marker remains the last-resort strategic target.
 	var player_record := DiplomacyCatalog.get_record(diplomacy_relations, DiplomacyCatalog.PLAYER_ID, kingdom_id)
 	if str(player_record.get("treaty", "peace")) == "war":
 		war_active = true
+		var player_target := player_cell
+		var player_target_kind := "player"
+		var player_city_index := -1
 		var player_distance := World.hex_distance(current, player_cell)
-		var pressure_distance := _nearest_distance_to_cells(player_cell, own_city_cells)
-		var score := 78.0 - float(player_distance) * 1.8
+		for city_index in range(player_city_cells.size()):
+			var candidate_city := player_city_cells[city_index]
+			var city_distance := World.hex_distance(current, candidate_city)
+			if player_city_index < 0 or city_distance < player_distance:
+				player_target = candidate_city
+				player_distance = city_distance
+				player_city_index = city_index
+				player_target_kind = "city"
+		var pressure_distance := _nearest_distance_to_cells(player_target, own_city_cells)
+		var score := 84.0 - float(player_distance) * 1.7
 		if pressure_distance <= 6:
-			score += 42.0 + float(6 - pressure_distance) * 2.0
+			score += 36.0 + float(6 - pressure_distance) * 1.5
 		score += minf(12.0, own_strength * 0.02)
 		best_score = score
-		best_cell = player_cell
+		best_cell = player_target
 		best_target_id = DiplomacyCatalog.PLAYER_ID
+		best_target_kind = player_target_kind
+		best_city_index = player_city_index
 
 	for other_id in range(kingdoms.size()):
 		if other_id == kingdom_id or not bool(kingdoms[other_id].get("alive", true)):
@@ -421,31 +438,53 @@ static func select_war_target(
 		war_active = true
 		var enemy: Dictionary = kingdoms[other_id]
 		var enemy_army_value: Variant = enemy.get("army", [])
-		var enemy_cell := World.array_to_cell(
-			enemy.get("army_cell", enemy.get("capital_cell", [])),
-			World.array_to_cell(enemy.get("capital_cell", []))
-		)
-		if not enemy_army_value is Array or enemy_army_value.is_empty():
-			enemy_cell = World.array_to_cell(enemy.get("capital_cell", []), enemy_cell)
+		var enemy_cell := INVALID_CELL
+		var target_kind := "city"
+		var target_city_index := -1
+		if enemy_army_value is Array and not enemy_army_value.is_empty():
+			enemy_cell = World.array_to_cell(
+				enemy.get("army_cell", enemy.get("capital_cell", [])),
+				World.array_to_cell(enemy.get("capital_cell", []))
+			)
+			target_kind = "army"
+		else:
+			var enemy_cities_value: Variant = enemy.get("cities", [])
+			if enemy_cities_value is Array:
+				var nearest_city_distance := 999999
+				for city_index in range(enemy_cities_value.size()):
+					if not enemy_cities_value[city_index] is Dictionary:
+						continue
+					var city_cell := World.array_to_cell(enemy_cities_value[city_index].get("cell", []), INVALID_CELL)
+					var city_distance := World.hex_distance(current, city_cell)
+					if city_distance < nearest_city_distance:
+						nearest_city_distance = city_distance
+						enemy_cell = city_cell
+						target_city_index = city_index
+		if enemy_cell == INVALID_CELL:
+			continue
 		var distance := World.hex_distance(current, enemy_cell)
 		var pressure_distance := _nearest_distance_to_cells(enemy_cell, own_city_cells)
 		var enemy_strength := estimate_force_strength(enemy_army_value)
 		var power_ratio := own_strength / maxf(1.0, enemy_strength)
-		var score := 76.0 - float(distance) * 1.8
+		var score := 80.0 - float(distance) * 1.7
 		if pressure_distance <= 6:
-			score += 42.0 + float(6 - pressure_distance) * 2.0
+			score += 36.0 + float(6 - pressure_distance) * 1.5
 		score += clampf((power_ratio - 1.0) * 24.0, -30.0, 22.0)
-		if enemy_army_value is Array and enemy_army_value.is_empty():
+		if target_kind == "city":
 			score += 8.0
 		if score > best_score:
 			best_score = score
 			best_cell = enemy_cell
 			best_target_id = other_id
+			best_target_kind = target_kind
+			best_city_index = target_city_index
 	return {
 		"war_active": war_active,
 		"has_target": best_cell != INVALID_CELL,
 		"cell": best_cell,
 		"kingdom_id": best_target_id,
+		"target_kind": best_target_kind,
+		"city_index": best_city_index,
 		"score": best_score,
 	}
 
