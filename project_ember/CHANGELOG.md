@@ -1,71 +1,311 @@
-# Changelog — Project Ember
+## v0.39 — Block 11: Adaptive world-event director
 
-## v0.7.0 — Hero Commanders and Progression
+- Replaces fixed every-fifth-turn event delivery with a deterministic campaign-aware storyteller.
+- Calculates campaign pressure from treasury, food, production, army size, active wars and settlement footprint; tighter cooldowns and higher trigger odds apply during crises.
+- Weights the existing event catalogue toward the realm's needs and avoids repeating the last three event types.
+- Persists the director cooldown and short event history as an optional save field; old campaigns receive a safe fresh cooldown and `SAVE_VERSION = 1` is unchanged.
+- Adds deterministic cadence, event variety, CampaignState integration and save/load regression coverage.
 
-- Added a persistent ruler hero and enemy commander to every campaign.
-- Added commander combat units with their own health, level-scaled health/damage/armor, distinct 3D crown and armor visuals, and independent persistence outside the 24-troop recruitment cap.
-- Added a passive commander aura that improves nearby allied damage and movement.
-- Added the active **Battle Cry** ability: nearby allies receive healing and a temporary combat buff. It has a tactics-scaled cooldown and a touch-screen button plus the Q keyboard shortcut.
-- Added enemy commander AI that uses Battle Cry when its nearby force is wounded.
-- Added post-battle hero experience from kills, damage and victory; each level grants one skill point.
-- Added Leadership, Tactics and Might skill branches, with five ranks each.
-- Added commander health persistence, defeated-hero wounds and recovery over campaign turns.
-- Added hero profile and skill-upgrade UI to the city panel, plus commander level and ability status in the tactical interface.
-- Kept older saves compatible by supplying default hero records when hero data is absent.
-- Added automated hero progression, ability, aura, wound recovery and save/load smoke tests.
+## v0.39 — Visual Integration: medieval atlas, monster factions and heraldry
 
-## v0.6.0 — Expanded roster and battlefield command update
+- Integrates five owner-supplied licensed packs into one 1024×960 lossless WebP runtime atlas. The atlas is decoded once by Godot and individual sprite regions are cached for mobile use.
+- Replaces the generic map city button with the Pixel Castle castle sprite, uses castle and cottage sprites for capitals/towns, and displays faction-coloured heraldic standards on player and AI settlements.
+- Replaces neutral-site glyphs with medieval location icons and connects the city building/recruitment buttons to the supplied medieval visual set.
+- Adds all 30 indexed Pixel Fantasy monster appearances with idle/attack SpriteFrames, plus the Medieval RTS red knight's idle, run and attack animations.
+- Neutral sites now select themed guard and guardian appearances based on encounter type. Combat rules, unit roles, economy and campaign state remain unchanged.
+- Adds asset-catalog smoke tests and a standalone QA validator for atlas integrity, frame metadata, references and licence notes.
+- Campaign save schema remains SAVE_VERSION = 1. The original archives are not redistributed as standalone packs; the two heraldry archives without a usage licence are excluded pending permission.
+- Android device inspection and final visual-scale tuning remain pending.
 
-- Added a centralized unit catalog so economy, recruitment, campaign saves and tactical combat share one source of truth for unit data.
-- Added spearmen with extra armor, longer melee reach and a damage bonus against cavalry.
-- Added cavalry with higher health and movement speed plus a reusable charge strike after a fast approach.
-- Added an archery range and stable as city buildings; both require completed barracks.
-- Expanded army capacity from 16 to 24 units.
-- Added persistent recruitment and save validation for all four unit roles while keeping old melee/ranged saves compatible.
-- Updated city recruitment UI to show all roles and their specific building unlocks.
-- Added cavalry wing placement and spear / sword / archer rank behavior to line, column and wedge movement orders.
-- Added drag-box selection, additive selection support, four touch-screen and keyboard control groups, battlefield panning and gesture zoom.
-- Added selected-army composition readout and surviving-unit composition to battle results.
-- Added automated roster, unlock, recruitment, stat and save-normalization smoke tests.
-- Android device testing is still required for touch gestures, UI fit and in-game balance.
+## v0.39 — Block 9: diplomatic border threat assessment
 
-## v0.5.3 — Audit fixes and strict validation
+- Adds deterministic peace-time threat scoring for nearby rival kingdoms using diplomatic hostility, active incoming casus belli, distance to the realm's settlements and relative army strength.
+- Threatened AI kingdoms enter a defensive alert posture, may recruit before war begins and delay expansion when their field force is too weak against the nearby rival.
+- Existing war-only target selection remains unchanged: a warning does not start a war or send an army against a peaceful neighbor.
+- The plan is transient; no new campaign save fields, resources or IDs are introduced. `SAVE_VERSION = 1` remains unchanged.
+- Adds regression coverage for hostile neighbors, formal incoming claims, pre-war recruitment, defensive expansion holds, neutral-neighbor false positives and the absence of surprise war.
 
-- Repaired the city production-queue summary parser error.
-- Fixed the undefined recruitment label in `queue_recruit()`.
-- Added explicit types where Godot 4.3 could not infer values from the campaign autoload.
-- Changed the tactical scene root to Node3D to match its 3D script.
-- Preserved unreadable campaign saves before starting a replacement campaign; disables automatic overwriting if preservation fails.
-- Ensured newly produced settlers spawn on an in-bounds, unoccupied map hex.
-- Made CI fail when Godot logs script, parse or engine errors, even if the process exits with code zero.
-- Added campaign smoke tests for queueing, recruitment, army capacity, multiple-city income and save/load.
-- Physical Android import, touch input and device runtime validation remain pending.
+## v0.39 — Block 8: roads and internal trade routes
 
-## v0.5.2 — Reliability and UI audit
+- Adds player-built roads between founded cities along deterministic axial hex paths. Routes can only use explored land in player or unclaimed territory; water, disputed and enemy-controlled cells are rejected.
+- Road costs scale with distance and are paid from the active source city's gold and stored production. Each city can support up to two trade connections.
+- Each connected city receives +1 gold per turn while the road remains operational. A hostile or disputed corridor suspends the trade income without deleting the road record.
+- The city panel provides destination selection, route cost and status; completed roads appear as highlighted paths on the strategic map.
+- Route endpoints, hex paths and creation turn are stored as optional save fields. Legacy saves receive an empty route list; SAVE_VERSION = 1 remains unchanged.
+- Adds regression tests for path legality, costs, connection limits, city income, save/load and hostile interruption.
 
-- Replaced unbounded city production `while` loop with a bounded queue pass (maximum 32 orders per city turn).
-- Added a defensive army-size check when completing recruitment orders.
-- Repaired mojibake in campaign messages and queue labels.
-- Explicitly set button focus and mouse-filter behavior in both strategic and tactical interfaces.
-- Added Godot 4.3 headless import and startup checks to the packaging workflow.
-- Android touch/runtime behavior still requires validation on a physical device.
+## v0.39 — Block 7: founded city list and quick switching
 
-## v0.5.1 — Tactical timer fix
+- Adds a compact two-column founded-city selector to the mobile city panel. Each entry shows the city name, population and treasury, with the active city clearly marked.
+- Allows direct switching between player cities without returning to the strategic map.
+- Saves the outgoing city's current fields before loading the selected city's resources, queue, buildings, specialization and province improvements.
+- Rejects invalid city indices and routes existing map-cell city selection through the same validated switching method.
+- Adds regression coverage for separate city treasuries, selection persistence, invalid indices and map-selection compatibility.
+- Keeps the existing city records and `SAVE_VERSION = 1` unchanged.
 
-- Fixed battle timer minute calculation to avoid integer-division warnings in GDScript.
-- Explicitly typed elapsed seconds, minutes and remaining seconds; clamped negative elapsed time to zero.
-- Runtime test on Godot Android Editor is still pending.
+## v0.38.2 — Godot Audit Hotfix
 
-## v0.5.0 — Settlements and expansion
+- Fixes an actual GDScript parse error in `kingdom_ai.gd` caused by a missing comment marker.
+- Adds an explicit type to the campaign's fallback kingdom array to prevent type-inference failure.
+- Repairs three smoke-test fixtures: campaign foundation reserve, save-enabled economy round-trip and AI kingdom ownership index.
+- Replaces stale v0.31.0 package/import metadata with current release details.
+- Godot 4.7.2 audit: 91/91 parser checks, 37/37 smoke suites, 1,452 passing assertions, 4/4 visual map captures and 233/233 static checks.
+- `SAVE_VERSION` remains 1. Android device performance and touch validation remain pending.
 
-- Expanded the strategic map to 91 hexes and adjusted hex size for mobile viewport.
-- Added up to five cities, each with independent population, food, gold, production, buildings and production queue.
-- Added settler production (45 gold, 10 production, one population), movement and city founding at least three hexes from existing cities.
-- Added city selection and claimed territory highlighting.
-- Preserved legacy single-city save data when loading older campaigns.
-- Restored tactical combat scripts and scenes in the extracted source tree.
-- Runtime test on Godot Android Editor is still pending.
+## v0.38.1 — AI Expansion Stability Fix
 
-## v0.4.0 — First city and economy loop
+- Fixes an early-game strategic deadlock where AI realms grew their armies toward ten units before founding another settlement; the resulting upkeep consumed the income needed to save for expansion.
+- Lowers the early army target to the existing starting force, then scales army growth with additional cities and population. War and nearby threats still increase desired force size.
+- Reserves the foundation budget and processes a due city/outpost foundation before city upgrades, building orders or recruitment can spend the treasury.
+- Allows a controlled temporary net-gold deficit when the total treasury can cover the foundation and several turns of upkeep.
+- Centralizes AI city foundation cost, population requirement and the four-city cap; removes the previous undocumented five-hex spacing restriction in favor of the configured three-hex city spacing.
+- Adds a 180-turn peaceful multi-kingdom regression simulation to verify that AI actually expands across several realms instead of merely retaining its starting capitals.
+- Retains cities, outposts, annexation, collection, territorial influence, economy and SAVE_VERSION 1.
+- Static QA: 233/233 checks passed. Godot 4.7.2 parser and runtime smoke tests still require execution in Godot.
 
-- Added city resources, population, buildings, construction queue, recruitment and campaign saving.
+## v0.38.0 — Settlement Economy & Frontier Outposts
+
+- Adds outposts as a separate low-development settlement type with their own treasury, passive income and upkeep; cities retain population growth, specializations and production queues.
+- Adds a city/outpost foundation chooser, cheaper outpost foundation, dynamic settler cost scaling and a configurable soft city-upkeep threshold.
+- Adds the city → outpost → field-army territorial influence hierarchy for player and AI kingdoms. Ownership remains calculated on demand without a saved owner grid.
+- Adds outpost resource collection, nearby-city annexation and conversion into a full city; stored gold, food, production and valid province improvements are transferred.
+- Adds a realm economy summary covering combined treasuries, resource income, army upkeep, settlement upkeep and net gold flow.
+- AI kingdoms can found frontier outposts subject to gold reserves, production, nearby threat and cell scoring, and can merge nearby outposts when reserve conditions allow.
+- Adds settlement-aware diplomacy sources, neutral-site occupancy checks, map markers and a mobile outpost detail panel.
+- Adds regression sources for player and AI outpost economy, annexation, save/load and legacy records. `SAVE_VERSION` remains 1; old saves receive safe defaults.
+- Static QA: 230/230 checks passed locally. Godot parser and runtime smoke execution for this integrated build still require Godot 4.7.2.
+
+## v0.36.1 — Map Motion Performance Hotfix
+
+- Adds a temporary low-cost map rendering mode while the camera is panning or zooming.
+- Keeps terrain, fog-of-war visibility, city markers, army markers and the selected-army movement indicators responsive during movement.
+- Defers territory ownership lookup, borders, roads, coastlines, province improvements, neutral-site details and city labels until 160 ms after the last camera input.
+- Restores full map detail automatically after the camera settles; no game rules, campaign data or save schema are changed.
+- Adds static QA guards for the motion rendering policy. Physical Android FPS validation remains pending.
+
+## v0.34.0 — Hero Roster & Recruitable Lords
+
+- Adds a stable player hero roster containing the ruler and up to three recruitable lords.
+- Adds three specialist lords: Leadership, Tactics and Might; each costs 100 gold and starts with its matching skill at rank 1.
+- Adds recruitment and active-commander selection to the city panel. The selected hero commands the existing player army in the next battle.
+- Preserves each hero's individual level, experience, skill ranks, health and wounds across commander switching.
+- Migrates legacy saves from the single player_hero record into the additive hero_roster structure; SAVE_VERSION remains 1 and the legacy active-hero field remains supported.
+- Adds smoke coverage for recruitment costs, duplicate recruitment, commander changes, individual progression and old-save migration.
+- Independent player armies and per-army commander assignment remain Stage V; no movement or troop roster split is introduced in this release.
+
+## v0.33.1 — Pixel Art Restoration & Release Guard
+
+- Restores the supplied Tiny Swords 1152×2304 combat sprite atlas and matching animation manifest in playable release archives. The generated atlas matches the previously working restored-sprite build pixel-for-pixel.
+- Keeps the existing blue/red infantry, archer, lancer and commander SpriteFrames, mounted cavalry animation sheets, nearest-neighbour filtering, alpha cut and unshaded billboard rendering.
+- Removes the procedural low-poly 3D model as an active BattleUnit fallback. Source-only Git checkouts report the missing licensed asset rather than silently changing the game's visual style.
+- Adds a permanent combat pixel-art policy and a release packager that refuses to create a playable ZIP without the atlas, manifest, correct dimensions and pixel-sprite runtime.
+- Keeps licensed PNGs out of the public source repository and prevents source-only CI from uploading a misleading playable archive.
+- Leaves battlefield terrain art, combat gameplay, unit statistics, animations, combat timing, territory rules and SAVE_VERSION unchanged.
+
+## v0.33.0 — Territorial Control & Frontier Fortifications
+
+- Replaces fixed city-adjacency ownership rings with deterministic territorial influence from settlements, field armies and frontier watchtowers.
+- Cities project control according to population, capital status and military specialization; field armies add a smaller temporary influence zone that moves with their position.
+- Resolves overlap as contested land rather than assigning arbitrary ownership. Disputed borders are highlighted in amber; ownership is calculated from current campaign records without saving a second world-sized owner grid.
+- Adds the watchtower province improvement on forest and hill hexes. It costs 55 gold and 12 production, adds one production per turn, projects influence up to eight hexes from its site and grants +1 armour to player troops fighting within three hexes in friendly territory.
+- AI kingdoms can prioritize a frontier watchtower when their cities are threatened. Watchtower markers are drawn for both player and AI kingdoms.
+- Settlers cannot found cities inside a rival kingdom's territory or on contested land; neutral and friendly territory remain valid.
+- Keeps territory derived from existing city/army records and province-improvement lists. `SAVE_VERSION` remains 1.
+- Adds territorial-control smoke tests and static QA guards for ownership, disputed borders, army projection, outpost influence and tactical armour.
+
+## v0.32.0 — Strategic Kingdom AI
+
+- Adds a shared strategic planner that evaluates each AI kingdom's treasury, three-resource income, army upkeep, population, current force strength and active wars every turn.
+- Replaces the fixed recruitment pattern with doctrine-aware force composition and counters to enemy cavalry/ranged-heavy armies using existing unit roles and unlock buildings.
+- Makes city orders react to economic pressure: markets protect gold income, farms protect food growth, workshops support production, and recruitment pauses when the realm cannot sustain its army.
+- Gates new settlements on treasury reserves, net income and nearby military threats; chooses expansion hexes by terrain yield, local resources, neutral-site proximity and distance from rival cities.
+- Selects active war destinations by distance, relative force strength and threats to the kingdom's own cities; armies do not abandon an active war to pursue neutral sites.
+- Keeps AI plans transient, existing role/building/resource IDs unchanged and `SAVE_VERSION` at 1.
+- Adds strategic planner smoke coverage and static QA guards. Godot 4.7.2 import, parser, smoke tests and visual map captures run in GitHub Actions.
+
+## v0.31.0 — AI Neutral Site Expeditions
+
+- Gives each living AI kingdom a peaceful-world objective: it can reserve a nearby neutral site and move its army toward it when no active war target takes priority.
+- Prevents living AI kingdoms from selecting the same reserved target; army size and estimated force strength gate expeditions against stronger guard tiers.
+- Resolves AI-vs-neutral encounters through a deterministic, bounded strategic skirmish using unit role damage, veterancy, current health and armor. Defeated guards and guardian health persist for a later expedition.
+- AI victories record the capturing kingdom and campaign turn, transfer the existing resource reward to the nearest AI city and apply location-specific effects to surviving troops.
+- Gives AI-owned abandoned mines +2 stored production per turn for the nearest city; player mine income is restricted to player-owned sites.
+- Shows the capturing kingdom when the player taps an explored, AI-cleared location.
+- Adds regression coverage for AI target assignment, movement, victory, reward payment and ownership normalization. `SAVE_VERSION` remains 1; legacy cleared sites default to player ownership.
+- Static project validation: 169/169 checks passed locally; Godot 4.7.2 import, parser, smoke tests and map captures run in GitHub Actions for the release branch.
+
+## v0.30.0 — Neutral Sites & Exploration Expansion
+
+- Gives all five existing neutral location types a distinct post-victory effect while retaining their original resource rewards and stable location IDs.
+- Ancient ruins reveal a remote five-hex survey centered twelve hexes from the ruin; monster lairs grant +12 XP to each surviving troop; shrines restore the ruler; mercenary camps recruit one swordsman when army capacity allows or grant 25 gold when full.
+- Cleared abandoned mines become persistent economic sites, granting +2 stored production per campaign turn to the nearest player city.
+- Changes the scout-report event to reveal a deterministic remote radius-four area centered twelve hexes from the army, beyond normal army vision.
+- Keeps neutral-site state in the existing location records and reuses the existing three resources; no save-schema version bump or new campaign resource is introduced.
+- Fixes Godot 4.7.2 smoke-test regressions involving typed empty arrays, typed faction building lists, updated AI war-only movement, current animated-sprite rendering, the faction-founding restart flow and the current mobile HUD layout.
+- Updates H regression coverage and static QA guards. Full Godot 4.7.2 runtime results are recorded in `QA_REPORT_v0.30.0.txt` after the branch run.
+
+## v0.29.0 — Diplomacy & AI Kingdoms
+- Adds five deterministic diplomatic personalities for the nine existing AI kingdoms.
+- Adds a 45-pair player/AI relationship matrix with canonical keys and bounded relationship values.
+- Adds peace, war, trade, alliance, tribute and vassal treaties with defined durations, income and capped gold transfers.
+- Adds explainable deterministic acceptance weights, incoming proposals, stale-offer validation and negotiation cooldowns.
+- Adds player/AI declarations of war, border tension, war causes, war exhaustion, AI-AI conflict resolution and four-turn truces.
+- AI armies select only realms with an active war treaty as strategic targets.
+- Adds the mobile diplomacy panel and relationship/treaty/war information.
+- Adds optional `diplomacy_relations` and `pending_diplomacy_offers` save fields; `SAVE_VERSION` remains 1 and legacy saves receive defaults.
+- Adds `DIPLOMACY.md`, `diplomacy_smoke_test.gd` and static QA guards.
+- Static validation: 162/162. Godot parser/import, runtime smoke tests and Android validation remain pending because the Godot executable is unavailable in the build environment.
+
+## v0.28.0 — Faction Founding & Kingdom Identity
+- Adds a new-campaign founding panel with four peoples, four cultures, exactly two different traits and an editable kingdom name.
+- Adds data-driven faction bonuses to the existing three-resource economy, recruitment costs, army upkeep, scouting radius and province capacity; no new resources or role IDs are introduced.
+- Adds one-time starting resource/experience bonuses for the player and all nine AI kingdoms.
+- AI kingdoms receive deterministic faction identities and use matching income, recruitment and upkeep modifiers.
+- Adds a scrollable faction setup surface with a fixed 56 dp confirmation button and blocks map commands until founding is confirmed.
+- Adds optional `player_faction` and `kingdoms[].faction` save fields; `SAVE_VERSION` remains 1 and legacy saves receive neutral/stable faction identities without retroactive starting bonuses.
+- Adds `faction_setup_smoke_test.gd` and static QA guards for faction choices, modifiers, AI starting bonuses, save fallback and mobile setup behavior.
+- Static validation: 140/140. Godot parser/import, runtime smoke tests and Android validation remain pending because the Godot executable is unavailable in the build environment.
+
+## v0.27.2 — GDScript Typing & Warning Hotfix
+- Fixes the `valid_province` type-inference error by explicitly typing the source cell value, validated array and boolean result.
+- Renames `_make_city_record()`'s `name` parameter to `city_display_name`, avoiding `Node.name` shadowing.
+- Renames `get_world_owner_at()` city-cell locals to `player_city_hex` and `kingdom_city_hex`.
+- Replaces two city-distance integer-division expressions with the existing typed `WorldGeneratorScript.hex_distance()` helper.
+- Adds regression checks for each reported error/warning.
+- No gameplay values, persistent JSON fields, unit/building/resource IDs or save schema changed; save schema remains version 1.
+- Static validation: 117/117. Godot parser/import and Android runtime checks remain pending.
+
+## v0.27.1 — Campaign Loading Hotfix
+- Fixes the GDScript parse error in `CampaignState.load_campaign()`: the per-city buildings array is now named `city_buildings_data`, avoiding a second declaration of `loaded_buildings` in the same function scope.
+- No gameplay values, save fields, city data, building IDs, resource IDs or serialization behavior are changed.
+- Adds a static QA regression guard for the exact duplicate-local declaration.
+- Keeps campaign save schema version 1.
+- Static validation: 113/113. Godot parser/import and Android runtime checks remain pending.
+
+## v0.27.0 — World Exploration & Neutral Sites
+- Adds up to 72 deterministic neutral points of interest with five terrain-compatible types and minimum five-hex spacing.
+- Ensures at least four opening exploration targets in the start ring through a deterministic fallback candidate pool.
+- Adds three guard tiers (3/5/8 troops), veteran experience, separate guardian commanders and persistent retreat damage.
+- Victory clears a site and transfers its existing-resource reward to the nearest player city; cleared map history persists under the player's army marker.
+- Adds six deterministic campaign events every five turns, each with two choices and cost/population validation.
+- Reuses only gold, food, stored production, population, fog-of-war reveal and existing troop experience; no fourth resource is added.
+- AI city founding and next-step army movement avoid neutral site hexes; AI neutral battles remain deferred.
+- Keeps save schema version 1 with deterministic defaults for legacy saves.
+- Static validation: 112/112. Godot parser/import and Android runtime checks remain pending.
+
+## v0.25.0 — Army Veterancy & Upgrades
+- Gives each surviving non-commander troop individual battle XP using `clamp(6 + kills × 8 + floor(damage / 30), 6, 30)`.
+- Adds Recruit, Trained, Veteran and Elite ranks at 0/40/100/180 cumulative XP.
+- Adds modest veteran bonuses to attack damage and armour without increasing max HP or healing.
+- Adds two city-purchased upgrade ranks for all four stable unit role IDs, gated by existing buildings.
+- Adds survivor XP and promotions to the tactical battle report.
+- Preserves enemy survivors' veterancy through AI kingdom normalization.
+- Keeps save schema version 1; old unit records default to 0 XP and missing army upgrade data defaults to rank 0.
+- Static validation: 78/78. Godot runtime/parser and Android tests remain pending.
+
+# Changelog
+
+## v0.24.1 — Tactical Combat Expansion
+- Completes the planned tactical-combat batch: terrain gameplay, flanking/status effects, role-aware target selection and battle-result statistics.
+- Adds four symmetric seed-derived gameplay zones for woodland, highlands and marsh battles; grassland remains neutral.
+- Adds forest cover (−10% movement, −18% incoming ranged damage), high ground (archer +10% ranged damage, −8% incoming ranged damage, −5% movement), and marsh (infantry −18% speed, cavalry −35% speed and no charge).
+- Adds side/rear melee damage bonuses (+10%/+20%), a 1.8-second exposed status (+10% incoming damage), and +1 frontal armour under HOLD.
+- Adds a light temporary status marker, role-aware target scoring and flank-hit statistics.
+- Preserves the flat collider, current unit IDs, unit base catalog values, army cap, commander data and save-schema version.
+- Adds terrain, flanking/status and AI target scoring smoke-test sources.
+- Static validation: 70/70. Godot runtime/parser and Android tests remain pending.
+
+## v0.24.0 — Tactical Flanking & Status (merged into v0.24.1 package)
+- Adds the flank arc classification, side/rear modifiers, exposed status and HOLD frontal armour bonus.
+
+## v0.23.0 — Tactical Terrain Zones (merged into v0.24.1 package)
+- Adds deterministic non-colliding forest, high-ground and marsh zones to existing battle biomes.
+
+## v0.21.1 — Pixel Terrain Type Fix
+- Fixes the Sprite3D pixel-filter assignments to use `BaseMaterial3D.TEXTURE_FILTER_NEAREST`, matching the property enum expected by Godot 4.7.2.
+- Adds a battlefield smoke-test assertion for nearest-neighbour filtering on billboard terrain props.
+- Adds a static QA guard against reintroducing the CanvasItem/BaseMaterial3D enum mismatch.
+- No changes to terrain art, units, cavalry, combat, AI, input, collision or save data.
+- Static validation and ZIP integrity are re-run for this hotfix. Godot runtime and Android testing remain separate checks.
+
+
+## v0.21.0 — Mythryl Pixel Terrain Battlefield
+- Replaces the previous tactical ground texture and Tactics Terrain dressing with the user-supplied Mythryl Studio 2D Pixel Terrain 64px Free Edition.
+- Builds the battle surface from true isometric 64x32 diamond tiles: varied grass, dirt roads, grass/dirt corner blends, shallow water and shoreline transitions.
+- Batches the complete ground surface into one mesh and one atlas material to avoid a draw call per tile.
+- Adds pack-native trees, pines, bushes, rocks, flowers and grass-cliff sprites across the four tactical biomes.
+- Keeps props visual-only; no terrain collision, height rules or pathfinding changes are introduced.
+- Preserves the original battlefield dimensions, movement plane, ground collider, camera, all unit sprites/animations (including cavalry), combat logic, AI, orders, projectiles, strategic map, campaign and save schema.
+- Static validation: 48/48. Godot runtime and physical Android validation remain pending.
+
+## v0.20.0 — Pixel Cavalry & 2.5D Battlefield
+- Replaces the procedural low-poly cavalry with mounted pixel-art sheets for both factions.
+- Adds mounted idle, gallop/run, rearing attack and jump/charge animations.
+- Adds a nearest-filtered pixel-style ground surface and biome-aware battlefield dressing.
+- Preserves the original movement plane, ground collider and combat simulation.
+
+## v0.19.3 — Attack Command Reliability
+- Makes a direct attack order clear stale cooldowns and immediately activate the unit.
+- Prevents ally-separation steering from pushing units away from an ordered enemy.
+- Directly ordered archers fire inside attack range instead of retreating due to preferred spacing.
+- Adds regression coverage for attack orders, pursuit, stale cooldown and close-range ranged fire.
+- Preserves gameplay stats, damage, AI and saves.
+
+## v0.19.2 — Melee Contact Hotfix
+- Restores the original melee reach when starting an attack.
+- Commits a melee strike through its visible contact frame rather than rechecking a smaller radius after the wind-up.
+- Prevents small target movement from cancelling a valid hit.
+- Adds a regression test for a moving target.
+- Preserves combat stats, AI, ranged timing, animations and save data.
+
+## v0.19.1 — Combat Readability Pass
+- Applies melee damage at the weapon-contact frame rather than at swing start.
+- Delays arrow creation until the bow release frame.
+- Turns sprites toward active targets during movement and combat.
+- Ignores dead/corpse targets and cancels unfinished hits/projectiles when new orders arrive.
+- Adds guard and lancer defence recovery poses, with more proportional lancer scaling.
+- Adds smoke tests for hit timing, arrow release, corpses and order cancellation.
+- Preserves unit stats, damage, cooldowns, AI and save data.
+
+## v0.22.0 — Strategy & UI Icon Integration
+- Integrates both supplied icon sets while retaining their source licences and original variants in the project.
+- Gives strategic capitals and towns distinct player/AI pixel-art settlement markers; uses crossed swords for armies and a worker sprite for settlers.
+- Adds compact gold, food and stored-production indicators to the mobile HUD and city panel.
+- Adds contextual icons to city buildings, troop recruitment, attack, army and city actions.
+- Keeps only implemented resources visible; wood and stone are not added to campaign economy or saves.
+- Does not change campaign balance, combat, AI, tactical battlefield, controls or save format.
+- Static validation and archive integrity are checked; Godot runtime and Android checks remain pending.
+
+## UI skin
+- Panels, buttons and focus frame now use 9-slice textures from Pixel UI Fantasy Free (CC BY 4.0), recoloured to the game palette. Flat styles remain as fallback. Not runtime-tested; open in Godot to import the PNGs.
+
+## v0.26.0 — City Development & Economy
+- Adds three population-based city levels (Settlement 1–7, City 8–13, Metropolis 14–20) and province capacities of 1/3/5.
+- Adds four one-time specializations: +20% food, +20% gold, +20% production, or −10% gold recruitment cost.
+- Adds four terrain-bound adjacent province improvements, each producing +2 of one existing resource per turn.
+- Adds level-two and level-three upgrades for all six existing building IDs.
+- Adds per-troop gold upkeep: melee 0.8, ranged 0.8, spear 0.9, cavalry 1.4; total is rounded up and paid from city treasuries after income.
+- Adds a mobile city panel section for specialization, province improvements, building upgrades and army upkeep.
+- Extends the AI economy with specializations, province projects, building upgrades and upkeep; capital AI prioritizes a market before repeated recruitment.
+- Preserves the three-resource economy, stable resource/building/unit IDs, 24-troop cap and save schema version 1.
+- Static validation: 93/93. Godot parser/import/runtime and Android tests remain pending.
+
+  
+## v0.39 — Block 6: tactical battle forecast
+
+- Adds a non-mutating strategic forecast before kingdom battles, showing estimated victory chance, uncertainty range, force counts and projected losses.
+- Reuses unit catalogue statistics, current health, veterancy, army upgrades, anti-cavalry/charge modifiers, role-target preferences, commander stats and average biome modifiers.
+- Requires a separate confirmation to enter the existing tactical scene. The forecast never auto-resolves a battle and never changes campaign state.
+- Documents the limits: formations, flanking, real-time orders and ability timing can change the actual result. Save schema remains version 1.
+- Adds `battle_estimator_smoke_test.gd` for deterministic calculations, matchups, terrain, commanders and non-mutation.
+
+## v0.39.1 — Faction-native pixel graphics
+
+- Replaces the generic map capital/town markers with four faction-specific architecture families: Riverfolk, Stoneborn, Steppe Clans and Woodland Kin. Capital and ordinary town sprites use different silhouettes.
+- Gives the four playable peoples their own 16×32 standard and assigns nine additional unique standards to the nine AI kingdoms. Owner banners are visible on cities, outposts and moving army markers.
+- Replaces placeholder neutral-site symbols with separate ruins, lair, mine, shrine, mercenary camp and leyline icons. Uncleared sites also show a type-specific guardian portrait.
+- Gives farms, trade posts, forest camps, quarries, watchtowers and arcane conduits separate strategic-map icons.
+- Packs 33 selected source sprites at their native dimensions into a 512×512 lossless WebP atlas; the runtime caches AtlasTexture regions. The strategic map uses nearest filtering and fits buildings by their longest side without squashing their proportions.
+- Includes both supplied source licences and credits. The source archives and individual sprite files are not redistributed.
+- Does not change gameplay IDs, combat logic or campaign save version 1.
+- Local validation: Python static QA **408/408**; visual-asset validator **145/145**. Godot 4.7.2 import, parser, runtime smoke tests and in-engine map captures remain tracked in CI; Android performance requires device testing.

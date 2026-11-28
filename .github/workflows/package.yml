@@ -7,7 +7,7 @@ on:
       - ".github/workflows/package.yml"
       - "README.md"
   pull_request:
-    branches: [main]
+    branches: [main, 'release/**']
     paths:
       - "project_ember/**"
       - ".github/workflows/package.yml"
@@ -23,10 +23,26 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Set up Godot 4.3
+      - name: Read build version
+        id: build-version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_LINE="$(head -n 1 project_ember/VERSION.txt)"
+          BUILD_TAG="${VERSION_LINE#Project Ember }"
+          BUILD_TAG="${BUILD_TAG%% *}"
+          if [[ -z "$BUILD_TAG" ]]; then
+            echo "Could not extract a build tag from project_ember/VERSION.txt" >&2
+            exit 1
+          fi
+          echo "tag=$BUILD_TAG" >> "$GITHUB_OUTPUT"
+          echo "BUILD_TAG=$BUILD_TAG" >> "$GITHUB_ENV"
+          echo "Building Project Ember $BUILD_TAG"
+
+      - name: Set up Godot 4.7.2
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.3.0
+          version: 4.7.2
       - name: Validate project structure
         run: |
           test -f project_ember/project.godot
@@ -35,7 +51,54 @@ jobs:
           test -f project_ember/tests/campaign_smoke_test.gd
           test -f project_ember/tests/unit_roster_smoke_test.gd
           test -f project_ember/tests/hero_progression_smoke_test.gd
+          test -f project_ember/tests/diplomacy_smoke_test.gd
+          test -f project_ember/tools/qa/run_smoke_tests.sh
           test -f project_ember/scripts/unit_catalog.gd
+      - name: Restore licensed Tiny Swords atlas from the audited release (CI workspace only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ember-release"
+          gh release download v0.38.2 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "Project-Ember-v0.38.2-Godot-Audited.zip" \
+            --dir "$RUNNER_TEMP/ember-release"
+          python3 - "$RUNNER_TEMP/ember-release/Project-Ember-v0.38.2-Godot-Audited.zip" <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import hashlib
+          import sys
+
+          archive_path = Path(sys.argv[1])
+          expected = {
+              "combat_units_atlas.png": "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00",
+              "atlas_manifest.json": "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b",
+          }
+          target = Path("project_ember/assets/combat/tiny_swords")
+          target.mkdir(parents=True, exist_ok=True)
+          with ZipFile(archive_path) as zf:
+              for name, digest in expected.items():
+                  matches = [item for item in zf.namelist() if item.endswith(f"assets/combat/tiny_swords/{name}")]
+                  if len(matches) != 1:
+                      raise SystemExit(f"Expected one {name} in playable release; found {len(matches)}")
+                  data = zf.read(matches[0])
+                  actual = hashlib.sha256(data).hexdigest()
+                  if actual != digest:
+                      raise SystemExit(f"SHA-256 mismatch for {name}: {actual}")
+                  (target / name).write_bytes(data)
+                  print(f"Restored {name} in CI workspace only; sha256={actual}")
+          PY
+      - name: Run static QA validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project_ember/tools/qa/static_validate.py
+
+      - name: Validate faction graphics atlas, native pixel sizes and licences
+        run: python3 project_ember/tools/qa/validate_visual_assets.py project_ember
+
       - name: Import and parse all Godot scripts (fail on engine errors)
         shell: bash
         run: |
@@ -106,10 +169,137 @@ jobs:
             echo "Hero progression tests reported an unexpected error." >&2
             exit 1
           fi
-      - name: Upload ready-to-open Godot project
+      - name: Run the complete GDScript parser and smoke-test suite
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-smoke
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_smoke_tests.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -q "PASS parser checks" "$log_file"; then
+            echo "The full project-context GDScript parser did not report success." >&2
+            exit 1
+          fi
+          if ! grep -Eq 'Smoke tests: [0-9]+ passed / 0 failed / [0-9]+ total' "$log_file"; then
+            echo "The complete smoke-test suite did not pass." >&2
+            exit 1
+          fi
+
+      - name: Assemble source ZIP when licensed combat atlas is absent
+        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cat > dist/BUILD-LIMITATIONS.txt <<EOF
+          Project Ember ${BUILD_TAG} — source-only archive
+          This package contains the Godot project code and tracked assets from GitHub.
+          It is not a complete playable release: the licensed Tiny Swords runtime atlas
+          and atlas_manifest.json are excluded from the public source repository.
+          Restore the owner-provided Tiny Swords (Free Pack) ZIP and run:
+          bash project_ember/tools/assets/package_playable_release.sh
+          EOF
+          zip -qr "dist/Project-Ember-${BUILD_TAG}-source.zip" project_ember README.md dist/BUILD-LIMITATIONS.txt
+          unzip -tq "dist/Project-Ember-${BUILD_TAG}-source.zip"
+
+      - name: Upload source-only archive
+        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: Project-Ember-v0.7.0
+          name: Project-Ember-${{ steps.build-version.outputs.tag }}-source
+          path: dist/Project-Ember-${{ steps.build-version.outputs.tag }}-source.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Recover the original Tiny Swords atlas from retained Project Ember packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import zipfile
+          from pathlib import Path
+
+          project = Path("project_ember")
+          target_dir = project / "assets/combat/tiny_swords"
+          target_dir.mkdir(parents=True, exist_ok=True)
+          expected = {
+              "combat_units_atlas.png": "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00",
+              "atlas_manifest.json": "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b",
+          }
+          archives = sorted(Path(".").glob("*.zip"))
+          found = {}
+          for archive_path in archives:
+              try:
+                  with zipfile.ZipFile(archive_path) as archive:
+                      for member in archive.namelist():
+                          base = Path(member).name
+                          if base not in expected or base in found:
+                              continue
+                          data = archive.read(member)
+                          digest = hashlib.sha256(data).hexdigest()
+                          if digest == expected[base]:
+                              destination = target_dir / base
+                              destination.write_bytes(data)
+                              found[base] = (str(archive_path), member, digest, len(data))
+                              print(f"RECOVERED {base} from {archive_path}:{member} ({len(data)} bytes)")
+              except (zipfile.BadZipFile, OSError) as exc:
+                  print(f"SKIP {archive_path}: {exc}")
+          for name in expected:
+              if name not in found and (target_dir / name).is_file():
+                  data = (target_dir / name).read_bytes()
+                  digest = hashlib.sha256(data).hexdigest()
+                  if digest == expected[name]:
+                      found[name] = ("checkout", str(target_dir / name), digest, len(data))
+          if len(found) == len(expected):
+              Path("tiny-swords-recovery.txt").write_text(
+                  "\\n".join(f"{name}: {value[0]} / {value[1]} / sha256={value[2]}" for name, value in found.items()) + "\\n",
+                  encoding="utf-8",
+              )
+              print("RECOVERY RESULT: both manifest-matched assets are available.")
+          else:
+              missing = sorted(set(expected) - set(found))
+              print("RECOVERY RESULT: still missing: " + ", ".join(missing))
+              Path("tiny-swords-recovery.txt").write_text(
+                  "Missing from all tracked repository ZIP archives: " + ", ".join(missing) + "\\n",
+                  encoding="utf-8",
+              )
+          PY
+
+      - name: Assemble complete playable ZIP
+        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          bash project_ember/tools/assets/package_playable_release.sh "$PWD/dist/Project-Ember-${BUILD_TAG}.zip"
+          cp tiny-swords-recovery.txt dist/TINY-SWORDS-ASSET-RECOVERY.txt
+
+      - name: Upload complete playable ZIP
+        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-${{ steps.build-version.outputs.tag }}-playable
+          path: |
+            dist/Project-Ember-${{ steps.build-version.outputs.tag }}.zip
+            dist/TINY-SWORDS-ASSET-RECOVERY.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Explain why source-only checkout cannot produce a playable archive
+        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
+        run: |
+          echo "Playable pixel-art atlas is absent. Public source intentionally excludes licensed sprite binaries."
+          echo "No misleading low-poly fallback archive will be uploaded."
+          echo "Build the integrated game ZIP locally with project_ember/tools/assets/package_playable_release.sh."
+
+      - name: Upload playable pixel-art Godot project
+        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-${{ steps.build-version.outputs.tag }}
           path: |
             project_ember/**
             !project_ember/.godot/**

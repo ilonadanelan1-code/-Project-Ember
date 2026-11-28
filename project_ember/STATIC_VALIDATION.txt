@@ -1,0 +1,6 @@
+Project Ember v0.38.2 — Static QA
+
+Command: python3 tools/qa/static_validate.py .
+Result: Static QA: 233/233 checks passed.
+Python syntax check: python3 -m py_compile tools/qa/static_validate.py — passed.
+Editor cache was removed before packaging.

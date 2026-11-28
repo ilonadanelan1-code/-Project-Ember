@@ -1,0 +1,22 @@
+Build: Project Ember v0.39.1 — Faction Graphics Update
+Engine target: Godot 4.7.2-stable
+Renderer: GL Compatibility
+Platform target: Android landscape
+Base source revision: Project Ember v0.39.0 (published Godot-verified line)
+Published source branch: main
+
+Changes in this build:
+- Faction-native capital/town sprites for four peoples, aspect-preserving render sizes and nearest-neighbour filtering.
+- Four player-culture standards and nine unique AI kingdom standards. Flags are drawn on cities, outposts and moving army markers.
+- Unique neutral-site and province-improvement icons; readable dark-backed location markers and guardian portraits show occupied sites.
+- New asset credits and original licence text retained in assets/faction_biomes/.
+
+Compatibility:
+- SAVE_VERSION = 1; campaign data, combat rules and stable gameplay IDs unchanged.
+- No extra external plugins or new Android permissions.
+
+Local verification:
+- Python static QA: 408/408 checks passed.
+- Pixel visual asset validator: 145/145 checks passed. The 512×512 atlas contains 33 native-size sprites and 13 unique 16×32 standards. The graphics preview is a contact sheet from actual source sprites, not an in-engine screenshot.
+- Godot 4.7.2 import/parser/runtime smoke tests and in-engine map captures are tracked by the repository CI run.
+- Android device FPS, touch and safe-area checks remain pending on-device.

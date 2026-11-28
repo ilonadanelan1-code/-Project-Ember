@@ -2,35 +2,30 @@
 
 Godot 4 fantasy 4X strategy with real-time tactical combat.
 
-## Current project status — 2026-11-26
+## Current primary version
 
-- **Latest audited playable build:** Project Ember v0.38.2
-- **Engine:** Godot 4.7.2
-- **Next development target:** v0.39 — Strategic AI and diplomacy
-- **Current source branch:** [`release/v0.38.2-godot-audited`](https://github.com/ilonadanelan1-code/-Project-Ember/tree/release/v0.38.2-godot-audited)
-- **Current source commit at import:** `23c0d5c4580b4d5058579e8a0fb71e090ee2032a`
-- **Playable archive:** [GitHub Release v0.38.2](https://github.com/ilonadanelan1-code/-Project-Ember/releases/tag/v0.38.2)
-- Dedicated GitHub Godot 4.7.2 QA passed on the imported source branch: [91/91 parser, 37/37 smoke suites, 233/233 static checks, 4/4 visual captures](https://github.com/ilonadanelan1-code/-Project-Ember/actions/runs/45845972194).
+- **Current version:** Project Ember v0.39.1 — Faction Graphics Update
+- **Primary source branch:** `main`
+- **Engine:** Godot 4.7.2 stable
+- **Platform target:** Android landscape
+- **Campaign save format:** `SAVE_VERSION = 1`
 
-### Current handoff and audit
+v0.39.1 is the current mainline baseline. It preserves the v0.39 gameplay work and adds faction-specific pixel graphics: four unique building families for Riverfolk, Stoneborn, Steppe Clans and Woodland Kin; four player-culture standards; nine unique AI kingdom standards; six neutral-location icons; six province-improvement icons; and neutral guardian portraits.
 
-- [Current development handoff](PROJECT_EMBER_CURRENT_HANDOFF.md)
-- [Godot 4.7.2 audit report for v0.38.2](QA_AUDIT_v0.38.2.md)
-- [Importer workflow for the v0.38.2 release archive](.github/workflows/import-v0382-release.yml)
+The visual resources are packed into a 512×512 lossless WebP atlas. Individual sprites retain native pixel dimensions; the map uses nearest-neighbour filtering and fits buildings by their longest side so silhouettes are not stretched into identical squares. Asset credits and the supplied licence texts are kept under `project_ember/assets/faction_biomes/`. Source PNGs and original asset archives are not redistributed.
 
-### Verified v0.38.2 results
+## Project guides
 
-- Godot editor import: passed
-- GDScript parser: 91/91
-- Runtime smoke tests: 37/37 (1,452 PASS assertions)
-- Static QA: 233/233
-- Strategic AI peaceful expansion regression: 180 turns passed
-- Strategic map visual captures: 4/4
+- [Design source of truth](project_ember/DESIGN.md)
+- [Android import and play guide](project_ember/ANDROID_START.md)
+- [Tactical controls](project_ember/TACTICAL_CONTROLS.md)
+- [Hero progression and commander abilities](project_ember/HERO_PROGRESSION.md)
+- [Combat pixel-art policy](project_ember/SPRITE_ART_POLICY.md)
+- [Development changelog](project_ember/CHANGELOG.md)
+- [Development task list](project_ember/TASKS.md)
 
-The visual QA uses Linux software rendering and does not replace Android device testing. Android FPS, touch controls and long-session stability remain to be verified on-device.
+## Validation and release notes
 
-### Licensing
+Local validation for v0.39.1: static QA **408/408** and visual-asset validation **145/145**. Godot 4.7.2 CI import, GDScript parsing, runtime smoke tests and in-engine visual captures are the authoritative publication checks; their results are linked from the Actions tab after the workflow completes.
 
-The playable archive includes the Tiny Swords combat atlas supplied for the user's project. Keep licensed atlas binaries and their animation manifest out of the public source repository; include them only in the playable ZIP according to the asset license and project policy.
-
-The project archive is a Godot source project, not an APK.
+Android FPS, actual touch behavior, safe-area rendering and long-session stability still require verification on the target phone. The repository ZIP is a Godot source project, not an APK.
