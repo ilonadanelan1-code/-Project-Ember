@@ -1715,7 +1715,12 @@ func _refresh_kingdoms_panel() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
 		label.add_theme_color_override("font_color", _kingdom_color(index))
-		if not has_intel:
+		if not bool(kingdom.get("alive", true)):
+			label.text = "%d. %s\nКоролевство уничтожено · Территории перешли победителям" % [
+				index + 1,
+				str(kingdom.get("name", "Неизвестная держава")),
+			]
+		elif not has_intel:
 			label.text = "%d. %s\nТерритория не разведана · Нет данных" % [
 				index + 1,
 				str(kingdom.get("name", "Неизвестная держава")),
@@ -3529,6 +3534,9 @@ func _advance_turn() -> void:
 	CampaignState.advance_campaign_turn()
 	CampaignState.save_campaign()
 	Haptics.confirm(15)
+	if CampaignState.battle_in_progress:
+		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+		return
 	var nearest_kingdom := -1
 	var nearest_distance := 9999
 	for index in range(CampaignState.kingdoms.size()):
@@ -3546,13 +3554,19 @@ func _advance_turn() -> void:
 		var nearest: Dictionary = CampaignState.kingdoms[nearest_kingdom]
 		_message_text = "%s приблизило армию. Она в %d гексах от тебя." % [str(nearest.get("name", "Вражеское королевство")), nearest_distance]
 	else:
-		_message_text = "Ход %d. Девять держав продолжают развиваться." % CampaignState.turn_number
+		_message_text = "Ход %d. Держав осталось: %d." % [CampaignState.turn_number, _get_alive_kingdom_count()]
 	if not CampaignState.last_diplomacy_events.is_empty():
 		_message_text += " " + CampaignState.last_diplomacy_events[0]
 	if not CampaignState.pending_diplomacy_offers.is_empty():
 		_message_text += " Новое дипломатическое послание — открой «Королевства»."
 	if not CampaignState.last_kingdom_events.is_empty():
 		_message_text += " " + CampaignState.last_kingdom_events[0]
+		for kingdom_event in CampaignState.last_kingdom_events:
+			if str(kingdom_event).contains("захватил город игрока") or str(kingdom_event).contains("Королевство уничтожено"):
+				if not _message_text.contains(str(kingdom_event)):
+					_message_text += " " + str(kingdom_event)
+		if CampaignState.player_capital_lost:
+			_message_text += " Столица потеряна. Условия поражения будут применены следующим этапом."
 	if not CampaignState.city_last_event.is_empty():
 		_message_text += " Город: " + CampaignState.city_last_event
 	_refresh_city_panel()
@@ -3599,13 +3613,26 @@ func _show_last_battle_report() -> void:
 	var survivors := int(result.get("player_survivors", CampaignState.player_units.size()))
 	var hero_xp_gained := int(result.get("hero_xp_gained", 0))
 	var hero_level := int(result.get("hero_level", CampaignState.player_hero.get("level", 1)))
-	if victory:
-		if str(result.get("target_type", "kingdom")) == "location":
+	var target_type := str(result.get("target_type", "kingdom"))
+	if target_type == "player_city_defense":
+		if bool(result.get("city_defended", false)):
+			_message_text = "Осада отбита. Город удержан. Выживших защитников: %d. Полевая армия не затронута." % survivors
+		else:
+			_message_text = "Город захвачен вражеской державой. Выживших в гарнизоне: %d. Столица потеряна — поражение кампании будет обработано следующим этапом." % survivors
+	elif target_type == "city":
+		if bool(result.get("city_captured", false)):
+			_message_text = "Город захвачен! Теперь он входит в состав твоей державы. Выживших: %d. Потери: %d." % [survivors, losses]
+		elif victory:
+			_message_text = "Гарнизон города разгромлен. Выживших: %d. Потери: %d." % [survivors, losses]
+		else:
+			_message_text = "Город удержал оборону. Выживших: %d. Потери: %d." % [survivors, losses]
+	elif victory:
+		if target_type == "location":
 			_message_text = "%s очищено! Выживших: %d. Потери: %d. %s" % [str(result.get("kingdom_name", "Место")), survivors, losses, str(result.get("location_reward", "Награда получена."))]
 		else:
 			_message_text = "Победа! Выживших: %d. Потери: %d. Командир получил %d опыта (ур. %d). Вражеский лагерь захвачен." % [survivors, losses, hero_xp_gained, hero_level]
 	else:
-		if str(result.get("target_type", "kingdom")) == "location":
+		if target_type == "location":
 			_message_text = "Охрана удержала %s. Выживших: %d. Потери: %d. Можно перегруппироваться и вернуться." % [str(result.get("kingdom_name", "локацию")), survivors, losses]
 		else:
 			_message_text = "Поражение. Выживших: %d. Потери: %d. Армия отступила к исходной позиции." % [survivors, losses]
@@ -3618,6 +3645,14 @@ func _show_last_battle_report() -> void:
 	CampaignState.save_campaign()
 
 
+func _get_alive_kingdom_count() -> int:
+	var count := 0
+	for kingdom in CampaignState.kingdoms:
+		if bool(kingdom.get("alive", true)):
+			count += 1
+	return count
+
+
 func _refresh_ui() -> void:
 	if not is_instance_valid(_status_label):
 		return
@@ -3628,7 +3663,7 @@ func _refresh_ui() -> void:
 		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
 		_status_label.text = "ХОД %d · ДЕРЖАВ: %d · %s" % [
 			CampaignState.turn_number,
-			CampaignState.kingdoms.size(),
+			_get_alive_kingdom_count(),
 			CampaignState.get_arcane_victory_summary(),
 		]
 	if _hud_resource_labels.has("gold"):

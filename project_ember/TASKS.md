@@ -400,5 +400,20 @@
 - [x] Include player and AI garrison maintenance in existing military upkeep.
 - [x] Allow the player to assault an AI city only after its field army is defeated, using the existing tactical battle scene against the city's separate garrison.
 - [x] Transfer a captured city to the player's settlement list after victory; do not restore it to the former kingdom.
-- [ ] Stage 1b: add AI city sieges, automated/manual city-defense resolution setting, and kingdom elimination.
+- [x] Stage 1b: add AI city sieges, automated/manual city-defense resolution setting, and kingdom elimination.
 - [ ] Stage 1c: add defeat handling when the player's capital is lost.
+
+
+## Conquest roadmap — Stage 1b
+
+- [x] Make AI armies select specific enemy city targets after the defending field army is destroyed.
+- [x] Add deterministic field-army and city-garrison resolution for AI-vs-AI wars.
+- [x] Add AI city sieges against the player with an independently saved `Автобой / Ручной бой` campaign setting (default: Автобой).
+- [x] In manual mode, pause turn resolution at the siege and launch the existing tactical battle using only the city's garrison as defenders.
+- [x] On a successful manual defense, keep surviving defenders in the city and leave the field army unchanged; on defeat, transfer the city and surviving attackers to the enemy realm.
+- [x] Transfer cities between AI kingdoms after deterministic siege victories; place surviving attackers in the captured city's garrison up to its capacity.
+- [x] Eliminate kingdoms that lose their final city, clear their armies/outposts, treaties, war references, claims, coalition memberships and pending diplomatic offers.
+- [x] Exclude eliminated kingdoms from the magic-victory race and show their status in the diplomacy panel.
+- [x] Keep `SAVE_VERSION = 1`; missing defense settings in old saves default to automatic defense.
+- [x] Add regression coverage for automatic/manual sieges, garrison persistence, capital-loss tracking and kingdom elimination.
+- [ ] Stage 1c: add defeat handling when the player's capital is lost, including the end-of-campaign screen and safe save state.

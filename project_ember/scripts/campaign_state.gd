@@ -122,6 +122,10 @@ var battle_kingdom_id: int = -1
 var battle_target_type: String = "kingdom"
 var battle_location_id: String = ""
 var battle_city_index: int = -1
+var battle_defender_units: Array[Dictionary] = []
+var city_defense_mode: String = "auto"
+var player_capital_cell: Vector2i = Vector2i(-3, 1)
+var player_capital_lost: bool = false
 var explored_cells: Dictionary = {}
 var visible_cells: Dictionary = {}
 
@@ -295,10 +299,15 @@ func new_campaign(persist: bool = true) -> void:
 	battle_target_type = "kingdom"
 	battle_location_id = ""
 	battle_city_index = -1
+	battle_defender_units.clear()
+	city_defense_mode = "auto"
+	player_capital_cell = Vector2i(-3, 1)
+	player_capital_lost = false
 	_sync_primary_kingdom()
 	city_founded = true
 	city_name = "Каменный Брод"
 	city_cell = Vector2i(-3, 1)
+	player_capital_cell = city_cell
 	city_population = 5
 	city_food = 8
 	city_gold = 120
@@ -415,6 +424,15 @@ func get_player_army_at(cell: Vector2i) -> Dictionary:
 		if army_cell == cell:
 			return record.duplicate(true)
 	return {}
+
+
+func has_surviving_player_garrisons() -> bool:
+	_save_active_city()
+	for city_value in cities:
+		var garrison_value: Variant = city_value.get("garrison", [])
+		if garrison_value is Array and not garrison_value.is_empty():
+			return true
+	return false
 
 
 func get_player_army_total_units() -> int:
@@ -1221,6 +1239,79 @@ func begin_city_battle(kingdom_id: int, city_index: int) -> bool:
 	return true
 
 
+func get_battle_player_units() -> Array[Dictionary]:
+	if battle_target_type == "player_city_defense":
+		return _copy_unit_records(battle_defender_units)
+	return _copy_unit_records(player_units)
+
+
+func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int) -> bool:
+	if battle_in_progress or campaign_lost or attacker_kingdom_id < 0 or attacker_kingdom_id >= kingdoms.size():
+		return false
+	if city_index < 0 or city_index >= cities.size():
+		return false
+	var attacker: Dictionary = kingdoms[attacker_kingdom_id]
+	if not bool(attacker.get("alive", true)):
+		return false
+	var attackers := _read_unit_records(attacker.get("army", []))
+	if attackers.is_empty():
+		return false
+	var city: Dictionary = cities[city_index]
+	var city_cell_value := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+	var attacker_cell := WorldGeneratorScript.array_to_cell(attacker.get("army_cell", []), Vector2i(9999, 9999))
+	if WorldGeneratorScript.hex_distance(city_cell_value, attacker_cell) > 1:
+		return false
+	var defenders := ConquestCatalogScript.normalize_garrison(city.get("garrison", []))
+	if defenders.is_empty():
+		KingdomAIScript._capture_city_for_kingdom(kingdoms, attacker_kingdom_id, DiplomacyCatalogScript.PLAYER_ID, city_index, cities, attackers, turn_number, diplomacy_relations)
+		if city_cell_value == player_capital_cell:
+			player_capital_lost = true
+		if cities.is_empty():
+			active_city_id = -1
+			city_garrison.clear()
+			city_buildings.clear()
+			city_build_queue.clear()
+			city_building_levels.clear()
+			city_province_improvements.clear()
+			city_name = "Потерянная держава"
+			city_gold = 0
+			city_food = 0
+			city_production_bank = 0
+		else:
+			if active_city_id == city_index:
+				active_city_id = 0
+			elif active_city_id > city_index:
+				active_city_id -= 1
+			active_city_id = clampi(active_city_id, 0, cities.size() - 1)
+			_load_active_city()
+		save_campaign()
+		return true
+
+	battle_kingdom_id = attacker_kingdom_id
+	battle_city_index = city_index
+	battle_target_type = "player_city_defense"
+	battle_location_id = ""
+	battle_defender_units = defenders
+	enemy_units = attackers
+	var default_enemy_hero := _make_hero_record(str(attacker.get("ruler", "Воевода")), "Правитель " + str(attacker.get("name", "Королевства")))
+	enemy_hero = _read_hero_record(attacker.get("hero", default_enemy_hero), default_enemy_hero)
+	_ensure_hero_ready_for_battle(player_hero)
+	_ensure_hero_ready_for_battle(enemy_hero)
+	attacker["hero"] = enemy_hero.duplicate(true)
+	kingdoms[attacker_kingdom_id] = attacker
+	battle_origin_cell = city_cell_value
+	battle_enemy_cell = attacker_cell
+	battle_territory_armor_bonus = TerritoryCatalogScript.get_defensive_armor_bonus(city_cell_value, cities, kingdoms, outposts)
+	var battle_terrain_map: Dictionary = {}
+	for offset in WorldGeneratorScript.neighbors():
+		var neighbor := city_cell_value + offset
+		battle_terrain_map[neighbor] = get_world_terrain(neighbor)
+	battlefield_biome_id = BattlefieldBiomesScript.resolve_from_terrain_map(battle_terrain_map, city_cell_value)
+	battlefield_seed = BattlefieldBiomesScript.seed_for_cell(city_cell_value)
+	battle_in_progress = true
+	return true
+
+
 func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 	if kingdom_id < 0 or kingdom_id >= kingdoms.size() or cities.size() >= SettlementCatalogScript.MAX_PLAYER_SETTLEMENTS:
 		return false
@@ -1259,7 +1350,16 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 		if source_cities[index] is Dictionary:
 			source_cities[index]["id"] = index
 	kingdom["cities"] = source_cities
-	kingdom["last_action"] = "Потерял город: %s" % str(source_city.get("name", "город"))
+	if source_cities.is_empty():
+		kingdom["alive"] = false
+		kingdom["army"] = []
+		kingdom["outposts"] = []
+		kingdom["arcane_victory_progress"] = 0
+		kingdom["last_action"] = "Королевство уничтожено"
+		DiplomacyCatalogScript.eliminate_kingdom(diplomacy_relations, kingdom_id, kingdoms.size(), turn_number)
+		_remove_pending_offers_for_kingdom(kingdom_id)
+	else:
+		kingdom["last_action"] = "Потерял город: %s" % str(source_city.get("name", "город"))
 	kingdoms[kingdom_id] = kingdom
 	active_city_id = cities.size() - 1
 	_load_active_city()
@@ -1495,10 +1595,12 @@ func complete_battle(
 
 	var player_progression := _summarize_unit_progression(player_survivors)
 	var enemy_progression := _summarize_unit_progression(enemy_survivors)
-	player_units = _read_unit_records(player_survivors)
+	if battle_target_type != "player_city_defense":
+		player_units = _read_unit_records(player_survivors)
 	enemy_units = _read_unit_records(enemy_survivors)
 	var defeated_kingdom_name := "Вражеское королевство"
 	var city_capture_succeeded := false
+	var city_defended_succeeded := false
 	var location_index := -1
 	var location_for_special_reward: Dictionary = {}
 	if battle_target_type == "location":
@@ -1523,7 +1625,71 @@ func complete_battle(
 				last_world_event_text = _grant_neutral_location_reward(location_index)
 			else:
 				neutral_locations[location_index] = location
-	if battle_kingdom_id >= 0 and battle_kingdom_id < kingdoms.size():
+	if battle_target_type == "player_city_defense" and battle_kingdom_id >= 0 and battle_kingdom_id < kingdoms.size():
+		var attacker: Dictionary = kingdoms[battle_kingdom_id]
+		defeated_kingdom_name = str(attacker.get("name", "Вражеское королевство"))
+		if battle_city_index >= 0 and battle_city_index < cities.size():
+			var defended_city: Dictionary = cities[battle_city_index].duplicate(true)
+			var defended_city_name := str(defended_city.get("name", "Город"))
+			var defended_cell := WorldGeneratorScript.array_to_cell(defended_city.get("cell", []), Vector2i(9999, 9999))
+			if victory:
+				defended_city["garrison"] = _copy_unit_records(player_survivors)
+				cities[battle_city_index] = defended_city
+				if active_city_id == battle_city_index:
+					city_garrison = _copy_unit_records(player_survivors)
+				attacker["army"] = _copy_unit_records(enemy_survivors)
+				attacker["army_cell"] = WorldGeneratorScript.cell_to_array(battle_enemy_cell)
+				attacker["last_action"] = "Осада города «%s» отбита" % defended_city_name
+				city_defended_succeeded = true
+			else:
+				var attacker_cities: Array = attacker.get("cities", [])
+				var conquered_city := defended_city.duplicate(true)
+				conquered_city["id"] = attacker_cities.size()
+				var occupying_garrison: Array[Dictionary] = []
+				var remaining_attackers: Array[Dictionary] = []
+				for unit_index in range(enemy_survivors.size()):
+					if unit_index < ConquestCatalogScript.GARRISON_CAPACITY:
+						occupying_garrison.append(enemy_survivors[unit_index].duplicate(true))
+					else:
+						remaining_attackers.append(enemy_survivors[unit_index].duplicate(true))
+				conquered_city["garrison"] = occupying_garrison
+				attacker_cities.append(conquered_city)
+				attacker["cities"] = attacker_cities
+				attacker["army"] = remaining_attackers
+				attacker["army_cell"] = WorldGeneratorScript.cell_to_array(defended_cell)
+				attacker["last_action"] = "Захватил город игрока «%s»" % defended_city_name
+				cities.remove_at(battle_city_index)
+				for city_id in range(cities.size()):
+					cities[city_id]["id"] = city_id
+				if defended_cell == player_capital_cell:
+					player_capital_lost = true
+				city_capture_succeeded = true
+				if cities.is_empty():
+					active_city_id = -1
+					city_garrison.clear()
+					city_buildings.clear()
+					city_build_queue.clear()
+					city_building_levels.clear()
+					city_province_improvements.clear()
+					city_name = "Потерянная держава"
+					city_gold = 0
+					city_food = 0
+					city_production_bank = 0
+				else:
+					if active_city_id == battle_city_index:
+						active_city_id = 0
+					elif active_city_id > battle_city_index:
+						active_city_id -= 1
+					_load_active_city()
+		if enemy_commander_health >= 0.0:
+			var attacker_hero: Dictionary = attacker.get("hero", {})
+			attacker_hero["health"] = clampf(enemy_commander_health, 0.0, 210.0)
+			if enemy_commander_health <= 0.0:
+				attacker_hero["wounded_turns"] = 2
+			attacker["hero"] = attacker_hero
+		kingdoms[battle_kingdom_id] = attacker
+		DiplomacyCatalogScript.change_relation(diplomacy_relations, -1, battle_kingdom_id, -2 if victory else -6, turn_number)
+	elif battle_kingdom_id >= 0 and battle_kingdom_id < kingdoms.size():
 		var defeated_kingdom: Dictionary = kingdoms[battle_kingdom_id]
 		defeated_kingdom_name = str(defeated_kingdom.get("name", defeated_kingdom_name))
 		if battle_target_type == "city":
@@ -1538,10 +1704,10 @@ func complete_battle(
 				kingdoms[battle_kingdom_id] = defeated_kingdom
 				if victory:
 					city_capture_succeeded = capture_kingdom_city(battle_kingdom_id, battle_city_index)
-					# Refresh after capture; the helper removed the city from this kingdom.
 					defeated_kingdom = kingdoms[battle_kingdom_id]
-					defeated_kingdom["last_action"] = "Потерял город: %s" % str(target_city.get("name", "город")) if city_capture_succeeded else "Город удержан"
-					kingdoms[battle_kingdom_id] = defeated_kingdom
+					if bool(defeated_kingdom.get("alive", true)):
+						defeated_kingdom["last_action"] = "Потерял город: %s" % str(target_city.get("name", "город"))
+						kingdoms[battle_kingdom_id] = defeated_kingdom
 		else:
 			defeated_kingdom["army"] = _copy_unit_records(enemy_units)
 			defeated_kingdom["army_cell"] = WorldGeneratorScript.cell_to_array(battle_enemy_cell)
@@ -1555,16 +1721,17 @@ func complete_battle(
 		kingdoms[battle_kingdom_id] = defeated_kingdom
 		DiplomacyCatalogScript.change_relation(diplomacy_relations, -1, battle_kingdom_id, -6 if victory else -2, turn_number)
 	last_battle_result = stats.duplicate(true)
-	last_battle_result["kingdom_id"] = battle_kingdom_id if battle_target_type in ["kingdom", "city"] else -1
+	last_battle_result["kingdom_id"] = battle_kingdom_id if battle_target_type in ["kingdom", "city", "player_city_defense"] else -1
 	last_battle_result["kingdom_name"] = defeated_kingdom_name
 	last_battle_result["target_type"] = battle_target_type
-	last_battle_result["city_captured"] = battle_target_type == "city" and city_capture_succeeded
+	last_battle_result["city_captured"] = battle_target_type in ["city", "player_city_defense"] and city_capture_succeeded
+	last_battle_result["city_defended"] = battle_target_type == "player_city_defense" and city_defended_succeeded
 	last_battle_result["territory_armor_bonus"] = battle_territory_armor_bonus
 	if battle_target_type == "location":
 		last_battle_result["location_id"] = battle_location_id
 		last_battle_result["location_reward"] = last_world_event_text if victory else ""
 	last_battle_result["victory"] = victory
-	last_battle_result["player_survivors"] = player_units.size()
+	last_battle_result["player_survivors"] = player_survivors.size() if battle_target_type == "player_city_defense" else player_units.size()
 	last_battle_result["enemy_survivors"] = enemy_units.size()
 	last_battle_result["player_unit_xp_awarded"] = int(player_progression.get("xp_awarded", 0))
 	last_battle_result["player_unit_promotions"] = int(player_progression.get("promotions", 0))
@@ -1609,18 +1776,20 @@ func complete_battle(
 	last_battle_result["hero_skill_points"] = int(player_hero.get("skill_points", 0))
 	last_battle_report_pending = true
 
-	if victory:
-		player_cell = battle_enemy_cell
-	else:
-		player_cell = battle_origin_cell
+	if battle_target_type != "player_city_defense":
+		if victory:
+			player_cell = battle_enemy_cell
+		else:
+			player_cell = battle_origin_cell
 
 	_sync_selected_player_army_from_legacy()
-	campaign_lost = get_player_army_total_units() <= 0
+	campaign_lost = get_player_army_total_units() <= 0 and not has_surviving_player_garrisons()
 	battle_in_progress = false
 	battle_kingdom_id = -1
 	battle_target_type = "kingdom"
 	battle_location_id = ""
 	battle_city_index = -1
+	battle_defender_units.clear()
 	battle_territory_armor_bonus = 0.0
 	player_moves_left = 0
 	_sync_primary_kingdom()
@@ -1789,6 +1958,18 @@ func _save_active_city() -> void:
 
 func _load_active_city() -> void:
 	if cities.is_empty():
+		active_city_id = -1
+		city_garrison.clear()
+		city_buildings.clear()
+		city_build_queue.clear()
+		city_building_levels.clear()
+		city_province_improvements.clear()
+		city_name = "Потерянная держава"
+		city_population = 0
+		city_food = 0
+		city_gold = 0
+		city_production_bank = 0
+		city_last_event = "Все поселения потеряны."
 		return
 	active_city_id = clampi(active_city_id, 0, cities.size() - 1)
 	var c: Dictionary = cities[active_city_id]
@@ -2981,6 +3162,57 @@ func get_city_queue_summary() -> String:
 	]
 
 
+func set_city_defense_mode(mode: String) -> bool:
+	if not ["auto", "manual"].has(mode):
+		return false
+	if city_defense_mode == mode:
+		return true
+	city_defense_mode = mode
+	save_campaign()
+	return true
+
+
+func get_city_defense_mode_label() -> String:
+	return "Ручной бой" if city_defense_mode == "manual" else "Автобой"
+
+
+func _has_player_capital_city() -> bool:
+	for city_value in cities:
+		if WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999)) == player_capital_cell:
+			return true
+	return false
+
+
+func _begin_pending_player_city_defense_battle() -> bool:
+	if city_defense_mode != "manual" or battle_in_progress:
+		return false
+	for kingdom_id in range(kingdoms.size()):
+		var kingdom: Dictionary = kingdoms[kingdom_id]
+		var pending_value: Variant = kingdom.get("pending_player_siege", {})
+		if not pending_value is Dictionary or pending_value.is_empty():
+			continue
+		var city_index := int(pending_value.get("city_index", -1))
+		kingdom.erase("pending_player_siege")
+		kingdoms[kingdom_id] = kingdom
+		if begin_player_city_defense_battle(kingdom_id, city_index):
+			last_kingdom_events.append("%s осадил твой город. Открывается ручная оборона." % str(kingdom.get("name", "Вражеская держава")))
+			return true
+	return false
+
+
+func _remove_pending_offers_for_kingdom(kingdom_id: int) -> void:
+	for offer_index in range(pending_diplomacy_offers.size() - 1, -1, -1):
+		var offer: Dictionary = pending_diplomacy_offers[offer_index]
+		if int(offer.get("kingdom_id", -99)) == kingdom_id or int(offer.get("enemy_kingdom_id", -99)) == kingdom_id:
+			pending_diplomacy_offers.remove_at(offer_index)
+
+
+func _cleanup_pending_offers_for_eliminated_kingdoms() -> void:
+	for kingdom_id in range(kingdoms.size()):
+		if not bool(kingdoms[kingdom_id].get("alive", true)):
+			_remove_pending_offers_for_kingdom(kingdom_id)
+
+
 func advance_campaign_turn() -> void:
 	if campaign_winner_id != -2:
 		return
@@ -3038,6 +3270,7 @@ func advance_campaign_turn() -> void:
 		if gift_gold > 0:
 			_capital_gold_change(cities, gift_gold)
 		_load_active_city()
+	var active_city_cell_before_ai := city_cell
 	last_kingdom_events = KingdomAIScript.process_turns(
 		kingdoms,
 		turn_number,
@@ -3048,8 +3281,24 @@ func advance_campaign_turn() -> void:
 		neutral_location_cells,
 		diplomacy_relations,
 		neutral_locations,
-		player_outpost_cells
+		player_outpost_cells,
+		cities,
+		city_defense_mode
 	)
+	if cities.is_empty():
+		active_city_id = -1
+		_load_active_city()
+	else:
+		var retained_city_index := get_city_index_at(active_city_cell_before_ai)
+		if retained_city_index >= 0:
+			active_city_id = retained_city_index
+		else:
+			active_city_id = clampi(active_city_id, 0, cities.size() - 1)
+		_load_active_city()
+	_cleanup_pending_offers_for_eliminated_kingdoms()
+	if not _has_player_capital_city():
+		player_capital_lost = true
+	_begin_pending_player_city_defense_battle()
 	_apply_affinity_improvement_claims()
 	_advance_arcane_victory_race()
 	_apply_diplomacy_economy()
@@ -3064,6 +3313,8 @@ func get_arcane_victory_summary() -> String:
 	var leader_progress := arcane_victory_progress
 	var leader_name := "Твоя держава"
 	for kingdom_id in range(kingdoms.size()):
+		if not bool(kingdoms[kingdom_id].get("alive", true)):
+			continue
 		var progress := int(kingdoms[kingdom_id].get("arcane_victory_progress", 0))
 		if progress > leader_progress:
 			leader_progress = progress
@@ -3122,6 +3373,8 @@ func _advance_arcane_victory_race() -> void:
 		winner_progress = arcane_victory_progress
 		winner_id = DiplomacyCatalogScript.PLAYER_ID
 	for kingdom_id in range(kingdoms.size()):
+		if not bool(kingdoms[kingdom_id].get("alive", true)):
+			continue
 		var progress := int(kingdoms[kingdom_id].get("arcane_victory_progress", 0))
 		if progress < ArcaneVictoryCatalogScript.VICTORY_THRESHOLD:
 			continue
@@ -4242,6 +4495,9 @@ func save_campaign() -> bool:
 		"diplomacy_relations": diplomacy_relations,
 		"pending_diplomacy_offers": pending_diplomacy_offers,
 		"campaign_lost": campaign_lost,
+		"city_defense_mode": city_defense_mode,
+		"player_capital_cell": [player_capital_cell.x, player_capital_cell.y],
+		"player_capital_lost": player_capital_lost,
 		"turn_number": turn_number,
 		"player_moves_left": primary_moves_left,
 		"player_cell": [primary_cell.x, primary_cell.y],
@@ -4508,6 +4764,7 @@ func load_campaign() -> bool:
 	battle_target_type = "kingdom"
 	battle_location_id = ""
 	battle_city_index = -1
+	battle_defender_units.clear()
 	last_kingdom_events.clear()
 	var loaded_result: Variant = data.get("last_battle_result", {})
 	if loaded_result is Dictionary:
@@ -4525,6 +4782,14 @@ func load_campaign() -> bool:
 		city_cell = Vector2i(int(city_cell_data[0]), int(city_cell_data[1]))
 	else:
 		city_cell = Vector2i(-3, 1)
+	var capital_cell_data: Variant = data.get("player_capital_cell", [city_cell.x, city_cell.y])
+	if capital_cell_data is Array and capital_cell_data.size() >= 2:
+		player_capital_cell = Vector2i(int(capital_cell_data[0]), int(capital_cell_data[1]))
+	else:
+		player_capital_cell = city_cell
+	player_capital_lost = bool(data.get("player_capital_lost", false))
+	var saved_defense_mode := str(data.get("city_defense_mode", "auto"))
+	city_defense_mode = saved_defense_mode if saved_defense_mode in ["auto", "manual"] else "auto"
 	city_population = clampi(int(data.get("city_population", 5)), 1, 20)
 	city_food = maxi(0, int(data.get("city_food", 8)))
 	city_gold = maxi(0, int(data.get("city_gold", 120)))
@@ -4552,17 +4817,17 @@ func load_campaign() -> bool:
 			var record := _make_city_record(city_id, str(raw.get("name", "Поселение %d" % (city_id + 1))), Vector2i(int(xy[0]), int(xy[1])), clampi(int(raw.get("population", 2)), 1, 20), maxi(0, int(raw.get("food", 0))), maxi(0, int(raw.get("gold", 0))), maxi(0, int(raw.get("production_bank", 0))), city_buildings_data, _read_city_queue(raw.get("build_queue", [])), str(raw.get("specialization", "")), raw.get("building_levels", {}), raw.get("province_improvements", []), raw.get("garrison", []))
 			record["last_event"] = str(raw.get("last_event", ""))
 			cities.append(record)
-	if cities.is_empty():
+	if cities.is_empty() and not (loaded_cities is Array):
 		cities.append(_make_city_record(0, city_name, city_cell, city_population, city_food, city_gold, city_production_bank, city_buildings, city_build_queue))
 	outposts = _read_outposts(data.get("outposts", []))
 	trade_routes = _read_trade_routes(data.get("trade_routes", []))
-	active_city_id = clampi(int(data.get("active_city_id", 0)), 0, cities.size() - 1)
+	active_city_id = clampi(int(data.get("active_city_id", 0)), 0, cities.size() - 1) if not cities.is_empty() else -1
 	settler_active = bool(data.get("settler_active", false))
 	var settler_xy: Variant = data.get("settler_cell", [city_cell.x, city_cell.y + 1])
 	if settler_xy is Array and settler_xy.size() >= 2:
 		settler_cell = Vector2i(int(settler_xy[0]), int(settler_xy[1]))
 	settler_moves_left = clampi(int(data.get("settler_moves_left", 1)), 0, 1)
-	settler_origin_city_id = clampi(int(data.get("settler_origin_city_id", active_city_id)), 0, maxi(0, cities.size() - 1)) if settler_active else -1
+	settler_origin_city_id = clampi(int(data.get("settler_origin_city_id", active_city_id)), 0, maxi(0, cities.size() - 1)) if settler_active and not cities.is_empty() else -1
 	settlement_upkeep_last_due = maxi(0, int(data.get("settlement_upkeep_last_due", 0)))
 	settlement_upkeep_last_paid = clampi(int(data.get("settlement_upkeep_last_paid", 0)), 0, settlement_upkeep_last_due)
 	_load_active_city()

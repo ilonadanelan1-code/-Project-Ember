@@ -58,7 +58,7 @@ func _run() -> void:
 	_check(cityless.get("cities", []).is_empty(), "a conquered final city is not silently recreated by legacy normalization")
 	var cityless_kingdoms: Array[Dictionary] = [cityless]
 	KingdomAI.process_turns(cityless_kingdoms, 20, Vector2i.ZERO, [], 86123)
-	_check(cityless_kingdoms[0].get("cities", []).is_empty() and bool(cityless_kingdoms[0].get("alive", true)), "a cityless defeated realm remains safely dormant until the kingdom-elimination stage")
+	_check(cityless_kingdoms[0].get("cities", []).is_empty() and not bool(cityless_kingdoms[0].get("alive", true)), "a cityless defeated realm is eliminated safely during turn processing")
 
 	# The field army must be defeated before any AI city can be attacked.
 	var target_kingdom: Dictionary = state.kingdoms[0]

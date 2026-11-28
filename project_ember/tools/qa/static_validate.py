@@ -478,6 +478,46 @@ check(all(token in diplomacy_test_text for token in ["merchant begins with a mod
 # Strategic kingdom planner: economy, force composition, war targets and expansion scoring.
 strategic_ai_path = ROOT / "scripts/strategic_ai_planner.gd"
 strategic_ai_text = strategic_ai_path.read_text(encoding="utf-8") if strategic_ai_path.is_file() else ""
+
+# Conquest Stage 1b: deterministic sieges, manual defense and kingdom elimination.
+conquest_stage_1b_test_path = ROOT / "tests" / "conquest_stage_1b_smoke_test.gd"
+conquest_stage_1b_test_text = conquest_stage_1b_test_path.read_text(encoding="utf-8") if conquest_stage_1b_test_path.is_file() else ""
+planner_text = (ROOT / "scripts" / "strategic_ai_planner.gd").read_text(encoding="utf-8")
+diplomacy_text = (ROOT / "scripts" / "diplomacy_catalog.gd").read_text(encoding="utf-8")
+settings_panel_text = (ROOT / "scripts" / "settings_panel.gd").read_text(encoding="utf-8")
+combat_test_text = (ROOT / "scripts" / "combat_test.gd").read_text(encoding="utf-8")
+check(all(token in kingdom_ai_text for token in [
+    "static func _resolve_ai_siege_battle(", "static func _capture_city_for_kingdom(",
+    '"pending_player_siege"', 'player_city_defense_mode == "manual"',
+    'player_city_defense_mode == "auto"', "ConquestCatalog.GARRISON_CAPACITY",
+]), "AI movement resolves field battles and city sieges while supporting automatic and pending manual defense")
+check(all(token in planner_text for token in [
+    '"target_kind": best_target_kind', '"city_index": best_city_index',
+    "var player_city_index := -1", "ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER",
+]), "war planner selects concrete city targets and budgets garrison upkeep")
+check(all(token in campaign_state_text for token in [
+    "func set_city_defense_mode(", "func begin_player_city_defense_battle(",
+    "func get_battle_player_units(", "func has_surviving_player_garrisons(",
+    '"city_defense_mode": city_defense_mode', '"player_capital_lost": player_capital_lost',
+    "DiplomacyCatalogScript.eliminate_kingdom(", "func _cleanup_pending_offers_for_eliminated_kingdoms(",
+]), "campaign state persists defense settings, protects field armies and tracks capital loss and garrison survival")
+check(all(token in diplomacy_text for token in [
+    "static func eliminate_kingdom(", 'record["war_target_id"] = -99',
+    'record["casus_belli"] = filtered_claims', 'record["containment_coalition"] = coalition',
+]), "kingdom elimination clears bilateral treaties, claims and containment coalitions")
+check(all(token in settings_panel_text for token in [
+    "ОБОРОНА ГОРОДОВ", "Автобой", "Ручной бой", "_on_city_defense_mode_selected",
+]), "settings panel exposes the saved automatic/manual city defense option")
+check("CampaignState.get_battle_player_units()" in combat_test_text,
+    "manual city defense spawns the city garrison without replacing the field army")
+check(all(token in conquest_stage_1b_test_text for token in [
+    "war planner selects a player settlement", "manual mode pauses an AI siege",
+    "automatic siege captures", "manual defense opens the existing tactical battle scene",
+    "successful manual defense preserves the city", "losing the capital removes the city",
+    "AI kingdom is eliminated after losing its final city", "elimination clears formal wars",
+    "city defense mode survives a campaign save and load",
+]), "Stage 1b smoke tests cover auto/manual sieges, capture, elimination, persistence and capital-loss tracking")
+
 strategic_ai_test_path = ROOT / "tests/strategic_ai_smoke_test.gd"
 strategic_ai_test_text = strategic_ai_test_path.read_text(encoding="utf-8") if strategic_ai_test_path.is_file() else ""
 check(strategic_ai_path.is_file(), "strategic AI planner module exists")
@@ -649,8 +689,8 @@ check(all(token in strategy_map_text for token in [
     "ГАРНИЗОН ГОРОДА", "В ГАРНИЗОН", "В АРМИЮ", "_refresh_city_garrison_controls()",
     "get_kingdom_city_at(cell)", "begin_city_battle(enemy_kingdom_id, enemy_city_index)",
 ]), "mobile city panel exposes garrison transfers and city assault entry points")
-check("if cities.is_empty():" in kingdom_ai_text and 'kingdom["last_action"] = "Лишилось без городов"' in kingdom_ai_text,
-    "cityless AI realms remain dormant and cannot crash turn processing before elimination rules arrive")
+check("if cities.is_empty():" in kingdom_ai_text and 'kingdom["alive"] = false' in kingdom_ai_text and "DiplomacyCatalog.eliminate_kingdom" in kingdom_ai_text,
+    "cityless AI realms are eliminated and diplomatic state is cleaned after losing their final city")
 check(all(token in conquest_stage_test_text for token in [
     "does not reduce total military upkeep", "last field squad cannot be stranded",
     "city cannot be assaulted while its kingdom still has a field army", "city defense uses the existing tactical battle state",

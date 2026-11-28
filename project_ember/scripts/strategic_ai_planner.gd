@@ -7,6 +7,7 @@ const CityDevelopment = preload("res://scripts/city_development_catalog.gd")
 const FactionCatalog = preload("res://scripts/faction_catalog.gd")
 const DiplomacyCatalog = preload("res://scripts/diplomacy_catalog.gd")
 const SettlementCatalog = preload("res://scripts/settlement_catalog.gd")
+const ConquestCatalog = preload("res://scripts/conquest_catalog.gd")
 
 const INVALID_CELL := Vector2i(9999, 9999)
 const PEACEFUL_THREAT_MAX_DISTANCE := 8
@@ -86,6 +87,18 @@ static func evaluate_kingdom(
 		var role_id: String = str(unit_value.get("role", UnitCatalog.ROLE_MELEE))
 		var unit_data := UnitCatalog.get_data(role_id)
 		upkeep += float(unit_data.get("upkeep", 0.8)) * FactionCatalog.get_upkeep_multiplier(role_id, faction)
+	for city_value in cities:
+		if not city_value is Dictionary:
+			continue
+		var city_garrison: Variant = city_value.get("garrison", [])
+		if not city_garrison is Array:
+			continue
+		for garrison_unit in city_garrison:
+			if not garrison_unit is Dictionary:
+				continue
+			var garrison_role := str(garrison_unit.get("role", UnitCatalog.ROLE_MELEE))
+			var garrison_data := UnitCatalog.get_data(garrison_role)
+			upkeep += float(garrison_data.get("upkeep", 0.8)) * FactionCatalog.get_upkeep_multiplier(garrison_role, faction) * ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER
 	var army_upkeep_due := ceili(upkeep)
 	var settlement_upkeep_data := SettlementCatalog.get_upkeep(cities.size(), outposts.size())
 	var settlement_upkeep_due := int(settlement_upkeep_data.get("total", 0))

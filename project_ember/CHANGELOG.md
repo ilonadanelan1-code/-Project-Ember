@@ -332,3 +332,18 @@
 - A kingdom that loses its final city remains dormant until Stage 1b adds full kingdom elimination.
 - AI sieges, the automated/manual city-defense setting, kingdom elimination and player-capital defeat remain in the next stages.
 - Adds Stage 1a smoke coverage for army/garrison transfers, upkeep, battle gating, city capture and legacy AI city defaults.
+
+
+## Project Ember v0.39.1 — Conquest Stage 1b
+
+- Gives AI war planners concrete city targets: armies first engage the defending field force, then besiege city garrisons as separate forces.
+- Adds deterministic AI-vs-AI field battles and city sieges. Surviving attackers occupy a captured city as its new garrison, up to the 12-squad capacity.
+- Adds a campaign setting under Settings → City Defense: **Автобой** (default) or **Ручной бой**. The choice is saved with the campaign; older saves default safely to automatic defense.
+- In automatic mode, AI attacks resolve during the turn without opening a manual battle. In manual mode, the turn pauses at the siege and launches the existing tactical scene with the city's garrison as the defending player force.
+- A successful manual defense keeps surviving defenders in the city and does not replace or move the separate field army. If defense fails, the city transfers to the attacker together with surviving attackers.
+- When a realm loses its final city, it is marked eliminated, its field army and outposts are removed, and bilateral treaties, war references, casus belli, containment coalitions and pending offers are cleaned.
+- Eliminated realms no longer count toward the magic-victory race and are identified in the diplomacy panel. The UI shows the number of surviving kingdoms.
+- The player's original capital cell and capital-loss state are persisted separately. Losing the capital is detected and recorded for Stage 1c; the final defeat screen and end-of-campaign handling remain deferred.
+- AI garrison maintenance is included in both turn payments and strategic economy planning.
+- Keeps `SAVE_VERSION = 1`; missing defense settings in legacy saves resolve to automatic defense.
+- Adds Stage 1b smoke tests for war target selection, auto/manual sieges, city garrison preservation, kingdom elimination and diplomacy cleanup.

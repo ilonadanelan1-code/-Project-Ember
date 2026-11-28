@@ -1210,6 +1210,63 @@ static func set_treaty(
 	set_record(relations, first_id, second_id, record)
 
 
+static func eliminate_kingdom(relations: Dictionary, kingdom_id: int, kingdom_count: int, turn_number: int) -> void:
+	if kingdom_id < 0 or kingdom_id >= kingdom_count:
+		return
+	# Break every formal tie, including alliances, vassalage, active wars and
+	# claims that refer to the eliminated realm. Keep relation history neutral.
+	for other_id in range(PLAYER_ID, kingdom_count):
+		if other_id == kingdom_id:
+			continue
+		var record := get_record(relations, kingdom_id, other_id)
+		record["treaty"] = "peace"
+		record["treaty_until"] = 0
+		record["truce_until"] = 0
+		record["overlord_id"] = -99
+		record["war_exhaustion"] = 0
+		record["war_initiator_id"] = -99
+		record["war_target_id"] = -99
+		record["war_join_reason"] = "none"
+		record["casus_belli"] = []
+		record["containment_coalition"] = {}
+		record["relation"] = 0
+		record["last_change_turn"] = turn_number
+		set_record(relations, kingdom_id, other_id, record)
+
+	# Remove the eliminated realm from coalitions and claims recorded between
+	# the surviving factions as well.
+	for pair_value in relations.keys():
+		var record_value: Variant = relations[pair_value]
+		if not record_value is Dictionary:
+			continue
+		var record: Dictionary = record_value.duplicate(true)
+		var claims_value: Variant = record.get("casus_belli", [])
+		var filtered_claims: Array = []
+		if claims_value is Array:
+			for claim_value in claims_value:
+				if not claim_value is Dictionary:
+					continue
+				if int(claim_value.get("claimant_id", -99)) == kingdom_id or int(claim_value.get("target_id", -99)) == kingdom_id:
+					continue
+				filtered_claims.append(claim_value)
+		record["casus_belli"] = filtered_claims
+		var coalition_value: Variant = record.get("containment_coalition", {})
+		if coalition_value is Dictionary and not coalition_value.is_empty():
+			var coalition: Dictionary = coalition_value.duplicate(true)
+			if int(coalition.get("target_id", -99)) == kingdom_id:
+				coalition.clear()
+			else:
+				var allies_value: Variant = coalition.get("ally_ids", [])
+				var allies: Array = []
+				if allies_value is Array:
+					for ally_value in allies_value:
+						if int(ally_value) != kingdom_id and not allies.has(int(ally_value)):
+							allies.append(int(ally_value))
+				coalition["ally_ids"] = allies
+			record["containment_coalition"] = coalition
+		relations[pair_value] = record
+
+
 static func change_relation(relations: Dictionary, first_id: int, second_id: int, delta: int, turn_number: int) -> int:
 	var record := get_record(relations, first_id, second_id)
 	var next_value := clampi(int(record.get("relation", 0)) + delta, RELATION_MIN, RELATION_MAX)
