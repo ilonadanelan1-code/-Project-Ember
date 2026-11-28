@@ -73,6 +73,18 @@ func _run() -> void:
 	auto_state.advance_campaign_turn()
 	_check(auto_state.turn_number == auto_lost_turn, "automatic capital defeat prevents all later turn advancement")
 
+	# Empty capital garrisons are captured immediately in manual-defense mode;
+	# this must still produce a completed defeat and must not open an empty battle.
+	var empty_state := CampaignStateScript.new()
+	root.add_child(empty_state)
+	empty_state.new_campaign(true)
+	var empty_attacker: Dictionary = empty_state.kingdoms[0]
+	empty_attacker["army"] = _force(3)
+	empty_attacker["army_cell"] = [empty_state.city_cell.x + 1, empty_state.city_cell.y]
+	empty_state.kingdoms[0] = empty_attacker
+	_check(empty_state.begin_player_city_defense_battle(0, 0), "an empty capital garrison is captured without starting a tactical battle")
+	_check(empty_state.player_capital_lost and empty_state.campaign_lost and not empty_state.battle_in_progress, "empty-garrison capital capture still ends the campaign")
+
 	# Rebuild a Stage 1b-style save: the capital-loss bit exists, but campaign_lost
 	# has not yet been set. Loading it must migrate directly to final defeat.
 	_check(capital_state.save_campaign(), "a defeated campaign can be safely saved")
