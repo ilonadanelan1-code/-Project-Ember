@@ -389,3 +389,16 @@
 - [x] Persist endpoint IDs, route path and creation turn as optional campaign fields; keep SAVE_VERSION = 1.
 - [x] Add mobile route construction controls and draw built routes as highlighted roads on the strategic map.
 - [x] Add smoke coverage for path legality, costs, route capacity, income, persistence and hostile interruption.
+
+
+## Conquest roadmap — Stage 1a
+
+- [x] Add an optional garrison roster to player and AI city records without changing `SAVE_VERSION = 1`.
+- [x] Give newly generated AI cities defensive garrisons; migrate older AI city records safely.
+- [x] Add mobile city-panel controls to move existing squads between the selected field army and the active city's garrison.
+- [x] Keep at least one squad in the field army when assigning troops to a garrison; allow recalling troops into an empty field army.
+- [x] Include player and AI garrison maintenance in existing military upkeep.
+- [x] Allow the player to assault an AI city only after its field army is defeated, using the existing tactical battle scene against the city's separate garrison.
+- [x] Transfer a captured city to the player's settlement list after victory; do not restore it to the former kingdom.
+- [ ] Stage 1b: add AI city sieges, automated/manual city-defense resolution setting, and kingdom elimination.
+- [ ] Stage 1c: add defeat handling when the player's capital is lost.

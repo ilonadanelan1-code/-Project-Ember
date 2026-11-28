@@ -11,6 +11,7 @@ const WorldLocationCatalog = preload("res://scripts/world_location_catalog.gd")
 const StrategicAI = preload("res://scripts/strategic_ai_planner.gd")
 const SettlementCatalog = preload("res://scripts/settlement_catalog.gd")
 const ArcaneVictory = preload("res://scripts/arcane_victory_catalog.gd")
+const ConquestCatalog = preload("res://scripts/conquest_catalog.gd")
 
 const KINGDOM_NAMES := [
 	"Королевство Алых Парусов",
@@ -178,8 +179,9 @@ static func normalize_kingdom(raw: Dictionary, fallback: Dictionary, world_seed:
 					elif kind == "province_improvement" and CityDevelopment.PROVINCE_IMPROVEMENTS.has(order_id) and order.get("cell", []) is Array and order.get("cell", []).size() >= 2:
 						city["build_queue"].append(order.duplicate(true))
 			city["last_event"] = str(city_value.get("last_event", ""))
+			city["garrison"] = ConquestCatalog.normalize_garrison(city_value.get("garrison", city.get("garrison", [])))
 			cities.append(city)
-	if cities.is_empty():
+	if cities.is_empty() and not (raw.get("cities", null) is Array):
 		cities = result.get("cities", [])
 	result["cities"] = cities
 	var raw_outposts: Variant = raw.get("outposts", result.get("outposts", []))
@@ -250,6 +252,13 @@ static func process_turns(
 		var cities: Array = kingdom.get("cities", [])
 		var outposts: Array = kingdom.get("outposts", [])
 		var army: Array = kingdom.get("army", [])
+		# Stage 1a allows the player to take the final city; full kingdom
+		# elimination and diplomatic cleanup are deliberately deferred to 1b.
+		# Until then a cityless realm stays dormant instead of indexing cities[0].
+		if cities.is_empty():
+			kingdom["last_action"] = "Лишилось без городов"
+			kingdoms[index] = kingdom
+			continue
 		_apply_ai_mine_income(kingdom, neutral_locations)
 		for outpost_index in range(outposts.size()):
 			var outpost: Dictionary = outposts[outpost_index]
@@ -368,6 +377,16 @@ static func process_turns(
 			var upkeep_role := str(army_unit.get("role", UnitCatalog.ROLE_MELEE))
 			var upkeep_data := UnitCatalog.get_data(upkeep_role)
 			upkeep_total += float(upkeep_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(upkeep_role, kingdom_faction)
+		for garrison_city in cities:
+			var garrison_value: Variant = garrison_city.get("garrison", [])
+			if not garrison_value is Array:
+				continue
+			for garrison_unit in garrison_value:
+				if not garrison_unit is Dictionary:
+					continue
+				var garrison_role := str(garrison_unit.get("role", UnitCatalog.ROLE_MELEE))
+				var garrison_data := UnitCatalog.get_data(garrison_role)
+				upkeep_total += float(garrison_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(garrison_role, kingdom_faction) * ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER
 		var upkeep_due := ceili(upkeep_total)
 		var upkeep_remaining := upkeep_due
 		for city_index in range(cities.size()):
@@ -1255,6 +1274,12 @@ static func _make_city_record(id: int, city_name: String, cell: Vector2i, popula
 		"specialization": "",
 		"building_levels": {},
 		"province_improvements": [],
+		"garrison": [
+			{"role": UnitCatalog.ROLE_MELEE, "health": UnitCatalog.get_max_health(UnitCatalog.ROLE_MELEE), "experience": 0},
+		] if id > 0 else [
+			{"role": UnitCatalog.ROLE_MELEE, "health": UnitCatalog.get_max_health(UnitCatalog.ROLE_MELEE), "experience": 0},
+			{"role": UnitCatalog.ROLE_SPEAR, "health": UnitCatalog.get_max_health(UnitCatalog.ROLE_SPEAR), "experience": 0},
+		],
 		"last_event": "",
 	}
 
