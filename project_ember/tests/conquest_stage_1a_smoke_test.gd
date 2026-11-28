@@ -113,5 +113,5 @@ func _run() -> void:
 		printerr("Conquest Stage 1a smoke tests failed: %d/%d" % [_failures, _checks])
 		quit(1)
 	else:
-		print("Conquest Stage 1a smoke tests passed: %d checks." % _checks)
+		print("All conquest Stage 1a tests passed. Checks: %d." % _checks)
 		quit(0)
