@@ -2,24 +2,31 @@
 
 ### Stage 0 — shared catalog foundation
 - [x] Add `scripts/conquest_catalog.gd` with a central 12-squad garrison cap and full-rate upkeep.
-- [x] Add safe garrison normalization and non-mutating transfer helpers for moving existing squads in either direction.
-- [x] Add a dedicated conquest catalog smoke test for capacity, upkeep, copying, transfer order and atomic failure.
-- [x] Extend static QA to guard the conquest catalog and preserve the 180-turn peaceful AI regression.
-- [x] Verify in GitHub Actions: Godot 4.7.2 parser passed; 42/42 smoke suites passed (including 26/26 conquest catalog checks and the 180-turn peaceful AI regression); static QA 273/273; map visual captures 4/4.
+- [x] Add safe garrison normalization and non-mutating squad-transfer helpers.
+- [x] Add dedicated conquest-catalog smoke coverage and static QA guards.
+- [x] Preserve the 180-turn peaceful AI expansion regression.
+- [x] Verify Stage 0 in GitHub Actions.
 
 ### Stage 1a — player garrisons and city capture
-- [ ] Add persistent optional garrison records to player and AI cities; absent fields default to an empty roster.
-- [ ] Add mobile city-panel controls to transfer existing squads between the selected field army and city garrison.
-- [ ] Include garrison upkeep in the existing economy summary and turn payment.
-- [ ] Let the player capture an AI city after defeating its field army and city garrison.
+- [x] Add persistent optional garrison records to player and AI cities; legacy saves receive safe defaults.
+- [x] Add mobile city-panel controls to transfer squads between the selected field army and city garrison.
+- [x] Include garrison upkeep in the economy summary and turn payment.
+- [x] Let the player capture an AI city after defeating its field army and city garrison.
+- [x] Verify Stage 1a in GitHub Actions.
 
 ### Stage 1b — AI sieges and realm elimination
-- [ ] Let AI armies select and approach valid enemy cities, then resolve attacks against the city garrison.
-- [ ] Add the campaign option for automatic city defence or a manually played tactical battle.
-- [ ] Eliminate an AI realm with no cities, disband its remaining field force and close its diplomatic records.
+- [x] Let AI armies target player cities and resolve automatic AI-versus-AI field battles and sieges.
+- [x] Add automatic or manually played city defense using the existing tactical battle scene.
+- [x] Eliminate an AI realm after its final city is captured and clear its remaining diplomatic state.
+- [x] Verify Stage 1b in GitHub Actions.
 
 ### Stage 1c — capital defeat
-- [ ] Trigger player defeat when the player's capital is captured, with a clear result and restart flow.
+- [x] Trigger defeat when the original player capital is captured, in both automatic and manual siege modes.
+- [x] Keep the campaign active when a non-capital settlement is lost and the capital remains held.
+- [x] Add a mobile defeat screen with map viewing and a confirmed restart action.
+- [x] Block turn advancement, map selection/actions and world-event choices after defeat.
+- [x] Migrate Stage 1b capital-loss saves to the completed defeat state without changing `SAVE_VERSION = 1`.
+- [x] Add Stage 1c regression coverage and retain the 180-turn peaceful AI expansion regression.
 
 ## v0.39 — Block 11: Adaptive world-event director
 

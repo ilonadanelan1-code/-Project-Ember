@@ -151,7 +151,7 @@ func _run() -> void:
 	_check(lost_state.cities.is_empty() and lost_state.player_capital_lost, "losing the capital removes the city and records capital loss for the next stage")
 	_check(lost_state.kingdoms[0].get("cities", []).size() > 0, "victorious AI attackers receive the captured city and its surviving garrison")
 	_check(lost_state.player_units.size() == field_units_before.size(), "losing a city defense does not destroy or overwrite the separate field army")
-	_check(not lost_state.campaign_lost, "remaining field forces keep the campaign running until the capital-defeat stage")
+	_check(lost_state.campaign_lost, "losing the original capital ends the campaign even when field forces survive")
 
 	# A cityless AI realm is eliminated and all bilateral war state is cleared.
 	var elimination_kingdoms: Array[Dictionary] = KingdomAI.create_initial_kingdoms(86126)

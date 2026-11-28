@@ -1246,7 +1246,7 @@ func get_battle_player_units() -> Array[Dictionary]:
 
 
 func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int) -> bool:
-	if battle_in_progress or campaign_lost or attacker_kingdom_id < 0 or attacker_kingdom_id >= kingdoms.size():
+	if battle_in_progress or campaign_lost or player_capital_lost or attacker_kingdom_id < 0 or attacker_kingdom_id >= kingdoms.size():
 		return false
 	if city_index < 0 or city_index >= cities.size():
 		return false
@@ -1266,6 +1266,7 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 		KingdomAIScript._capture_city_for_kingdom(kingdoms, attacker_kingdom_id, DiplomacyCatalogScript.PLAYER_ID, city_index, cities, attackers, turn_number, diplomacy_relations)
 		if city_cell_value == player_capital_cell:
 			player_capital_lost = true
+		campaign_lost = player_capital_lost or (get_player_army_total_units() <= 0 and not has_surviving_player_garrisons())
 		if cities.is_empty():
 			active_city_id = -1
 			city_garrison.clear()
@@ -1784,7 +1785,7 @@ func complete_battle(
 			player_cell = battle_origin_cell
 
 	_sync_selected_player_army_from_legacy()
-	campaign_lost = get_player_army_total_units() <= 0 and not has_surviving_player_garrisons()
+	campaign_lost = player_capital_lost or (get_player_army_total_units() <= 0 and not has_surviving_player_garrisons())
 	battle_in_progress = false
 	battle_kingdom_id = -1
 	battle_target_type = "kingdom"
@@ -3185,7 +3186,7 @@ func _has_player_capital_city() -> bool:
 
 
 func _begin_pending_player_city_defense_battle() -> bool:
-	if city_defense_mode != "manual" or battle_in_progress:
+	if campaign_lost or player_capital_lost or city_defense_mode != "manual" or battle_in_progress:
 		return false
 	for kingdom_id in range(kingdoms.size()):
 		var kingdom: Dictionary = kingdoms[kingdom_id]
@@ -3198,6 +3199,7 @@ func _begin_pending_player_city_defense_battle() -> bool:
 				kingdom = kingdoms[kingdom_id]
 				kingdom.erase("pending_player_siege")
 				kingdoms[kingdom_id] = kingdom
+				return false
 			last_kingdom_events.append("%s осадил твой город. Открывается ручная оборона." % str(kingdom.get("name", "Вражеская держава")))
 			return true
 	return false
@@ -3221,7 +3223,7 @@ func _cleanup_pending_offers_for_eliminated_kingdoms() -> void:
 
 
 func advance_campaign_turn() -> void:
-	if campaign_winner_id != -2:
+	if campaign_lost or player_capital_lost or campaign_winner_id != -2:
 		return
 	_sync_selected_player_army_from_legacy()
 	turn_number += 1
@@ -3305,7 +3307,17 @@ func advance_campaign_turn() -> void:
 	_cleanup_pending_offers_for_eliminated_kingdoms()
 	if not _has_player_capital_city():
 		player_capital_lost = true
+	if player_capital_lost:
+		campaign_lost = true
+		_sync_primary_kingdom()
+		refresh_fog_of_war()
+		return
 	_begin_pending_player_city_defense_battle()
+	if campaign_lost or player_capital_lost:
+		campaign_lost = true
+		_sync_primary_kingdom()
+		refresh_fog_of_war()
+		return
 	_apply_affinity_improvement_claims()
 	_advance_arcane_victory_race()
 	_apply_diplomacy_economy()
@@ -4666,7 +4678,9 @@ func load_campaign() -> bool:
 	var enemy_cell_data: Variant = data.get("enemy_cell", [])
 	var loaded_player := _read_unit_records(data.get("player_units", []))
 	var loaded_enemy := _read_unit_records(data.get("enemy_units", []))
-	var lost := bool(data.get("campaign_lost", false))
+	# Stage 1c migration: a Stage 1b save may already record the capital's loss
+	# while still having campaign_lost=false. Treat that saved fact as final defeat.
+	var lost := bool(data.get("campaign_lost", false)) or bool(data.get("player_capital_lost", false))
 	var saved_armies_value: Variant = data.get("player_armies", [])
 	var has_saved_army_units := false
 	if saved_armies_value is Array:

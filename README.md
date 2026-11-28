@@ -4,13 +4,14 @@ Godot 4 fantasy 4X strategy with real-time tactical combat.
 
 ## Current primary version
 
-- **Current version:** Project Ember v0.39.1 — Faction Graphics Update
+- **Current mainline version:** Project Ember v0.39.1 + Conquest Stages 0–1b
+- **Next candidate:** Project Ember v0.39.2 — Capital Defeat & Campaign End State (Stage 1c PR)
 - **Primary source branch:** `main`
 - **Engine:** Godot 4.7.2 stable
 - **Platform target:** Android landscape
 - **Campaign save format:** `SAVE_VERSION = 1`
 
-v0.39.1 is the current mainline baseline. It preserves the v0.39 gameplay work and adds faction-specific pixel graphics: four unique building families for Riverfolk, Stoneborn, Steppe Clans and Woodland Kin; four player-culture standards; nine unique AI kingdom standards; six neutral-location icons; six province-improvement icons; and neutral guardian portraits.
+The main branch now includes the complete Conquest Stages 0–1b: player and AI city garrisons, city capture, AI sieges, automatic/manual city defense and AI realm elimination. Stage 1b was merged after its Godot 4.7.2 QA and playable-package checks passed. Stage 1c adds capital-loss defeat and is being verified separately in its pull request.
 
 The visual resources are packed into a 512×512 lossless WebP atlas. Individual sprites retain native pixel dimensions; the map uses nearest-neighbour filtering and fits buildings by their longest side so silhouettes are not stretched into identical squares. Asset credits and the supplied licence texts are kept under `project_ember/assets/faction_biomes/`. Source PNGs and original asset archives are not redistributed.
 
@@ -26,6 +27,6 @@ The visual resources are packed into a 512×512 lossless WebP atlas. Individual 
 
 ## Validation and release notes
 
-Local validation for v0.39.1: static QA **408/408** and visual-asset validation **145/145**. Godot 4.7.2 CI import, GDScript parsing, runtime smoke tests and in-engine visual captures are the authoritative publication checks; their results are linked from the Actions tab after the workflow completes.
+Godot 4.7.2 CI import, GDScript parsing, runtime smoke tests, static QA, playable ZIP packaging and in-engine visual captures are the authoritative publication checks. Android FPS, actual touch behavior, safe-area rendering and long-session stability still require verification on the target phone.
 
 Android FPS, actual touch behavior, safe-area rendering and long-session stability still require verification on the target phone. The repository ZIP is a Godot source project, not an APK.

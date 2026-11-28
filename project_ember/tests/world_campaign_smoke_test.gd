@@ -134,6 +134,15 @@ func _run() -> void:
 	state.advance_campaign_turn()
 	var first_army_during_war := WorldScript.array_to_cell(state.kingdoms[0].get("army_cell", []))
 	_check(first_army_during_war != first_army_after, "AI army advances toward the player after a war treaty becomes active")
+	# The remaining economy/development simulation is peaceful by design; end the
+	# temporary war so a capital siege cannot terminate this isolated regression.
+	DiplomacyCatalogScript.set_treaty(
+		state.diplomacy_relations,
+		DiplomacyCatalogScript.PLAYER_ID,
+		0,
+		"peace",
+		state.turn_number
+	)
 
 	var remembered_cell := Vector2i(-11, 0)
 	state.player_cell = Vector2i(15, 0)
