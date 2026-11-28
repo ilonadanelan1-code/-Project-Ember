@@ -1,58 +1,35 @@
 # Project Ember — current handoff
 
-Last audited working build: **v0.38.2 — Godot Audit Hotfix** (2026-11-26).
+Current published baseline: **main / Conquest Stage 1b**.
+Current development candidate: **v0.39.2 — Conquest Stage 1c**.
 
 ## Repository
 - Repository: https://github.com/ilonadanelan1-code/-Project-Ember
 - Default branch: `main`
-- Upstream baseline: `release/v0.36.1`, commit `5ddd271c3ccda799e9db681680f59bd8bdb9e2da`
-- **Current imported source branch:** `release/v0.38.2-godot-audited`
-- **Current source branch HEAD:** `72ae031c7c376aff477f58f31cba31edf315d5a8`
-- Import metadata follow-up commit: `803f0dd58083df95e5ea6c421bb062f13394ec84`
-- Latest CI workflow-only commits after import are recorded in the source branch history.
+- Published Stage 1b merge commit: `1192fae9601899be45159e83d1641f5cb4910b3c`
+- Stage 1b pull request: https://github.com/ilonadanelan1-code/-Project-Ember/pull/12
+- Stage 1c working branch: `feature/conquest-stage-1c`
 
-## Important publishing status
-The full playable v0.38.2 ZIP is published as GitHub Release asset [`Project-Ember-v0.38.2-Godot-Audited.zip`](https://github.com/ilonadanelan1-code/-Project-Ember/releases/download/v0.38.2/Project-Ember-v0.38.2-Godot-Audited.zip). The source-only project snapshot has been imported to [`release/v0.38.2-godot-audited`](https://github.com/ilonadanelan1-code/-Project-Ember/tree/release/v0.38.2-godot-audited). The importer workflow completed successfully, including archive verification, source extraction and static validation.
+## Current gameplay state
+- Stage 0: shared city-garrison catalog and transfer rules.
+- Stage 1a: persistent player/AI city garrisons, mobile transfer controls, upkeep and player city capture.
+- Stage 1b: AI city sieges, automatic/manual city defense, AI-versus-AI siege resolution, AI kingdom elimination and diplomatic cleanup.
+- Stage 1c candidate: defeat when the original player capital is captured; mobile defeat overlay; no turn progression/actions after defeat; Stage 1b save migration.
 
-The first post-import Godot QA runs exposed CI setup defects. The release branch was corrected: smoke tests are called via bash, packaging uses Godot 4.7.2, and the Tiny Swords atlas/manifest are restored and SHA-verified from the published release inside each temporary CI workspace only (not committed to public source). The updated package workflow completed successfully and uploaded complete playable artifacts. The dedicated Godot 4.7.2 QA rerun **completed successfully**: 91/91 GDScript parser checks, 37/37 smoke suites, 233/233 static QA checks, and 4/4 strategic-map visual captures at 1280x720. Run: https://github.com/ilonadanelan1-code/-Project-Ember/actions/runs/45845972194. No Android-device FPS/touch/long-session tests were performed by this CI run.
+## Compatibility and art
+- Godot target: 4.7.2 stable, GL Compatibility, Android landscape.
+- Campaign save schema remains `SAVE_VERSION = 1`.
+- Public source excludes the licensed Tiny Swords runtime atlas and manifest; CI restores the hash-verified assets in its temporary workspace before validation and packaging.
+- The complete playable archive is a Godot project ZIP, not an APK.
 
-The user-provided playable ZIP contains the Tiny Swords combat atlas and animation manifest. The project policy excludes those licensed binaries from the public source repository; they remain in the playable ZIP.
+## Verification
+- Stage 1b PR #12 passed Godot 4.7.2 import/parser, the complete smoke suite, static QA, visual capture and playable ZIP packaging workflows before merge.
+- Stage 1c must pass the same gates plus the new capital-defeat regression test before it is considered a verified build.
+- The 180-turn peaceful AI expansion regression remains required.
+- Android FPS, touch behavior, safe-area rendering and long-session stability still require on-device testing.
 
-## Verified v0.38.2
-- Engine: Godot 4.7.2.stable.official.ed1daf0bf, Linux x86_64.
-- Editor import: passed, no script/resource load errors.
-- Project-context GDScript parser: 91/91.
-- Runtime smoke suites: 37/37, with 1,452 PASS assertions.
-- Strategic AI regression: peaceful 180-turn multi-kingdom test passed; additional cities were created across several AI kingdoms.
-- Visual QA: 4/4 strategic-map zoom captures passed at 1280x720 using Xvfb + Mesa llvmpipe software rendering.
-- Python static QA: 233/233.
-- Playable package ZIP integrity and 1152x2304 RGBA Tiny Swords atlas/24-animation manifest checks: passed.
-- Android device FPS, touch controls and long-session stability still need user-side testing.
-
-## v0.38.2 audit fixes
-1. Fixed a missing comment marker in `scripts/kingdom_ai.gd` that caused a real GDScript parse failure.
-2. Added an explicit `Array[Dictionary]` type to the fallback kingdom list in `scripts/campaign_state.gd`.
-3. Fixed the city-foundation smoke fixture to replenish its test treasury/production before the foundation check.
-4. Fixed the settlement economy smoke test to use a save-enabled campaign for save/load.
-5. Fixed the territory test fixture so the AI kingdom appears at the correct kingdom index.
-6. Replaced stale v0.31.0 package/import metadata.
-
-## Implemented gameplay
-- City/outpost foundation and separate outpost records.
-- Outpost stock, income/upkeep, collection, annexation into nearby city and conversion into a full city.
-- Influence order city > outpost > field army; ownership is calculated from live influence sources.
-- Economy and upkeep accounting for settlements and armies.
-- AI city/outpost expansion and annexation; long peaceful expansion is now regression-tested.
-- Existing diplomacy, wars, neutral expeditions, events, factions, heroes/equipment, army progression and tactical combat retained.
-- `SAVE_VERSION` remains 1.
-
-## Next development target
-Proceed with **v0.39 — deeper strategic AI and diplomacy**. Review the AI planner and diplomacy system before changing them. Improve long-term realm decisions, threat evaluation, border protection, expansion priorities, war readiness and treaty choices without destabilizing the economy or save compatibility.
-
-## Working rules
-- Start by reading the latest repository state and this handoff.
-- Treat `release/v0.38.2-godot-audited` as the current source-of-truth branch and the v0.38.2 GitHub Release ZIP as the complete playable build.
-- Use Godot 4.7.2 parser + all 37 smoke suites after code changes; run visual capture QA for map/UI rendering changes.
-- Keep licensed Tiny Swords binaries out of public source; keep them in the player's playable ZIP.
-- Deliver full playable ZIPs for release-sized milestones, not scattered patches.
-- Keep this handoff synchronized with the current source branch and last verified CI run.
+## Development rules
+- Keep the conquest rollout staged and preserve old campaign saves.
+- Do not change `SAVE_VERSION = 1` for optional/defaulted conquest fields.
+- Deliver complete playable project ZIPs for verified milestones, not scattered patches.
+- Keep this handoff, README, changelog, task list and package metadata synchronized with the current source branch.
