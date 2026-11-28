@@ -1,3 +1,13 @@
+## v0.39.2 — Conquest Stage 1c: capital defeat and campaign end state
+
+- Losing the original player capital now ends the campaign whether the capital falls in an automatic AI siege or a manually played city-defense battle.
+- Losing a non-capital settlement does not trigger defeat while the original capital remains held.
+- Adds a dedicated mobile-friendly defeat overlay with a map-view action and a confirmed new-campaign restart flow.
+- Stops strategic turn advancement, map selection/actions and pending world-event choices after defeat.
+- Existing Stage 1b saves that already record capital loss are migrated to a completed defeat on load.
+- Retains `SAVE_VERSION = 1`; no new saved fields or gameplay IDs are introduced.
+- Adds dedicated Stage 1c regression coverage and updates the Stage 1b capital-loss expectation. The 180-turn peaceful AI expansion regression remains part of the full smoke-test suite.
+
 ## Unreleased — Conquest foundation (Stage 0)
 
 - Adds a dedicated `EmberConquestCatalog` with a 12-squad city-garrison capacity and full-rate garrison upkeep.
