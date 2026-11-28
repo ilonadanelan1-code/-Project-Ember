@@ -121,7 +121,7 @@ func _create_environment() -> void:
 func _spawn_armies() -> void:
 	var location_guardian_visual := ""
 	if CampaignState.battle_in_progress:
-		_spawn_army_from_records(PLAYER_TEAM, CampaignState.player_units)
+		_spawn_army_from_records(PLAYER_TEAM, CampaignState.get_battle_player_units())
 		var enemy_visual_ids: Array[String] = []
 		if CampaignState.battle_target_type == "location":
 			var neutral_location := CampaignState.get_neutral_location_by_id(CampaignState.battle_location_id)

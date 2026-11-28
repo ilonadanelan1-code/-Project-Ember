@@ -12,6 +12,7 @@ var _scale_slider: HSlider
 var _fps_toggle: CheckButton
 var _vibration_toggle: CheckButton
 var _camera_slider: HSlider
+var _city_defense_option: OptionButton
 func _ready() -> void:
 	anchor_left = 0.06
 	anchor_top = 0.04
@@ -89,6 +90,20 @@ func _build_contents() -> void:
 	_vibration_toggle.custom_minimum_size.y = UiMetrics.dp(48.0)
 	_vibration_toggle.toggled.connect(GameSettings.set_vibration_enabled)
 	settings.add_child(_vibration_toggle)
+	_add_section_label(settings, "ОБОРОНА ГОРОДОВ")
+	_city_defense_option = OptionButton.new()
+	_city_defense_option.custom_minimum_size.y = UiMetrics.dp(48.0)
+	_city_defense_option.add_item("Автобой", 0)
+	_city_defense_option.add_item("Ручной бой", 1)
+	_city_defense_option.select(1 if CampaignState.city_defense_mode == "manual" else 0)
+	_city_defense_option.item_selected.connect(_on_city_defense_mode_selected)
+	settings.add_child(_city_defense_option)
+	var defense_help := Label.new()
+	defense_help.text = "Автобой разрешает ИИ рассчитывать осады без паузы. Ручной бой открывает тактическую битву при нападении на твой город."
+	defense_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	defense_help.add_theme_font_size_override("font_size", int(UiMetrics.dp(12.0)))
+	defense_help.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	settings.add_child(defense_help)
 func _add_section_label(parent: VBoxContainer, text_value: String) -> void:
 	var label := Label.new()
 	label.text = text_value
@@ -118,3 +133,8 @@ func _add_slider(parent: VBoxContainer, title: String, minimum: float, maximum: 
 	return slider
 func _on_quality_selected(index: int) -> void:
 	GameSettings.set_graphics_quality(_quality_option.get_item_id(index))
+
+
+
+func _on_city_defense_mode_selected(index: int) -> void:
+	CampaignState.set_city_defense_mode("manual" if index == 1 else "auto")

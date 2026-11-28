@@ -11,6 +11,7 @@ const WorldLocationCatalog = preload("res://scripts/world_location_catalog.gd")
 const StrategicAI = preload("res://scripts/strategic_ai_planner.gd")
 const SettlementCatalog = preload("res://scripts/settlement_catalog.gd")
 const ArcaneVictory = preload("res://scripts/arcane_victory_catalog.gd")
+const ConquestCatalog = preload("res://scripts/conquest_catalog.gd")
 
 const KINGDOM_NAMES := [
 	"Королевство Алых Парусов",
@@ -178,8 +179,10 @@ static func normalize_kingdom(raw: Dictionary, fallback: Dictionary, world_seed:
 					elif kind == "province_improvement" and CityDevelopment.PROVINCE_IMPROVEMENTS.has(order_id) and order.get("cell", []) is Array and order.get("cell", []).size() >= 2:
 						city["build_queue"].append(order.duplicate(true))
 			city["last_event"] = str(city_value.get("last_event", ""))
+			city["garrison"] = ConquestCatalog.normalize_garrison(city_value.get("garrison", city.get("garrison", [])))
+			city["is_capital"] = bool(city_value.get("is_capital", city_index == 0))
 			cities.append(city)
-	if cities.is_empty():
+	if cities.is_empty() and not (raw.get("cities", null) is Array):
 		cities = result.get("cities", [])
 	result["cities"] = cities
 	var raw_outposts: Variant = raw.get("outposts", result.get("outposts", []))
@@ -226,6 +229,22 @@ static func normalize_kingdom(raw: Dictionary, fallback: Dictionary, world_seed:
 	)
 	result["arcane_victory_progress"] = clampi(int(raw.get("arcane_victory_progress", result.get("arcane_victory_progress", 0))), 0, 120)
 	result["neutral_target_id"] = str(raw.get("neutral_target_id", result.get("neutral_target_id", "")))
+	var pending_siege_value: Variant = raw.get("pending_player_siege", {})
+	if pending_siege_value is Dictionary and not pending_siege_value.is_empty():
+		var pending_city_index := int(pending_siege_value.get("city_index", -1))
+		if pending_city_index >= 0 and pending_city_index < SettlementCatalog.MAX_PLAYER_SETTLEMENTS:
+			var pending_siege := {
+				"city_index": pending_city_index,
+				"turn": clampi(int(pending_siege_value.get("turn", 1)), 1, 100000000),
+			}
+			var pending_cell := World.array_to_cell(pending_siege_value.get("cell", []), Vector2i(9999, 9999))
+			if World.is_inside_world(pending_cell):
+				pending_siege["cell"] = World.cell_to_array(pending_cell)
+			result["pending_player_siege"] = pending_siege
+		else:
+			result.erase("pending_player_siege")
+	else:
+		result.erase("pending_player_siege")
 	return result
 
 
@@ -239,7 +258,9 @@ static func process_turns(
 		neutral_location_cells: Array[Vector2i] = [],
 		diplomacy_relations: Dictionary = {},
 		neutral_locations: Array[Dictionary] = [],
-		player_outpost_cells: Array[Vector2i] = []
+		player_outpost_cells: Array[Vector2i] = [],
+		player_cities: Array[Dictionary] = [],
+		player_city_defense_mode: String = "auto"
 ) -> Array[String]:
 	var events: Array[String] = []
 	for index in range(kingdoms.size()):
@@ -250,6 +271,17 @@ static func process_turns(
 		var cities: Array = kingdom.get("cities", [])
 		var outposts: Array = kingdom.get("outposts", [])
 		var army: Array = kingdom.get("army", [])
+		# A realm without cities has lost its last seat of power. Eliminate it
+		# immediately so its wars, vassal ties, claims and coalitions cannot linger.
+		if cities.is_empty():
+			kingdom["alive"] = false
+			kingdom["army"] = []
+			kingdom["outposts"] = []
+			kingdom["arcane_victory_progress"] = 0
+			kingdom["last_action"] = "Королевство уничтожено"
+			kingdoms[index] = kingdom
+			DiplomacyCatalog.eliminate_kingdom(diplomacy_relations, index, kingdoms.size(), turn_number)
+			continue
 		_apply_ai_mine_income(kingdom, neutral_locations)
 		for outpost_index in range(outposts.size()):
 			var outpost: Dictionary = outposts[outpost_index]
@@ -368,6 +400,16 @@ static func process_turns(
 			var upkeep_role := str(army_unit.get("role", UnitCatalog.ROLE_MELEE))
 			var upkeep_data := UnitCatalog.get_data(upkeep_role)
 			upkeep_total += float(upkeep_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(upkeep_role, kingdom_faction)
+		for garrison_city in cities:
+			var garrison_value: Variant = garrison_city.get("garrison", [])
+			if not garrison_value is Array:
+				continue
+			for garrison_unit in garrison_value:
+				if not garrison_unit is Dictionary:
+					continue
+				var garrison_role := str(garrison_unit.get("role", UnitCatalog.ROLE_MELEE))
+				var garrison_data := UnitCatalog.get_data(garrison_role)
+				upkeep_total += float(garrison_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(garrison_role, kingdom_faction) * ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER
 		var upkeep_due := ceili(upkeep_total)
 		var upkeep_remaining := upkeep_due
 		for city_index in range(cities.size()):
@@ -381,11 +423,17 @@ static func process_turns(
 			cities[city_index] = upkeep_city
 		kingdom["cities"] = cities
 		kingdom["army"] = army
+		# Store this turn's economy, construction and roster changes before the
+		# war handler mutates the kingdoms array to transfer cities or armies.
+		kingdoms[index] = kingdom
 		var next_move := int(kingdom.get("next_move_turn", 2))
 		if turn_number >= next_move:
-			var movement := _move_army(kingdom, kingdoms, player_cell, player_city_cells, world_seed, world_generation_version, neutral_location_cells, diplomacy_relations, neutral_locations, turn_number)
+			var movement := _move_army(kingdom, kingdoms, player_cell, player_city_cells, world_seed, world_generation_version, neutral_location_cells, diplomacy_relations, neutral_locations, turn_number, player_cities, player_city_defense_mode)
 			if not movement.is_empty():
 				action_parts.append(movement)
+			# Siege resolution may have transferred a city to this realm or eliminated
+			# the target realm. Re-read the live record before writing the turn snapshot.
+			kingdom = kingdoms[index]
 			kingdom["next_move_turn"] = turn_number + 2 + (index % 3)
 
 		if action_parts.is_empty():
@@ -393,6 +441,9 @@ static func process_turns(
 		kingdom["last_action"] = "; ".join(action_parts.slice(0, 2))
 		kingdoms[index] = kingdom
 		events.append("%s: %s" % [str(kingdom.get("name", "Королевство")), str(kingdom["last_action"])])
+		var pending_siege_value: Variant = kingdom.get("pending_player_siege", {})
+		if pending_siege_value is Dictionary and not pending_siege_value.is_empty():
+			return events
 	return events
 
 
@@ -898,9 +949,11 @@ static func _move_army(
 		neutral_location_cells: Array[Vector2i] = [],
 		diplomacy_relations: Dictionary = {},
 		neutral_locations: Array[Dictionary] = [],
-		turn_number: int = 1
+		turn_number: int = 1,
+		player_cities: Array[Dictionary] = [],
+		player_city_defense_mode: String = "auto"
 ) -> String:
-	var army: Array = kingdom.get("army", [])
+	var army := _copy_ai_force(kingdom.get("army", []))
 	if army.is_empty():
 		return ""
 	var index := int(kingdom.get("id", 0))
@@ -910,10 +963,13 @@ static func _move_army(
 	var pursuing_neutral := false
 	var war_plan := StrategicAI.select_war_target(kingdom, kingdoms, diplomacy_relations, player_cell, player_city_cells)
 	var war_active := bool(war_plan.get("war_active", false))
+	var war_target_id := int(war_plan.get("kingdom_id", -99))
+	var war_target_kind := str(war_plan.get("target_kind", "none"))
+	var war_city_index := int(war_plan.get("city_index", -1))
 	if war_active:
 		target = war_plan.get("cell", Vector2i(9999, 9999))
 		nearest_distance = World.hex_distance(current, target) if target != Vector2i(9999, 9999) else 999999
-		kingdom["target_kingdom_id"] = int(war_plan.get("kingdom_id", -99))
+		kingdom["target_kingdom_id"] = war_target_id
 		kingdom["neutral_target_id"] = ""
 		if target == Vector2i(9999, 9999):
 			return "армия удерживает оборону и не отвлекается на экспедиции"
@@ -950,6 +1006,91 @@ static func _move_army(
 		target = location_cell
 		nearest_distance = location_distance
 
+	# A war target that is already adjacent is engaged immediately rather than
+	# allowing armies to idle beside a city or another realm's field force.
+	if war_active and nearest_distance <= 1:
+		if war_target_kind == "army" and war_target_id >= 0 and war_target_id < kingdoms.size():
+			var defender: Dictionary = kingdoms[war_target_id]
+			var defender_army := _copy_ai_force(defender.get("army", []))
+			if defender_army.is_empty():
+				return "путь к вражескому городу открыт"
+			var field_result := _resolve_ai_siege_battle(army, defender_army, turn_number, index * 17 + war_target_id)
+			army = field_result.get("attackers", [])
+			defender_army = field_result.get("defenders", [])
+			kingdom["army"] = army
+			defender["army"] = defender_army
+			if bool(field_result.get("victory", false)):
+				kingdom["army_cell"] = World.cell_to_array(World.array_to_cell(defender.get("army_cell", [])))
+				kingdom["last_action"] = "Разбил полевую армию державы «%s»" % str(defender.get("name", "противника"))
+				defender["last_action"] = "Полевая армия разбита"
+			else:
+				kingdom["army_cell"] = World.cell_to_array(current)
+				kingdom["last_action"] = "Не смог прорвать полевую армию державы «%s»" % str(defender.get("name", "противника"))
+				defender["last_action"] = "Отразил атаку полевой армии"
+			kingdoms[war_target_id] = defender
+			kingdoms[index] = kingdom
+			return str(kingdom["last_action"])
+
+		if war_target_kind == "city" and war_city_index >= 0:
+			if war_target_id == DiplomacyCatalog.PLAYER_ID:
+				if war_city_index >= player_cities.size():
+					return "осада отменена: город больше не существует"
+				var player_city: Dictionary = player_cities[war_city_index]
+				var city_name := str(player_city.get("name", "город"))
+				var defenders := ConquestCatalog.normalize_garrison(player_city.get("garrison", []))
+				if defenders.is_empty():
+					_capture_city_for_kingdom(kingdoms, index, DiplomacyCatalog.PLAYER_ID, war_city_index, player_cities, army, turn_number, diplomacy_relations)
+					return "захватил незащищённый город «%s»" % city_name
+				if player_city_defense_mode == "manual":
+					kingdom["pending_player_siege"] = {
+						"city_index": war_city_index,
+						"turn": turn_number,
+						"cell": player_city.get("cell", []),
+					}
+					kingdoms[index] = kingdom
+					return "осадил город «%s» — ожидает ручную оборону" % city_name
+				var player_result := _resolve_ai_siege_battle(army, defenders, turn_number, index * 31 + war_city_index)
+				army = player_result.get("attackers", [])
+				defenders = player_result.get("defenders", [])
+				if bool(player_result.get("victory", false)):
+					_capture_city_for_kingdom(kingdoms, index, DiplomacyCatalog.PLAYER_ID, war_city_index, player_cities, army, turn_number, diplomacy_relations)
+					return "захватил город игрока «%s»" % city_name
+				player_city["garrison"] = defenders
+				player_cities[war_city_index] = player_city
+				kingdom["army"] = army
+				kingdom["army_cell"] = World.cell_to_array(current)
+				kingdom["last_action"] = "Осада города «%s» отбита" % city_name
+				kingdoms[index] = kingdom
+				return "не смог взять город «%s»; защитники удержали стены" % city_name
+
+			if war_target_id < 0 or war_target_id >= kingdoms.size():
+				return "осада отменена: цель больше не существует"
+			var city_owner: Dictionary = kingdoms[war_target_id]
+			var enemy_cities: Array = city_owner.get("cities", [])
+			if war_city_index >= enemy_cities.size():
+				return "осада отменена: город больше не существует"
+			var enemy_city: Dictionary = enemy_cities[war_city_index]
+			var enemy_city_name := str(enemy_city.get("name", "город"))
+			var city_defenders := ConquestCatalog.normalize_garrison(enemy_city.get("garrison", []))
+			if city_defenders.is_empty():
+				_capture_city_for_kingdom(kingdoms, index, war_target_id, war_city_index, player_cities, army, turn_number, diplomacy_relations)
+				return "захватил город «%s» державы «%s»" % [enemy_city_name, str(city_owner.get("name", "соперника"))]
+			var siege_result := _resolve_ai_siege_battle(army, city_defenders, turn_number, index * 37 + war_target_id * 7 + war_city_index)
+			army = siege_result.get("attackers", [])
+			city_defenders = siege_result.get("defenders", [])
+			if bool(siege_result.get("victory", false)):
+				_capture_city_for_kingdom(kingdoms, index, war_target_id, war_city_index, player_cities, army, turn_number, diplomacy_relations)
+				return "захватил город «%s» державы «%s»" % [enemy_city_name, str(city_owner.get("name", "соперника"))]
+			enemy_city["garrison"] = city_defenders
+			enemy_cities[war_city_index] = enemy_city
+			city_owner["cities"] = enemy_cities
+			kingdoms[war_target_id] = city_owner
+			kingdom["army"] = army
+			kingdom["army_cell"] = World.cell_to_array(current)
+			kingdoms[index] = kingdom
+			return "штурм города «%s» не удался; гарнизон удержал оборону" % enemy_city_name
+		return ""
+
 	if nearest_distance <= 1:
 		return ""
 	var best := current
@@ -971,7 +1112,134 @@ static func _move_army(
 	kingdom["army_cell"] = World.cell_to_array(best)
 	if pursuing_neutral:
 		return "экспедиция движется к нейтральной точке"
-	return "армия выступила против противника по военному договору"
+	return "армия движется к военной цели"
+
+
+static func _copy_ai_force(value: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if value is Array:
+		for unit_value in value:
+			if not unit_value is Dictionary:
+				continue
+			var role := str(unit_value.get("role", UnitCatalog.ROLE_MELEE))
+			if not UnitCatalog.is_valid_role(role):
+				continue
+			var maximum := UnitCatalog.get_max_health(role)
+			var health := clampf(float(unit_value.get("health", maximum)), 0.0, maximum)
+			if health <= 0.0:
+				continue
+			result.append({
+				"role": role,
+				"health": health,
+				"experience": clampi(int(unit_value.get("experience", 0)), 0, 999999),
+			})
+	return result
+
+
+static func _resolve_ai_siege_battle(
+		attacker_source: Array,
+		defender_source: Array,
+		turn_number: int,
+		seed_offset: int
+) -> Dictionary:
+	var attackers := _copy_ai_force(attacker_source)
+	var defenders := _copy_ai_force(defender_source)
+	for round_index in range(28):
+		if attackers.is_empty() or defenders.is_empty():
+			break
+		var attackers_first := posmod(round_index + turn_number + seed_offset, 2) == 0
+		if attackers_first:
+			for unit in attackers:
+				if defenders.is_empty():
+					break
+				_damage_weakest_unit(defenders, _get_strategic_unit_damage(unit))
+			_cleanup_dead_units(defenders)
+			for unit in defenders:
+				if attackers.is_empty():
+					break
+				_damage_weakest_unit(attackers, _get_strategic_unit_damage(unit))
+			_cleanup_dead_units(attackers)
+		else:
+			for unit in defenders:
+				if attackers.is_empty():
+					break
+				_damage_weakest_unit(attackers, _get_strategic_unit_damage(unit))
+			_cleanup_dead_units(attackers)
+			for unit in attackers:
+				if defenders.is_empty():
+					break
+				_damage_weakest_unit(defenders, _get_strategic_unit_damage(unit))
+			_cleanup_dead_units(defenders)
+	return {
+		"attackers": attackers,
+		"defenders": defenders,
+		"victory": not attackers.is_empty() and defenders.is_empty(),
+	}
+
+
+static func _capture_city_for_kingdom(
+		kingdoms: Array[Dictionary],
+		attacker_id: int,
+		defender_id: int,
+		city_index: int,
+		player_cities: Array[Dictionary],
+		attacker_survivors: Array[Dictionary],
+		turn_number: int,
+		diplomacy_relations: Dictionary
+) -> void:
+	if attacker_id < 0 or attacker_id >= kingdoms.size():
+		return
+	var source_city: Dictionary = {}
+	if defender_id == DiplomacyCatalog.PLAYER_ID:
+		if city_index < 0 or city_index >= player_cities.size():
+			return
+		source_city = player_cities[city_index].duplicate(true)
+		player_cities.remove_at(city_index)
+		for city_id in range(player_cities.size()):
+			player_cities[city_id]["id"] = city_id
+	else:
+		if defender_id < 0 or defender_id >= kingdoms.size():
+			return
+		var defender: Dictionary = kingdoms[defender_id]
+		var defender_cities: Array = defender.get("cities", [])
+		if city_index < 0 or city_index >= defender_cities.size():
+			return
+		source_city = defender_cities[city_index].duplicate(true)
+		defender_cities.remove_at(city_index)
+		for city_id in range(defender_cities.size()):
+			defender_cities[city_id]["id"] = city_id
+		defender["cities"] = defender_cities
+		defender["last_action"] = "Потерял город: %s" % str(source_city.get("name", "город"))
+		if defender_cities.is_empty():
+			defender["alive"] = false
+			defender["army"] = []
+			defender["outposts"] = []
+			defender["arcane_victory_progress"] = 0
+			defender["last_action"] = "Королевство уничтожено"
+			DiplomacyCatalog.eliminate_kingdom(diplomacy_relations, defender_id, kingdoms.size(), turn_number)
+		kingdoms[defender_id] = defender
+
+	var attacker: Dictionary = kingdoms[attacker_id]
+	var attacker_cities: Array = attacker.get("cities", [])
+	var captured_city := source_city.duplicate(true)
+	captured_city["id"] = attacker_cities.size()
+	captured_city["is_capital"] = bool(source_city.get("is_capital", int(source_city.get("id", 0)) == 0))
+	var garrison: Array[Dictionary] = []
+	var remaining_army: Array[Dictionary] = []
+	for unit_index in range(attacker_survivors.size()):
+		if unit_index < ConquestCatalog.GARRISON_CAPACITY:
+			garrison.append(attacker_survivors[unit_index].duplicate(true))
+		else:
+			remaining_army.append(attacker_survivors[unit_index].duplicate(true))
+	captured_city["garrison"] = garrison
+	attacker_cities.append(captured_city)
+	attacker["cities"] = attacker_cities
+	attacker["army"] = remaining_army
+	attacker["army_cell"] = source_city.get("cell", attacker.get("army_cell", []))
+	attacker["last_action"] = "Захватил город %s" % str(captured_city.get("name", "соперника"))
+	kingdoms[attacker_id] = attacker
+
+
 
 
 static func _choose_neutral_expedition_target(
@@ -1224,6 +1492,8 @@ static func _cell_occupied(
 	if cell == player_cell or player_city_cells.has(cell) or player_outpost_cells.has(cell):
 		return true
 	for kingdom in kingdoms:
+		if not bool(kingdom.get("alive", true)):
+			continue
 		var capital := World.array_to_cell(kingdom.get("capital_cell", []))
 		if capital == cell:
 			return true
@@ -1255,6 +1525,13 @@ static func _make_city_record(id: int, city_name: String, cell: Vector2i, popula
 		"specialization": "",
 		"building_levels": {},
 		"province_improvements": [],
+		"is_capital": id == 0,
+		"garrison": [
+			{"role": UnitCatalog.ROLE_MELEE, "health": UnitCatalog.get_max_health(UnitCatalog.ROLE_MELEE), "experience": 0},
+		] if id > 0 else [
+			{"role": UnitCatalog.ROLE_MELEE, "health": UnitCatalog.get_max_health(UnitCatalog.ROLE_MELEE), "experience": 0},
+			{"role": UnitCatalog.ROLE_SPEAR, "health": UnitCatalog.get_max_health(UnitCatalog.ROLE_SPEAR), "experience": 0},
+		],
 		"last_event": "",
 	}
 

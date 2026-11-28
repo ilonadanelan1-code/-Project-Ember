@@ -1,3 +1,26 @@
+## Conquest system — staged rollout
+
+### Stage 0 — shared catalog foundation
+- [x] Add `scripts/conquest_catalog.gd` with a central 12-squad garrison cap and full-rate upkeep.
+- [x] Add safe garrison normalization and non-mutating transfer helpers for moving existing squads in either direction.
+- [x] Add a dedicated conquest catalog smoke test for capacity, upkeep, copying, transfer order and atomic failure.
+- [x] Extend static QA to guard the conquest catalog and preserve the 180-turn peaceful AI regression.
+- [x] Verify in GitHub Actions: Godot 4.7.2 parser passed; 42/42 smoke suites passed (including 26/26 conquest catalog checks and the 180-turn peaceful AI regression); static QA 273/273; map visual captures 4/4.
+
+### Stage 1a — player garrisons and city capture
+- [ ] Add persistent optional garrison records to player and AI cities; absent fields default to an empty roster.
+- [ ] Add mobile city-panel controls to transfer existing squads between the selected field army and city garrison.
+- [ ] Include garrison upkeep in the existing economy summary and turn payment.
+- [ ] Let the player capture an AI city after defeating its field army and city garrison.
+
+### Stage 1b — AI sieges and realm elimination
+- [ ] Let AI armies select and approach valid enemy cities, then resolve attacks against the city garrison.
+- [ ] Add the campaign option for automatic city defence or a manually played tactical battle.
+- [ ] Eliminate an AI realm with no cities, disband its remaining field force and close its diplomatic records.
+
+### Stage 1c — capital defeat
+- [ ] Trigger player defeat when the player's capital is captured, with a clear result and restart flow.
+
 ## v0.39 — Block 11: Adaptive world-event director
 
 - [x] Replace fixed event cadence with deterministic pressure-aware cooldowns and trigger probability.
@@ -366,3 +389,31 @@
 - [x] Persist endpoint IDs, route path and creation turn as optional campaign fields; keep SAVE_VERSION = 1.
 - [x] Add mobile route construction controls and draw built routes as highlighted roads on the strategic map.
 - [x] Add smoke coverage for path legality, costs, route capacity, income, persistence and hostile interruption.
+
+
+## Conquest roadmap — Stage 1a
+
+- [x] Add an optional garrison roster to player and AI city records without changing `SAVE_VERSION = 1`.
+- [x] Give newly generated AI cities defensive garrisons; migrate older AI city records safely.
+- [x] Add mobile city-panel controls to move existing squads between the selected field army and the active city's garrison.
+- [x] Keep at least one squad in the field army when assigning troops to a garrison; allow recalling troops into an empty field army.
+- [x] Include player and AI garrison maintenance in existing military upkeep.
+- [x] Allow the player to assault an AI city only after its field army is defeated, using the existing tactical battle scene against the city's separate garrison.
+- [x] Transfer a captured city to the player's settlement list after victory; do not restore it to the former kingdom.
+- [x] Stage 1b: add AI city sieges, automated/manual city-defense resolution setting, and kingdom elimination.
+- [ ] Stage 1c: add defeat handling when the player's capital is lost.
+
+
+## Conquest roadmap — Stage 1b
+
+- [x] Make AI armies select specific enemy city targets after the defending field army is destroyed.
+- [x] Add deterministic field-army and city-garrison resolution for AI-vs-AI wars.
+- [x] Add AI city sieges against the player with an independently saved `Автобой / Ручной бой` campaign setting (default: Автобой).
+- [x] In manual mode, pause turn resolution at the siege and launch the existing tactical battle using only the city's garrison as defenders.
+- [x] On a successful manual defense, keep surviving defenders in the city and leave the field army unchanged; on defeat, transfer the city and surviving attackers to the enemy realm.
+- [x] Transfer cities between AI kingdoms after deterministic siege victories; place surviving attackers in the captured city's garrison up to its capacity.
+- [x] Eliminate kingdoms that lose their final city, clear their armies/outposts, treaties, war references, claims, coalition memberships and pending diplomatic offers.
+- [x] Exclude eliminated kingdoms from the magic-victory race and show their status in the diplomacy panel.
+- [x] Keep `SAVE_VERSION = 1`; missing defense settings in old saves default to automatic defense.
+- [x] Add regression coverage for automatic/manual sieges, garrison persistence, capital-loss tracking and kingdom elimination.
+- [ ] Stage 1c: add defeat handling when the player's capital is lost, including the end-of-campaign screen and safe save state.
