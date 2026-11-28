@@ -1,3 +1,12 @@
+## Unreleased — Conquest foundation (Stage 0)
+
+- Adds a dedicated `EmberConquestCatalog` with a 12-squad city-garrison capacity and full-rate garrison upkeep.
+- Adds safe normalization plus non-mutating squad-transfer helpers for future city-panel deployment and withdrawal.
+- Adds isolated smoke coverage for legacy defaults, capacity, upkeep, unit-record preservation, transfer order and rejected transfers.
+- Extends static QA to guard the conquest catalog and retain the existing 180-turn peaceful AI expansion regression.
+- Does not connect the new catalog to campaign gameplay; city behaviour and `SAVE_VERSION = 1` remain unchanged.
+- Verified on GitHub Actions with Godot 4.7.2: 42/42 smoke suites passed (26/26 conquest catalog checks; 34/34 strategic AI checks including the 180-turn peaceful expansion regression), static QA 273/273, and strategic-map visual captures 4/4. `SAVE_VERSION = 1` is unchanged.
+
 ## v0.39 — Block 11: Adaptive world-event director
 
 - Replaces fixed every-fifth-turn event delivery with a deterministic campaign-aware storyteller.
@@ -309,3 +318,17 @@
 - Includes both supplied source licences and credits. The source archives and individual sprite files are not redistributed.
 - Does not change gameplay IDs, combat logic or campaign save version 1.
 - Local validation: Python static QA **408/408**; visual-asset validator **145/145**. Godot 4.7.2 import, parser, runtime smoke tests and in-engine map captures remain tracked in CI; Android performance requires device testing.
+
+
+## Project Ember v0.39.1 — Conquest Stage 1a
+
+- Adds separate saved garrison rosters to player and AI cities while preserving campaign save version 1 and loading old records with safe defaults.
+- Newly generated AI capitals receive a two-squad defensive garrison; other AI cities receive one squad.
+- Adds a mobile city-panel garrison section with touch-sized controls to transfer existing squads into and out of the selected city's garrison.
+- Prevents transferring the final field squad into a garrison, but still allows troops to be recalled into an empty field army.
+- Charges full-rate maintenance for player and AI garrisons in the existing military upkeep calculation.
+- Enables city assaults only after the defending kingdom's field army has been defeated. The existing tactical battle scene then fights the city's garrison as a separate force.
+- On victory, transfers the city to the player's settlement list with an empty garrison and removes it from the former kingdom. Empty-garrison cities are captured without launching an empty battle.
+- A kingdom that loses its final city remains dormant until Stage 1b adds full kingdom elimination.
+- AI sieges, the automated/manual city-defense setting, kingdom elimination and player-capital defeat remain in the next stages.
+- Adds Stage 1a smoke coverage for army/garrison transfers, upkeep, battle gating, city capture and legacy AI city defaults.

@@ -620,6 +620,58 @@ check((ROOT / "tests/world_event_smoke_test.gd").is_file() and all(token in (ROO
     "adaptive director schedules multiple events", "cooldown survives save and load",
 ]), "world-event regression tests cover adaptive pacing and persistence")
 
+# Conquest foundation: keep garrison rules isolated and the long peaceful-AI regression active.
+conquest_catalog_path = ROOT / "scripts" / "conquest_catalog.gd"
+conquest_catalog_text = conquest_catalog_path.read_text(encoding="utf-8") if conquest_catalog_path.is_file() else ""
+conquest_test_path = ROOT / "tests" / "conquest_catalog_smoke_test.gd"
+conquest_test_text = conquest_test_path.read_text(encoding="utf-8") if conquest_test_path.is_file() else ""
+check(conquest_catalog_path.is_file() and all(token in conquest_catalog_text for token in [
+    "class_name EmberConquestCatalog", "GARRISON_CAPACITY := 12",
+    "GARRISON_UPKEEP_MULTIPLIER := 1.0", "func normalize_garrison(",
+    "func get_garrison_upkeep(", "func transfer_to_garrison(",
+    "func transfer_from_garrison(", "func transfer_units(",
+]), "conquest catalog centralizes garrison capacity, upkeep and safe unit transfers")
+check(conquest_test_path.is_file() and all(token in conquest_test_text for token in [
+    "normalize_garrison", "get_garrison_upkeep", "transfer_to_garrison",
+    "transfer_from_garrison", "capacity_exceeded", "invalid_index",
+]), "conquest smoke tests cover garrison normalization, upkeep, transfers and failure paths")
+
+# Conquest Stage 1a: campaign-level garrison management and city capture.
+conquest_stage_test_path = ROOT / "tests" / "conquest_stage_1a_smoke_test.gd"
+conquest_stage_test_text = conquest_stage_test_path.read_text(encoding="utf-8") if conquest_stage_test_path.is_file() else ""
+check(all(token in campaign_state_text for token in [
+    "func get_kingdom_city_at(", "func get_kingdom_field_army_units(",
+    "func can_manage_active_city_garrison(", "func transfer_unit_to_active_city_garrison(",
+    "func transfer_unit_from_active_city_garrison(", "func begin_city_battle(",
+    "func capture_kingdom_city(", "_get_garrison_upkeep_fractional()",
+]), "campaign state separates city garrisons from field armies and accounts for their upkeep")
+check(all(token in strategy_map_text for token in [
+    "ГАРНИЗОН ГОРОДА", "В ГАРНИЗОН", "В АРМИЮ", "_refresh_city_garrison_controls()",
+    "get_kingdom_city_at(cell)", "begin_city_battle(enemy_kingdom_id, enemy_city_index)",
+]), "mobile city panel exposes garrison transfers and city assault entry points")
+check("if cities.is_empty():" in kingdom_ai_text and 'kingdom["last_action"] = "Лишилось без городов"' in kingdom_ai_text,
+    "cityless AI realms remain dormant and cannot crash turn processing before elimination rules arrive")
+check(all(token in conquest_stage_test_text for token in [
+    "does not reduce total military upkeep", "last field squad cannot be stranded",
+    "city cannot be assaulted while its kingdom still has a field army", "city defense uses the existing tactical battle state",
+    "conquered city is removed from the former kingdom", "empty city garrisons do not start",
+    "final city is not silently recreated", "remains safely dormant until the kingdom-elimination stage",
+]), "Stage 1a smoke tests cover garrison management, upkeep and player city capture")
+check("func get_kingdom_field_army_units(" in campaign_state_text and "get_kingdom_field_army_units(enemy_kingdom_id)" in strategy_map_text,
+    "strategic-map assaults require the defending field army to be defeated first")
+
+strategic_ai_test_path = ROOT / "tests" / "strategic_ai_smoke_test.gd"
+strategic_ai_test_text = strategic_ai_test_path.read_text(encoding="utf-8") if strategic_ai_test_path.is_file() else ""
+check(all(token in strategic_ai_test_text for token in [
+    "for growth_turn in range(1, 181):",
+    "AI kingdoms found additional cities within 180 peaceful turns",
+    "AI expansion is distributed across several kingdoms",
+]), "the 180-turn peaceful AI expansion regression remains enabled")
+qa_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
+qa_runner_text = qa_runner_path.read_text(encoding="utf-8") if qa_runner_path.is_file() else ""
+check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd' | sort" in qa_runner_text,
+    "the QA runner automatically discovers the new conquest smoke test")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

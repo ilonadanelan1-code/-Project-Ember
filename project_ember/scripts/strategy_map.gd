@@ -21,6 +21,8 @@ const GameIconCatalogScript = preload("res://scripts/game_icon_catalog.gd")
 const LordCatalogScript = preload("res://scripts/lord_catalog.gd")
 const ItemCatalogScript = preload("res://scripts/item_catalog.gd")
 const SettlementCatalogScript = preload("res://scripts/settlement_catalog.gd")
+const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
+const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const CITY_MARKER_ATLAS: Texture2D = preload("res://assets/map/city_marker_atlas.png")
 
 ## Explored-world strategic map: fog of war, viewport streaming and AI kingdom markers.
@@ -84,6 +86,8 @@ var _outpost_upgrade_button: Button
 var _selected_outpost_id: int = -1
 var _settings_panel: SettingsPanel
 var _city_overview_label: Label
+var _city_garrison_summary_label: Label
+var _city_garrison_container: VBoxContainer
 var _city_title_label: Label
 var _city_list_title_label: Label
 var _city_list_container: GridContainer
@@ -2094,6 +2098,20 @@ func _create_city_panel(root: Control) -> void:
 	_city_overview_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
 	details.add_child(_city_overview_label)
 
+	var garrison_title := Label.new()
+	garrison_title.text = "ГАРНИЗОН ГОРОДА"
+	garrison_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	garrison_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	details.add_child(garrison_title)
+	_city_garrison_summary_label = Label.new()
+	_city_garrison_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_city_garrison_summary_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_city_garrison_summary_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	details.add_child(_city_garrison_summary_label)
+	_city_garrison_container = VBoxContainer.new()
+	_city_garrison_container.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
+	details.add_child(_city_garrison_container)
+
 	var city_resources := HBoxContainer.new()
 	city_resources.add_theme_constant_override("separation", int(UiMetrics.dp(12.0)))
 	details.add_child(city_resources)
@@ -2845,11 +2863,90 @@ func _build_trade_route() -> void:
 	queue_redraw()
 
 
+func _refresh_city_garrison_controls() -> void:
+	if not is_instance_valid(_city_garrison_container) or not is_instance_valid(_city_garrison_summary_label):
+		return
+	for child in _city_garrison_container.get_children():
+		child.queue_free()
+	var garrison := CampaignState.city_garrison
+	var garrison_upkeep := 0.0
+	for garrison_unit in garrison:
+		var garrison_role := str(garrison_unit.get("role", UnitCatalogScript.ROLE_MELEE))
+		var garrison_data := UnitCatalogScript.get_data(garrison_role)
+		garrison_upkeep += float(garrison_data.get("upkeep", 0.0)) * FactionCatalogScript.get_upkeep_multiplier(garrison_role, CampaignState.player_faction)
+	var can_manage := CampaignState.can_manage_active_city_garrison()
+	var near_text := "Армия рядом: можно переводить отряды." if can_manage else "Подведи выбранную армию к городу (на соседний гекс), чтобы менять гарнизон."
+	_city_garrison_summary_label.text = "Гарнизон: %d/%d · содержание: %d зол./ход\nПолевая армия: %d/%d\n%s" % [
+		garrison.size(), ConquestCatalogScript.GARRISON_CAPACITY,
+		ceili(garrison_upkeep),
+		CampaignState.player_units.size(), CampaignState.ARMY_CAPACITY,
+		near_text,
+	]
+	for unit_index in range(CampaignState.player_units.size()):
+		var unit: Dictionary = CampaignState.player_units[unit_index]
+		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
+		var unit_data := UnitCatalogScript.get_data(role_id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
+		_city_garrison_container.add_child(row)
+		var label := Label.new()
+		label.text = "%s · %.0f HP" % [str(unit_data.get("name", role_id)), float(unit.get("health", 0.0))]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+		row.add_child(label)
+		var move_button := _add_button(row, "В ГАРНИЗОН", Callable(self, "_transfer_to_garrison").bind(unit_index))
+		move_button.custom_minimum_size = Vector2(UiMetrics.dp(124.0), UiThemeScript.touch_target(48.0))
+		move_button.disabled = not can_manage or CampaignState.player_units.size() <= 1 or garrison.size() >= ConquestCatalogScript.GARRISON_CAPACITY
+	for unit_index in range(garrison.size()):
+		var unit: Dictionary = garrison[unit_index]
+		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
+		var unit_data := UnitCatalogScript.get_data(role_id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
+		_city_garrison_container.add_child(row)
+		var label := Label.new()
+		label.text = "Гарнизон · %s · %.0f HP" % [str(unit_data.get("name", role_id)), float(unit.get("health", 0.0))]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+		row.add_child(label)
+		var move_button := _add_button(row, "В АРМИЮ", Callable(self, "_transfer_from_garrison").bind(unit_index))
+		move_button.custom_minimum_size = Vector2(UiMetrics.dp(124.0), UiThemeScript.touch_target(48.0))
+		move_button.disabled = not can_manage or CampaignState.player_units.size() >= CampaignState.ARMY_CAPACITY
+	if CampaignState.player_units.is_empty() and garrison.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "Оба состава пусты."
+		empty_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+		_city_garrison_container.add_child(empty_label)
+
+
+func _transfer_to_garrison(unit_index: int) -> void:
+	if CampaignState.transfer_unit_to_active_city_garrison(unit_index):
+		_message_text = "Отряд переведён в гарнизон города."
+		Haptics.confirm(12)
+	else:
+		_message_text = "Перевод невозможен: проверь расстояние, вместимость и состав армии."
+	_refresh_city_panel()
+	_refresh_ui()
+
+
+func _transfer_from_garrison(unit_index: int) -> void:
+	if CampaignState.transfer_unit_from_active_city_garrison(unit_index):
+		_message_text = "Отряд вернулся в полевую армию."
+		Haptics.confirm(12)
+	else:
+		_message_text = "Перевод невозможен: проверь расстояние и свободное место в армии."
+	_refresh_city_panel()
+	_refresh_ui()
+
+
 func _refresh_city_panel() -> void:
 	if not is_instance_valid(_city_overview_label):
 		return
 	_refresh_city_selector()
 	_refresh_trade_route_controls()
+	_refresh_city_garrison_controls()
 	var income: Dictionary = CampaignState.get_city_income()
 	if is_instance_valid(_trade_routes_label):
 		_trade_routes_label.text = CampaignState.get_city_trade_route_summary(CampaignState.active_city_id)
@@ -3273,6 +3370,29 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 		CampaignState.select_city_at(cell)
 		_open_city()
 		_refresh_city_panel()
+		return
+
+	var enemy_city := CampaignState.get_kingdom_city_at(cell)
+	if not enemy_city.is_empty():
+		var enemy_kingdom_id := int(enemy_city.get("kingdom_id", -1))
+		var enemy_city_index := int(enemy_city.get("city_index", -1))
+		var enemy_kingdom: Dictionary = CampaignState.kingdoms[enemy_kingdom_id] if enemy_kingdom_id >= 0 and enemy_kingdom_id < CampaignState.kingdoms.size() else {}
+		var enemy_city_name := str(enemy_city.get("city", {}).get("name", "Вражеский город"))
+		var enemy_distance := _hex_distance(CampaignState.player_cell, cell)
+		if enemy_distance > 1:
+			_message_text = "%s: город в %d гексах. Подойди ближе, чтобы начать штурм." % [enemy_city_name, enemy_distance]
+		elif not CampaignState.get_kingdom_field_army_units(enemy_kingdom_id).is_empty():
+			_message_text = "Сначала разбей полевую армию державы «%s». Только после этого можно штурмовать её города." % str(enemy_kingdom.get("name", "Королевство"))
+		elif CampaignState.begin_city_battle(enemy_kingdom_id, enemy_city_index):
+			if CampaignState.battle_in_progress:
+				get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+				return
+			_message_text = "Город «%s» захвачен. Теперь он принадлежит твоей державе." % enemy_city_name
+			_refresh_ui()
+			queue_redraw()
+		else:
+			_message_text = "Штурм недоступен: проверь перемирие, договор вассалитета и лимит поселений."
+		_refresh_ui()
 		return
 
 	if cell == CampaignState.player_cell:
