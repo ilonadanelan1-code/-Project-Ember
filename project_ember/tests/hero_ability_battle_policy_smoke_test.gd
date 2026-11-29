@@ -50,8 +50,8 @@ func _run() -> void:
 	_check(is_equal_approx(float(disabled.get("outgoing_dps_multiplier", 0.0)), 1.0), "disabled outgoing multiplier is neutral")
 	_check(is_equal_approx(float(disabled.get("incoming_dps_multiplier", 0.0)), 1.0), "disabled incoming multiplier is neutral")
 
-	var player_profile := Policy.build_expected_profile(own, enemy, hero, true, 18.0, 60.0, true)
-	var enemy_profile := Policy.build_expected_profile(enemy, own, hero, true, 18.0, 60.0, true)
+	var player_profile := Policy.build_expected_profile(own, enemy, hero, true, 18.0, 90.0, true)
+	var enemy_profile := Policy.build_expected_profile(enemy, own, hero, true, 18.0, 90.0, true)
 	_check(bool(player_profile.get("enabled", false)), "enabled mode produces a live policy profile")
 	_check(player_profile == enemy_profile, "mirrored sides receive identical policy decisions and multipliers")
 	_check(int(player_profile.get("activation_count", 0)) > 0, "policy schedules abilities when skills, targets and resource allow")
@@ -78,9 +78,9 @@ func _run() -> void:
 	_check(is_equal_approx(total_cost, resource_spent), "event schedule accounts for every resource spend")
 	_check(schedule.size() == int(player_profile.get("activation_count", -1)), "activation count matches the ability event schedule")
 
-	var no_rank := Policy.build_expected_profile(own, enemy, {"id":"untrained", "skills":{}}, true, 18.0, 60.0, true)
+	var no_rank := Policy.build_expected_profile(own, enemy, {"id":"untrained", "skills":{}}, true, 18.0, 90.0, true)
 	_check(int(no_rank.get("activation_count", -1)) == 0, "heroes without required skill ranks cannot use locked abilities")
-	var absent_hero := Policy.build_expected_profile(own, enemy, hero, false, 18.0, 60.0, true)
+	var absent_hero := Policy.build_expected_profile(own, enemy, hero, false, 18.0, 90.0, true)
 	_check(int(absent_hero.get("activation_count", -1)) == 0, "armies without an included commander receive no expected ability benefit")
 
 	if failures == 0:
