@@ -4,7 +4,8 @@ class_name HexMapBatchRenderer
 ## One MultiMesh draws the explored world. Terrain textures are sampled in
 ## shared axial world coordinates, avoiding the tiled-stamp look.
 
-const WORLD_RADIUS := 89
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS
 const HEX_SIZE := 30.0
 const BASE_QUAD_SIZE := Vector2(63.6948, 70.4895)
 const TERRAIN_FAMILY_COUNT := 6
@@ -23,8 +24,6 @@ const LOD_SURFACE_VARIANT := 24
 const BIOME_BLEND_WIDTH := 17.0
 const SURFACE_ATLAS_PATH := "res://assets/map/world_surface_atlas.png"
 const SURFACE_ATLAS_RESOURCE: Texture2D = preload("res://assets/map/world_surface_atlas.png")
-const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
-
 const TERRAIN_SHADER_CODE := """
 shader_type canvas_item;
 render_mode blend_mix;
@@ -32,6 +31,10 @@ render_mode blend_mix;
 uniform vec2 quad_size = vec2(63.6948, 70.4895);
 uniform float texture_period = 430.0;
 uniform float biome_blend_width = 17.0;
+uniform float world_radius;
+uniform float world_diameter;
+uniform float mask_radius;
+uniform float mask_size;
 uniform sampler2D surface_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D biome_mask : filter_nearest, repeat_disable;
 const float ATLAS_PANEL_SIZE = 717.0;
@@ -39,8 +42,6 @@ const float ATLAS_GUTTER = 51.0;
 const float ATLAS_CELL_SIZE = 819.0;
 const float ATLAS_WIDTH = 4096.0;
 const float ATLAS_HEIGHT = 4096.0;
-const float MASK_SIZE = 181.0;
-const float MASK_RADIUS = 90.0;
 const float LOD_SURFACE_VARIANT = 24.0;
 const float MAX_ATLAS_MIP_LEVEL = 4.0;
 varying vec4 instance_payload;
@@ -50,7 +51,7 @@ void vertex() {
 }
 
 float sample_surface_variant(vec2 axial_cell) {
-    vec2 mask_uv = (axial_cell + vec2(MASK_RADIUS + 0.5)) / MASK_SIZE;
+    vec2 mask_uv = (axial_cell + vec2(mask_radius + 0.5)) / mask_size;
     float encoded = texture(biome_mask, mask_uv).r;
     return floor(encoded * 255.0 + 0.5);
 }
@@ -69,8 +70,8 @@ vec4 sample_surface(float variant, vec2 surface_uv, float mip_level) {
 }
 
 void fragment() {
-    float q = floor(instance_payload.r * 178.0 + 0.5) - 89.0;
-    float r = floor(instance_payload.g * 178.0 + 0.5) - 89.0;
+    float q = floor(instance_payload.r * world_diameter + 0.5) - world_radius;
+    float r = floor(instance_payload.g * world_diameter + 0.5) - world_radius;
     float terrain_family = clamp(floor(instance_payload.b * 6.0 + 0.5), 0.0, 6.0);
     float brightness = clamp(instance_payload.a, 0.20, 1.0);
 
@@ -232,6 +233,10 @@ func _ready() -> void:
     _terrain_material.set_shader_parameter("quad_size", BASE_QUAD_SIZE)
     _terrain_material.set_shader_parameter("texture_period", WORLD_TEXTURE_PERIOD)
     _terrain_material.set_shader_parameter("biome_blend_width", BIOME_BLEND_WIDTH)
+_terrain_material.set_shader_parameter("world_radius", WORLD_RADIUS)
+_terrain_material.set_shader_parameter("world_diameter", WORLD_RADIUS * 2)
+_terrain_material.set_shader_parameter("mask_radius", BIOME_MASK_RADIUS)
+_terrain_material.set_shader_parameter("mask_size", BIOME_MASK_SIZE)
     refresh_biome_mask()
     _instance.material = _terrain_material
     add_child(_instance)

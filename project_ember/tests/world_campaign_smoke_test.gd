@@ -2,6 +2,8 @@ extends SceneTree
 
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const WorldScript = preload("res://scripts/world_generator.gd")
+const HexMapBatchRendererScript = preload("res://scripts/hex_map_batch_renderer.gd")
+const WorldDetailBatchRendererScript = preload("res://scripts/world_detail_batch_renderer.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 
 var _failures := 0
@@ -25,6 +27,8 @@ func _run() -> void:
 	state.new_campaign()
 
 	_check(WorldScript.WORLD_RADIUS == 89, "world radius is 89 hexes")
+	_check(HexMapBatchRendererScript.WORLD_RADIUS == WorldScript.WORLD_RADIUS, "hex renderer uses the world generator radius")
+	_check(WorldDetailBatchRendererScript.WORLD_RADIUS == WorldScript.WORLD_RADIUS, "detail renderer uses the world generator radius")
 	_check(WorldScript.WORLD_HEX_COUNT == 24031, "hex count is exactly 24,031")
 	_check(state.kingdoms.size() == 9, "a new campaign creates nine independent AI kingdoms")
 	_check(state.player_cell == Vector2i(-2, 0), "new campaign preserves the player's starting army position")
