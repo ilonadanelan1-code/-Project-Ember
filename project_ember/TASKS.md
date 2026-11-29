@@ -3,9 +3,18 @@
 - `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
 - The current core includes nine AI kingdoms, diplomacy, city development, garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events and pixel-art tactical combat.
 - SAVE_VERSION remains 1. Old campaign records must continue to load through optional-field defaults and migrations.
-- Remaining campaign work: complete the Priority 1 victory/defeat report and terminal-action lock (PR #14), then implement normal player-vs-AI auto-battle, world setup/tutorial, balance reporting and deeper hero combat abilities.
+- Priority 1 victory/defeat reporting and terminal-action lock are implemented on the endgame feature branch (PR #14) and await Android device validation. The next feature branch adds automatic resolution for ordinary player-versus-AI field battles while retaining the manual tactical option.
 - Feature implementation is ahead of physical device QA. Map readability, touch feel, safe areas, long-session stability, animation scale and Android FPS still require testing on the target phone.
 - CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
+
+## v0.40 — Automatic field-battle resolution
+
+- [x] Add deterministic automatic resolution for ordinary player-versus-AI field battles using forecast health ratios.
+- [x] Retain the manual tactical battle button in the same forecast panel.
+- [x] Apply troop survivors, experience, commander health, diplomacy, campaign statistics and rewards through the existing shared battle completion path.
+- [x] Handle equal-strength mutual destruction explicitly and preserve source army records during calculation.
+- [x] Keep SAVE_VERSION and persistent campaign schema unchanged.
+- [ ] Verify forecast presentation, touch targets, automatic results and long-session behaviour on the target Android device.
 
 ## Conquest system — staged rollout
 

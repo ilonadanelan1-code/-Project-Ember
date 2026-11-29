@@ -1,0 +1,134 @@
+extends SceneTree
+
+const BattleEstimatorScript = preload("res://scripts/battle_estimator.gd")
+const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
+const CampaignStateScript = preload("res://scripts/campaign_state.gd")
+const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
+const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(condition: bool, description: String) -> void:
+	_checks += 1
+	if condition:
+		print("PASS: " + description)
+	else:
+		_failures += 1
+		push_error("TEST FAILED: " + description)
+
+
+func _hero() -> Dictionary:
+	return {"id": "hero_auto_test", "name": "Проверочный командир", "health": 210.0, "level": 1, "skills": {}}
+
+
+func _hero_stats() -> Dictionary:
+	return {
+		"max_health": 210.0,
+		"attack_damage": 24.0,
+		"attack_cooldown": 0.88,
+		"armor": 4.0,
+		"leadership": 0,
+		"tactics": 0,
+	}
+
+
+func _make_units(count: int, role: String = "melee") -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var max_health := float(UnitCatalogScript.get_data(role).get("max_health", 100.0))
+	for _index in range(count):
+		result.append({"role": role, "health": max_health, "experience": 0})
+	return result
+
+
+func _run() -> void:
+	var invalid := BattleAutoResolverScript.resolve([], [], {}, {}, {}, {}, {"valid": false})
+	_check(not bool(invalid.get("valid", true)), "invalid forecasts are rejected without generating a battle result")
+
+	var strong_player := _make_units(6)
+	var weak_enemy := _make_units(1)
+	var strong_estimate := BattleEstimatorScript.estimate(
+		strong_player, weak_enemy, _hero(), _hero(), _hero_stats(), _hero_stats()
+	)
+	var strong_resolution := BattleAutoResolverScript.resolve(
+		strong_player, weak_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), strong_estimate
+	)
+	_check(bool(strong_resolution.get("valid", false)) and bool(strong_resolution.get("victory", false)), "the stronger force wins the deterministic automatic resolution")
+	var strong_player_survivors: Array = strong_resolution.get("player_survivors", [])
+	var strong_enemy_survivors: Array = strong_resolution.get("enemy_survivors", [])
+	_check(not strong_player_survivors.is_empty() and strong_enemy_survivors.is_empty(), "automatic victory retains the winning troops and removes the defeated roster")
+	if not strong_player_survivors.is_empty():
+		var survivor: Dictionary = strong_player_survivors[0]
+		_check(float(survivor.get("health", 125.0)) < 125.0, "survivors retain projected battle damage")
+		_check(int(survivor.get("battle_xp_gained", 0)) >= 6 and int(survivor.get("experience", 0)) > 0, "survivors receive battle experience in the same format as tactical combat")
+	_check(float(strong_resolution.get("player_commander_health", 0.0)) > 0.0 and is_zero_approx(float(strong_resolution.get("enemy_commander_health", -1.0))), "commander health follows the winning and defeated force ratios")
+	var repeated_resolution := BattleAutoResolverScript.resolve(
+		strong_player, weak_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), strong_estimate
+	)
+	_check(strong_resolution == repeated_resolution, "the same armies and forecast always produce the same automatic result")
+
+	var weak_player := _make_units(1)
+	var reinforced_enemy := _make_units(6)
+	var weak_estimate := BattleEstimatorScript.estimate(
+		weak_player, reinforced_enemy, _hero(), _hero(), _hero_stats(), _hero_stats()
+	)
+	var weak_resolution := BattleAutoResolverScript.resolve(
+		weak_player, reinforced_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), weak_estimate
+	)
+	_check(not bool(weak_resolution.get("victory", true)), "the weaker force loses the deterministic automatic resolution")
+	var weak_player_survivors: Array = weak_resolution.get("player_survivors", [])
+	var weak_enemy_survivors: Array = weak_resolution.get("enemy_survivors", [])
+	_check(weak_player_survivors.is_empty() and not weak_enemy_survivors.is_empty(), "a defeated force is removed while the winning force survives")
+	_check(is_zero_approx(float(weak_resolution.get("player_commander_health", -1.0))) and float(weak_resolution.get("enemy_commander_health", 0.0)) > 0.0, "the losing commander receives zero battle health")
+
+	var balanced_player := _make_units(3)
+	var balanced_enemy := _make_units(3)
+	var balanced_player_copy := balanced_player.duplicate(true)
+	var balanced_enemy_copy := balanced_enemy.duplicate(true)
+	var balanced_estimate := BattleEstimatorScript.estimate(
+		balanced_player, balanced_enemy, _hero(), _hero(), _hero_stats(), _hero_stats()
+	)
+	var balanced_resolution := BattleAutoResolverScript.resolve(
+		balanced_player, balanced_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), balanced_estimate
+	)
+	var balanced_player_survivors: Array = balanced_resolution.get("player_survivors", [])
+	var balanced_enemy_survivors: Array = balanced_resolution.get("enemy_survivors", [])
+	var balanced_stats: Dictionary = balanced_resolution.get("stats", {})
+	_check(bool(balanced_stats.get("mutual_destruction", false)), "identical forces resolve as an explicit mutual destruction")
+	_check(balanced_player_survivors.is_empty() and balanced_enemy_survivors.is_empty(), "mutual destruction leaves neither field army with survivors")
+	_check(balanced_player == balanced_player_copy and balanced_enemy == balanced_enemy_copy, "automatic resolution never mutates its source army records")
+
+	var state := CampaignStateScript.new()
+	root.add_child(state)
+	state.new_campaign(false)
+	state.player_units = _make_units(6)
+	var target_id := 0
+	var target_kingdom: Dictionary = state.kingdoms[target_id]
+	target_kingdom["army"] = _make_units(1)
+	target_kingdom["army_cell"] = WorldGeneratorScript.cell_to_array(state.player_cell + Vector2i(1, 0))
+	target_kingdom["alive"] = true
+	state.kingdoms[target_id] = target_kingdom
+	DiplomacyCatalogScript.set_treaty(state.diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, target_id, "war", state.turn_number)
+	var campaign_estimate := state.get_battle_estimate(target_id)
+	_check(bool(campaign_estimate.get("available", false)), "CampaignState exposes a valid adjacent field battle to auto-resolution")
+	if bool(campaign_estimate.get("available", false)):
+		var campaign_result: Dictionary = state.resolve_battle_automatically(target_id)
+		_check(bool(campaign_result.get("success", false)), "CampaignState starts and completes an automatic field battle")
+		_check(not state.battle_in_progress and bool(state.last_battle_result.get("auto_resolved", false)), "the shared complete_battle path closes and labels the automatic battle")
+		_check(state.last_battle_report_pending and int(state.campaign_statistics.get("battles_total", 0)) == 1, "automatic battle updates campaign statistics and queues the ordinary result report")
+		var applied_enemy_army: Array = state.kingdoms[target_id].get("army", [])
+		_check(state.player_units.size() > 0 and applied_enemy_army.is_empty(), "the automatic result is applied to both campaign army records")
+		_check(CampaignStateScript.SAVE_VERSION == 1, "automatic battle preserves the campaign save schema version")
+	state.queue_free()
+
+	if _failures == 0:
+		print("All %d automatic battle checks passed." % _checks)
+	else:
+		push_error("Automatic battle checks failed: %d/%d" % [_failures, _checks])
+	quit(0 if _failures == 0 else 1)
