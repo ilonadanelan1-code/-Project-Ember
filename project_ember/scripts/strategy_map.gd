@@ -71,6 +71,7 @@ var _battle_estimate_panel: PanelContainer
 var _battle_estimate_title_label: Label
 var _battle_estimate_body_label: Label
 var _battle_estimate_start_button: Button
+var _battle_estimate_auto_button: Button
 var _pending_battle_kingdom_id: int = -1
 var _split_army_button: Button
 var _turn_button: Button
@@ -1154,13 +1155,13 @@ func _create_battle_estimate_panel(root: Control) -> void:
 	_battle_estimate_body_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
 	_battle_estimate_body_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
 	scroll.add_child(_battle_estimate_body_label)
-	var actions := HBoxContainer.new()
+	var actions := VBoxContainer.new()
 	actions.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
 	content.add_child(actions)
 	_battle_estimate_start_button = _add_button(actions, "НАЧАТЬ ТАКТИЧЕСКИЙ БОЙ", _start_battle_from_estimate)
 	_battle_estimate_start_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
-	var cancel_button := _add_button(actions, "ОТМЕНА", _close_battle_estimate)
-	cancel_button.custom_minimum_size = Vector2(UiMetrics.dp(92.0), UiThemeScript.touch_target(54.0))
+	_battle_estimate_auto_button = _add_button(actions, "АВТОРАЗРЕШИТЬ БОЙ", _resolve_battle_automatically)
+	_battle_estimate_auto_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
 
 
 func _open_battle_estimate(kingdom_id: int) -> void:
@@ -1172,6 +1173,7 @@ func _open_battle_estimate(kingdom_id: int) -> void:
 		_battle_estimate_title_label.text = "СРАЖЕНИЕ НЕДОСТУПНО"
 		_battle_estimate_body_label.text = str(estimate.get("message", "Не удалось оценить сражение."))
 		_battle_estimate_start_button.disabled = true
+		_battle_estimate_auto_button.disabled = true
 		_battle_estimate_panel.visible = true
 		return
 	var chance := int(estimate.get("player_win_chance", 50))
@@ -1198,9 +1200,10 @@ func _open_battle_estimate(kingdom_id: int) -> void:
 		enemy_losses,
 		str(estimate.get("biome_name", "Равнина")),
 		war_warning,
-		str(estimate.get("estimate_note", "Прогноз приблизительный.")),
+		str(estimate.get("estimate_note", "Прогноз приблизительный.")) + "\n\nАвтобой использует стратегическую модель: ручные приказы, расстановка и фланги не учитываются.",
 	]
 	_battle_estimate_start_button.disabled = false
+	_battle_estimate_auto_button.disabled = false
 	_battle_estimate_panel.visible = true
 
 
@@ -1229,6 +1232,27 @@ func _start_battle_from_estimate() -> void:
 	_battle_estimate_start_button.disabled = true
 	_message_text = "Условия сражения изменились. Проверь статус армии и договор."
 	_refresh_ui()
+
+func _resolve_battle_automatically() -> void:
+	var kingdom_id := _pending_battle_kingdom_id
+	if kingdom_id < 0 or CampaignState.is_campaign_finished():
+		_close_battle_estimate()
+		return
+	var resolution := CampaignState.resolve_battle_automatically(kingdom_id)
+	if not bool(resolution.get("success", false)):
+		_battle_estimate_body_label.text = str(resolution.get("message", "Не удалось разрешить сражение автоматически."))
+		_battle_estimate_auto_button.disabled = true
+		_battle_estimate_start_button.disabled = true
+		return
+	_close_battle_estimate()
+	_show_last_battle_report()
+	_refresh_ui()
+	_refresh_world_event_panel()
+	queue_redraw()
+	if CampaignState.is_campaign_finished():
+		call_deferred("_show_campaign_end_screen")
+
+
 func _create_world_event_panel(root: Control) -> void:
 	_world_event_panel = PanelContainer.new()
 	_world_event_panel.name = "WorldEventChoicePanel"
@@ -3713,6 +3737,10 @@ func _show_last_battle_report() -> void:
 		_message_text += " Добыча: %s. Экипировку можно изменить в панели города." % equipment_reward_name
 	if float(result.get("territory_armor_bonus", 0.0)) > 0.0:
 		_message_text += " Сторожевая башня дала отрядам +1 брони."
+	if bool(result.get("auto_resolved", false)):
+		if bool(result.get("mutual_destruction", false)):
+			_message_text = "Обе армии уничтожены. Сражение завершилось взаимным уничтожением."
+		_message_text += "\nАвтобой рассчитан по стратегической модели; ручная тактика и фланговые манёвры не учитывались."
 	CampaignState.last_battle_report_pending = false
 	CampaignState.save_campaign()
 
