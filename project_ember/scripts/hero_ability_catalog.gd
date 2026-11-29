@@ -37,7 +37,21 @@ const FEAR_ATTACK_SPEED_MULTIPLIER: float = 0.80
 
 
 static func is_feature_enabled() -> bool:
-	return bool(ProjectSettings.get_setting(FEATURE_SETTING, true)) and bool(GameSettings.hero_abilities_enabled)
+	if not bool(ProjectSettings.get_setting(FEATURE_SETTING, true)):
+		return false
+
+	# Runtime uses the persisted GameSettings Autoload. Standalone --script
+	# smoke tests have no project Autoloads, so read the same config directly.
+	var main_loop := Engine.get_main_loop()
+	if main_loop is SceneTree:
+		var settings_node := (main_loop as SceneTree).root.get_node_or_null("GameSettings")
+		if is_instance_valid(settings_node):
+			return bool(settings_node.get("hero_abilities_enabled"))
+
+	var config := ConfigFile.new()
+	if config.load("user://settings.cfg") == OK:
+		return bool(config.get_value("gameplay", "hero_abilities_enabled", true))
+	return true
 
 
 static func get_ability_ids() -> Array[String]:

@@ -882,6 +882,10 @@ check(hero_settings_path.is_file() and all(token in hero_settings_text for token
     'config.set_value("gameplay", "hero_abilities_enabled", hero_abilities_enabled)',
     "func set_hero_abilities_enabled(value: bool) -> void:",
 ]), "hero ability test preference defaults on and persists in player settings, not campaign saves")
+check("Engine.get_main_loop()" in hero_catalog_text
+    and 'get_node_or_null("GameSettings")' in hero_catalog_text
+    and 'config.load("user://settings.cfg")' in hero_catalog_text,
+    "hero ability feature gate supports both the runtime Autoload and isolated script tests")
 check(hero_settings_panel_path.is_file() and all(token in hero_settings_panel_text for token in [
     "HeroAbilitiesTestToggle", "Способности героев (тест)",
     "GameSettings.hero_abilities_enabled", "GameSettings.set_hero_abilities_enabled",
