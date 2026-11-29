@@ -892,6 +892,14 @@ smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runne
 check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd'" in smoke_runner_text,
     "smoke runner automatically includes all new root-level ability regression tests")
 
+hero_flag_scene_path = ROOT / "tests" / "hero_ability_feature_flag_smoke_test.tscn"
+hero_flag_scene_text = hero_flag_scene_path.read_text(encoding="utf-8") if hero_flag_scene_path.is_file() else ""
+check(hero_flag_scene_path.is_file() and "hero_ability_feature_flag_smoke_test.gd" in hero_flag_scene_text
+    and 'extends Node' in hero_flag_test_text,
+    "feature-off parity test runs as a project scene with CampaignState autoload available")
+check('if [[ -f "$PROJECT_ROOT/tests/$test_name.tscn" ]]' in smoke_runner_text,
+    "smoke runner launches scene-based tests with the project autoload context")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

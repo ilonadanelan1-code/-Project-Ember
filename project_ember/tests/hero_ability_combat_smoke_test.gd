@@ -57,7 +57,7 @@ func _run() -> void:
     _check(breakthrough.activate(Catalog.ABILITY_BREAKTHROUGH, commander, units), "Breakthrough can be applied")
     _check(infantry.hero_ability_effects.has(Catalog.ABILITY_BREAKTHROUGH) and cavalry.hero_ability_effects.has(Catalog.ABILITY_BREAKTHROUGH), "Breakthrough affects infantry and cavalry")
     _check(is_equal_approx(cavalry.get_hero_ability_multiplier("move_speed_multiplier"), 1.25), "Breakthrough increases movement by 25 percent")
-    _check(is_equal_approx(spear.get_hero_ability_multiplier("damage_multiplier"), 1.25), "Breakthrough increases eligible unit damage by 25 percent")
+    _check(is_equal_approx(infantry.get_hero_ability_multiplier("damage_multiplier"), 1.25), "Breakthrough increases infantry damage by 25 percent")
 
     var fear := _system(hero)
     _check(fear.activate(Catalog.ABILITY_FEAR, commander, units), "Fear can be applied")
