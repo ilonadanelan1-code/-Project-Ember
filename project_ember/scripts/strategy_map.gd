@@ -13,6 +13,7 @@ const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
+const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const TerritoryCatalogScript = preload("res://scripts/territory_catalog.gd")
 const HexTerrainTileMapRendererScript = preload("res://scripts/hex_terrain_tilemap_renderer.gd")
@@ -33,6 +34,28 @@ const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
 # While the camera is moving, keep the map legible but defer expensive cartographic overlays.
 const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
+const TUTORIAL_STEPS := [
+	{
+		"title": "Исследуй земли",
+		"body": "Синяя армия принадлежит тебе. Выбери её на карте и коснись соседнего открытого гекса, чтобы переместиться. Неизведанные области скрыты туманом войны.",
+	},
+	{
+		"title": "Развивай столицу",
+		"body": "Открой панель города. Строй фермы, рынки и казармы, пополняй армию и следи за едой, золотом и содержанием войск.",
+	},
+	{
+		"title": "Выбирай способ боя",
+		"body": "Подойди к вражеской армии и открой прогноз. Можно вступить в тактический бой вручную или разрешить его автоматически. Автобой опирается на стратегическую оценку сил.",
+	},
+	{
+		"title": "Управляй ходами",
+		"body": "После твоего хода действуют AI-державы. Следи за границами, дипломатией, гарнизонами и несколькими армиями. Не оставляй города без защиты.",
+	},
+	{
+		"title": "Добейся победы",
+		"body": "Захвати все столицы AI или контролируй не менее 75% городов мира. Потеря исходной столицы означает поражение. Другие города и полевая армия дают шанс продолжить борьбу.",
+	},
+]
 const PLAYER_TEAM_COLOR := Palette.PLAYER_TEAM
 const ENEMY_TEAM_COLOR := Palette.ENEMY_TEAM
 
@@ -152,6 +175,19 @@ var _defeat_title_label: Label
 var _defeat_body_label: Label
 var _defeat_stats_label: Label
 var _main_menu_overlay: ColorRect
+var _start_menu_overlay: ColorRect
+var _start_world_size_option: OptionButton
+var _start_difficulty_option: OptionButton
+var _start_world_size_description: Label
+var _start_difficulty_description: Label
+var _start_continue_button: Button
+var _start_menu_force_new: bool = false
+var _tutorial_overlay: ColorRect
+var _tutorial_step_label: Label
+var _tutorial_title_label: Label
+var _tutorial_body_label: Label
+var _tutorial_next_button: Button
+var _tutorial_step_index: int = 0
 
 
 func _ready() -> void:
@@ -159,7 +195,7 @@ func _ready() -> void:
 	set_process(false)
 	get_tree().set_auto_accept_quit(false)
 	if not CampaignState.campaign_started:
-		CampaignState.new_campaign()
+		CampaignState.prepare_new_campaign(false)
 	_build_map()
 	_camera_center_world = _hex_world_position(CampaignState.player_cell)
 	_hex_tileset_renderer = HexTerrainTileMapRendererScript.new()
@@ -174,8 +210,6 @@ func _ready() -> void:
 	queue_redraw()
 	if CampaignState.is_campaign_finished():
 		call_deferred("_show_campaign_end_screen")
-	else:
-		call_deferred("_resume_pending_city_defense_if_needed")
 
 
 func _resume_pending_city_defense_if_needed() -> void:
@@ -1099,6 +1133,8 @@ func _create_ui() -> void:
 	_create_defeat_panel(root)
 	_create_campaign_menu_panel(root)
 	_create_faction_setup_panel(root)
+	_create_tutorial_panel(root)
+	_create_start_menu_panel(root)
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = false
 	root.add_child(_settings_panel)
@@ -1112,8 +1148,7 @@ func _create_ui() -> void:
 	_exit_confirm_dialog.confirmed.connect(func() -> void: get_tree().quit())
 	root.add_child(_exit_confirm_dialog)
 	_refresh_ui()
-	if CampaignState.faction_setup_pending:
-		_open_faction_setup_panel()
+	_show_start_menu()
 
 
 
