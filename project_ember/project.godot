@@ -30,7 +30,7 @@ pointing/emulate_mouse_from_touch=true
 early_rush_logging=false
 
 [ember_features]
-hero_abilities_enabled=true
+hero_abilities_enabled=false
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
