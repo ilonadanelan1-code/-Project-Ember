@@ -785,6 +785,15 @@ check(auto_battle_test_path.is_file() and all(token in auto_battle_test_text for
     "campaign save schema version",
 ]), "automatic battle smoke tests cover deterministic outcomes, no source mutation and campaign integration")
 
+
+# Held-out seed baseline for the size-aware leyline experiment.
+leyline_validation_test_path = ROOT / "tests" / "campaign_balance_validation_seed_smoke_test.gd"
+leyline_validation_test_text = leyline_validation_test_path.read_text(encoding="utf-8") if leyline_validation_test_path.is_file() else ""
+check(leyline_validation_test_path.is_file() and all(token in leyline_validation_test_text for token in [
+    "validation_before_v3", "20261129", "8675309", "123456789", "987654321",
+    "42424242", "31415926", "2718281", "654321", "REQUESTED_TURNS := 180",
+]), "held-out eight-seed campaign baseline is retained separately from the original matched cohort")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
