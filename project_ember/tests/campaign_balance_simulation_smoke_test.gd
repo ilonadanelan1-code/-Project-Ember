@@ -1,7 +1,6 @@
 extends SceneTree
 
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
-const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
@@ -127,13 +126,13 @@ func _run() -> void:
 					continue
 				var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_value.get("cell", []), Vector2i(9999, 9999))
 				all_locations_inside = all_locations_inside and WorldGeneratorScript.is_inside_world(outpost_cell)
+			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []), Vector2i(9999, 9999))
+			all_locations_inside = all_locations_inside and WorldGeneratorScript.is_inside_world(army_cell)
 		for player_outpost_value in state.outposts:
 			if not player_outpost_value is Dictionary:
 				continue
 			var player_outpost_cell := WorldGeneratorScript.array_to_cell(player_outpost_value.get("cell", []), Vector2i(9999, 9999))
 			all_locations_inside = all_locations_inside and WorldGeneratorScript.is_inside_world(player_outpost_cell)
-			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []), Vector2i(9999, 9999))
-			all_locations_inside = all_locations_inside and WorldGeneratorScript.is_inside_world(army_cell)
 
 		var end_state := "ongoing"
 		if state.campaign_lost:
@@ -151,6 +150,7 @@ func _run() -> void:
 			"player_units": state.get_player_army_total_units(),
 			"player_gold": player_gold,
 			"player_food": player_food,
+			"kingdom_slots": state.kingdoms.size(),
 			"alive_ai": alive_ai,
 			"ai_cities": ai_city_count,
 			"ai_outposts": ai_outpost_count,
@@ -210,7 +210,7 @@ func _run() -> void:
 			var report: Dictionary = report_value
 			final_summary["total_simulated_turns"] = int(final_summary.get("total_simulated_turns", 0)) + int(report.get("played_turns", 0))
 			final_summary["all_worlds_valid"] = bool(final_summary.get("all_worlds_valid", true)) and bool(report.get("all_settlements_inside_world", false))
-			final_summary["all_nine_kingdom_slots_preserved"] = bool(final_summary.get("all_nine_kingdom_slots_preserved", true)) and int(report.get("alive_ai", 0)) <= CampaignStateScript.KINGDOM_COUNT
+			final_summary["all_nine_kingdom_slots_preserved"] = bool(final_summary.get("all_nine_kingdom_slots_preserved", true)) and int(report.get("kingdom_slots", 0)) == CampaignStateScript.KINGDOM_COUNT
 		print("BALANCE_SIMULATION_SUMMARY " + JSON.stringify(final_summary))
 
 	state.free()
