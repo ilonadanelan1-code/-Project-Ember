@@ -4304,6 +4304,8 @@ func _advance_tutorial() -> void:
 func _finish_tutorial() -> void:
 	if is_instance_valid(_tutorial_overlay):
 		_tutorial_overlay.visible = false
+	if is_instance_valid(_bottom_panel):
+		_bottom_panel.visible = true
 	CampaignState.tutorial_completed = true
 	CampaignState.save_campaign()
 	_message_text = "Обучение завершено. Начинай расширять свою державу."
