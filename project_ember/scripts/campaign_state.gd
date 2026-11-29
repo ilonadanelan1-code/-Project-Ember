@@ -4,6 +4,7 @@ extends Node
 ## Only persistent data is stored here; scene nodes and UI remain in their own scenes.
 
 const UNIT_CATALOG_SCRIPT = preload("res://scripts/unit_catalog.gd")
+const EarlyRushTelemetryScript = preload("res://scripts/early_rush_telemetry.gd")
 const ArmyUpgradeCatalogScript = preload("res://scripts/army_upgrade_catalog.gd")
 const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
 const TerritoryCatalogScript = preload("res://scripts/territory_catalog.gd")
@@ -250,6 +251,7 @@ func apply_player_faction(raw_selection: Dictionary) -> bool:
 	_save_active_city()
 	refresh_fog_of_war()
 	save_campaign()
+	EarlyRushTelemetryScript.start_campaign(_build_early_rush_context())
 	return true
 
 
@@ -1275,6 +1277,7 @@ func begin_battle(biome_id: String = "", kingdom_id: int = -1) -> bool:
 	battlefield_biome_id = biome_id if BattlefieldBiomesScript.biome_ids().has(biome_id) else generated_biome
 	battlefield_seed = BattlefieldBiomesScript.seed_for_cell(battle_origin_cell)
 	battle_in_progress = true
+	EarlyRushTelemetryScript.record_event("field_battle_started", _build_early_rush_context(kingdom_id, -1, "kingdom"))
 	return true
 
 
@@ -1347,6 +1350,7 @@ func begin_city_battle(kingdom_id: int, city_index: int) -> bool:
 	battlefield_biome_id = generated_biome
 	battlefield_seed = BattlefieldBiomesScript.seed_for_cell(player_cell)
 	battle_in_progress = true
+	EarlyRushTelemetryScript.record_event("siege_started", _build_early_rush_context(kingdom_id, city_index, "city"))
 	return true
 
 
@@ -1441,6 +1445,9 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 	if not WorldGeneratorScript.is_inside_world(source_cell) or WorldGeneratorScript.hex_distance(player_cell, source_cell) > 1:
 		return false
 	_save_active_city()
+	var early_rush_capture_context := _build_early_rush_context(kingdom_id, city_index, "city")
+	early_rush_capture_context["city_name"] = str(source_city.get("name", "Завоёванный город"))
+	early_rush_capture_context["city_is_capital"] = bool(source_city.get("is_capital", int(source_city.get("id", 0)) == 0))
 	var source_buildings_value: Variant = source_city.get("buildings", [])
 	var source_buildings: Array = source_buildings_value if source_buildings_value is Array else []
 	var conquered := _make_city_record(
@@ -1481,9 +1488,77 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 	_load_active_city()
 	_sync_primary_kingdom()
 	evaluate_campaign_end_state()
+	EarlyRushTelemetryScript.record_event("city_captured", early_rush_capture_context)
 	if not battle_in_progress:
 		save_campaign()
 	return true
+
+
+func _build_early_rush_context(
+	target_kingdom_id: int = -1,
+	target_city_index: int = -1,
+	target_type: String = ""
+) -> Dictionary:
+	var player_gold_total := 0
+	var player_capital_gold := 0
+	for city_index in range(cities.size()):
+		var city_record: Dictionary = cities[city_index]
+		var gold_value := maxi(0, int(city_record.get("gold", 0)))
+		if city_index == active_city_id:
+			gold_value = maxi(0, city_gold)
+		player_gold_total += gold_value
+		var city_cell_value := WorldGeneratorScript.array_to_cell(city_record.get("cell", []), Vector2i(9999, 9999))
+		if city_cell_value == player_capital_cell:
+			player_capital_gold = gold_value
+	if cities.is_empty() and city_founded:
+		player_gold_total = maxi(0, city_gold)
+		player_capital_gold = player_gold_total
+
+	var target_kingdom_name := ""
+	var target_city_name := ""
+	var target_cell := player_cell
+	var enemy_field_army_units := 0
+	var enemy_garrison_units := 0
+	var target_is_capital := false
+	if target_kingdom_id >= 0 and target_kingdom_id < kingdoms.size():
+		var target_kingdom: Dictionary = kingdoms[target_kingdom_id]
+		target_kingdom_name = str(target_kingdom.get("name", "Вражеская держава"))
+		enemy_field_army_units = _read_unit_records(target_kingdom.get("army", [])).size()
+		if target_type == "city":
+			var target_cities: Variant = target_kingdom.get("cities", [])
+			if target_cities is Array and target_city_index >= 0 and target_city_index < target_cities.size():
+				var target_city: Dictionary = target_cities[target_city_index]
+				target_city_name = str(target_city.get("name", "Город"))
+				target_cell = WorldGeneratorScript.array_to_cell(target_city.get("cell", []), player_cell)
+				target_is_capital = bool(target_city.get("is_capital", int(target_city.get("id", 0)) == 0))
+				enemy_garrison_units = ConquestCatalogScript.normalize_garrison(target_city.get("garrison", [])).size()
+		else:
+			target_cell = WorldGeneratorScript.array_to_cell(target_kingdom.get("army_cell", []), player_cell)
+
+	var stats_value: Variant = campaign_statistics
+	var stats: Dictionary = stats_value if stats_value is Dictionary else {}
+	return {
+		"world_seed": world_seed,
+		"world_size_id": world_size_id,
+		"difficulty_id": difficulty_id,
+		"turn": turn_number,
+		"target_type": target_type,
+		"target_kingdom_id": target_kingdom_id,
+		"target_kingdom_name": target_kingdom_name,
+		"target_city_index": target_city_index,
+		"target_city_name": target_city_name,
+		"target_is_capital": target_is_capital,
+		"player_cell": [player_cell.x, player_cell.y],
+		"target_cell": [target_cell.x, target_cell.y],
+		"hex_distance": WorldGeneratorScript.hex_distance(player_cell, target_cell) if target_kingdom_id >= 0 else -1,
+		"player_city_count": cities.size(),
+		"player_field_army_units": player_units.size(),
+		"enemy_field_army_units": enemy_field_army_units,
+		"enemy_garrison_units": enemy_garrison_units,
+		"player_gold_total": player_gold_total,
+		"player_capital_gold": player_capital_gold,
+		"player_cumulative_unit_losses": int(stats.get("player_unit_losses", 0)),
+	}
 
 
 func get_battle_estimate(kingdom_id: int) -> Dictionary:
@@ -1777,6 +1852,18 @@ func complete_battle(
 	_increment_campaign_stat("battles_won" if victory else "battles_lost")
 	_increment_campaign_stat("player_unit_losses", player_losses)
 	_increment_campaign_stat("enemy_unit_losses", enemy_losses)
+	if battle_target_type in ["kingdom", "city"]:
+		var early_rush_battle_context := _build_early_rush_context(battle_kingdom_id, battle_city_index, battle_target_type)
+		early_rush_battle_context.merge({
+			"victory": victory,
+			"player_losses_this_battle": player_losses,
+			"enemy_losses_this_battle": enemy_losses,
+			"player_initial_force_size": initial_player_force_size,
+			"enemy_initial_force_size": initial_enemy_force_size,
+			"player_survivors": player_survivors.size(),
+			"enemy_survivors": enemy_survivors.size(),
+		}, true)
+		EarlyRushTelemetryScript.record_event("battle_resolved", early_rush_battle_context)
 	var player_progression := _summarize_unit_progression(player_survivors)
 	var enemy_progression := _summarize_unit_progression(enemy_survivors)
 	if battle_target_type != "player_city_defense":
