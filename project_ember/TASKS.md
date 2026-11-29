@@ -6,6 +6,15 @@
 - Priority 1 campaign end-state work (PR #14) and normal field-battle auto-resolution (PR #17) are implemented and await Android device validation. This branch adds the new-campaign menu, world-size/difficulty selection and first-run tutorial while preserving the original save schema.
 - Feature implementation is ahead of physical device QA. Map readability, touch feel, safe areas, long-session stability, animation scale and Android FPS still require testing on the target phone.
 - CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
+- The deterministic v0.41 balance baseline (12 scenarios, 1,230 actual turns) is recorded in `BALANCE_BASELINE_v0.41.md`; no balance constants were changed.
+
+## v0.41 — Campaign balance baseline
+
+- [x] Run all 9 world-size/difficulty combinations for 80 turns with a fixed seed.
+- [x] Run the Standard difficulty to 180 turns on compact, standard and large worlds.
+- [x] Validate world bounds, all 9 AI slots, field-army/garrison capacities and non-negative stores.
+- [x] Record AI expansion, treasury, food, army sizes and end states in `BALANCE_BASELINE_v0.41.md`.
+- [ ] Repeat compact-world Standard 180-turn tests over at least three additional seeds and log per-kingdom leyline ownership before changing magic-race tuning.
 
 ## v0.41 — Campaign setup, world sizes and first-run tutorial
 
