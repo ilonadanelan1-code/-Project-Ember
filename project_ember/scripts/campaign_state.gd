@@ -308,7 +308,7 @@ func new_campaign(persist: bool = true, selected_world_seed: int = -1) -> void:
 	player_armies.clear()
 	selected_player_army_id = PRIMARY_PLAYER_ARMY_ID
 	player_armies.append(_make_player_army_record(PRIMARY_PLAYER_ARMY_ID, "Первая армия", player_cell, player_units, active_hero_id, army_upgrades, player_moves_left))
-	kingdoms = KingdomAIScript.create_initial_kingdoms(world_seed)
+	kingdoms = KingdomAIScript.create_initial_kingdoms(world_seed, difficulty_id)
 	player_diplomacy_profile = DiplomacyCatalogScript.create_leader_profile(
 		DiplomacyCatalogScript.PLAYER_ID,
 		player_faction,
