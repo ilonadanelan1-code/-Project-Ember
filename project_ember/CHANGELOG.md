@@ -1,3 +1,12 @@
+## Unreleased — Campaign victory, defeat and end-of-campaign report
+
+- Corrects defeat to trigger only when the original capital is lost, or when the player has neither cities nor field-army units. Remaining cities (with or without garrisons) and surviving field armies prevent realm-elimination defeat.
+- Adds conquest victory when the player captures every AI capital or controls at least 75% of all currently existing world cities. The percentage is a catalog constant for later balance tuning.
+- Makes every winner ID and player defeat a terminal campaign state. Map taps, touch gestures, command buttons, city/army controls, diplomacy, world-event choices and turn advancement are blocked after completion.
+- Adds a shared victory/defeat screen with campaign summary statistics: turns, current cities, cities captured/lost, battle results and unit losses.
+- Persists end reason and campaign statistics as optional fields. `SAVE_VERSION = 1` remains unchanged; legacy false-defeat saves are re-evaluated using the corrected rule.
+- Adds regression coverage for capital loss, city/army survival, cityless defeat, conquest thresholds, terminal action locks and save migration.
+
 ## v0.39.2 — Conquest Stage 1c: capital defeat and campaign end state
 
 - Losing the original player capital now ends the campaign whether the capital falls in an automatic AI siege or a manually played city-defense battle.
