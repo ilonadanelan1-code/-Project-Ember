@@ -794,6 +794,15 @@ check(leyline_validation_test_path.is_file() and all(token in leyline_validation
     "42424242", "31415926", "2718281", "654321", "REQUESTED_TURNS := 180",
 ]), "held-out eight-seed campaign baseline is retained separately from the original matched cohort")
 
+
+# Size-aware leyline candidate capacity: test old and held-out seeds against all capitals including the player.
+leyline_candidate_test_path = ROOT / "tests" / "leyline_clearance_candidates_smoke_test.gd"
+leyline_candidate_test_text = leyline_candidate_test_path.read_text(encoding="utf-8") if leyline_candidate_test_path.is_file() else ""
+check(leyline_candidate_test_path.is_file() and all(token in leyline_candidate_test_text for token in [
+    "0.15, 0.20, 0.25", "PLAYER_START_CITY", "generate_locations(seed_value, 3)",
+    "minimum_candidate_counts", "eligible >= 2",
+]), "leyline placement experiment verifies at least two valid candidates for all tested coefficients, including player capital clearance")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
