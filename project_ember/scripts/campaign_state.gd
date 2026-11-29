@@ -213,7 +213,8 @@ func prepare_new_campaign(
 	new_campaign(false)
 	player_faction = {}
 	faction_setup_pending = true
-	_prevent_save_overwrite = preserve_existing_save
+	# Do not replace the previous campaign until the new faction is confirmed.
+	_prevent_save_overwrite = true
 
 
 func apply_player_faction(raw_selection: Dictionary) -> bool:
@@ -244,6 +245,7 @@ func apply_player_faction(raw_selection: Dictionary) -> bool:
 	city_gold += maxi(0, int(setup_bonus.get("gold", 0)))
 	city_food += maxi(0, int(setup_bonus.get("food", 0)))
 	faction_setup_pending = false
+	_prevent_save_overwrite = false
 	_save_active_city()
 	refresh_fog_of_war()
 	save_campaign()
