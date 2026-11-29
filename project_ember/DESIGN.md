@@ -1,12 +1,15 @@
 # Project Ember — Design Document
 
-## Current release constraints — v0.34.0
+## Current release constraints — v0.39.2
 
-- Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use the established pixel-art presentation.
-- The historical v0.8.0 low-poly visual-overhaul notes below are superseded. They are not the current art target and must not be reintroduced into active combat rendering.
-- SPRITE_ART_POLICY.md is authoritative: nearest-filtered animated pixel sprites are mandatory, the battlefield remains pixel-isometric, and the active runtime must never fall back to procedural low-poly soldiers.
-- The active player field army still uses the legacy player_units / player_cell fields. Stage IV adds a hero roster; Stage V is responsible for independent player armies.
-- Campaign save compatibility, stable unit/building/resource IDs and mobile performance remain release requirements.
+- Published mainline baseline: Conquest Stages 0–1c are merged into `main`.
+- Engine target: Godot 4.7.2 stable, GL Compatibility, Android landscape.
+- Campaign saves remain at `SAVE_VERSION = 1`; new persistent fields must be optional and legacy records must receive safe defaults.
+- Stable unit, building and resource IDs must not change.
+- Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use nearest-filtered animated pixel art. `SPRITE_ART_POLICY.md` is authoritative; procedural low-poly soldiers must not return.
+- Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play.
+- Performance is a release constraint: avoid per-hex nodes and expensive per-frame scans.
+- CI import/parser, smoke tests, static QA and playable ZIP packaging are required. FPS, touch response, safe-area rendering and long-session stability still need physical Android testing.
 
 ## High concept
 
@@ -30,7 +33,7 @@ Character and world setup → explore the hex map → found and develop cities �
 
 ### Strategic map
 
-Hex-based overworld with terrain movement rules, cities, influence, armies, neutral locations and eventually multiple AI kingdoms. Generation settings should affect map dimensions, land/water distribution, islands, underground regions, neutral sites and difficulty.
+Hex-based overworld with terrain movement rules, cities, territorial influence, multiple player armies, neutral locations and nine AI kingdoms. Generation settings should affect map dimensions, land/water distribution, islands, underground regions, neutral sites and difficulty.
 
 ### Cities and economy
 
@@ -48,11 +51,11 @@ Real-time tactical battles run in a 3D Godot scene with a 2.5D pixel-art visual 
 
 The ruler begins as a persistent level-one commander. Battle kills, damage and victory grant experience; levels grant skill points. Leadership improves the passive aura, Tactics improves Battle Cry, and Might improves commander health, armor and damage. The enemy force also fields a commander with an automatic Battle Cry decision. Defeated rulers are wounded rather than permanently removed and recover over campaign turns.
 
-Additional lords, inventory, equipment, branching skill prerequisites and direct hero movement control remain later extensions.
+The project already includes recruitable lords, a persistent hero roster, multiple player armies, hero assignments, equipment and deterministic loot. Additional active abilities, deeper skill branches and direct hero movement control remain future extensions.
 
 ### Diplomacy
 
-Diplomacy will support relations, war, peace, alliances and trade. These systems remain later priorities until the tactical and city loops are enjoyable.
+Diplomacy currently includes relations, war, peace, alliances, trade, casus belli, containment coalitions and strategic AI diplomacy.
 
 ## Production rules
 
@@ -64,25 +67,24 @@ Diplomacy will support relations, war, peace, alliances and trade. These systems
 - Every significant change must include automated checks where possible and clear phone-testing steps.
 - Do not add multiplayer, complex physics, large quest systems or many races before the solo core loop is ready.
 
-## Current state — v0.7.0
+## Current state — v0.39.2
 
-- Working Godot project with a 91-hex strategy map, multiple cities, independent economies, construction/recruitment queues, settlers and save/load.
-- Tactical scene has real-time combat, basic enemy AI, selection, formations, attack-move, hold, stop, retreat, pause, speed controls, results and campaign survivor transfer.
-- Recruitable roster: swordsmen, archers, spearmen and cavalry. Archery range and stable unlock ranged and mounted recruitment. Army capacity is 24.
-- Touch/keyboard selection, four control groups and tactical camera pan/zoom input are implemented.
-- Player ruler and enemy commander spawn as separate tactical units. Ruler progression, three skill branches, passive aura, Battle Cry, commander wounds/recovery and save/load are implemented.
-- Godot 4.3 CI validates import, both scene startups, campaign logic, unit roster and hero progression. Physical Android runtime, touch feel, UI scaling and balance for the new commander interface require a fresh on-device test.
+- Strategic campaign map contains 24,031 hexes at world radius 89, with fog of war, streamed terrain rendering, faction settlements, banners, roads, territorial influence, neutral locations and world events.
+- The economy supports player and AI cities, population growth, six buildings with upgrades, province improvements, recruitment, upkeep, trade routes and separate city records.
+- Nine AI kingdoms have independent economies, strategic movement, settlement expansion, diplomacy, war planning, garrisons, sieges and realm elimination.
+- Conquest Stages 0–1c are implemented: player/AI garrisons, city capture, automatic/manual sieges, elimination of defeated realms and defeat on loss of the original capital.
+- Heroes and armies include recruitable lords, a persistent roster, independent player armies, hero assignments, equipment, loot, veterancy and commander progression.
+- Tactical combat is a real-time pixel-isometric battle with four unit roles, commanders, formations, terrain modifiers, flanking, status effects, combat reports and a read-only battle forecast.
+- Magical ascension is the existing campaign victory race. The Priority 1 follow-up adds the planned conquest win condition, terminal campaign report and complete post-victory/defeat lock.
+- Campaign schema remains version 1. Godot 4.7.2 CI validates import/parser, smoke suites, static QA, map captures and playable ZIP packaging. Physical Android testing remains a separate release gate.
 
-## Priority order
+## Current development priorities
 
-1. Tactical combat quality and army control.
-2. City construction, economy and recruitment.
-3. Strategic army movement and map interaction.
-4. Hero abilities, lords, equipment and direct hero control.
-5. Diplomacy and AI kingdoms.
-6. World generation and content.
-7. Art, UI polish, animation and sound.
-
+1. Complete and verify the campaign end state: conquest victory, corrected defeat semantics, terminal action lock and campaign statistics.
+2. Add manual/automatic resolution for ordinary player-versus-AI tactical battles using the existing battle estimator and shared battle-result application path.
+3. Add a dedicated start menu, first-campaign tutorial, world-size selection and difficulty settings with backwards-compatible saves.
+4. Run long 80–180 turn balance simulations and tune existing catalogue constants from the reports.
+5. Expand tactical hero abilities and then add the next unit role, preserving stable IDs and mobile performance.
 
 ## Visual direction — v0.8.0
 
