@@ -39,8 +39,8 @@ func _hero_stats() -> Dictionary:
 	}
 
 
-func _make_units(count: int, role: String = "melee") -> Array:
-	var result: Array = []
+func _make_units(count: int, role: String = "melee") -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	var max_health := float(UnitCatalogScript.get_data(role).get("max_health", 100.0))
 	for _index in range(count):
 		result.append({"role": role, "health": max_health, "experience": 0})
