@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Runner = preload("res://tests/campaign_balance_experiment_runner.gd")
+const Runner = preload("res://tests/experiments/campaign_balance_experiment_runner.gd")
 const COEFFICIENT := 0.25
 const COHORT := "heldout8"
 const SEEDS: Array[int] = [20261129, 8675309, 123456789, 987654321, 42424242, 31415926, 2718281, 654321]
