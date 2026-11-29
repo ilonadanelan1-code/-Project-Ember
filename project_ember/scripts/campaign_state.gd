@@ -21,6 +21,7 @@ const CommanderStatsScript = preload("res://scripts/commander_stats.gd")
 const SettlementCatalogScript = preload("res://scripts/settlement_catalog.gd")
 const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog.gd")
 const BattleEstimatorScript = preload("res://scripts/battle_estimator.gd")
+const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const StrategicMapDetailsScript = preload("res://scripts/strategic_map_details.gd")
 const ROLE_MELEE := "melee"
@@ -1533,6 +1534,63 @@ func get_battle_estimate(kingdom_id: int) -> Dictionary:
 	estimate["kingdom_name"] = str(target_kingdom.get("name", "Вражеская держава"))
 	estimate["will_start_war"] = current_treaty != "war"
 	return estimate
+
+func resolve_battle_automatically(kingdom_id: int) -> Dictionary:
+	var estimate := get_battle_estimate(kingdom_id)
+	if not bool(estimate.get("available", false)):
+		return {"success": false, "message": str(estimate.get("message", "Автобой сейчас недоступен."))}
+	if kingdom_id < 0 or kingdom_id >= kingdoms.size():
+		return {"success": false, "message": "Вражеская держава не найдена."}
+
+	var target_kingdom: Dictionary = kingdoms[kingdom_id]
+	var enemy_units_copy := _read_unit_records(target_kingdom.get("army", []))
+	var player_hero_copy := player_hero.duplicate(true)
+	if player_hero_copy.is_empty():
+		player_hero_copy = _make_hero_record("Эдрик", "Правитель державы")
+	_ensure_hero_ready_for_battle(player_hero_copy)
+	var default_enemy_hero := _make_hero_record(
+		str(target_kingdom.get("ruler", "Воевода")),
+		"Правитель " + str(target_kingdom.get("name", "Королевства"))
+	)
+	var enemy_hero_copy := _read_hero_record(target_kingdom.get("hero", default_enemy_hero), default_enemy_hero)
+	_ensure_hero_ready_for_battle(enemy_hero_copy)
+	var territory_bonus := TerritoryCatalogScript.get_defensive_armor_bonus(player_cell, cities, kingdoms, outposts)
+	var player_stats := get_hero_combat_stats(player_hero_copy, territory_bonus)
+	var enemy_stats := get_hero_combat_stats(enemy_hero_copy)
+	var resolution := BattleAutoResolverScript.resolve(
+		player_units,
+		enemy_units_copy,
+		player_hero_copy,
+		enemy_hero_copy,
+		player_stats,
+		enemy_stats,
+		estimate
+	)
+	if not bool(resolution.get("valid", false)):
+		return {"success": false, "message": str(resolution.get("message", "Не удалось рассчитать автобой."))}
+
+	var biome_id := str(estimate.get("biome_id", BattlefieldBiomesScript.GRASSLAND))
+	if not begin_battle(biome_id, kingdom_id):
+		return {"success": false, "message": "Условия сражения изменились. Автобой не был запущен."}
+
+	var player_survivors: Array[Dictionary] = resolution.get("player_survivors", [])
+	var enemy_survivors: Array[Dictionary] = resolution.get("enemy_survivors", [])
+	complete_battle(
+		player_survivors,
+		enemy_survivors,
+		bool(resolution.get("victory", false)),
+		resolution.get("stats", {}),
+		float(resolution.get("player_commander_health", -1.0)),
+		float(resolution.get("enemy_commander_health", -1.0))
+	)
+	return {
+		"success": true,
+		"message": "",
+		"result": last_battle_result.duplicate(true),
+	}
+
+
+
 func get_neutral_location_index_at(cell: Vector2i, include_cleared: bool = true) -> int:
 	for index in range(neutral_locations.size()):
 		var location: Dictionary = neutral_locations[index]
