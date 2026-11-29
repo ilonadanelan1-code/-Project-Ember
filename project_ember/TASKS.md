@@ -1,4 +1,4 @@
-## Current release status — v0.39.2 (2026-11-29)
+## Current release status — v0.42-rc1 (2026-11-29)
 
 - `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
 - The current core includes nine AI kingdoms, diplomacy, city development, garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events and pixel-art tactical combat.
@@ -6,7 +6,46 @@
 - Priority 1 campaign end-state work (PR #14) and normal field-battle auto-resolution (PR #17) are implemented and await Android device validation. This branch adds the new-campaign menu, world-size/difficulty selection and first-run tutorial while preserving the original save schema.
 - Feature implementation is ahead of physical device QA. Map readability, touch feel, safe areas, long-session stability, animation scale and Android FPS still require testing on the target phone.
 - CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
-- The deterministic v0.41 balance baseline (33 scenarios, 4,780 actual turns) and 24-case leyline placement diagnostic are recorded in `BALANCE_BASELINE_v0.41.md`; no balance constants were changed.
+- The v0.41 baseline is preserved in `BALANCE_BASELINE_v0.41.md`; the v0.42 placement experiment and 16-seed victory diagnostics are recorded in `BALANCE_BASELINE_v0.42.md`.
+- PR #22 remains a draft. The v0.42 branch is not merged or published; Android device validation is still required.
+
+## v0.42-rc1 — Size-aware leyline placement and diagnostics
+
+- [x] Add world-generation v4 for new campaigns; keep terrain generation identical to v3.
+- [x] Use the tested 0.20 radius coefficient for nexus clearance from all nine AI capitals and the player capital: 15 / 17 / 18 hexes on radii 72 / 81 / 89.
+- [x] Verify candidate availability for all three coefficients, sixteen seeds and all map sizes; minimum candidate pools are 49 / 34 / 29 for 0.15 / 0.20 / 0.25 respectively.
+- [x] Keep at least two nexuses through a deterministic land-cell fallback without exceeding 72 POIs or relaxing capital clearance.
+- [x] Preserve v3 placement and node IDs for old saves; keep SAVE_VERSION = 1 and add no required save fields.
+- [x] Move the long coefficient matrices and held-out baseline into tests/experiments/; keep normal smoke focused on fast regression tests.
+- [x] Record arcane sources, owned nexus count and city-to-node land-path estimates at every AI magic victory.
+- [x] Run the v4 / coefficient 0.20 Standard-difficulty comparison for sixteen seeds across all three sizes (48 scenarios, 8,356 actual turns).
+- [x] Fix the smoke-test folder separation and POI-cap assertions. Final CI: 309/309 static QA, 121/121 GDScript parser checks, 51/51 smoke tests, 48/48 leyline diagnostic scenarios.
+- [ ] Bring compact-map AI magic victories below or at 5/16. Current passive-player result is 6/16; assess the next balance lever separately before changing any magic constants.
+- [ ] Validate the v0.42-rc1 build on the target Android device before merging PR #22.
+
+### Deferred ideas — not implemented in v0.42
+
+- [ ] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel. This remains a backlog idea; no UI hint is included in this stage.
+- [ ] Next minor gameplay stage: allow the player to challenge an AI-cleared leyline nexus under a war / victory-race claim, with an adjacent-army battle, ownership transfer on victory, no repeatable resource reward and a derived cooldown. Preserve existing node IDs and reuse cleared_by / cleared_turn where possible; keep SAVE_VERSION = 1. Add tests for peace-time rejection, adjacency, wins, losses, cooldown, reward farming and save/load compatibility.
+
+## v0.42-rc1 — Size-aware leyline placement and diagnostics
+
+- [x] Add world-generation v4 for new campaigns; keep terrain generation identical to v3.
+- [x] Use the tested 0.20 radius coefficient for nexus clearance from all nine AI capitals and the player capital: 15 / 17 / 18 hexes on radii 72 / 81 / 89.
+- [x] Verify candidate availability for all three coefficients, sixteen seeds and all map sizes; minimum candidate pools are 49 / 34 / 29 for 0.15 / 0.20 / 0.25 respectively.
+- [x] Keep at least two nexuses through a deterministic land-cell fallback without exceeding 72 POIs or relaxing capital clearance.
+- [x] Preserve v3 placement and node IDs for old saves; keep SAVE_VERSION = 1 and add no required save fields.
+- [x] Move the long coefficient matrices and held-out baseline into tests/experiments/; keep normal smoke focused on fast regression tests.
+- [x] Record arcane sources, owned nexus count and city-to-node land-path estimates at every AI magic victory.
+- [x] Run the v4 / coefficient 0.20 Standard-difficulty comparison for sixteen seeds across all three sizes (48 scenarios, 8,356 actual turns).
+- [x] Fix the smoke-test folder separation and POI-cap assertions. Final CI: 309/309 static QA, 121/121 GDScript parser checks, 51/51 smoke tests, 48/48 leyline diagnostic scenarios.
+- [ ] Bring compact-map AI magic victories below or at 5/16. Current passive-player result is 6/16; assess the next balance lever separately before changing any magic constants.
+- [ ] Validate the v0.42-rc1 build on the target Android device before merging PR #22.
+
+### Deferred ideas — not implemented in v0.42
+
+- [ ] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel. This remains a backlog idea; no UI hint is included in this stage.
+- [ ] Next minor gameplay stage: allow the player to challenge an AI-cleared leyline nexus under a war / victory-race claim, with an adjacent-army battle, ownership transfer on victory, no repeatable resource reward and a derived cooldown. Preserve existing node IDs and reuse cleared_by / cleared_turn where possible; keep SAVE_VERSION = 1. Add tests for peace-time rejection, adjacency, wins, losses, cooldown, reward farming and save/load compatibility.
 
 ## v0.41 — Campaign balance baseline
 

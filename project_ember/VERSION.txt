@@ -1,1 +1,1 @@
-Project Ember v0.39.2 — Capital Defeat & Campaign End State
+Project Ember v0.42-rc1 — Size-aware Leyline Placement and Arcane Source Diagnostics

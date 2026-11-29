@@ -1,3 +1,16 @@
+## Unreleased — v0.42-rc1 Size-aware leyline placement and arcane diagnostics
+
+- Adds world-generation v4, applying a 0.20 radius-based minimum distance for new leyline nexus placement from all nine AI capitals and the player capital. The thresholds are 15 / 17 / 18 hexes on compact / standard / large worlds.
+- Keeps terrain generation identical to v3, preserves v3 neutral locations for old campaigns, leaves stable location ID encoding unchanged and keeps SAVE_VERSION = 1.
+- Adds a deterministic full-map fallback that maintains at least two nexuses, the 72-POI cap and five-hex POI spacing without relaxing capital clearance.
+- Tests three candidate coefficients (0.15 / 0.20 / 0.25) against sixteen seeds and all three map sizes; the minimum eligible POI counts are 49 / 34 / 29.
+- Separates 180-turn coefficient experiments from the ordinary smoke runner and adds a selected 16-seed v4 diagnostic.
+- Records arcane source types, number of nodes owned at victory, and the shortest land-path estimate from each winning realm city to any and to the nearest uncleared nexus.
+- Combined sixteen-seed magical victories with coefficient 0.20: compact 6/16, standard 3/16, large 1/16, compared with v0.41's 9/16, 9/16 and 5/16. The compact result remains one victory above the requested 5/16 ceiling; the simulation has a passive player.
+- Keeps the magic threshold (120), nexus power (+4/turn), conduit power (+2/turn) and maximum turn power (18) unchanged.
+- Final CI on the v0.42-rc1 branch: static QA 309/309, GDScript parser 121/121, smoke tests 51/51, leyline diagnostics 48/48; full playable pixel-art Godot package assembled and uploaded as a workflow artifact.
+- PR #22 remains a draft; Android device validation and selection of any further balance lever are still pending.
+
 ## Unreleased — Campaign balance and leyline placement QA
 
 - Adds a deterministic 33-scenario campaign balance matrix: all three world sizes × all three difficulty presets at 80 turns, plus eight matched Standard-difficulty seeds × all three world sizes at up to 180 turns.
