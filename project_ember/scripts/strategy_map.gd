@@ -123,6 +123,7 @@ var _settler_button: Button
 var _found_city_button: Button
 var _settler_selected: bool = false
 var _city_income_label: Label
+var _city_food_hint_label: Label
 var _city_queue_label: Label
 var _hero_overview_label: Label
 var _hero_roster_label: Label
@@ -2237,6 +2238,13 @@ func _create_city_panel(root: Control) -> void:
 	_city_income_label.add_theme_color_override("font_color", Palette.UI_TEXT_INCOME)
 	details.add_child(_city_income_label)
 
+	_city_food_hint_label = Label.new()
+	_city_food_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_city_food_hint_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_city_food_hint_label.add_theme_color_override("font_color", Palette.UI_TEXT_HINT)
+	_city_food_hint_label.visible = false
+	details.add_child(_city_food_hint_label)
+
 	_city_queue_label = Label.new()
 	_city_queue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_city_queue_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
@@ -2244,7 +2252,7 @@ func _create_city_panel(root: Control) -> void:
 	details.add_child(_city_queue_label)
 
 	var hero_title := Label.new()
-	hero_title.text = "ПРАВИТЕЛЬ И КОМАНДИР"
+	hero_title.text = "КОМАНДИР ВЫБРАННОЙ АРМИИ"
 	hero_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(17))
 	hero_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
 	details.add_child(hero_title)
@@ -3061,6 +3069,14 @@ func _transfer_from_garrison(unit_index: int) -> void:
 	_refresh_ui()
 
 
+func _get_city_food_growth_hint(food: int, population: int, food_income: int) -> String:
+	if population >= 20 or food >= 12:
+		return ""
+	if food_income > 0:
+		return "Еды недостаточно для роста населения: %d/12. Прирост: +%d/ход." % [food, food_income]
+	return "Еды недостаточно для роста населения: %d/12. Прироста еды сейчас нет." % food
+
+
 func _refresh_city_panel() -> void:
 	if not is_instance_valid(_city_overview_label):
 		return
@@ -3095,11 +3111,14 @@ func _refresh_city_panel() -> void:
 	var economy := CampaignState.get_economy_snapshot()
 	var net_gold := int(economy.get("net_gold_per_turn", 0))
 	var net_text := "+%d" % net_gold if net_gold >= 0 else "−%d" % absi(net_gold)
+	var food_income := int(income.get("food", 0))
 	_city_income_label.text = "Доход города за ход: +%d еды · +%d золота · +%d производства\nДержава: баланс %s зол./ход · армия −%d · поселения −%d · всего %d" % [
-		int(income["food"]), int(income["gold"]), int(income["production"]), net_text,
+		food_income, int(income["gold"]), int(income["production"]), net_text,
 		int(economy.get("army_upkeep", 0)), int(economy.get("settlement_upkeep", 0)),
 		int(economy.get("settlement_count", 0)),
 	]
+	_city_food_hint_label.text = _get_city_food_growth_hint(CampaignState.city_food, CampaignState.city_population, food_income)
+	_city_food_hint_label.visible = not _city_food_hint_label.text.is_empty()
 	if is_instance_valid(_city_development_label):
 		var spec_name := "Не выбрана"
 		if CityDevelopmentCatalogScript.SPECIALIZATIONS.has(CampaignState.city_specialization):
@@ -3147,7 +3166,10 @@ func _refresh_city_panel() -> void:
 	var hero_skills: Dictionary = hero_skills_value if hero_skills_value is Dictionary else {}
 	var hero_health := float(hero.get("health", CampaignState.get_hero_max_health(hero)))
 	var hero_max_health := CampaignState.get_hero_max_health(hero)
-	_hero_overview_label.text = "%s · %s\nУровень %d · Опыт %d/%d · Очки навыков: %d\nЗдоровье: %.0f/%.0f · Раны: %d" % [
+	var selected_army_record := CampaignState.get_player_army_at(CampaignState.player_cell)
+	var selected_army_name := str(selected_army_record.get("name", "Выбранная армия"))
+	_hero_overview_label.text = "Армия: %s\n%s · %s\nУровень %d · Опыт %d/%d · Очки навыков: %d\nЗдоровье: %.0f/%.0f · Раны: %d" % [
+		selected_army_name,
 		str(hero.get("name", "Правитель")),
 		str(hero.get("title", "Командир")),
 		int(hero.get("level", 1)),
