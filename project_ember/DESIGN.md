@@ -9,6 +9,7 @@
 - Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use nearest-filtered animated pixel art. `SPRITE_ART_POLICY.md` is authoritative; procedural low-poly soldiers must not return.
 - Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play. The start menu exposes Continue/New Campaign, three world sizes and three difficulty presets; the first campaign includes a dismissible five-step tutorial.
 - Performance is a release constraint: avoid per-hex nodes and expensive per-frame scans.
+- The v0.41 33-scenario, 4,780-turn deterministic balance matrix passed all world-boundary and force-capacity invariants. Eight matched seeds showed AI magical victories in 4/8 compact, 2/8 standard and 1/8 large worlds. A 24-case generator diagnostic found similar nexus counts but shorter nexus-to-capital distances on compact maps. No gameplay coefficients or the 120-point threshold were changed.
 - CI import/parser, smoke tests, static QA and playable ZIP packaging are required. FPS, touch response, safe-area rendering and long-session stability still need physical Android testing.
 
 ## High concept
@@ -81,7 +82,7 @@ Diplomacy currently includes relations, war, peace, alliances, trade, casus bell
 ## Current development priorities
 
 1. Verify end-of-campaign reporting, auto-battle and the new-campaign setup flow on the target Android device.
-2. Run long 80–180 turn balance simulations across world sizes and difficulty presets; tune the AI economy from the reports.
+2. Repeat compact-world Standard 180-turn simulations over additional seeds and capture per-kingdom leyline ownership before any magic-victory tuning. See `BALANCE_BASELINE_v0.41.md`.
 3. Expand tactical hero abilities, then add the next unit role while preserving stable IDs and mobile performance.
 4. Review the nine-kingdom balance on compact and standard maps and adjust spacing only from measured playtests.
 
