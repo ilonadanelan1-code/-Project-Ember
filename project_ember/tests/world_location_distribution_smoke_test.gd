@@ -10,6 +10,9 @@ const WORLD_PROFILES: Array[Dictionary] = [
 ]
 const MATCHED_SEEDS: Array[int] = [842173, 1, 17, 1902407, 3, 42, 314159, 27182818]
 
+var _checks: int = 0
+var _failures: int = 0
+
 
 func _initialize() -> void:
 	call_deferred("_run")
