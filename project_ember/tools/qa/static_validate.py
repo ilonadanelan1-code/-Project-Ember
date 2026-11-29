@@ -803,6 +803,25 @@ check(leyline_candidate_test_path.is_file() and all(token in leyline_candidate_t
     "minimum_candidate_counts", "eligible >= 2",
 ]), "leyline placement experiment verifies at least two valid candidates for all tested coefficients, including player capital clearance")
 
+
+# Coefficient-by-cohort 180-turn campaign experiments. Each fixture runs 8 seeds x 3 map sizes.
+balance_experiment_runner_path = ROOT / "tests" / "campaign_balance_experiment_runner.gd"
+balance_experiment_runner_text = balance_experiment_runner_path.read_text(encoding="utf-8") if balance_experiment_runner_path.is_file() else ""
+check(balance_experiment_runner_path.is_file() and all(token in balance_experiment_runner_text for token in [
+    "generate_locations(seed_value, 4, coefficient)", "REQUESTED_TURNS := 180",
+    "get_nearest_capital_distance", "all_nexuses_clear", "BALANCE_COHORT_SUMMARY",
+]), "shared campaign balance runner simulates v4 nexus placement for 180 turns and verifies ten-capital clearance")
+balance_experiment_files = [
+    "campaign_balance_after_0_15_legacy8_smoke_test.gd",
+    "campaign_balance_after_0_15_heldout8_smoke_test.gd",
+    "campaign_balance_after_0_20_legacy8_smoke_test.gd",
+    "campaign_balance_after_0_20_heldout8_smoke_test.gd",
+    "campaign_balance_after_0_25_legacy8_smoke_test.gd",
+    "campaign_balance_after_0_25_heldout8_smoke_test.gd",
+]
+check(all((ROOT / "tests" / name).is_file() for name in balance_experiment_files),
+    "all six coefficient/cohort campaign matrices (144 simulations total) are included")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
