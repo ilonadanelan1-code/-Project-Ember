@@ -7,8 +7,26 @@ const DEFAULT_SEED := 842173
 const KINGDOM_COUNT := 9
 const WORLD_GENERATION_VERSION := 3
 
+# WORLD_RADIUS is the stable maximum coordinate envelope used by fog-save
+# encoding and atlas UVs. The active radius changes per campaign profile.
+static var active_world_radius: int = WORLD_RADIUS
+
+
+static func set_active_world_radius(radius: int) -> void:
+	active_world_radius = clampi(radius, 1, WORLD_RADIUS)
+
+
+static func get_active_world_radius() -> int:
+	return clampi(active_world_radius, 1, WORLD_RADIUS)
+
+
+static func get_active_world_hex_count() -> int:
+	var radius := get_active_world_radius()
+	return 1 + 3 * radius * (radius + 1)
+
+
 static func kingdom_capital_cells() -> Array[Vector2i]:
-	return [
+	var base_cells: Array[Vector2i] = [
 		Vector2i(3, 0),
 		Vector2i(54, -12),
 		Vector2i(30, 42),
@@ -19,10 +37,18 @@ static func kingdom_capital_cells() -> Array[Vector2i]:
 		Vector2i(71, 17),
 		Vector2i(-66, -21),
 	]
+	var radius := get_active_world_radius()
+	if radius >= WORLD_RADIUS:
+		return base_cells
+	var scale_factor := float(radius) / float(WORLD_RADIUS)
+	var scaled: Array[Vector2i] = []
+	for cell in base_cells:
+		scaled.append(Vector2i(roundi(float(cell.x) * scale_factor), roundi(float(cell.y) * scale_factor)))
+	return scaled
 
 
 static func is_inside_world(cell: Vector2i) -> bool:
-	return hex_distance(Vector2i.ZERO, cell) <= WORLD_RADIUS
+	return hex_distance(Vector2i.ZERO, cell) <= get_active_world_radius()
 
 
 static func hex_distance(a: Vector2i, b: Vector2i) -> int:
