@@ -23,6 +23,7 @@ const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog
 const BattleEstimatorScript = preload("res://scripts/battle_estimator.gd")
 const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
+const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
 const StrategicMapDetailsScript = preload("res://scripts/strategic_map_details.gd")
 const ROLE_MELEE := "melee"
 const ROLE_RANGED := "ranged"
@@ -105,6 +106,9 @@ var faction_setup_pending: bool = false
 var enemy_hero: Dictionary = {}
 var world_seed: int = WorldGeneratorScript.DEFAULT_SEED
 var world_generation_version: int = WorldGeneratorScript.WORLD_GENERATION_VERSION
+var world_size_id: String = CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID
+var difficulty_id: String = CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID
+var tutorial_completed: bool = false
 var kingdoms: Array[Dictionary] = []
 var diplomacy_relations: Dictionary = {}
 var player_diplomacy_profile: Dictionary = {}
@@ -196,13 +200,21 @@ func _ready() -> void:
 	prepare_new_campaign(false)
 
 
-func prepare_new_campaign(preserve_existing_save: bool = false) -> void:
+func prepare_new_campaign(
+		preserve_existing_save: bool = false,
+		selected_world_size_id: String = CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID,
+		selected_difficulty_id: String = CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID
+) -> void:
 	## Builds a fresh campaign in memory and waits for the player to choose a faction.
 	## A protected unreadable save is never overwritten by the setup confirmation.
+	world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(selected_world_size_id)
+	difficulty_id = CampaignSetupCatalogScript.normalize_difficulty_id(selected_difficulty_id)
+	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(world_size_id))
 	new_campaign(false)
 	player_faction = {}
 	faction_setup_pending = true
-	_prevent_save_overwrite = preserve_existing_save
+	# Do not replace the previous campaign until the new faction is confirmed.
+	_prevent_save_overwrite = true
 
 
 func apply_player_faction(raw_selection: Dictionary) -> bool:
@@ -229,7 +241,11 @@ func apply_player_faction(raw_selection: Dictionary) -> bool:
 	city_food = int(starting_resources.get("food", city_food))
 	city_gold = int(starting_resources.get("gold", city_gold))
 	city_production_bank = int(starting_resources.get("production", city_production_bank))
+	var setup_bonus := CampaignSetupCatalogScript.get_player_starting_bonus(difficulty_id)
+	city_gold += maxi(0, int(setup_bonus.get("gold", 0)))
+	city_food += maxi(0, int(setup_bonus.get("food", 0)))
 	faction_setup_pending = false
+	_prevent_save_overwrite = false
 	_save_active_city()
 	refresh_fog_of_war()
 	save_campaign()
@@ -261,6 +277,9 @@ func _preserve_unreadable_save() -> bool:
 
 
 func new_campaign(persist: bool = true) -> void:
+	world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(world_size_id)
+	difficulty_id = CampaignSetupCatalogScript.normalize_difficulty_id(difficulty_id)
+	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(world_size_id))
 	_prevent_save_overwrite = false
 	faction_setup_pending = false
 	player_faction = FactionCatalogScript.get_legacy_selection()
@@ -271,6 +290,7 @@ func new_campaign(persist: bool = true) -> void:
 	campaign_winner_id = -2
 	campaign_end_reason = ""
 	campaign_statistics = _make_default_campaign_statistics()
+	tutorial_completed = false
 	turn_number = 1
 	battle_reward_counter = 0
 	player_moves_left = 1
@@ -3456,7 +3476,8 @@ func advance_campaign_turn() -> void:
 		neutral_locations,
 		player_outpost_cells,
 		cities,
-		city_defense_mode
+		city_defense_mode,
+		difficulty_id
 	)
 	if cities.size() < player_city_count_before_ai:
 		_increment_campaign_stat("cities_lost", player_city_count_before_ai - cities.size())
@@ -4698,6 +4719,9 @@ func save_campaign() -> bool:
 	var save_data := {
 		"version": SAVE_VERSION,
 		"world_seed": world_seed,
+		"world_size_id": world_size_id,
+		"difficulty_id": difficulty_id,
+		"tutorial_completed": tutorial_completed,
 		"world_generation_version": world_generation_version,
 		"battle_reward_counter": battle_reward_counter,
 		"explored_cells": _serialize_explored_cells(),
@@ -4852,6 +4876,12 @@ func load_campaign() -> bool:
 				if restore_error != OK:
 					_prevent_save_overwrite = true
 					push_warning("Project Ember: loaded the backup in memory; restoring the primary save failed.")
+	# Saves predating the campaign setup menu keep the original 89-hex world.
+	world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(data.get("world_size_id", CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID))
+	difficulty_id = CampaignSetupCatalogScript.normalize_difficulty_id(data.get("difficulty_id", CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID))
+	tutorial_completed = bool(data.get("tutorial_completed", true))
+	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(world_size_id))
+	world_seed = int(data.get("world_seed", WorldGeneratorScript.DEFAULT_SEED))
 	var player_cell_data: Variant = data.get("player_cell", [])
 	var enemy_cell_data: Variant = data.get("enemy_cell", [])
 	var loaded_player := _read_unit_records(data.get("player_units", []))
@@ -4924,7 +4954,6 @@ func load_campaign() -> bool:
 	var enemy_hero_fallback := _make_hero_record("Варг", "Воевода Красного Отряда")
 	enemy_hero = _read_hero_record(data.get("enemy_hero", enemy_hero_fallback), enemy_hero_fallback)
 	enemy_present = bool(data.get("enemy_present", true)) and not enemy_units.is_empty()
-	world_seed = int(data.get("world_seed", WorldGeneratorScript.DEFAULT_SEED))
 	battle_reward_counter = maxi(0, int(data.get("battle_reward_counter", 0)))
 	# Saves without this field were made with the original per-cell terrain algorithm.
 	world_generation_version = clampi(

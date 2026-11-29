@@ -4,10 +4,10 @@
 
 - Published mainline baseline: Conquest Stages 0–1c are merged into `main`.
 - Engine target: Godot 4.7.2 stable, GL Compatibility, Android landscape.
-- Campaign saves remain at `SAVE_VERSION = 1`; new persistent fields must be optional and legacy records must receive safe defaults.
+- Campaign saves remain at `SAVE_VERSION = 1`; new persistent fields must be optional and legacy records must receive safe defaults. Legacy campaigns without setup fields load as the original 89-hex large world at standard difficulty.
 - Stable unit, building and resource IDs must not change.
 - Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use nearest-filtered animated pixel art. `SPRITE_ART_POLICY.md` is authoritative; procedural low-poly soldiers must not return.
-- Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play.
+- Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play. The start menu exposes Continue/New Campaign, three world sizes and three difficulty presets; the first campaign includes a dismissible five-step tutorial.
 - Performance is a release constraint: avoid per-hex nodes and expensive per-frame scans.
 - CI import/parser, smoke tests, static QA and playable ZIP packaging are required. FPS, touch response, safe-area rendering and long-session stability still need physical Android testing.
 
@@ -80,10 +80,10 @@ Diplomacy currently includes relations, war, peace, alliances, trade, casus bell
 
 ## Current development priorities
 
-1. Verify end-of-campaign reporting, terminal-state behaviour and automatic field battles on the target Android device.
-2. Add a dedicated start menu, first-campaign tutorial, world-size selection and difficulty settings with backwards-compatible saves.
-3. Run long 80–180 turn balance simulations and tune existing catalogue constants from the reports.
-4. Expand tactical hero abilities and then add the next unit role, preserving stable IDs and mobile performance.
+1. Verify end-of-campaign reporting, auto-battle and the new-campaign setup flow on the target Android device.
+2. Run long 80–180 turn balance simulations across world sizes and difficulty presets; tune the AI economy from the reports.
+3. Expand tactical hero abilities, then add the next unit role while preserving stable IDs and mobile performance.
+4. Review the nine-kingdom balance on compact and standard maps and adjust spacing only from measured playtests.
 
 ## Visual direction — v0.8.0
 
