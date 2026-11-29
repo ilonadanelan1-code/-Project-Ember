@@ -1,16 +1,5 @@
 # Project Ember — Design Document
 
-## Current release constraints — v0.39.2
-
-- Published mainline baseline: Conquest Stages 0–1c are merged into `main`.
-- Engine target: Godot 4.7.2 stable, GL Compatibility, Android landscape.
-- Campaign saves remain at `SAVE_VERSION = 1`; new persistent fields must be optional and legacy records must receive safe defaults.
-- Stable unit, building and resource IDs must not change.
-- Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use nearest-filtered animated pixel art. `SPRITE_ART_POLICY.md` is authoritative; procedural low-poly soldiers must not return.
-- Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play.
-- Performance is a release constraint: avoid per-hex nodes and expensive per-frame scans.
-- CI import/parser, smoke tests, static QA and playable ZIP packaging are required. FPS, touch response, safe-area rendering and long-session stability still need physical Android testing.
-
 ## High concept
 
 Fantasy 4X strategy with real-time tactical battles, built in Godot 4. The player rules a growing kingdom in a procedurally generated world, develops cities, recruits armies, commands heroes and decides between expansion, diplomacy and war.
@@ -33,7 +22,7 @@ Character and world setup → explore the hex map → found and develop cities �
 
 ### Strategic map
 
-Hex-based overworld with terrain movement rules, cities, territorial influence, multiple player armies, neutral locations and nine AI kingdoms. Generation settings should affect map dimensions, land/water distribution, islands, underground regions, neutral sites and difficulty.
+Hex-based overworld with terrain movement rules, cities, influence, armies, neutral locations and eventually multiple AI kingdoms. Generation settings should affect map dimensions, land/water distribution, islands, underground regions, neutral sites and difficulty.
 
 ### Cities and economy
 
@@ -51,11 +40,11 @@ Real-time tactical battles run in a 3D Godot scene with a 2.5D pixel-art visual 
 
 The ruler begins as a persistent level-one commander. Battle kills, damage and victory grant experience; levels grant skill points. Leadership improves the passive aura, Tactics improves Battle Cry, and Might improves commander health, armor and damage. The enemy force also fields a commander with an automatic Battle Cry decision. Defeated rulers are wounded rather than permanently removed and recover over campaign turns.
 
-The project already includes recruitable lords, a persistent hero roster, multiple player armies, hero assignments, equipment and deterministic loot. Additional active abilities, deeper skill branches and direct hero movement control remain future extensions.
+Additional lords, inventory, equipment, branching skill prerequisites and direct hero movement control remain later extensions.
 
 ### Diplomacy
 
-Diplomacy currently includes relations, war, peace, alliances, trade, casus belli, containment coalitions and strategic AI diplomacy.
+Diplomacy will support relations, war, peace, alliances and trade. These systems remain later priorities until the tactical and city loops are enjoyable.
 
 ## Production rules
 
@@ -67,24 +56,25 @@ Diplomacy currently includes relations, war, peace, alliances, trade, casus bell
 - Every significant change must include automated checks where possible and clear phone-testing steps.
 - Do not add multiplayer, complex physics, large quest systems or many races before the solo core loop is ready.
 
-## Current state — v0.39.2
+## Current state — v0.7.0
 
-- Strategic campaign map contains 24,031 hexes at world radius 89, with fog of war, streamed terrain rendering, faction settlements, banners, roads, territorial influence, neutral locations and world events.
-- The economy supports player and AI cities, population growth, six buildings with upgrades, province improvements, recruitment, upkeep, trade routes and separate city records.
-- Nine AI kingdoms have independent economies, strategic movement, settlement expansion, diplomacy, war planning, garrisons, sieges and realm elimination.
-- Conquest Stages 0–1c are implemented: player/AI garrisons, city capture, automatic/manual sieges, elimination of defeated realms and defeat on loss of the original capital.
-- Heroes and armies include recruitable lords, a persistent roster, independent player armies, hero assignments, equipment, loot, veterancy and commander progression.
-- Tactical combat is a real-time pixel-isometric battle with four unit roles, commanders, formations, terrain modifiers, flanking, status effects, combat reports and a read-only battle forecast.
-- Magical ascension is the existing campaign victory race. The Priority 1 follow-up adds the planned conquest win condition, terminal campaign report and complete post-victory/defeat lock.
-- Campaign schema remains version 1. Godot 4.7.2 CI validates import/parser, smoke suites, static QA, map captures and playable ZIP packaging. Physical Android testing remains a separate release gate.
+- Working Godot project with a 91-hex strategy map, multiple cities, independent economies, construction/recruitment queues, settlers and save/load.
+- Tactical scene has real-time combat, basic enemy AI, selection, formations, attack-move, hold, stop, retreat, pause, speed controls, results and campaign survivor transfer.
+- Recruitable roster: swordsmen, archers, spearmen and cavalry. Archery range and stable unlock ranged and mounted recruitment. Army capacity is 24.
+- Touch/keyboard selection, four control groups and tactical camera pan/zoom input are implemented.
+- Player ruler and enemy commander spawn as separate tactical units. Ruler progression, three skill branches, passive aura, Battle Cry, commander wounds/recovery and save/load are implemented.
+- Godot 4.3 CI validates import, both scene startups, campaign logic, unit roster and hero progression. Physical Android runtime, touch feel, UI scaling and balance for the new commander interface require a fresh on-device test.
 
-## Current development priorities
+## Priority order
 
-1. Complete and verify the campaign end state: conquest victory, corrected defeat semantics, terminal action lock and campaign statistics.
-2. Add manual/automatic resolution for ordinary player-versus-AI tactical battles using the existing battle estimator and shared battle-result application path.
-3. Add a dedicated start menu, first-campaign tutorial, world-size selection and difficulty settings with backwards-compatible saves.
-4. Run long 80–180 turn balance simulations and tune existing catalogue constants from the reports.
-5. Expand tactical hero abilities and then add the next unit role, preserving stable IDs and mobile performance.
+1. Tactical combat quality and army control.
+2. City construction, economy and recruitment.
+3. Strategic army movement and map interaction.
+4. Hero abilities, lords, equipment and direct hero control.
+5. Diplomacy and AI kingdoms.
+6. World generation and content.
+7. Art, UI polish, animation and sound.
+
 
 ## Visual direction — v0.8.0
 
@@ -238,21 +228,3 @@ Static validation: 93/93. The new `city_development_smoke_test.gd` source is inc
 Сохранение получает необязательные поля `diplomacy_relations` и `pending_diplomacy_offers`; `SAVE_VERSION` остаётся 1. Старые кампании получают 45 новых отношений из seed мира и пустую очередь предложений. Не добавляются новые ресурсы или ID королевств/юнитов/зданий. Подробные таблицы, формулы, пороги, UI и тест-план находятся в `DIPLOMACY.md`.
 
 Статический QA: 162/162. `diplomacy_smoke_test.gd` включён (исходник, не запускался). Godot parser/import/runtime и Android validation требуют отдельного прогона в среде с Godot 4.7.2.
-
-
-## v0.32.0 — Strategic kingdom AI
-
-The campaign AI now uses a shared deterministic planner rather than relying only on a fixed building/recruitment sequence. At each kingdom turn it estimates city income, treasury reserves, unit upkeep, population and force strength; selects an economic focus and a sustainable army target; and chooses a recruitment role from doctrine plus the active enemy roster. Capital orders protect the market before recruiting, while secondary cities develop food and production according to the kingdom's current needs.
-
-Settlement founding is permitted only when the realm has a minimum reserve and can sustain the new city without ignoring a nearby military threat. Candidate hexes are scored by terrain productivity, useful neighboring terrain, distance from existing cities and rivals, and proximity to neutral sites. During active wars the army selects a treaty opponent using distance, relative army strength and the proximity of the enemy force to its own cities. A war army will not leave an active campaign to pursue a peaceful neutral expedition.
-
-Planner output is transient turn state. No new mandatory campaign fields, resources, stable unit IDs or building IDs are introduced; `SAVE_VERSION` remains 1. Balance and actual Android performance remain subject to longer device playtests.
-
-
-## v0.33.0 — Territorial control and frontier fortifications
-
-Territory is calculated deterministically from the current settlements, field armies and watchtowers. Cities project a broad influence field based on population, capital status and military specialization. Armies add a smaller temporary field around their current strategic position. If two rival kingdoms have comparable influence on a hex, the cell becomes disputed instead of being assigned to whichever kingdom is processed first. The strategic map renders player, AI and contested regions without persisting a second world-sized ownership grid.
-
-Watchtowers are a new forest/hill province improvement. They cost 55 gold and 12 production, add one production each turn, and project influence up to eight hexes from their location. In a kingdom battle, player troops gain +1 armour when the battle takes place within three hexes of a friendly watchtower and the origin hex remains under friendly control. Neutral-site battles do not receive the fortification bonus. Threatened AI kingdoms can prioritize building a watchtower in a free forest/hill province.
-
-A settler may establish a city in neutral or friendly territory but cannot plant a new settlement inside rival-owned or contested land. Territorial ownership is recalculated from the existing records each time it is needed. No new mandatory campaign fields, resource IDs or save migration are introduced; `SAVE_VERSION` remains 1. Long-campaign balance and Android rendering cost remain device-playtest items.

@@ -1,1 +1,1 @@
-Project Ember v0.39.2 — Capital Defeat & Campaign End State
+Project Ember v0.29.0 — Diplomacy & AI Kingdoms

@@ -29,23 +29,12 @@ func _run() -> void:
 	_check(CityDevelopmentScript.get_city_level(14) == 3, "population fourteen unlocks city level three")
 	_check(CityDevelopmentScript.get_province_slots(1) == 1 and CityDevelopmentScript.get_province_slots(2) == 3 and CityDevelopmentScript.get_province_slots(3) == 5, "city levels grant one, three and five province slots")
 	_check(CityDevelopmentScript.SPECIALIZATIONS.size() == 4, "four mutually exclusive city specializations exist")
-	_check(CityDevelopmentScript.PROVINCE_IMPROVEMENTS.size() == 6, "six data-driven province improvements include the arcane conduit")
+	_check(CityDevelopmentScript.PROVINCE_IMPROVEMENTS.size() == 4, "four data-driven province improvements exist")
 	_check(CityDevelopmentScript.BUILDING_UPGRADES.size() == 6, "all six existing buildings have upgrade data")
 
 	var state: Variant = CampaignStateScript.new()
 	root.add_child(state)
 	state.new_campaign(false)
-	state.city_gold = 333
-	state._save_active_city()
-	var second_city: Dictionary = state._make_city_record(1, "Северный Дозор", Vector2i(-1, 1), 3, 4, 60, 2, [], [])
-	state.cities.append(second_city)
-	_check(state.select_city_by_id(1) and state.active_city_id == 1 and state.city_name == "Северный Дозор", "city list can activate a second founded city")
-	state.city_gold = 77
-	_check(state.select_city_by_id(0) and state.city_name == "Каменный Брод", "city switching returns to the capital")
-	_check(state.city_gold == 333, "switching cities saves the outgoing treasury before loading the next city")
-	_check(state.select_city_by_id(1) and state.city_gold == 77, "each founded city retains its independent treasury")
-	_check(not state.select_city_by_id(99) and state.active_city_id == 1, "invalid city index is rejected without changing the active city")
-	_check(state.select_city_at(Vector2i(-3, 1)) and state.active_city_id == 0, "map-based city selection reuses the validated quick-switch path")
 	_check(state.get_city_level() == 1 and state.get_city_level_name() == "Поселение", "new campaign starts with a settlement")
 	_check(not state.can_choose_city_specialization("agriculture"), "specialization remains locked below population eight")
 	state.city_population = 8
@@ -66,7 +55,7 @@ func _run() -> void:
 	var level_two_income: Dictionary = state.get_city_income()
 	_check(int(level_two_income.get("food", 0)) == 12, "farm rank two and agriculture specialization combine correctly")
 
-	var province_cell: Vector2i = state.get_next_province_cell("stone_quarry")
+	var province_cell := state.get_next_province_cell("stone_quarry")
 	_check(province_cell != Vector2i(9999, 9999), "city finds an eligible adjacent quarry hex")
 	_check(state.can_queue_province_improvement("stone_quarry"), "eligible province project can be queued")
 	_check(state.queue_province_improvement("stone_quarry"), "province project charges gold and enters the queue")
@@ -75,28 +64,9 @@ func _run() -> void:
 	_check(state.city_province_improvements.size() == 1, "completed province project is stored in the city record")
 	var developed_income: Dictionary = state.get_city_income()
 	_check(int(developed_income.get("production", 0)) == 6, "quarry contributes two additional production per turn")
-	var normalized_watchtower := CityDevelopmentScript.normalize_province_improvements([{"id": "watchtower", "cell": [-2, 1]}])
-	_check(normalized_watchtower.size() == 1 and str(normalized_watchtower[0].get("id", "")) == "watchtower", "watchtower is accepted by province improvement normalization")
-	var watchtower_income := CityDevelopmentScript.get_city_income([], {}, normalized_watchtower, "")
-	_check(int(watchtower_income.get("production", 0)) == 5, "watchtower adds one production per turn")
-
-	var conduit_data := CityDevelopmentScript.get_improvement_data("arcane_conduit")
-	_check(not conduit_data.is_empty() and int(conduit_data.get("gold_cost", 0)) == 50, "arcane conduit has a bounded gold and production cost")
-	_check(str(conduit_data.get("description", "")).contains("арканной силы"), "arcane conduit clearly explains its magical victory contribution")
-	_check(state.get_next_province_cell("arcane_conduit") != Vector2i(9999, 9999), "city can find an eligible province hex for an arcane conduit")
-	_check(state.can_queue_province_improvement("arcane_conduit"), "arcane conduit can be queued through the normal province workflow")
-	_check(state.queue_province_improvement("arcane_conduit"), "arcane conduit charges resources and enters the existing production queue")
-	state.city_production_bank = 12
-	state._process_city_queue()
-	var has_arcane_conduit := false
-	for improvement in state.city_province_improvements:
-		if str(improvement.get("id", "")) == "arcane_conduit":
-			has_arcane_conduit = true
-	_check(has_arcane_conduit, "completed arcane conduit is stored in the city province record")
-
 
 	_check(state.get_army_upkeep_per_turn() == 4, "starting army costs four gold per turn")
-	var old_gold: int = state.city_gold
+	var old_gold := state.city_gold
 	state.advance_campaign_turn()
 	_check(state.army_upkeep_last_due == 4 and state.army_upkeep_last_paid == 4, "campaign turn records full army upkeep payment")
 	_check(state.city_gold == old_gold + 4 - 4, "city income is collected before army upkeep is charged")
@@ -129,10 +99,10 @@ func _run() -> void:
 	_check(state.get_army_upkeep_per_turn() >= 0, "army upkeep remains non-negative")
 	state._prevent_save_overwrite = false
 	_check(state.save_campaign(), "city development and upkeep fields save in the existing campaign format")
-	var expected_city_specialization: String = state.city_specialization
-	var expected_city_building_level: int = state.get_city_building_level("farm")
-	var expected_province_count: int = state.city_province_improvements.size()
-	var expected_upkeep_due: int = state.army_upkeep_last_due
+	var expected_city_specialization := state.city_specialization
+	var expected_city_building_level := state.get_city_building_level("farm")
+	var expected_province_count := state.city_province_improvements.size()
+	var expected_upkeep_due := state.army_upkeep_last_due
 	state.city_specialization = ""
 	state.city_building_levels.clear()
 	state.city_province_improvements.clear()

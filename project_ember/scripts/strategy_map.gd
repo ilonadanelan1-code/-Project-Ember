@@ -14,15 +14,9 @@ const CityDevelopmentCatalogScript = preload("res://scripts/city_development_cat
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
-const TerritoryCatalogScript = preload("res://scripts/territory_catalog.gd")
 const HexTerrainTileMapRendererScript = preload("res://scripts/hex_terrain_tilemap_renderer.gd")
 const StrategicMapDetailsScript = preload("res://scripts/strategic_map_details.gd")
 const GameIconCatalogScript = preload("res://scripts/game_icon_catalog.gd")
-const LordCatalogScript = preload("res://scripts/lord_catalog.gd")
-const ItemCatalogScript = preload("res://scripts/item_catalog.gd")
-const SettlementCatalogScript = preload("res://scripts/settlement_catalog.gd")
-const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
-const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const CITY_MARKER_ATLAS: Texture2D = preload("res://assets/map/city_marker_atlas.png")
 
 ## Explored-world strategic map: fog of war, viewport streaming and AI kingdom markers.
@@ -31,8 +25,6 @@ const MAP_RADIUS := WorldGeneratorScript.WORLD_RADIUS
 const HEX_SIZE := 30.0
 const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
-# While the camera is moving, keep the map legible but defer expensive cartographic overlays.
-const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
 const PLAYER_TEAM_COLOR := Palette.PLAYER_TEAM
 const ENEMY_TEAM_COLOR := Palette.ENEMY_TEAM
 
@@ -46,8 +38,6 @@ const NEIGHBOR_OFFSETS: Array[Vector2i] = [
 ]
 
 var _cells: Array[Vector2i] = []
-var _map_motion_active: bool = false
-var _map_motion_last_input_msec: int = 0
 var _hex_tileset_renderer: HexTerrainTileMapRenderer
 var _owner_lookup: Dictionary = {}
 var _camera_center_world: Vector2 = Vector2.ZERO
@@ -67,52 +57,20 @@ var _message_label: Label
 var _hud_resource_labels: Dictionary = {}
 var _city_resource_labels: Dictionary = {}
 var _attack_button: Button
-var _battle_estimate_panel: PanelContainer
-var _battle_estimate_title_label: Label
-var _battle_estimate_body_label: Label
-var _battle_estimate_start_button: Button
-var _pending_battle_kingdom_id: int = -1
-var _split_army_button: Button
 var _turn_button: Button
 var _selection_button: Button
 var _city_button: Button
 var _city_panel: PanelContainer
-var _outpost_panel: PanelContainer
-var _outpost_overview_label: Label
-var _outpost_title_label: Label
-var _outpost_collect_button: Button
-var _outpost_merge_button: Button
-var _outpost_upgrade_button: Button
-var _selected_outpost_id: int = -1
 var _settings_panel: SettingsPanel
 var _city_overview_label: Label
-var _city_garrison_summary_label: Label
-var _city_garrison_container: VBoxContainer
 var _city_title_label: Label
-var _city_list_title_label: Label
-var _city_list_container: GridContainer
-var _trade_route_target_selector: OptionButton
-var _trade_route_build_button: Button
-var _trade_routes_label: Label
-var _trade_route_hint_label: Label
 var _settler_button: Button
 var _found_city_button: Button
 var _settler_selected: bool = false
 var _city_income_label: Label
 var _city_queue_label: Label
 var _hero_overview_label: Label
-var _hero_roster_label: Label
-var _hero_selector: OptionButton
-var _hero_switch_button: Button
-var _equipment_summary_label: Label
-var _equipment_slot_selector: OptionButton
-var _equipment_inventory_selector: OptionButton
-var _equipment_comparison_label: Label
-var _equipment_equip_button: Button
-var _equipment_unequip_button: Button
 var _hero_skill_buttons: Dictionary = {}
-var _equipment_selected_slot: String = "weapon"
-var _lord_recruit_buttons: Dictionary = {}
 var _city_building_buttons: Dictionary = {}
 var _city_recruit_buttons: Dictionary = {}
 var _city_upgrade_buttons: Dictionary = {}
@@ -146,13 +104,10 @@ var _faction_name_edit: LineEdit
 var _faction_auto_name: String = ""
 var _faction_confirm_button: Button
 var _bottom_panel: PanelContainer
-var _defeat_overlay: ColorRect
-var _defeat_body_label: Label
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	set_process(false)
 	get_tree().set_auto_accept_quit(false)
 	if not CampaignState.campaign_started:
 		CampaignState.new_campaign()
@@ -166,36 +121,18 @@ func _ready() -> void:
 	if CampaignState.last_battle_report_pending:
 		_show_last_battle_report()
 	elif CampaignState.campaign_lost:
-		_message_text = "Кампания завершена."
+		_message_text = "Армия уничтожена. Начни новую кампанию."
 	_refresh_ui()
 	_refresh_world_event_panel()
 	queue_redraw()
-	if CampaignState.campaign_lost:
-		call_deferred("_show_defeat_screen")
-	else:
-		call_deferred("_resume_pending_city_defense_if_needed")
-
-
-func _resume_pending_city_defense_if_needed() -> void:
-	if CampaignState.resume_pending_player_city_defense_battle():
-		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
-	elif CampaignState.campaign_lost:
-		_message_text = "Столица захвачена. Кампания завершена." if CampaignState.player_capital_lost else "Все армии и гарнизоны уничтожены. Кампания завершена."
-		_show_defeat_screen()
 
 
 func _draw() -> void:
 	_cells = _get_visible_map_cells()
-	if not _map_motion_active:
-		_refresh_owner_lookup()
+	_refresh_owner_lookup()
 	for index in range(_cells.size()):
 		var cell: Vector2i = _cells[index]
 		var center := _hex_center(cell)
-		if _map_motion_active:
-			# Fog remains accurate during the drag; ownership tint is restored on the settled frame.
-			if not CampaignState.is_cell_visible(cell):
-				draw_colored_polygon(_hex_points(center), Color(0.012, 0.020, 0.025, 0.28))
-			continue
 		var overlay := Color(0.0, 0.0, 0.0, 0.0)
 		var owner_id := int(_owner_lookup.get(cell, -1))
 		if owner_id == -2:
@@ -203,8 +140,6 @@ func _draw() -> void:
 		elif owner_id >= 0:
 			var faction_color := _kingdom_color(owner_id)
 			overlay = Color(faction_color.r, faction_color.g, faction_color.b, 0.065)
-		elif owner_id == TerritoryCatalogScript.OWNER_DISPUTED:
-			overlay = Color(0.78, 0.52, 0.18, 0.085)
 		if not CampaignState.is_cell_visible(cell):
 			overlay = Color(0.012, 0.020, 0.025, 0.28)
 		if overlay.a > 0.0:
@@ -218,13 +153,12 @@ func _draw() -> void:
 			get_viewport_rect().size
 		)
 
-	if not _map_motion_active:
-		_draw_hex_grid()
-		_draw_coastlines()
-		_draw_roads()
-		_draw_province_improvements()
-		_draw_neutral_locations()
-		_draw_territory_borders()
+	_draw_hex_grid()
+	_draw_coastlines()
+	_draw_roads()
+	_draw_province_improvements()
+	_draw_neutral_locations()
+	_draw_territory_borders()
 
 	# Explored cities remain on the map as remembered locations. Enemy armies,
 	# unlike cities, are shown only while currently inside the player's sight.
@@ -233,23 +167,9 @@ func _draw() -> void:
 		var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
 		var center := _hex_center(cell)
 		if CampaignState.is_cell_explored(cell) and _point_is_visible(center, 36.0 * _map_zoom):
-			var player_people_id := str(CampaignState.player_faction.get("people_id", "stoneborn"))
-			_draw_city_marker(center, PLAYER_TEAM_COLOR, city_index == 0, true, 1, player_people_id)
-			if not _map_motion_active and StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
+			_draw_city_marker(center, PLAYER_TEAM_COLOR, city_index == 0, true)
+			if StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
 				_draw_city_label(center, str(city_data.get("name", "Поселение")), PLAYER_TEAM_COLOR)
-
-	for outpost_data in CampaignState.outposts:
-		var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
-		var outpost_center := _hex_center(outpost_cell)
-		if CampaignState.is_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
-			var player_outpost_people_id := str(CampaignState.player_faction.get("people_id", "stoneborn"))
-			_draw_outpost_marker(
-				outpost_center,
-				PLAYER_TEAM_COLOR,
-				GameIconCatalogScript.faction_standard_icon(player_outpost_people_id)
-			)
-			if not _map_motion_active and _map_zoom >= 0.55:
-				_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), Color(0.95, 0.78, 0.36))
 
 	for kingdom_index in range(CampaignState.kingdoms.size()):
 		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
@@ -261,54 +181,24 @@ func _draw() -> void:
 			var center := _hex_center(cell)
 			if CampaignState.is_cell_explored(cell) and _point_is_visible(center, 36.0 * _map_zoom):
 				var remembered_color := faction_color if CampaignState.is_cell_visible(cell) else faction_color.darkened(0.34)
-				var map_faction_value: Variant = kingdom.get("faction", {})
-				var map_faction_record: Dictionary = map_faction_value if map_faction_value is Dictionary else {}
-				var map_people_id := str(map_faction_record.get("people_id", "stoneborn"))
-				_draw_city_marker(center, remembered_color, city_index == 0, false, kingdom_index + 2, map_people_id)
-				if not _map_motion_active and StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
+				_draw_city_marker(center, remembered_color, city_index == 0, false)
+				if StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
 					_draw_city_label(center, str(city_data.get("name", "Поселение")), remembered_color)
-		var ai_outposts: Array = kingdom.get("outposts", [])
-		for outpost_data in ai_outposts:
-			if not outpost_data is Dictionary:
-				continue
-			var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
-			var outpost_center := _hex_center(outpost_cell)
-			if CampaignState.is_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
-				var marker_color := faction_color if CampaignState.is_cell_visible(outpost_cell) else faction_color.darkened(0.34)
-				_draw_outpost_marker(
-					outpost_center,
-					marker_color,
-					GameIconCatalogScript.kingdom_standard_icon(kingdom_index)
-				)
-				if not _map_motion_active and _map_zoom >= 0.55:
-					_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), marker_color.lightened(0.25))
 		var army: Array = kingdom.get("army", [])
 		if not army.is_empty():
 			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []))
 			var army_center := _hex_center(army_cell)
 			if CampaignState.is_cell_visible(army_cell) and _point_is_visible(army_center, 30.0 * _map_zoom):
-				_draw_army_marker(army_cell, faction_color, str(kingdom_index + 1), GameIconCatalogScript.kingdom_standard_icon(kingdom_index))
+				_draw_army_marker(army_cell, faction_color, str(kingdom_index + 1))
 
 	if CampaignState.settler_active:
 		var settler_center := _hex_center(CampaignState.settler_cell)
 		if CampaignState.is_cell_visible(CampaignState.settler_cell) and _point_is_visible(settler_center, 24.0 * _map_zoom):
 			_draw_settler_marker(settler_center)
-	for army_index in range(CampaignState.player_armies.size()):
-		var army_record: Dictionary = CampaignState.player_armies[army_index]
-		var army_units: Variant = army_record.get("units", [])
-		if not army_units is Array or army_units.is_empty():
-			continue
-		var army_cell := WorldGeneratorScript.array_to_cell(army_record.get("cell", []), Vector2i(9999, 9999))
-		var army_center := _hex_center(army_cell)
-		if _point_is_visible(army_center, 30.0 * _map_zoom):
-			var is_selected := str(army_record.get("id", "")) == CampaignState.selected_player_army_id
-			var marker := "P" if is_selected else str(army_index + 1)
-			_draw_army_marker(
-				army_cell,
-				PLAYER_TEAM_COLOR if is_selected else PLAYER_TEAM_COLOR.darkened(0.20),
-				marker,
-				GameIconCatalogScript.faction_standard_icon(str(CampaignState.player_faction.get("people_id", "stoneborn")))
-			)
+	if not CampaignState.player_units.is_empty():
+		var player_center := _hex_center(CampaignState.player_cell)
+		if _point_is_visible(player_center, 30.0 * _map_zoom):
+			_draw_army_marker(CampaignState.player_cell, PLAYER_TEAM_COLOR, "P")
 
 	if _army_selected:
 		for offset in NEIGHBOR_OFFSETS:
@@ -319,26 +209,21 @@ func _draw() -> void:
 
 
 func _refresh_owner_lookup() -> void:
-	var lookup_cells: Array[Vector2i] = []
-	var lookup_set: Dictionary = {}
-	for cell in _cells:
-		if not lookup_set.has(cell):
-			lookup_set[cell] = true
-			lookup_cells.append(cell)
-		for offset in NEIGHBOR_OFFSETS:
-			var neighbor := cell + offset
-			if not lookup_set.has(neighbor):
-				lookup_set[neighbor] = true
-				lookup_cells.append(neighbor)
-	_owner_lookup = TerritoryCatalogScript.build_owner_lookup(
-		lookup_cells,
-		CampaignState.cities,
-		CampaignState.player_cell,
-		CampaignState.player_units,
-		CampaignState.kingdoms,
-		CampaignState.player_armies,
-		CampaignState.outposts
-	)
+	_owner_lookup.clear()
+	var claim_offsets: Array[Vector2i] = [Vector2i.ZERO]
+	claim_offsets.append_array(NEIGHBOR_OFFSETS)
+	for city_data in CampaignState.cities:
+		var capital_cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+		for offset in claim_offsets:
+			_owner_lookup[capital_cell + offset] = -2
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		for city_data in kingdom.get("cities", []):
+			var city_cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+			for offset in claim_offsets:
+				var claimed_cell := city_cell + offset
+				if not _owner_lookup.has(claimed_cell):
+					_owner_lookup[claimed_cell] = kingdom_index
 
 
 func _get_visible_map_cells() -> Array[Vector2i]:
@@ -409,41 +294,11 @@ func _kingdom_color(index: int) -> Color:
 	return Color.from_hsv(float(posmod(index, WorldGeneratorScript.KINGDOM_COUNT)) / float(WorldGeneratorScript.KINGDOM_COUNT), 0.68, 0.92, 1.0)
 
 
-func _draw_outpost_marker(center: Vector2, marker_color: Color, standard: Texture2D = null) -> void:
-	var marker_size := maxf(3.0, 8.0 * _map_zoom)
-	var points := PackedVector2Array([
-		center + Vector2(0.0, -marker_size),
-		center + Vector2(marker_size, 0.0),
-		center + Vector2(0.0, marker_size),
-		center + Vector2(-marker_size, 0.0),
-	])
-	draw_colored_polygon(points, Palette.MAP_OBJECT_SHADOW)
-	var inner_size := marker_size * 0.72
-	var inner := PackedVector2Array([
-		center + Vector2(0.0, -inner_size),
-		center + Vector2(inner_size, 0.0),
-		center + Vector2(0.0, inner_size),
-		center + Vector2(-inner_size, 0.0),
-	])
-	draw_colored_polygon(inner, marker_color)
-	draw_line(center + Vector2(-inner_size * 0.55, 0.0), center + Vector2(inner_size * 0.55, 0.0), Color(0.12, 0.10, 0.08), maxf(1.0, 1.3 * _map_zoom), true)
-	draw_line(center + Vector2(0.0, -inner_size * 0.55), center + Vector2(0.0, inner_size * 0.55), Color(0.12, 0.10, 0.08), maxf(1.0, 1.3 * _map_zoom), true)
-	if _map_zoom >= 0.42 and is_instance_valid(standard):
-		var flag_scale := clampf(_map_zoom * 0.52, 0.28, 0.64)
-		var flag_size := Vector2(16.0, 32.0) * flag_scale
-		var flag_position := center + Vector2(5.5, -17.0) * _map_zoom
-		var pole_x := flag_position.x - 0.8 * flag_scale
-		draw_line(Vector2(pole_x, flag_position.y + flag_size.y), Vector2(pole_x, flag_position.y - 1.5 * flag_scale), Palette.MAP_CITY_FLAG_POLE, maxf(0.8, 1.0 * flag_scale))
-		draw_texture_rect(standard, Rect2(flag_position, flag_size), false, Color.WHITE)
-
-
 func _draw_city_marker(
 		center: Vector2,
 		banner_color: Color = Palette.MAP_CITY_FLAG,
 		is_capital: bool = false,
-		is_player_city: bool = false,
-		faction_index: int = -1,
-		faction_people_id: String = "stoneborn"
+		is_player_city: bool = false
 ) -> void:
 	if _map_zoom < 0.28:
 		var dot_radius := maxf(3.0, (9.0 if is_capital else 7.0) * _map_zoom)
@@ -453,45 +308,26 @@ func _draw_city_marker(
 			draw_circle(center, maxf(1.2, dot_radius * 0.34), Palette.GOLD_LIGHT)
 		return
 
-	var people_id := faction_people_id
-	if people_id not in ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]:
-		var legacy_people: Array[String] = ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]
-		people_id = legacy_people[posmod(maxi(0, faction_index), legacy_people.size())]
-
 	var marker_scale := _map_zoom * (1.0 if is_capital else 0.84)
-	var settlement_texture := GameIconCatalogScript.faction_settlement_icon(people_id, is_capital)
-	if not is_instance_valid(settlement_texture):
-		settlement_texture = GameIconCatalogScript.medieval_prop_icon("castle_tower" if is_capital else "cottage")
-	if not is_instance_valid(settlement_texture):
-		return
-
-	# Fit every faction building by its longest side; never stretch different
-	# building silhouettes into identical squares.
-	var source_size := Vector2(settlement_texture.get_width(), settlement_texture.get_height())
-	var target_long_side := 90.0 if is_capital else 76.0
-	var pixel_scale := target_long_side / maxf(source_size.x, source_size.y)
-	var sprite_size := source_size * pixel_scale * marker_scale
-	var sprite_position := center - Vector2(sprite_size.x * 0.5, sprite_size.y * 0.76)
-	var shadow_radius := maxf(12.0, sprite_size.x * 0.34)
-	draw_circle(center + Vector2(0.0, 7.0) * marker_scale, shadow_radius, Palette.MAP_OBJECT_SHADOW)
-	draw_texture_rect(settlement_texture, Rect2(sprite_position, sprite_size), false, Color.WHITE)
-
-	# Player houses use their people's crest; every AI kingdom owns a unique standard.
-	var faction_banner: Texture2D = (
-		GameIconCatalogScript.faction_standard_icon(people_id)
-		if is_player_city
-		else GameIconCatalogScript.kingdom_standard_icon(maxi(0, faction_index - 2))
-	)
-	if is_instance_valid(faction_banner):
-		var flag_scale := marker_scale * (1.0 if is_capital else 0.92)
-		var flag_size := Vector2(16.0, 32.0) * flag_scale
-		var flag_position := sprite_position + Vector2(sprite_size.x * 0.78, sprite_size.y * 0.10)
-		var pole_x := flag_position.x - 1.2 * flag_scale
-		var pole_top := flag_position.y - 3.0 * flag_scale
-		var pole_bottom := flag_position.y + flag_size.y * 0.96
-		draw_line(Vector2(pole_x, pole_bottom), Vector2(pole_x, pole_top), Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.35 * flag_scale))
-		draw_texture_rect(faction_banner, Rect2(flag_position, flag_size), false, Color.WHITE)
+	# Pixel Fantasy settlement sprites replace the former generic city stamp.
+	# Capitals get castle silhouettes; founded towns stay visually lighter.
+	var sprite_id := "castle_blue" if is_capital else "town"
+	if not is_player_city:
+		sprite_id = "castle_red" if is_capital else "village"
+	var settlement_texture := GameIconCatalogScript.settlement_icon(sprite_id, true)
+	var sprite_base_size := 94.0 if is_capital else 78.0
+	var sprite_size := Vector2.ONE * sprite_base_size * marker_scale
+	var sprite_position := center - Vector2(sprite_size.x * 0.5, sprite_size.y * 0.70)
+	draw_circle(center + Vector2(0.0, 8.0) * marker_scale, 19.0 * marker_scale, Palette.MAP_OBJECT_SHADOW)
+	if settlement_texture != null:
+		draw_texture_rect(settlement_texture, Rect2(sprite_position, sprite_size), false, Color.WHITE)
 	else:
+		var source_x := 0.0 if is_capital else 256.0
+		var source_rect := Rect2(Vector2(source_x, 0.0), Vector2(256.0, 256.0))
+		draw_texture_rect_region(CITY_MARKER_ATLAS, Rect2(sprite_position, sprite_size), source_rect, Color.WHITE)
+
+	# The faction-coloured pennant distinguishes AI kingdoms that share a red castle sprite.
+	if not is_player_city:
 		var flag_pole := center + Vector2(22.0, -26.0) * marker_scale
 		var flag_tip := flag_pole + Vector2(0.0, -19.0) * marker_scale
 		draw_line(flag_pole, flag_tip, Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.4 * marker_scale))
@@ -500,7 +336,6 @@ func _draw_city_marker(
 			flag_tip + Vector2(12.0, 3.0) * marker_scale,
 			flag_tip + Vector2(0.0, 7.0) * marker_scale,
 		]), banner_color)
-
 	if is_capital:
 		draw_circle(center + Vector2(0.0, 17.0) * marker_scale, maxf(1.0, 2.0 * marker_scale), Palette.GOLD_LIGHT)
 	if is_player_city:
@@ -559,32 +394,6 @@ func _draw_roads() -> void:
 		return
 	draw_multiline(road_segments, Palette.MAP_ROAD_SHADOW, maxf(1.1, 4.2 * _map_zoom), true)
 	draw_multiline(road_segments, Palette.MAP_ROAD_LIGHT, maxf(0.7, 1.8 * _map_zoom), true)
-	_draw_trade_route_roads()
-
-
-func _draw_trade_route_roads() -> void:
-	for route in CampaignState.trade_routes:
-		var route_cells_value: Variant = route.get("cells", [])
-		if not route_cells_value is Array or route_cells_value.size() < 2:
-			continue
-		var road_segments := PackedVector2Array()
-		for index in range(route_cells_value.size() - 1):
-			var start_cell := WorldGeneratorScript.array_to_cell(route_cells_value[index], Vector2i(9999, 9999))
-			var finish_cell := WorldGeneratorScript.array_to_cell(route_cells_value[index + 1], Vector2i(9999, 9999))
-			if not CampaignState.is_cell_explored(start_cell) or not CampaignState.is_cell_explored(finish_cell):
-				continue
-			var start_point := _hex_center(start_cell)
-			var finish_point := _hex_center(finish_cell)
-			if not _point_is_visible((start_point + finish_point) * 0.5, 24.0 * _map_zoom):
-				continue
-			road_segments.append(start_point)
-			road_segments.append(finish_point)
-		if road_segments.is_empty():
-			continue
-		var route_open := CampaignState.is_trade_route_operational(route)
-		var route_color := Color(0.91, 0.68, 0.29, 0.96) if route_open else Color(0.55, 0.44, 0.34, 0.82)
-		draw_multiline(road_segments, Color(0.12, 0.10, 0.08, 0.88), maxf(2.2, 5.2 * _map_zoom), true)
-		draw_multiline(road_segments, route_color, maxf(1.2, 2.6 * _map_zoom), true)
 
 
 func _append_city_road_segments(
@@ -631,7 +440,6 @@ func _draw_territory_borders() -> void:
 	if _cells.is_empty():
 		return
 	var boundary_segments := PackedVector2Array()
-	var disputed_segments := PackedVector2Array()
 	for cell in _cells:
 		var cell_owner := int(_owner_lookup.get(cell, -1))
 		for direction_index in range(3):
@@ -647,62 +455,33 @@ func _draw_territory_borders() -> void:
 			var edge_finish := corners[(edge_index + 1) % 6]
 			if not _point_is_visible((edge_start + edge_finish) * 0.5, 12.0 * _map_zoom):
 				continue
-			if cell_owner == TerritoryCatalogScript.OWNER_DISPUTED or neighbor_owner == TerritoryCatalogScript.OWNER_DISPUTED:
-				disputed_segments.append(edge_start)
-				disputed_segments.append(edge_finish)
-			else:
-				boundary_segments.append(edge_start)
-				boundary_segments.append(edge_finish)
-	if not boundary_segments.is_empty():
-		draw_multiline(boundary_segments, Palette.MAP_BORDER_SHADOW, maxf(0.55, 1.8 * _map_zoom), true)
-		draw_multiline(boundary_segments, Palette.MAP_CLAIM_BORDER, maxf(0.4, 0.9 * _map_zoom), true)
-	if not disputed_segments.is_empty():
-		draw_multiline(disputed_segments, Palette.MAP_BORDER_SHADOW, maxf(0.6, 1.9 * _map_zoom), true)
-		draw_multiline(disputed_segments, Color("#d4a34e"), maxf(0.5, 1.15 * _map_zoom), true)
+			boundary_segments.append(edge_start)
+			boundary_segments.append(edge_finish)
+	if boundary_segments.is_empty():
+		return
+	draw_multiline(boundary_segments, Palette.MAP_BORDER_SHADOW, maxf(0.55, 1.8 * _map_zoom), true)
+	draw_multiline(boundary_segments, Palette.MAP_CLAIM_BORDER, maxf(0.4, 0.9 * _map_zoom), true)
 
 
 func _draw_province_improvements() -> void:
-	var cities_to_draw: Array[Dictionary] = CampaignState.cities.duplicate()
-	for kingdom in CampaignState.kingdoms:
-		var kingdom_cities_value: Variant = kingdom.get("cities", [])
-		if kingdom_cities_value is Array:
-			for city_value in kingdom_cities_value:
-				if city_value is Dictionary:
-					cities_to_draw.append(city_value)
-	for city_data in cities_to_draw:
+	for city_data in CampaignState.cities:
 		for improvement in city_data.get("province_improvements", []):
 			var cell := WorldGeneratorScript.array_to_cell(improvement.get("cell", []))
 			if not CampaignState.is_cell_explored(cell):
 				continue
-			var screen_point := _hex_center(cell)
+			var center := _hex_center(cell)
+			var screen_point := center
 			if not _point_is_visible(screen_point, 16.0 * _map_zoom):
 				continue
 			var improvement_id := str(improvement.get("id", ""))
-			var improvement_icon := GameIconCatalogScript.province_improvement_icon(improvement_id)
-			if _map_zoom < 0.30:
-				var small_color := Color("#d9b65d")
-				if improvement_id == "farm_plot":
-					small_color = Color("#8fb66b")
-				elif improvement_id == "trade_post":
-					small_color = Color("#e0c16c")
-				elif improvement_id == "woodland_camp":
-					small_color = Color("#79a879")
-				elif improvement_id == "stone_quarry":
-					small_color = Color("#a6aab0")
-				elif improvement_id == "watchtower":
-					small_color = Color("#e5a14a")
-				elif improvement_id == "arcane_conduit":
-					small_color = Color("#82d7e8")
-				draw_circle(screen_point, maxf(2.2, 3.0 * _map_zoom), small_color)
-				continue
-			if is_instance_valid(improvement_icon):
-				var source_size := Vector2(improvement_icon.get_width(), improvement_icon.get_height())
-				var target_long_side := maxf(14.0, 26.0 * _map_zoom)
-				var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
-				draw_circle(screen_point + Vector2(0.0, 2.0 * _map_zoom), maxf(icon_size.x, icon_size.y) * 0.49, Palette.MAP_OBJECT_SHADOW)
-				draw_texture_rect(improvement_icon, Rect2(screen_point - icon_size * 0.5, icon_size), false, Color.WHITE)
-			else:
-				draw_circle(screen_point, maxf(3.0, 4.0 * _map_zoom), Palette.MAP_OBJECT_SHADOW)
+			var marker_color := Color("#d9b65d")
+			match improvement_id:
+				"farm_plot": marker_color = Color("#8fb66b")
+				"trade_post": marker_color = Color("#e0c16c")
+				"woodland_camp": marker_color = Color("#79a879")
+				"stone_quarry": marker_color = Color("#a6aab0")
+			draw_circle(screen_point, maxf(2.2, 3.0 * _map_zoom), marker_color)
+			draw_arc(screen_point, maxf(3.0, 4.0 * _map_zoom), 0.0, TAU, 12, Color(0.08, 0.07, 0.05, 0.9), 1.0)
 
 
 func _draw_neutral_locations() -> void:
@@ -711,22 +490,19 @@ func _draw_neutral_locations() -> void:
 		if not CampaignState.is_cell_explored(cell):
 			continue
 		var center := _hex_center(cell)
-		if not _point_is_visible(center, 20.0 * _map_zoom):
+		if not _point_is_visible(center, 14.0 * _map_zoom):
 			continue
 		var type_id := str(location.get("type", "ancient_ruins"))
 		var marker_color := WorldLocationCatalogScript.get_color(type_id)
-		var is_cleared := bool(location.get("cleared", false))
-		var currently_visible := CampaignState.is_cell_visible(cell)
-		if is_cleared:
+		if bool(location.get("cleared", false)):
 			marker_color = marker_color.darkened(0.58)
-		elif not currently_visible:
+		elif not CampaignState.is_cell_visible(cell):
 			marker_color = marker_color.darkened(0.30)
-		var radius := maxf(8.0, 16.0 * _map_zoom)
+		var radius := maxf(4.0, 8.5 * _map_zoom)
 		if _map_zoom < 0.30:
 			radius = maxf(2.3, 3.2 * _map_zoom)
 			draw_circle(center, radius, marker_color)
 			continue
-
 		var diamond := PackedVector2Array([
 			center + Vector2(0.0, -radius),
 			center + Vector2(radius * 0.82, 0.0),
@@ -735,29 +511,10 @@ func _draw_neutral_locations() -> void:
 		])
 		draw_colored_polygon(diamond, Color("#171b20"))
 		draw_polyline(_closed_polygon(diamond), marker_color, maxf(1.0, 1.4 * _map_zoom), true)
-		var poi_icon := GameIconCatalogScript.world_location_icon(type_id)
-		if is_instance_valid(poi_icon):
-			var source_size := Vector2(poi_icon.get_width(), poi_icon.get_height())
-			var target_long_side := 32.0 * _map_zoom
-			var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
-			var icon_tint := Color.WHITE if currently_visible and not is_cleared else Color(0.62, 0.62, 0.62, 0.92)
-			draw_texture_rect(poi_icon, Rect2(center - icon_size * 0.5, icon_size), false, icon_tint)
-		else:
-			draw_circle(center, maxf(1.6, 2.2 * _map_zoom), marker_color)
-			if _map_zoom >= 0.56:
-				var marker := WorldLocationCatalogScript.get_marker(type_id)
-				draw_string(ThemeDB.fallback_font, center + Vector2(-3.5, 4.0) * _map_zoom, marker, HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(10.0 * _map_zoom)), Palette.UI_TEXT_PURE)
-
-		# An uncleared neutral site displays its guardian silhouette, not only a
-		# generic dot. The badge remains separate from the POI icon.
-		if not is_cleared and _map_zoom >= 0.48:
-			var guard_icon := GameIconCatalogScript.neutral_guard_icon(type_id)
-			if is_instance_valid(guard_icon):
-				var badge_size := Vector2.ONE * maxf(16.0, 21.0 * _map_zoom)
-				var badge_center := center + Vector2(radius * 0.88, radius * 0.78)
-				draw_circle(badge_center, badge_size.x * 0.62, Color("#1b1715"))
-				draw_arc(badge_center, badge_size.x * 0.62, 0.0, TAU, 18, Color("#b84e40"), maxf(1.0, 1.25 * _map_zoom), true)
-				draw_texture_rect(guard_icon, Rect2(badge_center - badge_size * 0.5, badge_size), false, Color.WHITE)
+		draw_circle(center, maxf(1.6, 2.2 * _map_zoom), marker_color)
+		if _map_zoom >= 0.56:
+			var marker := WorldLocationCatalogScript.get_marker(type_id)
+			draw_string(ThemeDB.fallback_font, center + Vector2(-3.5, 4.0) * _map_zoom, marker, HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(10.0 * _map_zoom)), Palette.UI_TEXT_PURE)
 
 
 func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) -> void:
@@ -786,7 +543,7 @@ func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) 
 
 
 
-func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, standard: Texture2D = null) -> void:
+func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String) -> void:
 	var center := _hex_center(cell)
 	if _map_zoom < 0.22:
 		draw_circle(center, maxf(3.0, 10.0 * _map_zoom), marker_color)
@@ -798,13 +555,6 @@ func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, stan
 	if army_icon != null:
 		var icon_size := Vector2.ONE * 30.0 * _map_zoom
 		draw_texture_rect(army_icon, Rect2(center - icon_size * 0.5, icon_size), false, Color.WHITE)
-	# Keep the owner banner visible on moving armies as well as settlements.
-	if is_instance_valid(standard):
-		var flag_size := Vector2(12.0, 24.0) * _map_zoom
-		var flag_position := center + Vector2(13.0, -22.0) * _map_zoom
-		var pole_x := flag_position.x - 0.9 * _map_zoom
-		draw_line(Vector2(pole_x, flag_position.y + flag_size.y), Vector2(pole_x, flag_position.y - 2.0 * _map_zoom), Palette.MAP_CITY_FLAG_POLE, maxf(0.8, _map_zoom))
-		draw_texture_rect(standard, Rect2(flag_position, flag_size), false, Color.WHITE)
 	draw_string(
 		ThemeDB.fallback_font,
 		center + Vector2(-4.0, 23.0) * _map_zoom,
@@ -888,7 +638,6 @@ func _center_map_on_cell(cell: Vector2i) -> void:
 
 func _pan_map(delta_screen: Vector2) -> void:
 	_camera_center_world -= delta_screen / _map_zoom
-	_mark_map_motion()
 	queue_redraw()
 
 
@@ -897,26 +646,6 @@ func _zoom_map(factor: float, screen_anchor: Vector2) -> void:
 	_map_zoom = clampf(_map_zoom * factor, MAP_ZOOM_MIN, MAP_ZOOM_MAX)
 	var after := _screen_to_world(screen_anchor)
 	_camera_center_world += before - after
-	_mark_map_motion()
-	queue_redraw()
-
-
-func _mark_map_motion() -> void:
-	_map_motion_active = true
-	_map_motion_last_input_msec = Time.get_ticks_msec()
-	if not is_processing():
-		set_process(true)
-
-
-func _process(_delta: float) -> void:
-	if not _map_motion_active:
-		set_process(false)
-		return
-	if Time.get_ticks_msec() - _map_motion_last_input_msec < MAP_MOTION_DETAIL_COOLDOWN_MS:
-		return
-	_map_motion_active = false
-	set_process(false)
-	# One full-quality redraw restores ownership, roads, borders and small details.
 	queue_redraw()
 
 
@@ -932,8 +661,8 @@ func _on_mobile_map_two_finger_pan(delta: Vector2) -> void:
 	_pan_map(delta)
 
 
-func _on_mobile_map_double_tap(tap_position: Vector2) -> void:
-	_zoom_map(1.2, tap_position)
+func _on_mobile_map_double_tap(position: Vector2) -> void:
+	_zoom_map(1.2, position)
 
 
 
@@ -1044,12 +773,10 @@ func _create_ui() -> void:
 	more_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	more_margin.add_child(more_grid)
 
-	_attack_button = _add_button(more_grid, "ОЦЕНИТЬ БОЙ", _attack_enemy)
+	_attack_button = _add_button(more_grid, "АТАКОВАТЬ", _attack_enemy)
 	_set_button_icon(_attack_button, GameIconCatalogScript.command_icon("attack"))
-	_split_army_button = _add_button(more_grid, "РАЗДЕЛИТЬ АРМИЮ", _create_player_army)
-	_set_button_icon(_split_army_button, GameIconCatalogScript.unit_icon("melee"))
 	_add_button(more_grid, "НОВАЯ КАМПАНИЯ", _restart_campaign)
-	_found_city_button = _add_button(more_grid, "ОСНОВАТЬ ПОСЕЛЕНИЕ", _found_city)
+	_found_city_button = _add_button(more_grid, "ОСНОВАТЬ ГОРОД", _found_city)
 	_set_button_icon(_found_city_button, GameIconCatalogScript.unit_icon("worker"))
 	_add_button(more_grid, "НАСТРОЙКИ", _open_settings)
 	_kingdoms_button = _add_button(more_grid, "КОРОЛЕВСТВА", _open_kingdoms_panel)
@@ -1072,15 +799,12 @@ func _create_ui() -> void:
 	_selection_button = _add_button(quick_row, "АРМИЯ", _select_player_army)
 	_set_button_icon(_selection_button, GameIconCatalogScript.unit_icon("melee"))
 	_city_button = _add_button(quick_row, "ГОРОД", _open_city)
-	_set_button_icon(_city_button, GameIconCatalogScript.medieval_prop_icon("castle_tower"))
+	_set_button_icon(_city_button, GameIconCatalogScript.settlement_icon("castle_blue"))
 	_turn_button = _add_button(quick_row, "ХОД", _advance_turn)
 	_map_more_button = _add_button(quick_row, "ЕЩЁ", _toggle_map_commands)
 	_create_city_panel(root)
-	_create_outpost_panel(root)
 	_create_kingdoms_panel(root)
-	_create_battle_estimate_panel(root)
 	_create_world_event_panel(root)
-	_create_defeat_panel(root)
 	_create_faction_setup_panel(root)
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = false
@@ -1088,7 +812,6 @@ func _create_ui() -> void:
 	_restart_confirm_dialog = ConfirmDialogScript.new()
 	_restart_confirm_dialog.configure("Новая кампания", "Текущий прогресс будет стёрт. Удерживай красную кнопку одну секунду, чтобы начать заново.", "СТЕРЕТЬ ПРОГРЕСС", "ОТМЕНА", true)
 	_restart_confirm_dialog.confirmed.connect(_perform_restart_campaign)
-	_restart_confirm_dialog.z_index = 80
 	root.add_child(_restart_confirm_dialog)
 	_exit_confirm_dialog = ConfirmDialogScript.new()
 	_exit_confirm_dialog.configure("Закрыть игру?", "Кампания сохранена. Закрыть Project Ember?", "ВЫЙТИ", "ОСТАТЬСЯ", false)
@@ -1099,120 +822,6 @@ func _create_ui() -> void:
 		_open_faction_setup_panel()
 
 
-
-
-func _create_battle_estimate_panel(root: Control) -> void:
-	_battle_estimate_panel = PanelContainer.new()
-	_battle_estimate_panel.name = "BattleEstimatePanel"
-	_battle_estimate_panel.anchor_left = 0.10
-	_battle_estimate_panel.anchor_top = 0.17
-	_battle_estimate_panel.anchor_right = 0.90
-	_battle_estimate_panel.anchor_bottom = 0.83
-	_battle_estimate_panel.visible = false
-	_battle_estimate_panel.z_index = 24
-	root.add_child(_battle_estimate_panel)
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(12.0)))
-	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(10.0)))
-	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(12.0)))
-	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(10.0)))
-	_battle_estimate_panel.add_child(margin)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
-	margin.add_child(content)
-	var header := HBoxContainer.new()
-	content.add_child(header)
-	_battle_estimate_title_label = Label.new()
-	_battle_estimate_title_label.text = "ПРОГНОЗ СРАЖЕНИЯ"
-	_battle_estimate_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_battle_estimate_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(18))
-	header.add_child(_battle_estimate_title_label)
-	var close_button := _add_button(header, "ЗАКРЫТЬ", _close_battle_estimate)
-	close_button.custom_minimum_size = Vector2(UiMetrics.dp(100.0), UiThemeScript.touch_target(48.0))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(scroll)
-	_battle_estimate_body_label = Label.new()
-	_battle_estimate_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_battle_estimate_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_battle_estimate_body_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
-	_battle_estimate_body_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	scroll.add_child(_battle_estimate_body_label)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
-	content.add_child(actions)
-	_battle_estimate_start_button = _add_button(actions, "НАЧАТЬ ТАКТИЧЕСКИЙ БОЙ", _start_battle_from_estimate)
-	_battle_estimate_start_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
-	var cancel_button := _add_button(actions, "ОТМЕНА", _close_battle_estimate)
-	cancel_button.custom_minimum_size = Vector2(UiMetrics.dp(92.0), UiThemeScript.touch_target(54.0))
-
-
-func _open_battle_estimate(kingdom_id: int) -> void:
-	if not is_instance_valid(_battle_estimate_panel):
-		return
-	_pending_battle_kingdom_id = kingdom_id
-	var estimate := CampaignState.get_battle_estimate(kingdom_id)
-	if not bool(estimate.get("available", false)):
-		_battle_estimate_title_label.text = "СРАЖЕНИЕ НЕДОСТУПНО"
-		_battle_estimate_body_label.text = str(estimate.get("message", "Не удалось оценить сражение."))
-		_battle_estimate_start_button.disabled = true
-		_battle_estimate_panel.visible = true
-		return
-	var chance := int(estimate.get("player_win_chance", 50))
-	var player_units := int(estimate.get("player_units", 0))
-	var enemy_units := int(estimate.get("enemy_units", 0))
-	var player_losses := int(estimate.get("player_losses", 0))
-	var enemy_losses := int(estimate.get("enemy_losses", 0))
-	var player_survivors := int(estimate.get("player_survivors", 0))
-	var enemy_survivors := int(estimate.get("enemy_survivors", 0))
-	var war_warning := "\nАтака нарушит мир и начнёт войну." if bool(estimate.get("will_start_war", false)) else ""
-	var commander_note := "Оба командира учтены." if bool(estimate.get("player_hero_included", false)) and bool(estimate.get("enemy_hero_included", false)) else "Не все командиры участвуют в прогнозе."
-	_battle_estimate_title_label.text = "ПРОГНОЗ: " + str(estimate.get("kingdom_name", "Вражеская держава"))
-	_battle_estimate_body_label.text = "%s\nВероятность победы: %d%% (ориентир %d–%d%%)\n%s\n\nТвои силы: %d бойцов · сохранится около %d · потери около %d\nПротивник: %d бойцов · сохранится около %d · потери около %d\nМестность: %s%s\n\n%s" % [
-		str(estimate.get("outcome_label", "Силы примерно равны")),
-		chance,
-		int(estimate.get("confidence_low", maxi(3, chance - 12))),
-		int(estimate.get("confidence_high", mini(97, chance + 12))),
-		commander_note,
-		player_units,
-		player_survivors,
-		player_losses,
-		enemy_units,
-		enemy_survivors,
-		enemy_losses,
-		str(estimate.get("biome_name", "Равнина")),
-		war_warning,
-		str(estimate.get("estimate_note", "Прогноз приблизительный.")),
-	]
-	_battle_estimate_start_button.disabled = false
-	_battle_estimate_panel.visible = true
-
-
-func _close_battle_estimate() -> void:
-	if is_instance_valid(_battle_estimate_panel):
-		_battle_estimate_panel.visible = false
-	_pending_battle_kingdom_id = -1
-
-
-func _start_battle_from_estimate() -> void:
-	var kingdom_id := _pending_battle_kingdom_id
-	if kingdom_id < 0:
-		_close_battle_estimate()
-		return
-	var estimate := CampaignState.get_battle_estimate(kingdom_id)
-	if not bool(estimate.get("available", false)):
-		_battle_estimate_body_label.text = str(estimate.get("message", "Условия боя изменились."))
-		_battle_estimate_start_button.disabled = true
-		return
-	var biome_id := str(estimate.get("biome_id", BattlefieldBiomesScript.GRASSLAND))
-	if CampaignState.begin_battle(biome_id, kingdom_id):
-		_close_battle_estimate()
-		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
-		return
-	_battle_estimate_body_label.text = "Условия изменились. Сражение не было запущено."
-	_battle_estimate_start_button.disabled = true
-	_message_text = "Условия сражения изменились. Проверь статус армии и договор."
-	_refresh_ui()
 func _create_world_event_panel(root: Control) -> void:
 	_world_event_panel = PanelContainer.new()
 	_world_event_panel.name = "WorldEventChoicePanel"
@@ -1259,7 +868,7 @@ func _refresh_world_event_panel() -> void:
 	if not is_instance_valid(_world_event_panel):
 		return
 	var event_data: Dictionary = CampaignState.pending_world_event
-	_world_event_panel.visible = not CampaignState.campaign_lost and not event_data.is_empty()
+	_world_event_panel.visible = not event_data.is_empty()
 	if event_data.is_empty():
 		return
 	_world_event_title_label.text = str(event_data.get("title", "Событие мира"))
@@ -1278,8 +887,6 @@ func _refresh_world_event_panel() -> void:
 
 
 func _resolve_world_event_choice(choice_index: int) -> void:
-	if CampaignState.campaign_lost:
-		return
 	var choices: Array = CampaignState.pending_world_event.get("choices", [])
 	if choice_index < 0 or choice_index >= choices.size() or not choices[choice_index] is Dictionary:
 		return
@@ -1687,20 +1294,7 @@ func _refresh_kingdoms_panel() -> void:
 			var offer_text := "торговый договор" if offer_action == "offer_trade" else "союз" if offer_action == "offer_alliance" else "мир"
 			var offer_label := Label.new()
 			offer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			if offer_action == "call_to_war":
-				var enemy_id := int(offer.get("enemy_kingdom_id", -1))
-				var enemy_name := str(CampaignState.kingdoms[enemy_id].get("name", "Держава")) if enemy_id >= 0 and enemy_id < CampaignState.kingdoms.size() else "неизвестного врага"
-				var cause_labels := {
-					"border_encroachment": "пограничное расширение",
-					"outpost_encroachment": "спор из-за аванпоста",
-					"ally_attacked": "нападение на союзника",
-					"treaty_breach": "нарушение договора",
-					"victory_race": "гонка за магической победой",
-				}
-				var cause_text := str(cause_labels.get(str(offer.get("war_cause", "ally_attacked")), "политический конфликт"))
-				offer_label.text = "%s призывает вступить в войну против «%s». Повод: %s. Ответ нужен за 3 хода. Осталось: %d." % [offer_name, enemy_name, cause_text, maxi(0, int(offer.get("expires_turn", 0)) - CampaignState.turn_number)]
-			else:
-				offer_label.text = "%s предлагает: %s · истекает через %d хода(ов)." % [offer_name, offer_text, maxi(0, int(offer.get("expires_turn", 0)) - CampaignState.turn_number)]
+			offer_label.text = "%s предлагает: %s · истекает через %d хода(ов)." % [offer_name, offer_text, maxi(0, int(offer.get("expires_turn", 0)) - CampaignState.turn_number)]
 			_kingdoms_list.add_child(offer_label)
 			var offer_actions := HBoxContainer.new()
 			offer_actions.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
@@ -1733,12 +1327,7 @@ func _refresh_kingdoms_panel() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
 		label.add_theme_color_override("font_color", _kingdom_color(index))
-		if not bool(kingdom.get("alive", true)):
-			label.text = "%d. %s\nКоролевство уничтожено · Территории перешли победителям" % [
-				index + 1,
-				str(kingdom.get("name", "Неизвестная держава")),
-			]
-		elif not has_intel:
+		if not has_intel:
 			label.text = "%d. %s\nТерритория не разведана · Нет данных" % [
 				index + 1,
 				str(kingdom.get("name", "Неизвестная держава")),
@@ -1803,34 +1392,7 @@ func _refresh_diplomacy_panel() -> void:
 	var record := CampaignState.get_diplomacy_record(kingdom_id)
 	var relation_value := int(record.get("relation", 0))
 	var treaty_value := str(record.get("treaty", "peace"))
-	var profile_value: Variant = kingdom.get("diplomacy_profile", {})
-	var profile: Dictionary = profile_value if profile_value is Dictionary else {}
-	var personality := DiplomacyCatalogScript.get_personality_for_profile(profile)
-	if personality.is_empty():
-		personality = DiplomacyCatalogScript.get_personality(kingdom_id)
-	var alignment_names := {"good": "Добро", "neutral": "Нейтралитет", "evil": "Зло"}
-	var affinity_names := {
-		"order": "Порядок", "chaos": "Хаос", "nature": "Природа",
-		"astral": "Астрал", "shadow": "Тень", "materium": "Материя",
-	}
-	var affinities_value: Variant = profile.get("affinities", {})
-	var affinities: Dictionary = affinities_value if affinities_value is Dictionary else {}
-	var affinity_parts: Array[String] = []
-	for affinity_id in DiplomacyCatalogScript.AFFINITY_IDS:
-		affinity_parts.append("%s %d" % [str(affinity_names.get(affinity_id, affinity_id)), int(affinities.get(affinity_id, 0))])
-	var likes_text := _format_diplomacy_profile_tags(profile.get("likes", []))
-	var dislikes_text := _format_diplomacy_profile_tags(profile.get("dislikes", []))
-	var modifiers_value: Variant = record.get("opinion_modifiers", {})
-	var modifiers: Dictionary = modifiers_value if modifiers_value is Dictionary else {}
-	var compatibility_text := "Совместимость: взгляды %+d · аффинити %+d · характер %+d · симпатии %+d · союзники %+d · общие враги %+d" % [
-		int(modifiers.get("alignment", 0)),
-		int(modifiers.get("affinity", 0)),
-		int(modifiers.get("personality", 0)),
-		int(modifiers.get("preferences", 0)),
-		int(modifiers.get("shared_allies", 0)),
-		int(modifiers.get("shared_enemies", 0)),
-	]
-	var alignment_text := str(alignment_names.get(str(profile.get("alignment", "neutral")), "Нейтральность"))
+	var personality := DiplomacyCatalogScript.get_personality(kingdom_id)
 	var army_count := int(kingdom.get("army", []).size())
 	var until_turn := int(record.get("treaty_until", 0))
 	var duration_text := ""
@@ -1841,59 +1403,26 @@ func _refresh_diplomacy_panel() -> void:
 	var war_reason_text := ""
 	if treaty_value == "war":
 		match war_reason:
-			"player_declaration": war_reason_text = "\nПовод: объявление войны игроком без претензии."
+			"player_declaration": war_reason_text = "\nПовод: объявление войны игроком."
 			"battle_provocation": war_reason_text = "\nПовод: нападение на армию в мирное время."
 			"border_tension": war_reason_text = "\nПовод: пограничная напряжённость."
-			"border_encroachment": war_reason_text = "\nПовод: пограничное расширение."
-			"outpost_encroachment": war_reason_text = "\nПовод: спор из-за аванпоста."
-			"ally_attacked": war_reason_text = "\nПовод: защита союзника."
-			"treaty_breach": war_reason_text = "\nПовод: нарушение договора."
-			"victory_race": war_reason_text = "\nПовод: борьба с лидером магической гонки."
-			"ally_call": war_reason_text = "\nПовод: выполнение союзного призыва."
-	if str(record.get("war_join_reason", "none")) == "ally_call":
-		war_reason_text += "\nТы вступил в конфликт по призыву союзника."
-	elif str(record.get("war_join_reason", "none")) == "containment_coalition":
-		war_reason_text += "\nДержава вступила в войну в рамках коалиции сдерживания магического лидера."
-	var claims_text := _format_casus_belli_claims(record.get("casus_belli", []), CampaignState.turn_number)
-	var statement_value: Variant = record.get("public_statement", {})
-	var statement: Dictionary = statement_value if statement_value is Dictionary else {}
-	var statement_text := str(statement.get("text", "")) if str(statement.get("type", "none")) != "none" else "Публичного заявления пока нет."
-	var history_value: Variant = record.get("relationship_history", [])
-	var history: Array = history_value if history_value is Array else []
-	var history_lines: Array[String] = []
-	var history_start := maxi(0, history.size() - 4)
-	for history_index in range(history_start, history.size()):
-		var history_event_value: Variant = history[history_index]
-		if history_event_value is Dictionary:
-			var history_event: Dictionary = history_event_value
-			history_lines.append("Ход %d · %s (%+d)" % [int(history_event.get("turn", 0)), str(history_event.get("message", "Событие")), int(history_event.get("relation_delta", 0))])
-	var history_text := "\nИстория отношений:\n" + "\n".join(history_lines) if not history_lines.is_empty() else "\nИстория отношений пока пуста."
 	var overlord_text := ""
 	if treaty_value == "tribute" or treaty_value == "vassal":
 		overlord_text = "\nПолучатель выплат: %s." % ("твоё королевство" if int(record.get("overlord_id", -99)) == -1 else "другая держава")
-	_diplomacy_summary_label.text = "%s · %s\nХарактер: %s\n%s\nМировоззрение: %s\nАффинити: %s\nПредпочитает: %s\nНе любит: %s\n%s\nОтношение: %d — %s\nДоговор: %s%s%s%s%s%s\nАрмия по последним сведениям: %d бойцов" % [
+	_diplomacy_summary_label.text = "%s · %s\nХарактер: %s\n%s\nОтношение: %d — %s\nДоговор: %s%s%s%s%s\nАрмия по последним сведениям: %d бойцов" % [
 		str(kingdom.get("name", "Королевство")),
 		str(kingdom.get("ruler", "Правитель")),
 		str(personality.get("name", "Неизвестен")),
 		str(personality.get("description", "")),
-		alignment_text,
-		" · ".join(affinity_parts),
-		likes_text,
-		dislikes_text,
-		compatibility_text,
 		relation_value,
 		DiplomacyCatalogScript.relation_label(relation_value),
 		DiplomacyCatalogScript.treaty_label(treaty_value),
 		duration_text,
 		war_text,
 		war_reason_text,
-		claims_text,
 		overlord_text,
 		army_count,
 	]
-	var coalition_names := CampaignState.get_containment_coalition_member_names(kingdom_id)
-	var coalition_text := "\nКоалиция сдерживания: " + ", ".join(coalition_names) if not coalition_names.is_empty() else ""
-	_diplomacy_summary_label.text += "\nПубличная позиция: %s%s%s" % [statement_text, history_text, coalition_text]
 	for child in _diplomacy_actions_list.get_children():
 		child.queue_free()
 	var action_options := [
@@ -1903,14 +1432,11 @@ func _refresh_diplomacy_panel() -> void:
 		{"id": "demand_tribute", "label": "ПОТРЕБОВАТЬ ДАНЬ"},
 		{"id": "demand_vassalage", "label": "ПОТРЕБОВАТЬ ВАССАЛИТЕТ"},
 		{"id": "declare_war", "label": "ОБЪЯВИТЬ ВОЙНУ"},
-		{"id": "send_gift_small", "label": "ОТПРАВИТЬ НЕБОЛЬШОЙ ПОДАРОК"},
-		{"id": "send_gift_medium", "label": "ОТПРАВИТЬ ЩЕДРЫЙ ПОДАРОК"},
-		{"id": "send_gift_large", "label": "ОТПРАВИТЬ КОРОЛЕВСКИЙ ДАР"},
 	]
 	for action_value in action_options:
 		var action_id := str(action_value.get("id", ""))
 		var preview := CampaignState.get_diplomacy_action_preview(kingdom_id, action_id)
-		var chance_text := "" if action_id == "declare_war" or action_id.begins_with("send_gift_") else " · шанс %d%%" % int(preview.get("chance", 0))
+		var chance_text := "" if action_id == "declare_war" else " · шанс %d%%" % int(preview.get("chance", 0))
 		var action_button := _add_button(
 			_diplomacy_actions_list,
 			str(action_value.get("label", "ДЕЙСТВИЕ")) + chance_text,
@@ -1923,64 +1449,6 @@ func _refresh_diplomacy_panel() -> void:
 		reason_label.text = str(preview.get("reason", ""))
 		_diplomacy_actions_list.add_child(action_button)
 		_diplomacy_actions_list.add_child(reason_label)
-
-
-
-
-func _format_casus_belli_claims(raw_value: Variant, turn_number: int) -> String:
-	var claims_value: Array = raw_value if raw_value is Array else []
-	var cause_labels := {
-		"border_encroachment": "пограничное расширение",
-		"outpost_encroachment": "спор из-за аванпоста",
-		"ally_attacked": "нападение на союзника",
-		"treaty_breach": "нарушение договора",
-		"victory_race": "гонка за магической победой",
-		"affinity_improvement": "спор из-за аффинного улучшения провинции",
-	}
-	var lines: Array[String] = []
-	for value in claims_value:
-		if not value is Dictionary:
-			continue
-		var claim: Dictionary = value
-		if not bool(claim.get("permanent", false)) and int(claim.get("expires_turn", 0)) < turn_number:
-			continue
-		var claimant_id := int(claim.get("claimant_id", -99))
-		var source_text := "Твоё основание" if claimant_id == DiplomacyCatalogScript.PLAYER_ID else "Претензия соперника"
-		var cause_text := str(cause_labels.get(str(claim.get("cause", "")), "политическое разногласие"))
-		var permanent_text := " · постоянно" if bool(claim.get("permanent", false)) else " · ещё %d ход(а/ов)" % maxi(0, int(claim.get("expires_turn", turn_number)) - turn_number)
-		var source_affinity := str(claim.get("source_affinity_id", ""))
-		var source_cell_value: Variant = claim.get("source_cell", [])
-		if str(claim.get("cause", "")) == "affinity_improvement":
-			var cell_text := ""
-			if source_cell_value is Array and source_cell_value.size() >= 2:
-				cell_text = " · гекс %d:%d" % [int(source_cell_value[0]), int(source_cell_value[1])]
-			permanent_text += " · %s%s" % [source_affinity, cell_text]
-		lines.append("%s: %s%s" % [source_text, cause_text, permanent_text])
-	if lines.is_empty():
-		return ""
-	return "\nДействующие поводы для войны:\n" + "\n".join(lines)
-
-
-func _format_diplomacy_profile_tags(value: Variant) -> String:
-	var labels := {
-		"good": "добрых", "neutral": "нейтральных", "evil": "злых",
-		"order": "порядок", "chaos": "хаос", "nature": "природу",
-		"astral": "астрал", "shadow": "тень", "materium": "материю",
-		"aggressor": "завоевателей", "merchant": "торговцев",
-		"isolationist": "изолированных", "honorable": "хранителей клятв",
-		"expansionist": "экспансионистов", "strong": "силу",
-		"war_focused": "воинственность", "trade_focused": "торговлю",
-		"expansion_focused": "расширение", "keeps_treaties": "верность договорам",
-		"breaks_treaties": "нарушение договоров", "blocks_expansion": "сдерживание экспансии",
-	}
-	var source: Array = value if value is Array else []
-	var result: Array[String] = []
-	for tag_value in source:
-		var tag := str(tag_value)
-		var label := str(labels.get(tag, tag))
-		if not result.has(label):
-			result.append(label)
-	return ", ".join(result) if not result.is_empty() else "—"
 
 
 func _perform_diplomacy_action(action_id: String, kingdom_id: int) -> void:
@@ -2009,9 +1477,6 @@ func _respond_to_diplomacy_offer(offer_id: String, accept: bool) -> void:
 
 
 func _open_kingdoms_panel() -> void:
-	if is_instance_valid(_battle_estimate_panel):
-		_battle_estimate_panel.visible = false
-		_pending_battle_kingdom_id = -1
 	if is_instance_valid(_diplomacy_panel):
 		_diplomacy_panel.visible = false
 	if is_instance_valid(_map_more_panel):
@@ -2025,9 +1490,6 @@ func _open_kingdoms_panel() -> void:
 
 
 func _close_kingdoms_panel() -> void:
-	if is_instance_valid(_battle_estimate_panel):
-		_battle_estimate_panel.visible = false
-		_pending_battle_kingdom_id = -1
 	if is_instance_valid(_kingdoms_panel):
 		_kingdoms_panel.visible = false
 	if is_instance_valid(_diplomacy_panel):
@@ -2074,66 +1536,11 @@ func _create_city_panel(root: Control) -> void:
 	details.add_theme_constant_override("separation", int(UiMetrics.dp(8)))
 	scroll.add_child(details)
 
-	_city_list_title_label = Label.new()
-	_city_list_title_label.text = "ОСНОВАННЫЕ ГОРОДА"
-	_city_list_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
-	_city_list_title_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	details.add_child(_city_list_title_label)
-
-	_city_list_container = GridContainer.new()
-	_city_list_container.columns = 2
-	_city_list_container.add_theme_constant_override("h_separation", 7)
-	_city_list_container.add_theme_constant_override("v_separation", 6)
-	_city_list_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_child(_city_list_container)
-
-	var trade_title := Label.new()
-	trade_title.text = "ДОРОГИ И ТОРГОВЫЕ МАРШРУТЫ"
-	trade_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
-	trade_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	details.add_child(trade_title)
-
-	_trade_routes_label = Label.new()
-	_trade_routes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_trade_routes_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
-	_trade_routes_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	details.add_child(_trade_routes_label)
-
-	_trade_route_target_selector = OptionButton.new()
-	_trade_route_target_selector.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
-	_trade_route_target_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_trade_route_target_selector.item_selected.connect(_on_trade_route_target_changed)
-	details.add_child(_trade_route_target_selector)
-
-	_trade_route_build_button = _add_button(details, "ПОСТРОИТЬ ДОРОГУ", _build_trade_route)
-	_trade_route_build_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
-	_trade_route_build_button.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
-
-	_trade_route_hint_label = Label.new()
-	_trade_route_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_trade_route_hint_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
-	_trade_route_hint_label.add_theme_color_override("font_color", Palette.UI_TEXT_HINT)
-	details.add_child(_trade_route_hint_label)
-
 	_city_overview_label = Label.new()
 	_city_overview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_city_overview_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(16))
 	_city_overview_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
 	details.add_child(_city_overview_label)
-
-	var garrison_title := Label.new()
-	garrison_title.text = "ГАРНИЗОН ГОРОДА"
-	garrison_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
-	garrison_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	details.add_child(garrison_title)
-	_city_garrison_summary_label = Label.new()
-	_city_garrison_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_city_garrison_summary_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
-	_city_garrison_summary_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
-	details.add_child(_city_garrison_summary_label)
-	_city_garrison_container = VBoxContainer.new()
-	_city_garrison_container.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
-	details.add_child(_city_garrison_container)
 
 	var city_resources := HBoxContainer.new()
 	city_resources.add_theme_constant_override("separation", int(UiMetrics.dp(12.0)))
@@ -2176,85 +1583,6 @@ func _create_city_panel(root: Control) -> void:
 		skill_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(64.0))
 		skill_button.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
 		_hero_skill_buttons[skill_id] = skill_button
-
-	var roster_title := Label.new()
-	roster_title.text = "РОСТЕР КОМАНДИРОВ"
-	roster_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
-	roster_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	details.add_child(roster_title)
-	_hero_roster_label = Label.new()
-	_hero_roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hero_roster_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
-	_hero_roster_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	details.add_child(_hero_roster_label)
-	_hero_selector = OptionButton.new()
-	_hero_selector.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
-	_hero_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_child(_hero_selector)
-	_hero_switch_button = _add_button(details, "НАЗНАЧИТЬ КОМАНДИРОМ АРМИИ", _activate_selected_hero)
-	_hero_switch_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(52.0))
-
-	var equipment_title := Label.new()
-	equipment_title.text = "ЭКИПИРОВКА И ИНВЕНТАРЬ"
-	equipment_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(16))
-	equipment_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	details.add_child(equipment_title)
-	_equipment_summary_label = Label.new()
-	_equipment_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_equipment_summary_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
-	_equipment_summary_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	details.add_child(_equipment_summary_label)
-	_equipment_slot_selector = OptionButton.new()
-	_equipment_slot_selector.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
-	_equipment_slot_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for slot_id in ItemCatalogScript.SLOT_IDS:
-		var slot_index := _equipment_slot_selector.item_count
-		_equipment_slot_selector.add_item(ItemCatalogScript.get_slot_name(slot_id))
-		_equipment_slot_selector.set_item_metadata(slot_index, slot_id)
-	_equipment_slot_selector.item_selected.connect(_on_equipment_slot_selected)
-	details.add_child(_equipment_slot_selector)
-	_equipment_inventory_selector = OptionButton.new()
-	_equipment_inventory_selector.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
-	_equipment_inventory_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_equipment_inventory_selector.item_selected.connect(_on_equipment_inventory_selected)
-	details.add_child(_equipment_inventory_selector)
-	_equipment_comparison_label = Label.new()
-	_equipment_comparison_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_equipment_comparison_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
-	_equipment_comparison_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	details.add_child(_equipment_comparison_label)
-	var equipment_actions := HBoxContainer.new()
-	equipment_actions.add_theme_constant_override("separation", int(UiMetrics.dp(8)))
-	details.add_child(equipment_actions)
-	_equipment_equip_button = _add_button(equipment_actions, "НАДЕТЬ", _equip_selected_item)
-	_equipment_equip_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_equipment_equip_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
-	_equipment_unequip_button = _add_button(equipment_actions, "СНЯТЬ", _unequip_selected_slot)
-	_equipment_unequip_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_equipment_unequip_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
-
-	var lord_title := Label.new()
-	lord_title.text = "НАЙМ ЛОРДОВ · 100 ЗОЛОТА"
-	lord_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
-	lord_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	details.add_child(lord_title)
-	var lord_grid := GridContainer.new()
-	lord_grid.columns = 2
-	lord_grid.add_theme_constant_override("h_separation", 8)
-	lord_grid.add_theme_constant_override("v_separation", 6)
-	details.add_child(lord_grid)
-	for candidate in LordCatalogScript.get_candidates():
-		var candidate_id := str(candidate.get("id", ""))
-		var candidate_text := "%s\n%s\n%d зол.\n%s" % [
-			str(candidate.get("name", "Лорд")),
-			str(candidate.get("title", "Командир")),
-			int(candidate.get("cost", 0)),
-			str(candidate.get("description", "")),
-		]
-		var recruit_lord_button := _add_button(lord_grid, candidate_text, _recruit_lord.bind(candidate_id))
-		recruit_lord_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(82.0))
-		recruit_lord_button.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
-		_lord_recruit_buttons[candidate_id] = recruit_lord_button
 
 	var building_title := Label.new()
 	building_title.text = "СТРОИТЕЛЬСТВО"
@@ -2383,13 +1711,13 @@ func _create_city_panel(root: Control) -> void:
 	training_hint.add_theme_color_override("font_color", Palette.UI_TEXT_HINT)
 	details.add_child(training_hint)
 
-	_settler_button = _add_button(details, "ПОСТРОИТЬ ПОСЕЛЕНЦА", _queue_settler)
+	_settler_button = _add_button(details, "ПОСТРОИТЬ ПОСЕЛЕНЦА · 45 зол. · 10 пр.", _queue_settler)
 	_set_button_icon(_settler_button, GameIconCatalogScript.unit_icon("settler"))
 	_settler_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(56.0))
 	_settler_button.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
 
 	var hint := Label.new()
-	hint.text = "Золото оплачивает заказы сразу, производство — по завершении. Уровень города растёт при населении 8 и 14; специализация открывается на уровне 2. Провинции улучшаются на подходящих соседних гексах. Содержание армии и поселений оплачивается из казны городов и запасов застав."
+	hint.text = "Золото оплачивает заказы сразу, производство — по завершении. Уровень города растёт при населении 8 и 14; специализация открывается на уровне 2. Провинции улучшаются на подходящих соседних гексах. Содержание армии списывается из казны всех городов."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
 	hint.add_theme_color_override("font_color", Palette.UI_TEXT_HINT)
@@ -2426,130 +1754,9 @@ func _upgrade_city_building(building_id: String) -> void:
 	_refresh_ui()
 
 
-func _create_outpost_panel(root: Control) -> void:
-	_outpost_panel = PanelContainer.new()
-	_outpost_panel.name = "OutpostDetailsPanel"
-	_outpost_panel.anchor_left = 0.16
-	_outpost_panel.anchor_top = 0.24
-	_outpost_panel.anchor_right = 0.84
-	_outpost_panel.anchor_bottom = 0.78
-	_outpost_panel.visible = false
-	root.add_child(_outpost_panel)
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(14.0)))
-	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(12.0)))
-	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(14.0)))
-	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(12.0)))
-	_outpost_panel.add_child(margin)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
-	margin.add_child(content)
-	var header := HBoxContainer.new()
-	content.add_child(header)
-	_outpost_title_label = Label.new()
-	_outpost_title_label.text = "ЗАСТАВА"
-	_outpost_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(20))
-	_outpost_title_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.36))
-	_outpost_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_outpost_title_label)
-	var close_button := _add_button(header, "ЗАКРЫТЬ", _close_outpost)
-	close_button.custom_minimum_size = Vector2(120.0, UiThemeScript.touch_target(48.0))
-	_outpost_overview_label = Label.new()
-	_outpost_overview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_outpost_overview_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
-	_outpost_overview_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	content.add_child(_outpost_overview_label)
-	_outpost_collect_button = _add_button(content, "СОБРАТЬ ЗАПАСЫ", _collect_outpost_income)
-	_outpost_collect_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
-	_outpost_merge_button = _add_button(content, "ПРИСОЕДИНИТЬ К ГОРОДУ", _annex_outpost_merge)
-	_outpost_merge_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
-	_outpost_upgrade_button = _add_button(content, "ПРЕОБРАЗОВАТЬ В ГОРОД", _annex_outpost_upgrade)
-	_outpost_upgrade_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
-
-
-func _open_outpost(outpost_index: int) -> void:
-	if outpost_index < 0 or outpost_index >= CampaignState.outposts.size() or not is_instance_valid(_outpost_panel):
-		return
-	_selected_outpost_id = outpost_index
-	if is_instance_valid(_city_panel):
-		_city_panel.visible = false
-	if is_instance_valid(_kingdoms_panel):
-		_kingdoms_panel.visible = false
-	_outpost_panel.visible = true
-	_refresh_outpost_panel()
-
-
-func _close_outpost() -> void:
-	if is_instance_valid(_outpost_panel):
-		_outpost_panel.visible = false
-	_selected_outpost_id = -1
-
-
-func _refresh_outpost_panel() -> void:
-	if not is_instance_valid(_outpost_panel) or _selected_outpost_id < 0 or _selected_outpost_id >= CampaignState.outposts.size():
-		if is_instance_valid(_outpost_panel):
-			_outpost_panel.visible = false
-		return
-	var outpost: Dictionary = CampaignState.outposts[_selected_outpost_id]
-	var outpost_cell := WorldGeneratorScript.array_to_cell(outpost.get("cell", []))
-	var income := CampaignState.get_outpost_income(_selected_outpost_id)
-	var nearest_city := CampaignState.get_nearest_player_city_index(outpost_cell)
-	var nearest_name := str(CampaignState.cities[nearest_city].get("name", "Город")) if nearest_city >= 0 else "нет города"
-	var can_merge := CampaignState.can_annex_outpost(_selected_outpost_id, "merge")
-	var can_upgrade := CampaignState.can_annex_outpost(_selected_outpost_id, "upgrade")
-	_outpost_title_label.text = "ЗАСТАВА — %s" % str(outpost.get("name", "Пограничный пост"))
-	_outpost_overview_label.text = "Координаты: %d, %d · влияние: радиус %d гексов\nКазна: %d золота · %d еды · %d производства\nДоход за ход: +%d золота · +%d еды · +%d производства\nБлижайший город: %s\nСодержание: %d зол./ход\nЗаставы не растут и не строят здания. Их запасы можно собрать или передать при аннексии." % [
-		outpost_cell.x, outpost_cell.y, SettlementCatalogScript.OUTPOST_INFLUENCE_RADIUS,
-		int(outpost.get("gold", 0)), int(outpost.get("food", 0)), int(outpost.get("production_bank", 0)),
-		int(income.get("gold", 0)), int(income.get("food", 0)), int(income.get("production", 0)),
-		nearest_name, SettlementCatalogScript.OUTPOST_UPKEEP_PER_TURN,
-	]
-	_outpost_collect_button.disabled = not CampaignState.can_collect_outpost_income(_selected_outpost_id)
-	_outpost_merge_button.disabled = not can_merge
-	_outpost_upgrade_button.disabled = not can_upgrade
-	_outpost_merge_button.text = "ПРИСОЕДИНИТЬ · %d зол. · %d пр." % [SettlementCatalogScript.ANNEX_MERGE_GOLD_COST, SettlementCatalogScript.ANNEX_MERGE_PRODUCTION_COST]
-	_outpost_upgrade_button.text = "СДЕЛАТЬ ГОРОДОМ · %d зол. · %d пр." % [SettlementCatalogScript.ANNEX_UPGRADE_GOLD_COST, SettlementCatalogScript.ANNEX_UPGRADE_PRODUCTION_COST]
-
-
-func _collect_outpost_income() -> void:
-	if CampaignState.collect_outpost_income(_selected_outpost_id):
-		_message_text = "Запасы заставы переданы ближайшему городу."
-		Haptics.confirm(14)
-	else:
-		_message_text = "Нет запасов для сбора или отсутствует город-получатель."
-	_refresh_outpost_panel()
-	_refresh_ui()
-
-
-func _annex_outpost_merge() -> void:
-	if CampaignState.annex_outpost(_selected_outpost_id, "merge"):
-		_message_text = "Застава присоединена к ближайшему городу. Запасы и улучшения переданы."
-		_close_outpost()
-		Haptics.confirm(18)
-	else:
-		_message_text = "Для присоединения нужны город в радиусе двух гексов и доступные ресурсы."
-	_refresh_outpost_panel()
-	_refresh_ui()
-	queue_redraw()
-
-
-func _annex_outpost_upgrade() -> void:
-	if CampaignState.annex_outpost(_selected_outpost_id, "upgrade"):
-		_message_text = "Застава преобразована в полноценный город."
-		_close_outpost()
-		Haptics.confirm(18)
-	else:
-		_message_text = "Преобразование пока недоступно: проверь казну, лимит и расстояние."
-	_refresh_outpost_panel()
-	_refresh_ui()
-	queue_redraw()
-
-
 func _open_city() -> void:
 	if CampaignState.cities.is_empty() or not is_instance_valid(_city_panel):
 		return
-	if is_instance_valid(_outpost_panel):
-		_outpost_panel.visible = false
 	_city_panel.visible = true
 	_refresh_city_panel()
 
@@ -2599,385 +1806,33 @@ func _upgrade_hero_skill(skill_id: String) -> void:
 	_refresh_ui()
 
 
-func _recruit_lord(candidate_id: String) -> void:
-	var candidate := LordCatalogScript.get_candidate(candidate_id)
-	if CampaignState.recruit_lord(candidate_id):
-		_message_text = "Лорд %s принят на службу. Назначить его командиром можно в ростере." % str(candidate.get("name", ""))
-		Haptics.confirm(35)
-	else:
-		_message_text = "Найм недоступен: проверь золото, свободное место в ростере и список уже нанятых лордов."
-	_refresh_city_panel()
-	_refresh_ui()
-
-
-
-
-func _on_equipment_slot_selected(index: int) -> void:
-	if not is_instance_valid(_equipment_slot_selector) or index < 0 or index >= _equipment_slot_selector.item_count:
-		return
-	_equipment_selected_slot = str(_equipment_slot_selector.get_item_metadata(index))
-	_refresh_equipment_panel()
-
-
-func _on_equipment_inventory_selected(_index: int) -> void:
-	_refresh_equipment_comparison()
-
-
-func _refresh_equipment_panel() -> void:
-	if not is_instance_valid(_equipment_slot_selector) or not is_instance_valid(_equipment_inventory_selector):
-		return
-	if CampaignState.player_hero.is_empty() or _equipment_slot_selector.item_count <= 0:
-		return
-	var slot_index := maxi(0, _equipment_slot_selector.selected)
-	_equipment_selected_slot = str(_equipment_slot_selector.get_item_metadata(slot_index))
-	var equipment_value: Variant = CampaignState.player_hero.get("equipment", {})
-	var equipment: Dictionary = equipment_value if equipment_value is Dictionary else {}
-	var equipped_item_id := str(equipment.get(_equipment_selected_slot, ""))
-	var equipped_item := ItemCatalogScript.get_item(equipped_item_id)
-	var equipped_name := str(equipped_item.get("name", "Пусто")) if not equipped_item.is_empty() else "Пусто"
-	var inventory := CampaignState.get_hero_inventory_item_ids(CampaignState.active_hero_id)
-	_equipment_summary_label.text = "Командир: %s\nОружие: %s\nБроня: %s\nРеликвия: %s\nПредметов в запасе: %d/%d" % [
-		str(CampaignState.player_hero.get("name", "Командир")),
-		str(ItemCatalogScript.get_item(str(equipment.get("weapon", ""))).get("name", "—")),
-		str(ItemCatalogScript.get_item(str(equipment.get("armor", ""))).get("name", "—")),
-		str(ItemCatalogScript.get_item(str(equipment.get("relic", ""))).get("name", "—")),
-		inventory.size(),
-		ItemCatalogScript.MAX_HERO_INVENTORY,
-	]
-	_equipment_inventory_selector.clear()
-	for item_id in inventory:
-		var item := ItemCatalogScript.get_item(item_id)
-		if str(item.get("slot", "")) != _equipment_selected_slot:
-			continue
-		var item_index := _equipment_inventory_selector.item_count
-		_equipment_inventory_selector.add_item("%s · %s" % [str(item.get("name", item_id)), str(item.get("rarity", "Обычный"))])
-		_equipment_inventory_selector.set_item_metadata(item_index, item_id)
-	if _equipment_inventory_selector.item_count == 0:
-		_equipment_inventory_selector.add_item("Нет предметов для этого слота")
-		_equipment_inventory_selector.set_item_metadata(0, "")
-	_equipment_inventory_selector.select(0)
-	_equipment_equip_button.disabled = _equipment_inventory_selector.item_count <= 0 or str(_equipment_inventory_selector.get_item_metadata(0)).is_empty()
-	_equipment_unequip_button.disabled = equipped_item_id.is_empty() or inventory.size() >= ItemCatalogScript.MAX_HERO_INVENTORY
-	_refresh_equipment_comparison()
-
-
-func _refresh_equipment_comparison() -> void:
-	if not is_instance_valid(_equipment_inventory_selector) or not is_instance_valid(_equipment_comparison_label):
-		return
-	if CampaignState.player_hero.is_empty() or _equipment_inventory_selector.item_count <= 0:
-		_equipment_comparison_label.text = "Предметы пока не найдены."
-		return
-	var selected_index := _equipment_inventory_selector.selected
-	var item_id := str(_equipment_inventory_selector.get_item_metadata(selected_index)) if selected_index >= 0 else ""
-	if item_id.is_empty():
-		_equipment_comparison_label.text = "Для выбранного слота предметов нет."
-		_equipment_equip_button.disabled = true
-		return
-	var item := ItemCatalogScript.get_item(item_id)
-	var current_stats := CampaignState.get_hero_combat_stats(CampaignState.player_hero)
-	var next_stats := CampaignState.get_hero_stats_with_item(CampaignState.player_hero, _equipment_selected_slot, item_id)
-	if next_stats.is_empty():
-		_equipment_comparison_label.text = str(item.get("description", ""))
-		return
-	var damage_delta := float(next_stats.get("attack_damage", 0.0)) - float(current_stats.get("attack_damage", 0.0))
-	var armor_delta := float(next_stats.get("armor", 0.0)) - float(current_stats.get("armor", 0.0))
-	var health_delta := float(next_stats.get("max_health", 0.0)) - float(current_stats.get("max_health", 0.0))
-	var speed_delta := float(next_stats.get("move_speed", 0.0)) - float(current_stats.get("move_speed", 0.0))
-	_equipment_comparison_label.text = "%s\nУрон: %+.1f · Броня: %+.1f\nМакс. здоровье: %+.0f · Скорость: %+.2f\nТекущий слот: %s" % [
-		str(item.get("description", "")),
-		damage_delta,
-		armor_delta,
-		health_delta,
-		speed_delta,
-		"Занят" if not str(CampaignState.player_hero.get("equipment", {}).get(_equipment_selected_slot, "")).is_empty() else "Свободен",
-	]
-	_equipment_equip_button.disabled = CampaignState.battle_in_progress
-
-
-func _equip_selected_item() -> void:
-	if not is_instance_valid(_equipment_inventory_selector) or _equipment_inventory_selector.selected < 0:
-		return
-	var item_id := str(_equipment_inventory_selector.get_item_metadata(_equipment_inventory_selector.selected))
-	if item_id.is_empty():
-		return
-	if CampaignState.equip_item_to_hero(CampaignState.active_hero_id, item_id):
-		var item := ItemCatalogScript.get_item(item_id)
-		_message_text = "%s экипирован." % str(item.get("name", item_id))
-		Haptics.confirm(18)
-	else:
-		_message_text = "Не удалось экипировать предмет."
-		Haptics.warn()
-	_refresh_city_panel()
-	_refresh_ui()
-
-
-func _unequip_selected_slot() -> void:
-	if CampaignState.unequip_hero_slot(CampaignState.active_hero_id, _equipment_selected_slot):
-		_message_text = "%s снято в инвентарь." % ItemCatalogScript.get_slot_name(_equipment_selected_slot)
-		Haptics.confirm(18)
-	else:
-		_message_text = "Слот пуст или в инвентаре нет места."
-		Haptics.warn()
-	_refresh_city_panel()
-	_refresh_ui()
-
-func _activate_selected_hero() -> void:
-	if not is_instance_valid(_hero_selector) or _hero_selector.item_count <= 0 or _hero_selector.selected < 0:
-		return
-	var selected_id := str(_hero_selector.get_item_metadata(_hero_selector.selected))
-	if CampaignState.activate_hero(selected_id):
-		_message_text = "Командир армии изменён. Новый командир вступит в бой при следующем сражении."
-		Haptics.confirm(25)
-	else:
-		_message_text = "Не удалось назначить выбранного героя командиром."
-	_refresh_city_panel()
-	_refresh_ui()
-
-
 func _queue_settler() -> void:
 	if CampaignState.queue_settler():
 		_message_text = "Поселенец добавлен в очередь города."
 	else:
-		var settler_cost: Dictionary = CampaignState.get_settler_cost_preview()
-		_message_text = "Нужны %d золота, %d производства, %d жителей и отсутствие другого поселенца." % [int(settler_cost.get("gold", 0)), int(settler_cost.get("production", 0)), SettlementCatalogScript.SETTLER_MIN_POPULATION]
+		_message_text = "Нужны 45 золота, 3 жителя и отсутствие другого поселенца."
 	_refresh_city_panel()
 	_refresh_ui()
 
 func _found_city() -> void:
-	if not CampaignState.settler_active:
-		_message_text = "Сначала подготовь поселенца в городе."
-		_refresh_ui()
-		return
-	var menu := PopupMenu.new()
-	menu.name = "SettlementFoundationMenu"
-	var city_cost: Dictionary = SettlementCatalogScript.get_foundation_cost(SettlementCatalogScript.TYPE_CITY)
-	var outpost_cost: Dictionary = SettlementCatalogScript.get_foundation_cost(SettlementCatalogScript.TYPE_OUTPOST)
-	menu.add_item("ГОРОД · %d зол. · %d пр." % [int(city_cost.get("gold", 0)), int(city_cost.get("production", 0))], 0)
-	menu.add_item("ЗАСТАВА · %d зол. · %d пр." % [int(outpost_cost.get("gold", 0)), int(outpost_cost.get("production", 0))], 1)
-	menu.id_pressed.connect(_on_foundation_choice)
-	menu.popup_hide.connect(menu.queue_free)
-	add_child(menu)
-	menu.popup_centered(Vector2i(440, 150))
-
-
-func _on_foundation_choice(choice_id: int) -> void:
-	var founded := false
-	if choice_id == 0:
-		founded = CampaignState.found_city(CampaignState.settler_cell)
-		if founded:
-			_message_text = "Основан новый город: " + CampaignState.city_name
-	else:
-		founded = CampaignState.found_outpost(CampaignState.settler_cell)
-		if founded:
-			_message_text = "Основана новая застава. Она расширяет границы и приносит золото."
-	if founded:
+	if CampaignState.found_city(CampaignState.settler_cell):
 		_settler_selected = false
+		_message_text = "Основан новый город: " + CampaignState.city_name
 		Haptics.confirm(30)
 		_close_city()
 	else:
-		_message_text = "Здесь нельзя основать выбранное поселение или не хватает ресурсов."
+		_message_text = "Нужно свободное место не ближе 3 гексов от других городов."
 	_refresh_city_panel()
 	_refresh_ui()
 	queue_redraw()
-
-
-func _refresh_city_selector() -> void:
-	if not is_instance_valid(_city_list_container):
-		return
-	for child in _city_list_container.get_children():
-		_city_list_container.remove_child(child)
-		child.queue_free()
-	if is_instance_valid(_city_list_title_label):
-		_city_list_title_label.text = "ОСНОВАННЫЕ ГОРОДА · %d" % CampaignState.cities.size()
-	for city_index in range(CampaignState.cities.size()):
-		var city_record: Dictionary = CampaignState.cities[city_index]
-		var city_name := str(city_record.get("name", "Поселение"))
-		var population := int(city_record.get("population", 2))
-		var gold := int(city_record.get("gold", 0))
-		if city_index == CampaignState.active_city_id:
-			population = CampaignState.city_population
-			gold = CampaignState.city_gold
-		var city_cell := WorldGeneratorScript.array_to_cell(city_record.get("cell", []))
-		var city_button := Button.new()
-		city_button.toggle_mode = true
-		city_button.button_pressed = city_index == CampaignState.active_city_id
-		city_button.disabled = city_index == CampaignState.active_city_id
-		city_button.text = "%s%s\nНаселение: %d · %d зол." % ["✓ " if city_index == CampaignState.active_city_id else "", city_name, population, gold]
-		city_button.tooltip_text = "Активный город" if city_index == CampaignState.active_city_id else "Переключиться · гекс %d:%d" % [city_cell.x, city_cell.y]
-		city_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(58.0))
-		city_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		city_button.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
-		city_button.pressed.connect(_select_city_from_list.bind(city_index))
-		_city_list_container.add_child(city_button)
-
-
-func _select_city_from_list(city_index: int) -> void:
-	if not CampaignState.select_city_by_id(city_index):
-		return
-	_message_text = "Активный город: %s." % CampaignState.city_name
-	_refresh_city_panel()
-	_refresh_ui()
-	queue_redraw()
-
-
-func _refresh_trade_route_controls() -> void:
-	if not is_instance_valid(_trade_route_target_selector):
-		return
-	_trade_route_target_selector.clear()
-	var first_available_item := -1
-	for city_index in range(CampaignState.cities.size()):
-		if city_index == CampaignState.active_city_id:
-			continue
-		var city_record: Dictionary = CampaignState.cities[city_index]
-		var quote := CampaignState.get_trade_route_quote(CampaignState.active_city_id, city_index)
-		var option_text := str(city_record.get("name", "Город"))
-		if bool(quote.get("valid", false)):
-			option_text += " · %d гексов · %d зол. · %d пр." % [int(quote.get("distance", 0)), int(quote.get("gold_cost", 0)), int(quote.get("production_cost", 0))]
-		else:
-			option_text += " · " + str(quote.get("reason", "Недоступно"))
-		_trade_route_target_selector.add_item(option_text, city_index)
-		_trade_route_target_selector.set_item_disabled(_trade_route_target_selector.item_count - 1, not bool(quote.get("valid", false)))
-		if first_available_item < 0 and bool(quote.get("valid", false)):
-			first_available_item = _trade_route_target_selector.item_count - 1
-	if CampaignState.cities.size() <= 1:
-		_trade_route_target_selector.add_item("Нужно основать второй город", -1)
-		_trade_route_target_selector.set_item_disabled(0, true)
-		_trade_route_target_selector.select(0)
-		_trade_route_build_button.disabled = true
-		_trade_route_build_button.text = "НЕТ ГОРОДА ДЛЯ СВЯЗИ"
-		_trade_route_hint_label.text = "Построй поселение, исследуй путь и соедини города дорогой."
-		return
-	if first_available_item >= 0:
-		_trade_route_target_selector.select(first_available_item)
-		_on_trade_route_target_changed(first_available_item)
-	else:
-		_trade_route_target_selector.select(0)
-		_trade_route_build_button.disabled = true
-		_trade_route_build_button.text = "НЕТ ДОСТУПНОГО МАРШРУТА"
-		_trade_route_hint_label.text = "Маршрут недоступен: проверь расстояние, территорию, разведку и казну."
-
-
-func _on_trade_route_target_changed(_index: int) -> void:
-	if not is_instance_valid(_trade_route_target_selector):
-		return
-	var target_city_id := _trade_route_target_selector.get_selected_id()
-	var quote := CampaignState.get_trade_route_quote(CampaignState.active_city_id, target_city_id)
-	_trade_route_build_button.disabled = not bool(quote.get("valid", false))
-	if bool(quote.get("valid", false)):
-		_trade_route_build_button.text = "ПОСТРОИТЬ ДОРОГУ · %d зол. · %d пр." % [int(quote.get("gold_cost", 0)), int(quote.get("production_cost", 0))]
-		_trade_route_hint_label.text = "%d гексов. После завершения оба города получают +%d золота за ход. Чужая или спорная территория и вода блокируют прокладку." % [int(quote.get("distance", 0)), CampaignState.TRADE_ROUTE_GOLD_PER_CITY]
-	else:
-		_trade_route_build_button.text = "ПОСТРОИТЬ ДОРОГУ"
-		_trade_route_hint_label.text = str(quote.get("reason", "Маршрут недоступен."))
-
-
-func _build_trade_route() -> void:
-	if not is_instance_valid(_trade_route_target_selector):
-		return
-	var target_city_id := _trade_route_target_selector.get_selected_id()
-	if CampaignState.create_trade_route(target_city_id):
-		_message_text = "Дорога построена. Торговый маршрут приносит обоим городам +%d золота за ход." % CampaignState.TRADE_ROUTE_GOLD_PER_CITY
-		Haptics.confirm(35)
-	else:
-		var quote := CampaignState.get_trade_route_quote(CampaignState.active_city_id, target_city_id)
-		_message_text = str(quote.get("reason", "Не удалось построить дорогу."))
-	_refresh_city_panel()
-	_refresh_ui()
-	queue_redraw()
-
-
-func _refresh_city_garrison_controls() -> void:
-	if not is_instance_valid(_city_garrison_container) or not is_instance_valid(_city_garrison_summary_label):
-		return
-	for child in _city_garrison_container.get_children():
-		child.queue_free()
-	var garrison := CampaignState.city_garrison
-	var garrison_upkeep := 0.0
-	for garrison_unit in garrison:
-		var garrison_role := str(garrison_unit.get("role", UnitCatalogScript.ROLE_MELEE))
-		var garrison_data := UnitCatalogScript.get_data(garrison_role)
-		garrison_upkeep += float(garrison_data.get("upkeep", 0.0)) * FactionCatalogScript.get_upkeep_multiplier(garrison_role, CampaignState.player_faction)
-	var can_manage := CampaignState.can_manage_active_city_garrison()
-	var near_text := "Армия рядом: можно переводить отряды." if can_manage else "Подведи выбранную армию к городу (на соседний гекс), чтобы менять гарнизон."
-	_city_garrison_summary_label.text = "Гарнизон: %d/%d · содержание: %d зол./ход\nПолевая армия: %d/%d\n%s" % [
-		garrison.size(), ConquestCatalogScript.GARRISON_CAPACITY,
-		ceili(garrison_upkeep),
-		CampaignState.player_units.size(), CampaignState.ARMY_CAPACITY,
-		near_text,
-	]
-	for unit_index in range(CampaignState.player_units.size()):
-		var unit: Dictionary = CampaignState.player_units[unit_index]
-		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
-		var unit_data := UnitCatalogScript.get_data(role_id)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
-		_city_garrison_container.add_child(row)
-		var label := Label.new()
-		label.text = "%s · %.0f HP" % [str(unit_data.get("name", role_id)), float(unit.get("health", 0.0))]
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
-		row.add_child(label)
-		var move_button := _add_button(row, "В ГАРНИЗОН", Callable(self, "_transfer_to_garrison").bind(unit_index))
-		move_button.custom_minimum_size = Vector2(UiMetrics.dp(124.0), UiThemeScript.touch_target(48.0))
-		move_button.disabled = not can_manage or CampaignState.player_units.size() <= 1 or garrison.size() >= ConquestCatalogScript.GARRISON_CAPACITY
-	for unit_index in range(garrison.size()):
-		var unit: Dictionary = garrison[unit_index]
-		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
-		var unit_data := UnitCatalogScript.get_data(role_id)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
-		_city_garrison_container.add_child(row)
-		var label := Label.new()
-		label.text = "Гарнизон · %s · %.0f HP" % [str(unit_data.get("name", role_id)), float(unit.get("health", 0.0))]
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
-		row.add_child(label)
-		var move_button := _add_button(row, "В АРМИЮ", Callable(self, "_transfer_from_garrison").bind(unit_index))
-		move_button.custom_minimum_size = Vector2(UiMetrics.dp(124.0), UiThemeScript.touch_target(48.0))
-		move_button.disabled = not can_manage or CampaignState.player_units.size() >= CampaignState.ARMY_CAPACITY
-	if CampaignState.player_units.is_empty() and garrison.is_empty():
-		var empty_label := Label.new()
-		empty_label.text = "Оба состава пусты."
-		empty_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
-		_city_garrison_container.add_child(empty_label)
-
-
-func _transfer_to_garrison(unit_index: int) -> void:
-	if CampaignState.transfer_unit_to_active_city_garrison(unit_index):
-		_message_text = "Отряд переведён в гарнизон города."
-		Haptics.confirm(12)
-	else:
-		_message_text = "Перевод невозможен: проверь расстояние, вместимость и состав армии."
-	_refresh_city_panel()
-	_refresh_ui()
-
-
-func _transfer_from_garrison(unit_index: int) -> void:
-	if CampaignState.transfer_unit_from_active_city_garrison(unit_index):
-		_message_text = "Отряд вернулся в полевую армию."
-		Haptics.confirm(12)
-	else:
-		_message_text = "Перевод невозможен: проверь расстояние и свободное место в армии."
-	_refresh_city_panel()
-	_refresh_ui()
-
 
 func _refresh_city_panel() -> void:
 	if not is_instance_valid(_city_overview_label):
 		return
-	_refresh_city_selector()
-	_refresh_trade_route_controls()
-	_refresh_city_garrison_controls()
 	var income: Dictionary = CampaignState.get_city_income()
-	if is_instance_valid(_trade_routes_label):
-		_trade_routes_label.text = CampaignState.get_city_trade_route_summary(CampaignState.active_city_id)
-	var tower_count := TerritoryCatalogScript.get_watchtower_count(CampaignState.city_province_improvements)
-	var influence_radius := TerritoryCatalogScript.get_city_influence_radius(CampaignState.city_population, CampaignState.active_city_id, CampaignState.city_specialization)
 	if is_instance_valid(_city_title_label):
 		_city_title_label.text = "ГОРОД — " + CampaignState.city_name
-	_city_overview_label.text = "%s · %s\nКоролевство: %s · %s\nУровень %d · население: %d · армия: %d/%d\nВлияние: радиус %d гексов · башен: %d\nСостав: %s\nОпыт: %s" % [
+	_city_overview_label.text = "%s · %s\nКоролевство: %s · %s\nУровень %d · население: %d · армия: %d/%d\nСостав: %s\nОпыт: %s" % [
 		CampaignState.city_name,
 		CampaignState.get_city_level_name(),
 		str(CampaignState.player_faction.get("kingdom_name", "Наследная держава")),
@@ -2986,8 +1841,6 @@ func _refresh_city_panel() -> void:
 		CampaignState.city_population,
 		CampaignState.player_units.size(),
 		CampaignState.ARMY_CAPACITY,
-		influence_radius,
-		tower_count,
 		_get_army_composition_text(),
 		CampaignState.get_army_veterancy_summary(),
 	]
@@ -2995,13 +1848,10 @@ func _refresh_city_panel() -> void:
 		_city_resource_labels["gold"].text = str(CampaignState.city_gold)
 		_city_resource_labels["food"].text = str(CampaignState.city_food)
 		_city_resource_labels["production"].text = str(CampaignState.city_production_bank)
-	var economy := CampaignState.get_economy_snapshot()
-	var net_gold := int(economy.get("net_gold_per_turn", 0))
-	var net_text := "+%d" % net_gold if net_gold >= 0 else "−%d" % absi(net_gold)
-	_city_income_label.text = "Доход города за ход: +%d еды · +%d золота · +%d производства\nДержава: баланс %s зол./ход · армия −%d · поселения −%d · всего %d" % [
-		int(income["food"]), int(income["gold"]), int(income["production"]), net_text,
-		int(economy.get("army_upkeep", 0)), int(economy.get("settlement_upkeep", 0)),
-		int(economy.get("settlement_count", 0)),
+	_city_income_label.text = "Доход за ход: +%d еды · +%d золота · +%d производства" % [
+		int(income["food"]),
+		int(income["gold"]),
+		int(income["production"]),
 	]
 	if is_instance_valid(_city_development_label):
 		var spec_name := "Не выбрана"
@@ -3068,58 +1918,7 @@ func _refresh_city_panel() -> void:
 		skill_button.text = "%s\nРАНГ %d/5" % [str(skill_names.get(skill_id, skill_id)).to_upper(), skill_rank]
 		skill_button.disabled = int(hero.get("skill_points", 0)) <= 0 or skill_rank >= 5
 
-	if is_instance_valid(_hero_roster_label):
-		var roster_lines: Array[String] = []
-		for roster_hero in CampaignState.hero_roster:
-			var roster_id := str(roster_hero.get("id", ""))
-			var assigned_mark := "▶ " if roster_id == CampaignState.active_hero_id else "• "
-			roster_lines.append("%s%s — %s · ур. %d" % [assigned_mark, str(roster_hero.get("name", "Командир")), str(roster_hero.get("title", "")), int(roster_hero.get("level", 1))])
-		_hero_roster_label.text = "Героев: %d/%d\n%s\nСейчас командует: %s" % [
-			CampaignState.hero_roster.size(),
-			LordCatalogScript.MAX_HERO_ROSTER_SIZE,
-			"\n".join(roster_lines),
-			str(hero.get("name", "Правитель")),
-		]
-	if is_instance_valid(_hero_selector):
-		_hero_selector.clear()
-		var active_hero_index := -1
-		for roster_index in range(CampaignState.hero_roster.size()):
-			var selection_hero: Dictionary = CampaignState.hero_roster[roster_index]
-			var selection_hero_id := str(selection_hero.get("id", ""))
-			_hero_selector.add_item("%s · ур. %d" % [str(selection_hero.get("name", "Командир")), int(selection_hero.get("level", 1))])
-			_hero_selector.set_item_metadata(roster_index, selection_hero_id)
-			var assigned_army_id := CampaignState.get_hero_assigned_army_id(selection_hero_id)
-			if not assigned_army_id.is_empty() and assigned_army_id != CampaignState.selected_player_army_id:
-				_hero_selector.set_item_disabled(roster_index, true)
-			if selection_hero_id == CampaignState.active_hero_id:
-				active_hero_index = roster_index
-		if _hero_selector.item_count > 0:
-			_hero_selector.select(maxi(0, active_hero_index))
-		if is_instance_valid(_hero_switch_button):
-			_hero_switch_button.disabled = _hero_selector.item_count <= 1 or active_hero_index < 0
-	if is_instance_valid(_equipment_slot_selector):
-		_refresh_equipment_panel()
-	for candidate in LordCatalogScript.get_candidates():
-		var candidate_id := str(candidate.get("id", ""))
-		if not _lord_recruit_buttons.has(candidate_id):
-			continue
-		var lord_button: Button = _lord_recruit_buttons[candidate_id]
-		var already_recruited := CampaignState.is_lord_recruited(candidate_id)
-		if already_recruited:
-			lord_button.text = "%s\nНАНЯТ" % str(candidate.get("name", "Лорд"))
-			lord_button.disabled = true
-		else:
-			lord_button.text = "%s\n%s\n%d зол.\n%s" % [
-				str(candidate.get("name", "Лорд")),
-				str(candidate.get("title", "Командир")),
-				int(candidate.get("cost", 0)),
-				str(candidate.get("description", "")),
-			]
-			lord_button.disabled = not CampaignState.can_recruit_lord(candidate_id)
-
 	if is_instance_valid(_settler_button):
-		var settler_cost: Dictionary = CampaignState.get_settler_cost_preview()
-		_settler_button.text = "ПОСТРОИТЬ ПОСЕЛЕНЦА · %d зол. · %d пр." % [int(settler_cost.get("gold", 0)), int(settler_cost.get("production", 0))]
 		_settler_button.disabled = not CampaignState.can_queue_settler()
 	for building_id in _city_building_buttons:
 		var button: Button = _city_building_buttons[building_id]
@@ -3255,9 +2054,6 @@ func _notification(what: int) -> void:
 
 
 func _handle_system_back() -> void:
-	if is_instance_valid(_battle_estimate_panel) and _battle_estimate_panel.visible:
-		_close_battle_estimate()
-		return
 	if is_instance_valid(_faction_setup_panel) and _faction_setup_panel.visible:
 		return
 	if is_instance_valid(_restart_confirm_dialog) and _restart_confirm_dialog.visible:
@@ -3283,7 +2079,7 @@ func _handle_system_back() -> void:
 	_open_settings()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if CampaignState.battle_in_progress or OS.has_feature("mobile"):
+	if CampaignState.campaign_lost or CampaignState.battle_in_progress or OS.has_feature("mobile"):
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -3313,7 +2109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_map_tap(screen_position: Vector2) -> void:
-	if CampaignState.campaign_lost or CampaignState.faction_setup_pending or CampaignState.battle_in_progress:
+	if CampaignState.faction_setup_pending or CampaignState.battle_in_progress:
 		return
 	var cell := _screen_to_cell(screen_position)
 	if cell == Vector2i(9999, 9999):
@@ -3323,41 +2119,19 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 		_refresh_ui()
 		return
 
-	var clicked_player_army := CampaignState.get_player_army_at(cell)
-	if not clicked_player_army.is_empty():
-		var clicked_army_id := str(clicked_player_army.get("id", ""))
-		if CampaignState.select_player_army(clicked_army_id):
-			_settler_selected = false
-			_selected_kingdom_id = -1
-			_army_selected = true
-			_message_text = "%s выбрана. Коснись соседнего гекса для перемещения." % str(clicked_player_army.get("name", "Армия"))
-			Haptics.tap(10)
-			_refresh_ui()
-			queue_redraw()
-			return
-
-	var location_index := CampaignState.get_neutral_location_index_at(cell, true)
+	var location_index := CampaignState.get_neutral_location_index_at(cell, false)
 	if location_index >= 0:
 		var location: Dictionary = CampaignState.neutral_locations[location_index]
 		var location_id := str(location.get("id", ""))
 		var location_name := WorldLocationCatalogScript.get_display_name(str(location.get("type", "ancient_ruins")))
-		if bool(location.get("cleared", false)):
-			var owner_id := int(location.get("cleared_by", -1))
-			if owner_id >= 0 and owner_id < CampaignState.kingdoms.size():
-				_message_text = "%s уже захвачено экспедицией королевства «%s»." % [location_name, str(CampaignState.kingdoms[owner_id].get("name", "Королевство"))]
-			else:
-				_message_text = "%s уже очищено твоей армией." % location_name
+		var distance := _hex_distance(CampaignState.player_cell, cell)
+		if distance <= 1:
+			if CampaignState.begin_location_battle(location_id):
+				get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+				return
+			_message_text = "%s: охрана не может быть атакована сейчас." % location_name
 		else:
-			var distance := _hex_distance(CampaignState.player_cell, cell)
-			if distance <= 1:
-				if CampaignState.begin_location_battle(location_id):
-					get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
-					return
-				_message_text = "%s: охрана не может быть атакована сейчас." % location_name
-			else:
-				_message_text = "%s: локация в %d гексах. Подойди ближе, чтобы атаковать охрану." % [location_name, distance]
-		if str(location.get("type", "")) == "leyline_nexus":
-			_message_text += " Узел приносит владельцу +4 арканной силы каждый ход. Контролируй его, чтобы приблизить магическое восхождение."
+			_message_text = "%s: локация в %d гексах. Подойди ближе, чтобы атаковать охрану." % [location_name, distance]
 		_refresh_ui()
 		return
 
@@ -3365,57 +2139,26 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 		_settler_selected = true
 		_army_selected = false
 		Haptics.tap(10)
-		_message_text = "Поселенец выбран. Перемести его на свободный гекс и выбери: город или застава."
+		_message_text = "Поселенец выбран. Перемести его на свободный гекс и нажми ОСНОВАТЬ ГОРОД."
 		_refresh_ui()
 		queue_redraw()
 		return
 
 	if _settler_selected and CampaignState.settler_active:
-		if _hex_distance(CampaignState.settler_cell, cell) == 1 and _is_traversable(cell) and CampaignState.get_city_index_at(cell) < 0 and CampaignState.get_outpost_index_at(cell) < 0 and cell != CampaignState.player_cell and (not CampaignState.enemy_present or cell != CampaignState.enemy_cell) and CampaignState.settler_moves_left > 0:
+		if _hex_distance(CampaignState.settler_cell, cell) == 1 and _is_traversable(cell) and CampaignState.get_city_index_at(cell) < 0 and cell != CampaignState.player_cell and (not CampaignState.enemy_present or cell != CampaignState.enemy_cell) and CampaignState.settler_moves_left > 0:
 			CampaignState.settler_cell = cell
 			CampaignState.settler_moves_left -= 1
 			CampaignState.save_campaign()
 			Haptics.confirm(15)
-			_message_text = "Поселенец перемещён. Нажми ОСНОВАТЬ ПОСЕЛЕНИЕ."
+			_message_text = "Поселенец перемещён. Нажми ОСНОВАТЬ ГОРОД."
 			_refresh_ui()
 			queue_redraw()
 			return
-
-	var clicked_outpost_index := CampaignState.get_outpost_index_at(cell)
-	if clicked_outpost_index >= 0:
-		_settler_selected = false
-		_army_selected = false
-		_selected_kingdom_id = -1
-		_open_outpost(clicked_outpost_index)
-		return
 
 	if CampaignState.get_city_index_at(cell) >= 0:
 		CampaignState.select_city_at(cell)
 		_open_city()
 		_refresh_city_panel()
-		return
-
-	var enemy_city := CampaignState.get_kingdom_city_at(cell)
-	if not enemy_city.is_empty():
-		var enemy_kingdom_id := int(enemy_city.get("kingdom_id", -1))
-		var enemy_city_index := int(enemy_city.get("city_index", -1))
-		var enemy_kingdom: Dictionary = CampaignState.kingdoms[enemy_kingdom_id] if enemy_kingdom_id >= 0 and enemy_kingdom_id < CampaignState.kingdoms.size() else {}
-		var enemy_city_name := str(enemy_city.get("city", {}).get("name", "Вражеский город"))
-		var enemy_distance := _hex_distance(CampaignState.player_cell, cell)
-		if enemy_distance > 1:
-			_message_text = "%s: город в %d гексах. Подойди ближе, чтобы начать штурм." % [enemy_city_name, enemy_distance]
-		elif not CampaignState.get_kingdom_field_army_units(enemy_kingdom_id).is_empty():
-			_message_text = "Сначала разбей полевую армию державы «%s». Только после этого можно штурмовать её города." % str(enemy_kingdom.get("name", "Королевство"))
-		elif CampaignState.begin_city_battle(enemy_kingdom_id, enemy_city_index):
-			if CampaignState.battle_in_progress:
-				get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
-				return
-			_message_text = "Город «%s» захвачен. Теперь он принадлежит твоей державе." % enemy_city_name
-			_refresh_ui()
-			queue_redraw()
-		else:
-			_message_text = "Штурм недоступен: проверь перемирие, договор вассалитета и лимит поселений."
-		_refresh_ui()
 		return
 
 	if cell == CampaignState.player_cell:
@@ -3462,10 +2205,9 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 		_refresh_ui()
 		return
 
-	if not CampaignState.move_selected_player_army(cell):
-		_message_text = "Этот гекс занят или недоступен для выбранной армии."
-		_refresh_ui()
-		return
+	CampaignState.player_cell = cell
+	CampaignState.player_moves_left -= 1
+	CampaignState.save_campaign()
 	_message_text = "Армия переместилась. Теперь можно завершить ход или атаковать врага, если он рядом."
 	_refresh_ui()
 	queue_redraw()
@@ -3502,22 +2244,8 @@ func _select_player_army() -> void:
 	_settler_selected = false
 	_selected_kingdom_id = -1
 	_army_selected = true
-	_message_text = "Выбрана %s. Коснись соседнего гекса для перемещения." % str(CampaignState.player_armies[0].get("name", "армия")) if not CampaignState.player_armies.is_empty() else "У тебя пока нет полевой армии."
+	_message_text = "Армия выбрана. Коснись соседнего гекса для перемещения."
 	_center_map_on_cell(CampaignState.player_cell)
-	_refresh_ui()
-	queue_redraw()
-
-
-func _create_player_army() -> void:
-	if CampaignState.create_player_army():
-		_settler_selected = false
-		_selected_kingdom_id = -1
-		_army_selected = true
-		_center_map_on_cell(CampaignState.player_cell)
-		_message_text = "%s сформирована. Новый командир назначен автоматически." % str(CampaignState.player_armies.back().get("name", "Новая армия"))
-		Haptics.confirm(30)
-	else:
-		_message_text = "Нельзя разделить армию: нужны минимум два отряда, свободный герой и свободный соседний гекс."
 	_refresh_ui()
 	queue_redraw()
 
@@ -3542,7 +2270,23 @@ func _attack_kingdom(kingdom_id: int) -> void:
 		_message_text = "Чтобы начать бой с %s, подойди к армии вплотную." % str(kingdom.get("name", "королевства"))
 		_refresh_ui()
 		return
-	_open_battle_estimate(kingdom_id)
+	var local_terrain: Dictionary = {}
+	local_terrain[CampaignState.player_cell] = CampaignState.get_world_terrain(CampaignState.player_cell)
+	for offset in NEIGHBOR_OFFSETS:
+		var nearby := CampaignState.player_cell + offset
+		local_terrain[nearby] = CampaignState.get_world_terrain(nearby)
+	var biome_id := BattlefieldBiomesScript.resolve_from_terrain_map(local_terrain, CampaignState.player_cell)
+	if CampaignState.begin_battle(biome_id, kingdom_id):
+		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+	else:
+		var diplomacy_record := CampaignState.get_diplomacy_record(kingdom_id)
+		if str(diplomacy_record.get("treaty", "peace")) == "vassal":
+			_message_text = "Нельзя атаковать вассала, пока действует договор верховенства."
+		elif CampaignState.turn_number < int(diplomacy_record.get("truce_until", 0)):
+			_message_text = "Перемирие ещё действует. Сначала дождись его окончания."
+		else:
+			_message_text = "Сражение не удалось начать: проверь наличие армии и состояние кампании."
+		_refresh_ui()
 
 
 func _advance_turn() -> void:
@@ -3552,16 +2296,6 @@ func _advance_turn() -> void:
 	CampaignState.advance_campaign_turn()
 	CampaignState.save_campaign()
 	Haptics.confirm(15)
-	if CampaignState.battle_in_progress:
-		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
-		return
-	if CampaignState.campaign_lost:
-		_message_text = "Столица захвачена. Кампания завершена." if CampaignState.player_capital_lost else "Все армии и гарнизоны уничтожены. Кампания завершена."
-		_refresh_world_event_panel()
-		_refresh_ui()
-		_show_defeat_screen()
-		queue_redraw()
-		return
 	var nearest_kingdom := -1
 	var nearest_distance := 9999
 	for index in range(CampaignState.kingdoms.size()):
@@ -3579,24 +2313,16 @@ func _advance_turn() -> void:
 		var nearest: Dictionary = CampaignState.kingdoms[nearest_kingdom]
 		_message_text = "%s приблизило армию. Она в %d гексах от тебя." % [str(nearest.get("name", "Вражеское королевство")), nearest_distance]
 	else:
-		_message_text = "Ход %d. Держав осталось: %d." % [CampaignState.turn_number, _get_alive_kingdom_count()]
+		_message_text = "Ход %d. Девять держав продолжают развиваться." % CampaignState.turn_number
 	if not CampaignState.last_diplomacy_events.is_empty():
 		_message_text += " " + CampaignState.last_diplomacy_events[0]
 	if not CampaignState.pending_diplomacy_offers.is_empty():
 		_message_text += " Новое дипломатическое послание — открой «Королевства»."
 	if not CampaignState.last_kingdom_events.is_empty():
 		_message_text += " " + CampaignState.last_kingdom_events[0]
-		for kingdom_event in CampaignState.last_kingdom_events:
-			if str(kingdom_event).contains("захватил город игрока") or str(kingdom_event).contains("Королевство уничтожено"):
-				if not _message_text.contains(str(kingdom_event)):
-					_message_text += " " + str(kingdom_event)
-		if CampaignState.player_capital_lost:
-			_message_text += " Столица потеряна. Условия поражения будут применены следующим этапом."
 	if not CampaignState.city_last_event.is_empty():
 		_message_text += " Город: " + CampaignState.city_last_event
 	_refresh_city_panel()
-	if is_instance_valid(_outpost_panel) and _outpost_panel.visible:
-		_refresh_outpost_panel()
 	if is_instance_valid(_kingdoms_panel) and _kingdoms_panel.visible:
 		_refresh_kingdoms_panel()
 	if is_instance_valid(_diplomacy_panel) and _diplomacy_panel.visible:
@@ -3615,8 +2341,6 @@ func _restart_campaign() -> void:
 
 
 func _perform_restart_campaign() -> void:
-	if is_instance_valid(_defeat_overlay):
-		_defeat_overlay.visible = false
 	_close_city()
 	CampaignState.prepare_new_campaign(false)
 	if is_instance_valid(_hex_tileset_renderer):
@@ -3640,62 +2364,28 @@ func _show_last_battle_report() -> void:
 	var survivors := int(result.get("player_survivors", CampaignState.player_units.size()))
 	var hero_xp_gained := int(result.get("hero_xp_gained", 0))
 	var hero_level := int(result.get("hero_level", CampaignState.player_hero.get("level", 1)))
-	var target_type := str(result.get("target_type", "kingdom"))
-	if target_type == "player_city_defense":
-		if bool(result.get("city_defended", false)):
-			_message_text = "Осада отбита. Город удержан. Выживших защитников: %d. Полевая армия не затронута." % survivors
-		else:
-			_message_text = "Город захвачен вражеской державой. Выживших в гарнизоне: %d. Столица потеряна. Кампания завершена." % survivors
-	elif target_type == "city":
-		if bool(result.get("city_captured", false)):
-			_message_text = "Город захвачен! Теперь он входит в состав твоей державы. Выживших: %d. Потери: %d." % [survivors, losses]
-		elif victory:
-			_message_text = "Гарнизон города разгромлен. Выживших: %d. Потери: %d." % [survivors, losses]
-		else:
-			_message_text = "Город удержал оборону. Выживших: %d. Потери: %d." % [survivors, losses]
-	elif victory:
-		if target_type == "location":
+	if victory:
+		if str(result.get("target_type", "kingdom")) == "location":
 			_message_text = "%s очищено! Выживших: %d. Потери: %d. %s" % [str(result.get("kingdom_name", "Место")), survivors, losses, str(result.get("location_reward", "Награда получена."))]
 		else:
 			_message_text = "Победа! Выживших: %d. Потери: %d. Командир получил %d опыта (ур. %d). Вражеский лагерь захвачен." % [survivors, losses, hero_xp_gained, hero_level]
 	else:
-		if target_type == "location":
+		if str(result.get("target_type", "kingdom")) == "location":
 			_message_text = "Охрана удержала %s. Выживших: %d. Потери: %d. Можно перегруппироваться и вернуться." % [str(result.get("kingdom_name", "локацию")), survivors, losses]
 		else:
 			_message_text = "Поражение. Выживших: %d. Потери: %d. Армия отступила к исходной позиции." % [survivors, losses]
-	var equipment_reward_name := str(result.get("equipment_reward_name", ""))
-	if not equipment_reward_name.is_empty():
-		_message_text += " Добыча: %s. Экипировку можно изменить в панели города." % equipment_reward_name
-	if float(result.get("territory_armor_bonus", 0.0)) > 0.0:
-		_message_text += " Сторожевая башня дала отрядам +1 брони."
 	CampaignState.last_battle_report_pending = false
 	CampaignState.save_campaign()
-
-
-func _get_alive_kingdom_count() -> int:
-	var count := 0
-	for kingdom in CampaignState.kingdoms:
-		if bool(kingdom.get("alive", true)):
-			count += 1
-	return count
 
 
 func _refresh_ui() -> void:
 	if not is_instance_valid(_status_label):
 		return
-	if CampaignState.campaign_lost:
-		_status_label.text = "ПОРАЖЕНИЕ · КАМПАНИЯ ЗАВЕРШЕНА"
-		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
-	elif CampaignState.campaign_winner_id != -2:
-		_status_label.text = "МАГИЧЕСКАЯ ПОБЕДА: " + CampaignState.get_campaign_winner_name()
-		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	else:
-		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
-		_status_label.text = "ХОД %d · ДЕРЖАВ: %d · %s" % [
-			CampaignState.turn_number,
-			_get_alive_kingdom_count(),
-			CampaignState.get_arcane_victory_summary(),
-		]
+	_status_label.text = "ХОД %d · ДЕРЖАВ: %d · ВОЙСК ВИДНО: %d" % [
+		CampaignState.turn_number,
+		CampaignState.kingdoms.size(),
+		_get_visible_enemy_unit_count(),
+	]
 	if _hud_resource_labels.has("gold"):
 		_hud_resource_labels["gold"].text = str(CampaignState.city_gold)
 		_hud_resource_labels["food"].text = str(CampaignState.city_food)
@@ -3704,20 +2394,15 @@ func _refresh_ui() -> void:
 	if is_instance_valid(_attack_button):
 		var selected_kingdom_valid := _selected_kingdom_id >= 0 and _selected_kingdom_id < CampaignState.kingdoms.size()
 		var selected_army_cell := WorldGeneratorScript.array_to_cell(CampaignState.kingdoms[_selected_kingdom_id].get("army_cell", [])) if selected_kingdom_valid else CampaignState.enemy_cell
-		_attack_button.disabled = CampaignState.campaign_lost or not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
+		_attack_button.disabled = not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
 	if is_instance_valid(_turn_button):
-		_turn_button.disabled = CampaignState.campaign_lost or CampaignState.campaign_winner_id != -2
-	if is_instance_valid(_map_more_button):
-		_map_more_button.disabled = CampaignState.campaign_lost
+		_turn_button.disabled = CampaignState.campaign_lost
 	if is_instance_valid(_selection_button):
-		_selection_button.disabled = CampaignState.campaign_lost or CampaignState.player_armies.is_empty()
-	if is_instance_valid(_split_army_button):
-		_split_army_button.disabled = CampaignState.campaign_lost or not CampaignState.can_create_player_army()
+		_selection_button.disabled = CampaignState.campaign_lost
 	if is_instance_valid(_city_button):
 		_city_button.disabled = CampaignState.cities.is_empty() or CampaignState.campaign_lost
 	if is_instance_valid(_found_city_button):
-		var can_found_any_settlement := CampaignState.settler_active and (CampaignState.can_found_city(CampaignState.settler_cell) or CampaignState.can_found_outpost(CampaignState.settler_cell))
-		_found_city_button.disabled = CampaignState.campaign_lost or not can_found_any_settlement or not _is_traversable(CampaignState.settler_cell)
+		_found_city_button.disabled = not CampaignState.settler_active or not CampaignState.can_found_city(CampaignState.settler_cell) or not _is_traversable(CampaignState.settler_cell)
 	if is_instance_valid(_city_panel) and _city_panel.visible:
 		_refresh_city_panel()
 	if is_instance_valid(_kingdoms_panel) and _kingdoms_panel.visible:
@@ -3740,102 +2425,4 @@ func _is_traversable(cell: Vector2i) -> bool:
 
 
 func _hex_distance(a: Vector2i, b: Vector2i) -> int:
-	var axial_distance_sum := (
-		absi(a.x - b.x)
-		+ absi(a.y - b.y)
-		+ absi((a.x + a.y) - (b.x + b.y))
-	)
-	# The axial hex-distance sum is always even, so shifting right by one
-	# performs exact integer halving without a division warning.
-	return axial_distance_sum >> 1
-
-
-func _create_defeat_panel(root: Control) -> void:
-	_defeat_overlay = ColorRect.new()
-	_defeat_overlay.name = "CampaignDefeatOverlay"
-	_defeat_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_defeat_overlay.color = Color(0.012, 0.016, 0.023, 0.88)
-	_defeat_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_defeat_overlay.visible = false
-	_defeat_overlay.z_index = 60
-	root.add_child(_defeat_overlay)
-
-	var panel := PanelContainer.new()
-	panel.name = "CampaignDefeatPanel"
-	panel.anchor_left = 0.07
-	panel.anchor_top = 0.30
-	panel.anchor_right = 0.93
-	panel.anchor_bottom = 0.70
-	panel.custom_minimum_size = Vector2(UiMetrics.dp(280.0), UiMetrics.dp(218.0))
-	_defeat_overlay.add_child(panel)
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(14.0)))
-	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(12.0)))
-	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(14.0)))
-	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(12.0)))
-	panel.add_child(margin)
-
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
-	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(layout)
-
-	var title := Label.new()
-	title.text = "ПОРАЖЕНИЕ"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(24))
-	title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	layout.add_child(title)
-
-	_defeat_body_label = Label.new()
-	_defeat_body_label.name = "DefeatDescription"
-	_defeat_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_defeat_body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_defeat_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_defeat_body_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
-	layout.add_child(_defeat_body_label)
-
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
-	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(actions)
-
-	var map_button := _add_button(actions, "ОСТАТЬСЯ НА КАРТЕ", _dismiss_defeat_screen)
-	map_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_button.custom_minimum_size.y = UiMetrics.dp(48.0)
-	var restart_button := _add_button(actions, "НОВАЯ КАМПАНИЯ", _restart_campaign)
-	restart_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	restart_button.custom_minimum_size.y = UiMetrics.dp(48.0)
-
-
-func _show_defeat_screen() -> void:
-	if not CampaignState.campaign_lost or not is_instance_valid(_defeat_overlay):
-		return
-	if is_instance_valid(_city_panel):
-		_city_panel.visible = false
-	if is_instance_valid(_outpost_panel):
-		_outpost_panel.visible = false
-	if is_instance_valid(_kingdoms_panel):
-		_kingdoms_panel.visible = false
-	if is_instance_valid(_diplomacy_panel):
-		_diplomacy_panel.visible = false
-	if is_instance_valid(_world_event_panel):
-		_world_event_panel.visible = false
-	if is_instance_valid(_map_more_panel):
-		_map_more_panel.visible = false
-	if is_instance_valid(_defeat_body_label):
-		if CampaignState.player_capital_lost:
-			_defeat_body_label.text = "Столица захвачена вражеской державой. Без своего политического центра королевство не может продолжать кампанию."
-		else:
-			_defeat_body_label.text = "Все боеспособные полевые армии и городские гарнизоны уничтожены. Королевство больше не может вести кампанию."
-		_defeat_body_label.text += "\n\nТы можешь осмотреть карту или начать новую кампанию."
-	_defeat_overlay.visible = true
-	_refresh_ui()
-
-
-func _dismiss_defeat_screen() -> void:
-	if is_instance_valid(_defeat_overlay):
-		_defeat_overlay.visible = false
-	_refresh_ui()
+	return int((absi(a.x - b.x) + absi(a.y - b.y) + absi((a.x + a.y) - (b.x + b.y))) / 2)

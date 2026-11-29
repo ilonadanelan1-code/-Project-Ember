@@ -9,8 +9,6 @@ const BattlefieldRulesScript = preload("res://scripts/battlefield_rules.gd")
 const BattleFlankingScript = preload("res://scripts/battle_flanking.gd")
 const CombatStatusCatalogScript = preload("res://scripts/combat_status_catalog.gd")
 const BattleAITacticsScript = preload("res://scripts/battle_ai_tactics.gd")
-const CommanderStatsScript = preload("res://scripts/commander_stats.gd")
-const VisualAssetCatalogScript = preload("res://scripts/visual_asset_catalog.gd")
 
 signal eliminated(unit: BattleUnit, killer: BattleUnit)
 
@@ -32,13 +30,6 @@ enum UnitRole {
 	COMMANDER,
 }
 
-# Enemy units actively seek the opposing army across the tactical field.
-# The player army gets a wider search only when the enemy commander is the
-# last remaining opponent, preventing a battle from stalling after the army falls.
-const ENEMY_AUTO_ENGAGEMENT_RANGE := 30.0
-const LAST_ENEMY_COMMANDER_CHASE_RANGE := 32.0
-const ENEMY_RETREAT_REENGAGE_DELAY := 12.0
-
 const UNIT_CATALOG_SCRIPT = preload("res://scripts/unit_catalog.gd")
 const ArmyUpgradeCatalogScript = preload("res://scripts/army_upgrade_catalog.gd")
 
@@ -53,14 +44,12 @@ const ArmyUpgradeCatalogScript = preload("res://scripts/army_upgrade_catalog.gd"
 @export var preferred_range: float = 1.4
 @export var projectile_speed: float = 12.0
 var armor: float = 0.0
-var territory_armor_bonus: float = 0.0
 var anti_cavalry_multiplier: float = 1.0
 var charge_multiplier: float = 1.0
 var commander_level: int = 1
 var commander_leadership: int = 0
 var commander_tactics: int = 0
 var commander_might: int = 0
-var commander_equipment_modifiers: Dictionary = {}
 var command_damage_bonus: float = 0.0
 var command_speed_bonus: float = 0.0
 var command_aura_timer: float = 0.0
@@ -82,8 +71,6 @@ var _charge_armed: bool = false
 var _destination: Vector3 = Vector3.ZERO
 var _order_mode: OrderMode = OrderMode.AUTO
 var _target: BattleUnit
-var _retreat_cooldown_timer: float = 0.0
-var _retreat_reengage_after_arrival: bool = false
 static var _active_corpse_count: int = 0
 const CORPSE_KEEP_SECONDS := 8.0
 const CORPSE_FADE_SECONDS := 2.0
@@ -98,7 +85,6 @@ var _action_mesh: MeshInstance3D
 var _action_rest_position: Vector3 = Vector3.ZERO
 var _action_rest_rotation: Vector3 = Vector3.ZERO
 var _combat_sprite: AnimatedSprite3D
-var visual_override_id: String = ""
 var _active_attack_animation: StringName = &""
 var _attack_variant: bool = false
 var _hit_recoil_timer: float = 0.0
@@ -148,28 +134,19 @@ func _ready() -> void:
 
 func _apply_role_stats() -> void:
 	if role == UnitRole.COMMANDER:
-		var commander_record := {
-			"level": clampi(commander_level, 1, 30),
-			"skills": {
-				"leadership": clampi(commander_leadership, 0, 5),
-				"tactics": clampi(commander_tactics, 0, 5),
-				"might": clampi(commander_might, 0, 5),
-			},
-		}
-		var commander_stats := CommanderStatsScript.calculate(commander_record, commander_equipment_modifiers, territory_armor_bonus)
-		commander_level = int(commander_stats.get("level", 1))
-		commander_leadership = int(commander_stats.get("leadership", 0))
-		commander_tactics = int(commander_stats.get("tactics", 0))
-		commander_might = int(commander_stats.get("might", 0))
-		max_health = float(commander_stats.get("max_health", 210.0))
-		move_speed = float(commander_stats.get("move_speed", 4.0))
-		attack_damage = float(commander_stats.get("attack_damage", 24.0))
-		attack_range = float(commander_stats.get("attack_range", 1.9))
-		attack_cooldown = float(commander_stats.get("attack_cooldown", 0.88))
-		detection_range = float(commander_stats.get("detection_range", 16.0))
-		preferred_range = float(commander_stats.get("preferred_range", 1.7))
-		projectile_speed = float(commander_stats.get("projectile_speed", 0.0))
-		armor = float(commander_stats.get("armor", 4.0))
+		commander_level = clampi(commander_level, 1, 30)
+		commander_leadership = clampi(commander_leadership, 0, 5)
+		commander_tactics = clampi(commander_tactics, 0, 5)
+		commander_might = clampi(commander_might, 0, 5)
+		max_health = 210.0 + float(commander_level - 1) * 16.0 + float(commander_might) * 14.0
+		move_speed = 4.0 + float(commander_tactics) * 0.06
+		attack_damage = 24.0 + float(commander_level - 1) * 2.4 + float(commander_might) * 3.5
+		attack_range = 1.9
+		attack_cooldown = 0.88
+		detection_range = 16.0
+		preferred_range = 1.7
+		projectile_speed = 0.0
+		armor = 4.0 + float(commander_might) * 0.8
 		anti_cavalry_multiplier = 1.0
 		charge_multiplier = 1.0
 		return
@@ -191,7 +168,6 @@ func _apply_role_stats() -> void:
 	var upgrade_data := ArmyUpgradeCatalogScript.get_bonuses(_get_role_id(), army_upgrade_rank)
 	attack_damage *= float(upgrade_data.get("damage_multiplier", 1.0))
 	armor += float(upgrade_data.get("armor_bonus", 0.0))
-	armor += territory_armor_bonus
 	anti_cavalry_multiplier += float(upgrade_data.get("anti_cavalry_bonus", 0.0))
 	charge_multiplier += float(upgrade_data.get("charge_bonus", 0.0))
 
@@ -227,13 +203,7 @@ func _get_damage_sound(attacker: BattleUnit) -> String:
 
 
 func _build_visuals() -> void:
-	var sprite_frames: SpriteFrames
-	if visual_override_id == "red_knight":
-		sprite_frames = VisualAssetCatalogScript.get_red_knight_frames()
-	elif not visual_override_id.is_empty():
-		sprite_frames = VisualAssetCatalogScript.get_monster_frames(visual_override_id)
-	else:
-		sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
+	var sprite_frames := CombatSpriteLibraryScript.get_frames(team, role)
 	if is_instance_valid(sprite_frames):
 		_visual_root = Node3D.new()
 		_visual_root.name = "VisualRoot"
@@ -241,8 +211,8 @@ func _build_visuals() -> void:
 		_combat_sprite = AnimatedSprite3D.new()
 		_combat_sprite.name = "CombatSprite"
 		_combat_sprite.sprite_frames = sprite_frames
-		_combat_sprite.position.y = 1.12 if role == UnitRole.CAVALRY or (not visual_override_id.is_empty() and visual_override_id != "red_knight") else (0.70 if visual_override_id == "red_knight" else 0.80)
-		_combat_sprite.pixel_size = 0.07 if not visual_override_id.is_empty() and visual_override_id != "red_knight" else (0.026 if role == UnitRole.CAVALRY or visual_override_id == "red_knight" else 0.0175)
+		_combat_sprite.position.y = 1.12 if role == UnitRole.CAVALRY else 0.80
+		_combat_sprite.pixel_size = 0.026 if role == UnitRole.CAVALRY else 0.0175
 		_combat_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		_combat_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		_combat_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -262,12 +232,13 @@ func _build_visuals() -> void:
 		_combat_sprite.play("idle")
 		_visual_root.add_child(_combat_sprite)
 	else:
-		# The public source checkout intentionally omits the licensed Tiny Swords atlas.
-		# Keep the stable visual-root contract but never replace pixel-art soldiers
-		# with procedural low-poly models. A playable package must include the atlas.
-		_visual_root = Node3D.new()
-		_visual_root.name = "VisualRoot"
+		# Source-only builds without the licensed atlas keep the original renderer.
+		_visual_root = BattleUnitVisualsScript.build(team, role)
 		add_child(_visual_root)
+		_body_mesh = _visual_root.get_node("BodyMesh") as MeshInstance3D
+		_action_mesh = _visual_root.get_node("ActionMesh") as MeshInstance3D
+		_action_rest_position = _action_mesh.position
+		_action_rest_rotation = _action_mesh.rotation
 
 	# Keep the original gameplay collision capsule and its role-specific dimensions.
 	var body_radius := 0.38
@@ -463,7 +434,7 @@ func play_attack_animation(is_charge_attack: bool = false) -> void:
 	_attack_animation_elapsed = 0.0
 	_attack_animation_is_charge = is_charge_attack
 	if is_instance_valid(_combat_sprite):
-		_active_attack_animation = CombatSpriteLibraryScript.get_attack_animation(role, _attack_variant, is_charge_attack, visual_override_id)
+		_active_attack_animation = CombatSpriteLibraryScript.get_attack_animation(role, _attack_variant, is_charge_attack)
 		if role == UnitRole.MELEE or role == UnitRole.COMMANDER:
 			_attack_variant = not _attack_variant
 		_combat_sprite.speed_scale = 1.18 if is_charge_attack else 1.0
@@ -490,9 +461,7 @@ func _trigger_hit_flash(attacker: BattleUnit = null) -> void:
 			recoil.y = 0.0
 			if recoil.length_squared() > 0.001:
 				_hit_recoil_direction = recoil.normalized()
-	elif is_instance_valid(_body_mesh) or is_instance_valid(_action_mesh):
-		# Legacy/debug-only mesh probes. Production units use pixel sprites;
-		# source-only checkouts without licensed art remain mesh-free.
+	else:
 		var flash_material := BattleUnitVisualsScript.get_hit_flash_material()
 		if is_instance_valid(_body_mesh):
 			_body_mesh.material_overlay = flash_material
@@ -622,17 +591,15 @@ func _update_combat_facing(direction: Vector3) -> void:
 
 func order_move(point: Vector3) -> void:
 	_cancel_pending_combat()
-	_retreat_reengage_after_arrival = false
 	_target = null
 	_destination = Vector3(point.x, 0.0, point.z)
 	_order_mode = OrderMode.MOVE
 
 
 func order_attack(enemy: BattleUnit) -> void:
-	if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.health <= 0.0 or enemy._is_corpse or enemy.team == team:
+	if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.health <= 0.0 or enemy._is_corpse:
 		return
 	_cancel_pending_combat()
-	_retreat_reengage_after_arrival = false
 	_target = enemy
 	_order_mode = OrderMode.ATTACK
 	# An explicit player order should not inherit a long cooldown from the previous skirmish.
@@ -641,7 +608,6 @@ func order_attack(enemy: BattleUnit) -> void:
 
 func order_attack_move(point: Vector3) -> void:
 	_cancel_pending_combat()
-	_retreat_reengage_after_arrival = false
 	_target = null
 	_destination = Vector3(point.x, 0.0, point.z)
 	_order_mode = OrderMode.ATTACK_MOVE
@@ -649,7 +615,6 @@ func order_attack_move(point: Vector3) -> void:
 
 func order_hold() -> void:
 	_cancel_pending_combat()
-	_retreat_reengage_after_arrival = false
 	_target = null
 	_order_mode = OrderMode.HOLD
 	velocity = Vector3.ZERO
@@ -657,7 +622,6 @@ func order_hold() -> void:
 
 func order_stop() -> void:
 	_cancel_pending_combat()
-	_retreat_reengage_after_arrival = false
 	_target = null
 	_order_mode = OrderMode.STOP
 	velocity = Vector3.ZERO
@@ -665,7 +629,6 @@ func order_stop() -> void:
 
 func order_retreat() -> void:
 	_cancel_pending_combat()
-	_retreat_reengage_after_arrival = team == 1
 	_target = null
 	var retreat_x := -16.0 if team == 0 else 16.0
 	_destination = Vector3(retreat_x, 0.0, clampf(global_position.z, -11.0, 11.0))
@@ -960,7 +923,6 @@ func _physics_process(delta: float) -> void:
 			_status_marker.queue_free()
 			_status_marker = null
 	_attack_timer = maxf(0.0, _attack_timer - delta * (1.0 + command_speed_bonus + rally_speed_bonus))
-	_retreat_cooldown_timer = maxf(0.0, _retreat_cooldown_timer - delta)
 	_charge_timer = maxf(0.0, _charge_timer - delta)
 	rally_cooldown_timer = maxf(0.0, rally_cooldown_timer - delta)
 	rally_timer = maxf(0.0, rally_timer - delta)
@@ -977,16 +939,8 @@ func _physics_process(delta: float) -> void:
 		if team == 1:
 			_try_auto_rally()
 
-	# Ordinary enemy units can disengage once, then return to AUTO and rejoin the
-	# fight after reaching the rear line. Commanders never retreat out of the
-	# battle loop: they remain valid final objectives and can be defeated normally.
-	if (
-		team == 1
-		and role != UnitRole.COMMANDER
-		and _order_mode == OrderMode.AUTO
-		and _retreat_cooldown_timer <= 0.0
-		and health <= max_health * 0.22
-	):
+	# Enemy-controlled units withdraw when critically wounded instead of fighting to the last HP.
+	if team == 1 and _order_mode == OrderMode.AUTO and health <= max_health * 0.22:
 		order_retreat()
 
 	if _order_mode == OrderMode.RETREAT:
@@ -1003,10 +957,6 @@ func _physics_process(delta: float) -> void:
 	match _order_mode:
 		OrderMode.AUTO:
 			search_range = detection_range
-			if team == 1:
-				search_range = maxf(search_range, ENEMY_AUTO_ENGAGEMENT_RANGE)
-			elif _has_only_enemy_commander_remaining():
-				search_range = maxf(search_range, LAST_ENEMY_COMMANDER_CHASE_RANGE)
 		OrderMode.ATTACK_MOVE:
 			search_range = attack_range + 2.5
 		OrderMode.HOLD:
@@ -1148,33 +1098,9 @@ func _move_to_destination() -> void:
 	offset.y = 0.0
 	if offset.length() <= 0.28:
 		velocity = Vector3.ZERO
-		if _order_mode == OrderMode.RETREAT:
-			if _retreat_reengage_after_arrival:
-				# Do not leave an AI unit permanently parked in HOLD after retreat.
-				_order_mode = OrderMode.AUTO
-				_retreat_cooldown_timer = ENEMY_RETREAT_REENGAGE_DELAY
-			else:
-				# A player-issued retreat remains a deliberate hold order.
-				_order_mode = OrderMode.HOLD
-			_retreat_reengage_after_arrival = false
-		else:
-			_order_mode = OrderMode.AUTO
+		_order_mode = OrderMode.HOLD if _order_mode == OrderMode.RETREAT else OrderMode.AUTO
 		return
 	_steer(offset.normalized())
-
-
-func _has_only_enemy_commander_remaining() -> bool:
-	var enemy_count := 0
-	for node in get_tree().get_nodes_in_group("battle_units"):
-		if not node is BattleUnit or node.is_queued_for_deletion():
-			continue
-		var candidate := node as BattleUnit
-		if candidate.team == team or candidate.health <= 0.0 or candidate._is_corpse:
-			continue
-		enemy_count += 1
-		if candidate.role != UnitRole.COMMANDER or enemy_count > 1:
-			return false
-	return enemy_count == 1
 
 
 func _get_separation_vector(radius: float) -> Vector3:

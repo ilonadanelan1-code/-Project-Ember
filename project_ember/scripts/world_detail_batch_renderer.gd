@@ -4,8 +4,7 @@ class_name WorldDetailBatchRenderer
 ## One atlas-backed MultiMesh for large foreground landscape details.
 ## Instances are deterministic per world seed and streamed only for explored cells.
 
-const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
-const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS
+const WORLD_RADIUS := 89
 const ATLAS_COLUMNS := 6
 const ATLAS_ROWS := 4
 const SPRITE_COUNT := 24

@@ -2,7 +2,6 @@ extends SceneTree
 
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const WorldScript = preload("res://scripts/world_generator.gd")
-const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 
 var _failures := 0
 
@@ -33,7 +32,6 @@ func _run() -> void:
 
 	var occupied_army_cells: Array[Vector2i] = []
 	var total_starting_units := 0
-	var total_starting_force_units := 0
 	for index in range(state.kingdoms.size()):
 		var kingdom: Dictionary = state.kingdoms[index]
 		var capital := WorldScript.array_to_cell(kingdom.get("capital_cell", []))
@@ -45,14 +43,6 @@ func _run() -> void:
 		occupied_army_cells.append(army_cell)
 		_check(not army.is_empty(), "kingdom %d begins with a field army" % (index + 1))
 		total_starting_units += army.size()
-		total_starting_force_units += army.size()
-		var kingdom_cities: Variant = kingdom.get("cities", [])
-		if kingdom_cities is Array:
-			for city_value in kingdom_cities:
-				if city_value is Dictionary:
-					var garrison_value: Variant = city_value.get("garrison", [])
-					if garrison_value is Array:
-						total_starting_force_units += garrison_value.size()
 		_check(not str(kingdom.get("name", "")).is_empty(), "kingdom %d has a name" % (index + 1))
 	_check(state.get_total_enemy_units() == total_starting_units, "total enemy army strength aggregates all kingdoms")
 	_check(state.get_kingdom_index_at_army(WorldScript.array_to_cell(state.kingdoms[0].get("army_cell", []))) == 0, "army lookup identifies the first kingdom")
@@ -115,34 +105,10 @@ func _run() -> void:
 	_check(initial_explored_count > 250 and initial_explored_count < 450, "initial vision reveals only a compact local region")
 
 	var first_army_before := WorldScript.array_to_cell(state.kingdoms[0].get("army_cell", []))
-	# Isolate the war-only behavior from the new peaceful neutral-site expedition system.
-	var saved_neutral_locations: Array[Dictionary] = state.neutral_locations.duplicate(true)
-	state.neutral_locations.clear()
 	state.advance_campaign_turn()
 	_check(state.turn_number == 2, "campaign turn advances")
 	var first_army_after := WorldScript.array_to_cell(state.kingdoms[0].get("army_cell", []))
-	_check(first_army_after == first_army_before, "peaceful AI kingdom does not pursue a war target without a war treaty")
-	state.neutral_locations = saved_neutral_locations
-	DiplomacyCatalogScript.set_treaty(
-		state.diplomacy_relations,
-		DiplomacyCatalogScript.PLAYER_ID,
-		0,
-		"war",
-		state.turn_number
-	)
-	state.advance_campaign_turn()
-	state.advance_campaign_turn()
-	var first_army_during_war := WorldScript.array_to_cell(state.kingdoms[0].get("army_cell", []))
-	_check(first_army_during_war != first_army_after, "AI army advances toward the player after a war treaty becomes active")
-	# The remaining economy/development simulation is peaceful by design; end the
-	# temporary war so a capital siege cannot terminate this isolated regression.
-	DiplomacyCatalogScript.set_treaty(
-		state.diplomacy_relations,
-		DiplomacyCatalogScript.PLAYER_ID,
-		0,
-		"peace",
-		state.turn_number
-	)
+	_check(first_army_after != first_army_before, "first kingdom moves its army on its scheduled AI turn")
 
 	var remembered_cell := Vector2i(-11, 0)
 	state.player_cell = Vector2i(15, 0)
@@ -159,10 +125,10 @@ func _run() -> void:
 		var capital: Dictionary = cities[0]
 		_check(not capital.get("build_queue", []).is_empty() or not capital.get("buildings", []).is_empty(), "kingdom %d begins autonomous development" % (index + 1))
 
-	for _turn in range(10):
+	for _turn in range(12):
 		state.advance_campaign_turn()
 	_check(state.turn_number == 14, "AI economy and development progress over repeated turns")
-	_check(state.get_total_enemy_force_units() >= total_starting_force_units, "AI kingdoms do not lose field or garrison units during development and city captures")
+	_check(state.get_total_enemy_units() >= total_starting_units, "AI kingdoms do not lose units during peaceful development")
 	var developed_count := 0
 	for kingdom in state.kingdoms:
 		var cities: Array = kingdom.get("cities", [])
@@ -181,7 +147,7 @@ func _run() -> void:
 	_check(str(state.kingdoms[3].get("name", "")) == expected_kingdom_name, "save/load preserves kingdom identities")
 	_check(state.kingdoms.size() == 9, "save/load preserves all nine AI kingdoms")
 	_check(state.world_generation_version == WorldScript.WORLD_GENERATION_VERSION, "save/load preserves the coherent terrain generation version")
-	_check(state.get_total_enemy_units() >= 0 and state.get_total_enemy_force_units() >= total_starting_force_units, "save/load preserves AI field armies and city garrisons")
+	_check(state.get_total_enemy_units() >= total_starting_units, "save/load preserves AI armies")
 	_check(state.is_cell_explored(remembered_cell), "save/load preserves previously explored fog cells")
 	_check(state.is_cell_visible(state.player_cell), "save/load restores current player vision")
 	_check(not state.is_cell_visible(remembered_cell), "save/load does not mark distant memories as currently visible")

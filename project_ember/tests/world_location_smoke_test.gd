@@ -3,8 +3,6 @@ extends SceneTree
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const WorldLocationScript = preload("res://scripts/world_location_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
-const KingdomAIScript = preload("res://scripts/kingdom_ai.gd")
-const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 
 var _failures: int = 0
 var _checks: int = 0
@@ -46,7 +44,6 @@ func _run() -> void:
 	var valid_guards := true
 	var valid_rewards := true
 	var valid_location_terrain := true
-	var arcane_nexus_count := 0
 	for index in range(locations.size()):
 		var location: Dictionary = locations[index]
 		var location_id := str(location.get("id", ""))
@@ -65,8 +62,6 @@ func _run() -> void:
 		var terrain_id := WorldGeneratorScript.terrain_at(cell, seed_value, generation_version)
 		valid_terrain = valid_terrain and terrain_id not in ["water", "void"]
 		var type_id := str(location.get("type", ""))
-		if type_id == "leyline_nexus":
-			arcane_nexus_count += 1
 		var type_data := WorldLocationScript.get_type_data(type_id)
 		var allowed_terrain: Array = type_data.get("terrain", [])
 		valid_location_terrain = valid_location_terrain and allowed_terrain.has(terrain_id)
@@ -92,7 +87,6 @@ func _run() -> void:
 	_check(inside_world, "all locations are inside the generated world")
 	_check(valid_terrain, "locations never occupy water or void")
 	_check(valid_location_terrain, "each neutral location type matches its catalogued terrain")
-	_check(arcane_nexus_count >= 2, "every generated world contains at least two spaced magical leyline nexuses")
 	_check(clear_of_cities and clear_of_capitals, "locations respect starting city and AI capital exclusion rings")
 	_check(enough_spacing, "locations respect the minimum five-hex spacing")
 	_check(valid_guards, "all neutral guard rosters use valid tiers and stable campaign role IDs")
@@ -126,10 +120,6 @@ func _run() -> void:
 		var cleared := WorldLocationScript.normalize_locations([{"id": sample_id, "cleared": true, "guards": []}], seed_value, generation_version)
 		var cleared_sample := _find_location(cleared, sample_id)
 		_check(bool(cleared_sample.get("cleared", false)) and cleared_sample.get("guards", []).is_empty(), "cleared locations remain cleared after save normalization")
-		_check(int(cleared_sample.get("cleared_by", -2)) == -1, "legacy cleared sites are attributed to the player")
-		var ai_cleared := WorldLocationScript.normalize_locations([{"id": sample_id, "cleared": true, "cleared_by": 4, "cleared_turn": 19, "guards": []}], seed_value, generation_version)
-		var ai_cleared_sample := _find_location(ai_cleared, sample_id)
-		_check(int(ai_cleared_sample.get("cleared_by", -2)) == 4 and int(ai_cleared_sample.get("cleared_turn", 0)) == 19, "AI ownership and turn survive neutral location normalization")
 
 	var state: Variant = CampaignStateScript.new()
 	root.add_child(state)
@@ -148,12 +138,11 @@ func _run() -> void:
 		_check(state.begin_location_battle(target_id), "army can engage neutral guards from an adjacent hex")
 		_check(state.battle_target_type == "location" and state.battle_location_id == target_id, "neutral battle is distinguished from a kingdom battle")
 		_check(state.enemy_units.size() == target.get("guards", []).size(), "neutral battle loads the location guard roster")
-		var gold_before: int = state.city_gold
-		var food_before: int = state.city_food
-		var production_before: int = state.city_production_bank
-		var no_enemy_survivors: Array[Dictionary] = []
-		state.complete_battle(state.player_units, no_enemy_survivors, true, {"player_kills": 3, "player_damage": 30.0}, 210.0, 0.0)
-		var cleared_after_battle: Dictionary = state.get_neutral_location_by_id(target_id)
+		var gold_before := state.city_gold
+		var food_before := state.city_food
+		var production_before := state.city_production_bank
+		state.complete_battle(state.player_units, [], true, {"player_kills": 3, "player_damage": 30.0}, 210.0, 0.0)
+		var cleared_after_battle := state.get_neutral_location_by_id(target_id)
 		_check(bool(cleared_after_battle.get("cleared", false)), "victory permanently clears the neutral location")
 		_check(state.city_gold >= gold_before and state.city_food >= food_before and state.city_production_bank >= production_before, "neutral victory grants only non-negative existing resources")
 		_check(not str(state.last_battle_result.get("location_reward", "")).is_empty(), "neutral battle report includes its resource reward")
@@ -168,7 +157,7 @@ func _run() -> void:
 		_check(state.begin_location_battle(defended_id), "second neutral site starts a battle for retreat-persistence test")
 		var surviving_guard: Array[Dictionary] = [{"role": "melee", "health": 28.0, "experience": 18}]
 		state.complete_battle(state.player_units, surviving_guard, false, {"player_kills": 1, "player_damage": 12.0}, 160.0, 61.0)
-		var damaged_location: Dictionary = state.get_neutral_location_by_id(defended_id)
+		var damaged_location := state.get_neutral_location_by_id(defended_id)
 		_check(damaged_location.get("guards", []).size() == 1, "defeat saves the surviving neutral guards")
 		_check(is_equal_approx(float(damaged_location.get("guardian_health", 0.0)), 61.0), "defeat saves the neutral guardian's remaining health")
 		state.player_cell = defended_cell + Vector2i(1, 0)
@@ -185,117 +174,6 @@ func _run() -> void:
 		state.player_cell = conflicting_cell
 		state._remove_conflicting_neutral_locations()
 		_check(state.get_neutral_location_index_at(conflicting_cell) == -1, "legacy occupied hexes cannot overlap regenerated neutral locations")
-
-	# Each neutral site type has a distinct post-victory consequence.
-	state.explored_cells.clear()
-	state.visible_cells.clear()
-	state.player_cell = Vector2i(-2, 0)
-	state.refresh_fog_of_war()
-	var ruins_cell: Vector2i = state.player_cell + Vector2i(1, 0)
-	state._apply_neutral_location_special_reward({"type": "ancient_ruins", "cell": WorldGeneratorScript.cell_to_array(ruins_cell)})
-	var ruins_remote_cells := 0
-	for q in range(-22, 23):
-		for r in range(-22, 23):
-			var sample: Vector2i = state.player_cell + Vector2i(q, r)
-			if WorldGeneratorScript.hex_distance(state.player_cell, sample) <= CampaignStateScript.ARMY_VISION_RADIUS:
-				continue
-			if WorldGeneratorScript.is_inside_world(sample) and state.is_cell_explored(sample):
-				ruins_remote_cells += 1
-	_check(ruins_remote_cells >= 15, "ancient ruins reveal a remote five-hex survey beyond normal army vision")
-	var unit_xp_before_special := int(state.player_units[0].get("experience", 0))
-	state._apply_neutral_location_special_reward({"type": "monster_lair", "cell": [0, 0]})
-	_check(int(state.player_units[0].get("experience", 0)) == unit_xp_before_special + 12, "monster lair victory grants extra experience to surviving troops")
-	state.player_hero["health"] = 1.0
-	state.player_hero["wounded_turns"] = 2
-	state._apply_neutral_location_special_reward({"type": "forgotten_shrine", "cell": [0, 0]})
-	_check(is_equal_approx(float(state.player_hero.get("health", 0.0)), state.get_hero_max_health(state.player_hero)) and int(state.player_hero.get("wounded_turns", 0)) == 0, "forgotten shrine restores and recovers the ruler")
-	var saved_test_army: Array[Dictionary] = state._copy_unit_records(state.player_units)
-	var army_size_before_mercenary: int = state.player_units.size()
-	state._apply_neutral_location_special_reward({"type": "mercenary_camp", "cell": [0, 0]})
-	_check(state.player_units.size() == army_size_before_mercenary + 1, "mercenary camp recruits a swordsman while army capacity is available")
-	while state.player_units.size() < 24:
-		state.player_units.append({"role": "melee", "health": 100.0, "experience": 0})
-	var full_army_gold_before: int = state.city_gold
-	state._apply_neutral_location_special_reward({"type": "mercenary_camp", "cell": [0, 0]})
-	_check(state.player_units.size() == 24 and state.city_gold == full_army_gold_before + 25, "full mercenary camp falls back to a gold payment without exceeding army capacity")
-	state.player_units = saved_test_army
-
-	# A cleared mine pays its passive production only to the kingdom that owns it.
-	if not state.neutral_locations.is_empty():
-		var original_mine_record: Dictionary = state.neutral_locations[0].duplicate(true)
-		var mine_probe: Dictionary = original_mine_record.duplicate(true)
-		mine_probe["type"] = "abandoned_mine"
-		mine_probe["cleared"] = true
-		mine_probe["cell"] = WorldGeneratorScript.cell_to_array(state.player_cell + Vector2i(10, 0))
-		mine_probe["cleared_by"] = 0
-		state.neutral_locations[0] = mine_probe
-		state._save_active_city()
-		var mine_city_before: int = state.city_production_bank
-		state._apply_neutral_mine_income()
-		state._load_active_city()
-		_check(state.city_production_bank == mine_city_before, "AI-owned mine does not pay passive production to the player")
-		mine_probe["cleared_by"] = -1
-		state.neutral_locations[0] = mine_probe
-		state._apply_neutral_mine_income()
-		state._load_active_city()
-		_check(state.city_production_bank == mine_city_before + 2, "player-owned abandoned mine adds two production to the nearest city")
-		state.neutral_locations[0] = original_mine_record
-
-	# A peaceful AI kingdom can assign an expedition, travel to a neutral site and resolve it.
-	var initial_expedition_kingdoms := KingdomAIScript.create_initial_kingdoms(841207)
-	var expedition_kingdom: Dictionary = initial_expedition_kingdoms[0]
-	var expedition_kingdoms: Array[Dictionary] = [expedition_kingdom]
-	var expedition_army: Array[Dictionary] = []
-	for _unit_index in range(3):
-		expedition_army.append({"role": "melee", "health": 125.0, "experience": 0})
-	expedition_kingdom["army"] = expedition_army
-	expedition_kingdom["army_cell"] = [0, 0]
-	expedition_kingdom["next_move_turn"] = 1
-	expedition_kingdom["next_expansion_turn"] = 999
-	expedition_kingdoms[0] = expedition_kingdom
-	var expedition_locations: Array[Dictionary] = [{
-		"id": "ai_expedition_probe",
-		"type": "ancient_ruins",
-		"cell": [2, 0],
-		"guard_tier": 1,
-		"guards": [{"role": "melee", "health": 20.0, "experience": 0}],
-		"guardian_health": 5.0,
-		"cleared": false,
-		"cleared_by": -2,
-		"cleared_turn": 0,
-		"reward": {"gold": 30, "food": 5, "production": 3},
-	}]
-	var expedition_cells: Array[Vector2i] = [Vector2i(2, 0)]
-	var expedition_player_cities: Array[Vector2i] = []
-	var expedition_relations := DiplomacyCatalogScript.create_initial_relations(1, 841207)
-	KingdomAIScript.process_turns(expedition_kingdoms, 1, Vector2i(50, 50), expedition_player_cities, 841207, generation_version, expedition_cells, expedition_relations, expedition_locations)
-	var travelling_kingdom: Dictionary = expedition_kingdoms[0]
-	var travelling_cell := WorldGeneratorScript.array_to_cell(travelling_kingdom.get("army_cell", []))
-	_check(str(travelling_kingdom.get("neutral_target_id", "")) == "ai_expedition_probe" and WorldGeneratorScript.hex_distance(travelling_cell, Vector2i(2, 0)) == 1, "peaceful AI assigns and moves an expedition toward a nearby neutral site")
-	var travelling_cities: Array = travelling_kingdom.get("cities", [])
-	var travelling_city: Dictionary = travelling_cities[0]
-	travelling_city["build_queue"] = [{"kind": "recruit", "id": "melee", "production_cost": 999999}]
-	travelling_cities[0] = travelling_city
-	travelling_kingdom["cities"] = travelling_cities
-	expedition_kingdoms[0] = travelling_kingdom
-	var expedition_gold_before: int = int(travelling_cities[0].get("gold", 0))
-	KingdomAIScript.process_turns(expedition_kingdoms, 3, Vector2i(50, 50), expedition_player_cities, 841207, generation_version, expedition_cells, expedition_relations, expedition_locations)
-	var captured_location: Dictionary = expedition_locations[0]
-	var expedition_result_kingdom: Dictionary = expedition_kingdoms[0]
-	_check(bool(captured_location.get("cleared", false)) and int(captured_location.get("cleared_by", -2)) == 0, "AI expedition defeats neutral guards and records the conquering kingdom")
-	_check(captured_location.get("guards", []).is_empty() and float(captured_location.get("guardian_health", 1.0)) == 0.0, "AI victory clears the persistent neutral guard roster and guardian")
-	var result_cities: Array = expedition_result_kingdom.get("cities", [])
-	_check(int(result_cities[0].get("gold", 0)) >= expedition_gold_before + 30, "AI expedition deposits the location reward into its nearest city")
-	_check(str(expedition_result_kingdom.get("neutral_target_id", "")) == "", "AI clears its target assignment after capturing a neutral site")
-	var ai_mine_probe: Array[Dictionary] = [{"type": "abandoned_mine", "cell": [2, 0], "cleared": true, "cleared_by": 1}]
-	var ai_city_production_before := int(result_cities[0].get("production_bank", 0))
-	KingdomAIScript._apply_ai_mine_income(expedition_result_kingdom, ai_mine_probe)
-	var non_owner_cities: Array = expedition_result_kingdom.get("cities", [])
-	_check(int(non_owner_cities[0].get("production_bank", 0)) == ai_city_production_before, "AI mines do not pay passive production to a different kingdom")
-	ai_mine_probe[0]["cleared_by"] = 0
-	KingdomAIScript._apply_ai_mine_income(expedition_result_kingdom, ai_mine_probe)
-	var owner_cities: Array = expedition_result_kingdom.get("cities", [])
-	_check(int(owner_cities[0].get("production_bank", 0)) == ai_city_production_before + 2, "AI-owned abandoned mine adds two production to its owner")
 
 	_check(state.neutral_locations.size() <= WorldLocationScript.MAX_LOCATIONS, "normalized campaign remains within the location cap")
 	if _failures == 0:

@@ -1,10 +1,7 @@
 extends RefCounted
 class_name CombatSpriteLibrary
 
-const VisualAssetCatalogScript = preload("res://scripts/visual_asset_catalog.gd")
-
-## Required Tiny Swords pixel-art atlas for every playable release.
-## The public source checkout omits this licensed runtime PNG and must not replace it with 3D models.
+## Optional Tiny Swords sprite atlas. Missing assets use the original renderer.
 const ATLAS_PATH := "res://assets/combat/tiny_swords/combat_units_atlas.png"
 const CAVALRY_ROOT := "res://assets/combat/cavalry/"
 const CELL_SIZE := 96
@@ -25,7 +22,6 @@ const ROWS := {
 static var _atlas: Texture2D
 static var _frames_cache: Dictionary = {}
 static var _cavalry_textures: Dictionary = {}
-static var _missing_asset_warning_printed: bool = false
 
 
 static func has_assets() -> bool:
@@ -41,9 +37,6 @@ static func get_frames(team: int, role: int) -> SpriteFrames:
 	if safe_role == 3:
 		return _get_cavalry_frames(safe_team)
 	if not has_assets():
-		if not _missing_asset_warning_printed:
-			push_warning("CombatSpriteLibrary: required Tiny Swords pixel-art atlas is missing. This source-only checkout is not a playable release; No low-poly substitute will be rendered.")
-			_missing_asset_warning_printed = true
 		return null
 	var cache_key := "%d:%d" % [safe_team, safe_role]
 	if _frames_cache.has(cache_key):
@@ -51,7 +44,7 @@ static func get_frames(team: int, role: int) -> SpriteFrames:
 	if not is_instance_valid(_atlas):
 		_atlas = load(ATLAS_PATH) as Texture2D
 	if not is_instance_valid(_atlas):
-		push_warning("CombatSpriteLibrary: unable to load the required pixel-art atlas. No low-poly substitute will be rendered.")
+		push_warning("CombatSpriteLibrary: unable to load atlas; using the fallback renderer.")
 		return null
 
 	var frames := SpriteFrames.new()
@@ -74,17 +67,7 @@ static func get_frames(team: int, role: int) -> SpriteFrames:
 	return frames
 
 
-static func get_monster_frames(monster_id: String) -> SpriteFrames:
-	return VisualAssetCatalogScript.get_monster_frames(monster_id)
-
-
-static func get_red_knight_frames() -> SpriteFrames:
-	return VisualAssetCatalogScript.get_red_knight_frames()
-
-
-static func get_attack_animation(role: int, alternate: bool = false, charge_attack: bool = false, visual_override_id: String = "") -> StringName:
-	if not visual_override_id.is_empty():
-		return &"attack"
+static func get_attack_animation(role: int, alternate: bool = false, charge_attack: bool = false) -> StringName:
 	match role:
 		1:
 			return &"shoot"

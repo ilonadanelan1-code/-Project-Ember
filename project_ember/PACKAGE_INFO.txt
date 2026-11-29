@@ -1,20 +1,25 @@
-Project Ember v0.39.2 — Capital Defeat & Campaign End State
-Godot 4.7.2 stable / GL Compatibility source project for Android landscape. This is a complete playable Godot source archive, not an APK.
+Project Ember v0.29.0 — Diplomacy & AI Kingdoms
+Godot 4.7.2 stable / GL Compatibility source project for Android landscape. This is not an APK. Based on v0.28.0.
 
-Conquest and campaign end-state:
-- Player and AI settlements retain independent garrisons; city defense can resolve automatically or through the existing tactical battle.
-- AI kingdoms are eliminated after losing their final city, including diplomatic cleanup.
-- Capturing the original player capital now ends the campaign. Losing another city does not.
-- Defeat is persisted and displayed on a mobile-friendly result screen. The player can inspect the map or begin a new campaign through the existing confirmation dialog.
-- Older Stage 1b saves with a recorded capital loss are upgraded into the final defeat state on load.
+Feature summary:
+- Five deterministic AI personality IDs: aggressor, merchant, isolationist, honorable and expansionist.
+- A canonical relationship matrix for the player and all nine AI kingdoms: 45 pair records, relation range -100..+100.
+- Timed peace/trade/alliance/tribute/vassal treaties and unlimited war state.
+- Trade and alliance add 2 gold per turn to each living signatory; tribute and vassalage transfer up to 3 gold per turn without reducing the payer below zero.
+- Player proposals for trade, alliance, peace, tribute and vassalage; deterministic acceptance chance and incoming AI proposals.
+- War declarations, battle provocation, border tension, war exhaustion, AI-AI wars and peace after exhaustion.
+- AI armies select only realms with an active war treaty as strategic targets.
+- Mobile kingdom panel exposes relationship, personality, treaty, war cause and available actions.
+- No fourth resource or new kingdom/unit/building IDs are introduced.
 
 Compatibility:
-- SAVE_VERSION remains 1.
-- No unit, faction, settlement, event, building or resource IDs are changed.
-- The project archive is not an APK. Open project.godot in Godot 4.7.2 Android Editor or desktop Godot.
-- No external plugins or new Android permissions are required.
+- Optional `diplomacy_relations` and `pending_diplomacy_offers` root JSON fields are added.
+- SAVE_VERSION remains 1. Legacy saves receive a deterministic 45-pair relationship matrix and an empty pending-offer list.
+- Existing role, building, resource and kingdom IDs are unchanged.
 
-Validation status:
-- Godot 4.7.2 import, parser, complete smoke suite, static validation and in-engine map captures are the authoritative CI release gate.
-- The complete smoke suite includes Stage 0, 1a, 1b, 1c and the existing 180-turn peaceful AI expansion regression.
-- Android phone FPS, safe-area rendering, touch interaction and long-session stability require on-device verification.
+Validation:
+- Static QA: 162/162 checks passed.
+- `tests/diplomacy_smoke_test.gd` is included as source; it was not executed.
+- 31 GDScript smoke-test sources are included, not run.
+- Python validator syntax compilation passed.
+- Godot 4.7.2 parser/import, scene launch, save/load runtime and Android touch/GPU/FPS checks were not run because the engine executable is unavailable in the build environment.

@@ -1,25 +1,11 @@
-Build: Project Ember v0.39.2 — Conquest Stage 1c / Capital Defeat
-Engine target: Godot 4.7.2-stable
-Renderer: GL Compatibility
+Build: Project Ember v0.29.0 — Diplomacy & AI Kingdoms
+Engine target: Godot 4.7.2-stable / GL Compatibility
 Platform target: Android landscape
-Source branch: main
-Published mainline: Conquest Stages 0–1c
-Campaign save format: SAVE_VERSION = 1
-
-Changes in this build:
-- Original-capital capture is a final defeat condition for automatic and manually played sieges.
-- Losing a non-capital city does not end the campaign while the original capital remains held.
-- Adds a mobile-friendly defeat overlay and access to the strategic map after defeat.
-- The new-campaign action retains the existing destructive confirmation flow.
-- Stops campaign turn advancement, map actions and pending world-event choices after defeat.
-- Automatically migrates Stage 1b saves that already recorded the original capital as lost.
-
-Compatibility:
-- SAVE_VERSION = 1; old saves load with optional-field defaults.
-- Stable unit, faction, building and resource IDs are preserved.
-- Android target remains landscape; no new permissions or external plugins.
-
-Verification:
-- Mainline Stage 1c CI completed Godot 4.7.2 import/parser, smoke tests, static QA, strategic-map visual capture and playable ZIP packaging successfully.
-- Android FPS, touch response, safe-area rendering and long-session stability still require on-device testing.
-- The playable ZIP is a Godot source project, not an APK.
+Base: v0.28.0 — Faction Founding & Kingdom Identity
+Feature: five deterministic AI personalities, 45 relationship records, timed treaties, trade/alliance income, tribute/vassal transfers, player and AI wars, border tension, war exhaustion, deterministic peace proposals and a scrollable mobile diplomacy panel.
+Static validation: 162/162 passed
+Smoke-test sources: 31 included; not executed in this environment
+Python static QA syntax validation: passed
+Godot 4.7.2 parser/import/runtime and Android GPU/touch/FPS validation: pending; engine executable unavailable in the build container
+Save schema: version 1 retained
+Package type: Godot source project, not an APK

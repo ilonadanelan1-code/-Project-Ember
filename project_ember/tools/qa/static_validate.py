@@ -44,31 +44,6 @@ feature_tiles = re.findall(r'"([a-z0-9_]+)"', re.sub(r'"(?:plain|forest|hills|wa
 check(bool(feature_tiles) and all(any(name.endswith("/" + tile) for name in tile_names) for tile in feature_tiles), "all deterministic feature placements reference authored TileSet tiles")
 check((ROOT / "VERSION.txt").is_file(), "version metadata exists")
 
-world_generator_text = (ROOT / "scripts/world_generator.gd").read_text(encoding="utf-8")
-hex_renderer_text = (ROOT / "scripts/hex_map_batch_renderer.gd").read_text(encoding="utf-8")
-detail_renderer_text = (ROOT / "scripts/world_detail_batch_renderer.gd").read_text(encoding="utf-8")
-check(
-    "const WORLD_RADIUS := 89" in world_generator_text
-    and "const WORLD_RADIUS := 89" not in hex_renderer_text
-    and "const WORLD_RADIUS := 89" not in detail_renderer_text
-    and "const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in hex_renderer_text
-    and "const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in detail_renderer_text,
-    "world radius has one source of truth in WorldGenerator"
-)
-check(all(token in hex_renderer_text for token in [
-    "uniform float world_radius;",
-    "uniform float world_diameter;",
-    "uniform float mask_radius;",
-    "uniform float mask_size;",
-    'set_shader_parameter("world_radius", WORLD_RADIUS)',
-    'set_shader_parameter("world_diameter", WORLD_RADIUS * 2)',
-    'set_shader_parameter("mask_radius", BIOME_MASK_RADIUS)',
-    'set_shader_parameter("mask_size", BIOME_MASK_SIZE)',
-    "instance_payload.r * world_diameter",
-    "instance_payload.g * world_diameter",
-]) and not any(token in hex_renderer_text for token in ["const float MASK_SIZE = 181.0", "instance_payload.r * 178.0", "instance_payload.g * 178.0"]), "terrain shader radius and mask bounds come from the generator radius")
-
-
 # Pixel battlefield and mounted cavalry asset integrity checks.
 cavalry_root = ROOT / "assets/combat/cavalry"
 cavalry_manifest_path = cavalry_root / "animation_manifest.json"
@@ -108,24 +83,6 @@ ai_tactics_path = ROOT / "scripts/battle_ai_tactics.gd"
 ai_tactics_text = ai_tactics_path.read_text(encoding="utf-8") if ai_tactics_path.is_file() else ""
 battle_unit_text = (ROOT / "scripts/battle_unit.gd").read_text(encoding="utf-8")
 combat_test_text = (ROOT / "scripts/combat_test.gd").read_text(encoding="utf-8")
-
-# Combat pixel art is mandatory in every playable release, never a low-poly fallback.
-combat_sprite_library_path = ROOT / "scripts/combat_sprite_library.gd"
-combat_sprite_library_text = combat_sprite_library_path.read_text(encoding="utf-8") if combat_sprite_library_path.is_file() else ""
-sprite_policy_path = ROOT / "SPRITE_ART_POLICY.md"
-sprite_policy_text = sprite_policy_path.read_text(encoding="utf-8") if sprite_policy_path.is_file() else ""
-sprite_integration_path = ROOT / "TINY_SWORDS_INTEGRATION.md"
-sprite_integration_text = sprite_integration_path.read_text(encoding="utf-8") if sprite_integration_path.is_file() else ""
-sprite_packager_path = ROOT / "tools/assets/package_playable_release.sh"
-sprite_packager_text = sprite_packager_path.read_text(encoding="utf-8") if sprite_packager_path.is_file() else ""
-sprite_gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8") if (ROOT / ".gitignore").is_file() else ""
-check(all(token in combat_sprite_library_text for token in ["combat_units_atlas.png", "CELL_SIZE := 96", "ROWS_PER_TEAM := 12", "get_frames"]), "Tiny Swords pixel sprite library retains its required atlas layout")
-check(all(token in battle_unit_text for token in ["AnimatedSprite3D.new()", "TEXTURE_FILTER_NEAREST", "CombatSpriteLibraryScript.get_frames(team, role)"]) and "BattleUnitVisualsScript.build(" not in battle_unit_text, "active battle units use nearest-filtered pixel sprites and never fall back to polygon 3D models")
-check('_visual_root.name = "VisualRoot"' in battle_unit_text and "VisualRoot_MissingPixelArtAtlas" not in battle_unit_text and "No low-poly substitute" in combat_sprite_library_text, "source-only checkouts report missing pixel art without silently substituting low-poly soldiers")
-check(all(token in sprite_policy_text for token in ["Non-negotiable visual rule", "pixel art", "package_playable_release.sh"]), "combat sprite policy documents the permanent pixel-art requirement")
-check(all(token in sprite_integration_text for token in ["required in every playable release", "combat_units_atlas.png", "package_playable_release.sh"]), "Tiny Swords guide requires the atlas in every playable release")
-check(sprite_packager_path.is_file() and all(token in sprite_packager_text for token in ["combat_units_atlas.png", "atlas_manifest.json", "1152x2304", "unzip -tq"]), "playable release packager validates required pixel art before creating a ZIP")
-check(all(token in sprite_gitignore for token in ["assets/combat/tiny_swords/combat_units_atlas.png", "assets/combat/tiny_swords/atlas_manifest.json"]), "licensed sprite binaries remain excluded from the public source repository")
 check(all(token in battlefield_rules_text for token in ["FOREST_RANGED_TAKEN_MULTIPLIER := 0.82", "HIGHLANDS_RANGED_DEALT_MULTIPLIER := 1.10", "MARSH_INFANTRY_MOVE_MULTIPLIER := 0.82", "MARSH_CAVALRY_MOVE_MULTIPLIER := 0.65"]), "terrain rules contain forest, high-ground and marsh modifiers")
 check("BattlefieldZoneVisualsScript.add_to" in battlefield_text and "terrain_zone_count" in battlefield_text and "BattlefieldZone" in zone_visuals_text, "terrain zones have visible non-colliding markers")
 check(all(token in flanking_text for token in ["SIDE_DAMAGE_MULTIPLIER := 1.10", "REAR_DAMAGE_MULTIPLIER := 1.20", "EXPOSED_DURATION := 1.8"]), "flanking rules contain side, rear and exposed values")
@@ -143,63 +100,15 @@ check(all(token in campaign_state_text for token in [
 ]), "all existing campaign unit role IDs remain unchanged")
 check("const ARMY_CAPACITY := 24" in campaign_state_text, "existing 24-unit army capacity remains unchanged")
 check("const SAVE_VERSION := 1" in campaign_state_text, "campaign save schema remains version 1")
-
-# Stage IV: persistent player hero roster and recruitable lords.
-lord_catalog_path = ROOT / "scripts/lord_catalog.gd"
-lord_catalog_text = lord_catalog_path.read_text(encoding="utf-8") if lord_catalog_path.is_file() else ""
-hero_roster_test_path = ROOT / "tests/hero_progression_smoke_test.gd"
-hero_roster_test_text = hero_roster_test_path.read_text(encoding="utf-8") if hero_roster_test_path.is_file() else ""
-check(lord_catalog_path.is_file(), "recruitable lord catalog exists")
-check(all(token in lord_catalog_text for token in ['"lord_ragnar"', '"lord_mirena"', '"lord_torvald"']), "three stable recruitable lord IDs are defined")
-check(all(token in lord_catalog_text for token in ['"cost": 100', '"leadership"', '"tactics"', '"might"', "MAX_HERO_ROSTER_SIZE := 4"]), "lord catalog defines the hire cost, distinct specializations and roster cap")
-check(all(token in campaign_state_text for token in ["hero_roster: Array[Dictionary]", "active_hero_id: String", "func can_recruit_lord(", "func recruit_lord(", "func activate_hero(", "_read_hero_roster("]), "campaign state supports hiring, selecting and migrating persistent player heroes")
-check(all(token in campaign_state_text for token in ['"hero_roster": hero_roster', '"active_hero_id": active_hero_id', 'data.get("hero_roster", [])', 'data.get("active_hero_id"']), "hero roster and active commander persist as additive save fields")
-check("_sync_active_hero_to_roster()" in campaign_state_text and "_recover_hero_record(player_record)" in campaign_state_text, "active hero changes sync to legacy player_hero and inactive lords recover between turns")
-hero_ui_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
-check(all(token in hero_ui_text for token in ["РОСТЕР КОМАНДИРОВ", "НАЗНАЧИТЬ КОМАНДИРОМ АРМИИ", "НАЙМ ЛОРДОВ", "_recruit_lord", "_activate_selected_hero"]), "city UI exposes roster management, commander switching and lord recruitment")
-check(hero_roster_test_path.is_file(), "hero roster smoke-test source exists")
-check(all(token in hero_roster_test_text for token in ["lord_ragnar", "lord_mirena", "lord_torvald", "cannot be purchased twice", "inactive lord experience survives save and load", "one-entry roster"]), "hero smoke tests cover lord recruitment, identity, persistence and legacy-save migration")
-
 load_campaign_block = campaign_state_text.split("func load_campaign() -> bool:", 1)[1].split("\nfunc _read_city_queue", 1)[0] if "func load_campaign() -> bool:" in campaign_state_text and "\nfunc _read_city_queue" in campaign_state_text else ""
 check(load_campaign_block.count("var loaded_buildings") == 1 and "var city_buildings_data" in load_campaign_block, "city loading uses unique local variable names and avoids the duplicate loaded_buildings parser error")
 make_city_record_block = campaign_state_text.split("func _make_city_record(", 1)[1].split("\nfunc _save_active_city", 1)[0] if "func _make_city_record(" in campaign_state_text and "\nfunc _save_active_city" in campaign_state_text else ""
 check("city_display_name: String" in make_city_record_block and '"name": city_display_name' in make_city_record_block and not re.search(r"(?<![A-Za-z0-9_])name\s*:\s*String", make_city_record_block), "city record parameter no longer shadows Node.name")
 world_owner_block = campaign_state_text.split("func get_world_owner_at(", 1)[1].split("\nfunc _sync_primary_kingdom", 1)[0] if "func get_world_owner_at(" in campaign_state_text and "\nfunc _sync_primary_kingdom" in campaign_state_text else ""
-check("TerritoryCatalogScript.get_owner_at(cell, cities, player_cell, player_units, kingdoms, player_armies, outposts)" in world_owner_block and "_sync_selected_player_army_from_legacy()" in world_owner_block, "world ownership lookup delegates to the deterministic territory catalog for every player army and outpost")
+check("player_city_hex: Vector2i" in world_owner_block and "kingdom_city_hex: Vector2i" in world_owner_block and "var city_cell" not in world_owner_block, "world ownership lookup avoids city_cell shadowing")
 check("WorldGeneratorScript.hex_distance(cell, c)" in campaign_state_text and "WorldGeneratorScript.hex_distance(cell, other)" in campaign_state_text, "city distance checks reuse the typed hex-distance helper instead of integer-division expressions")
 city_queue_reader = campaign_state_text.split("func _read_city_queue(", 1)[1].split("\nfunc _read_unit_records", 1)[0] if "func _read_city_queue(" in campaign_state_text and "\nfunc _read_unit_records" in campaign_state_text else ""
 check("var province_cell_value: Variant" in city_queue_reader and "var province_cell_array: Array" in city_queue_reader and "var valid_province: bool" in city_queue_reader, "province queue validation uses explicit Variant, Array and bool types")
-
-# Battle estimate: read-only forecast before entering tactical combat.
-battle_estimator_path = ROOT / "scripts/battle_estimator.gd"
-battle_estimator_text = battle_estimator_path.read_text(encoding="utf-8") if battle_estimator_path.is_file() else ""
-battle_estimator_test_path = ROOT / "tests/battle_estimator_smoke_test.gd"
-battle_estimator_test_text = battle_estimator_test_path.read_text(encoding="utf-8") if battle_estimator_test_path.is_file() else ""
-battle_estimator_ui_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
-check(battle_estimator_path.is_file(), "non-mutating tactical battle estimator module exists")
-check(all(token in battle_estimator_text for token in ["UnitCatalogScript.get_data", "get_veterancy_data", "ArmyUpgradeCatalogScript.get_bonuses", "BattleAITacticsScript.get_target_score", "anti_cavalry_multiplier", "player_win_chance", "confidence_low", "estimate_note"]), "battle estimate uses unit roles, veterancy, upgrades, counters and visible uncertainty")
-check("func get_battle_estimate(" in campaign_state_text and "BattleEstimatorScript.estimate(" in campaign_state_text, "campaign state builds a read-only forecast from the selected player army and target kingdom")
-check(all(token in battle_estimator_ui_text for token in ["BattleEstimatePanel", "_open_battle_estimate(", "_start_battle_from_estimate(", "НАЧАТЬ ТАКТИЧЕСКИЙ БОЙ"]), "strategy map requires explicit forecast confirmation before launching a kingdom battle")
-check(battle_estimator_test_path.is_file() and all(token in battle_estimator_test_text for token in ["anti-cavalry multiplier", "veterancy damage", "woodland cover", "marsh terrain", "does not modify unit health"]), "battle estimator regression tests cover deterministic forecasts, counters, terrain and non-mutation")
-
-# Founded city list and safe quick switching.
-city_switch_test_path = ROOT / "tests/city_development_smoke_test.gd"
-city_switch_test_text = city_switch_test_path.read_text(encoding="utf-8") if city_switch_test_path.is_file() else ""
-city_switch_ui_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
-check("func select_city_by_id(" in campaign_state_text and "func select_city_at(" in campaign_state_text, "campaign state exposes validated city-index switching and preserves map-cell selection")
-check(all(token in city_switch_ui_text for token in ["_city_list_container", "_refresh_city_selector()", "_select_city_from_list(", "ОСНОВАННЫЕ ГОРОДА"]), "mobile city panel displays founded cities and quick-switch controls")
-check(city_switch_test_path.is_file() and all(token in city_switch_test_text for token in ["select_city_by_id", "independent treasury", "invalid city index", "map-based city selection"]), "city-switch regression tests cover city activation, independent data and invalid indices")
-
-# Player-built roads and city-to-city trade routes.
-trade_route_test_path = ROOT / "tests/trade_routes_smoke_test.gd"
-trade_route_test_text = trade_route_test_path.read_text(encoding="utf-8") if trade_route_test_path.is_file() else ""
-trade_route_state_text = campaign_state_text
-trade_route_ui_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
-check("var trade_routes: Array[Dictionary]" in trade_route_state_text and '"trade_routes": trade_routes' in trade_route_state_text and '_read_trade_routes(data.get("trade_routes", []))' in trade_route_state_text, "trade routes persist as additive campaign data and old saves default to an empty route list")
-check(all(token in trade_route_state_text for token in ["func get_trade_route_quote(", "func create_trade_route(", "func is_trade_route_operational(", "func get_city_trade_income(", "MAX_TRADE_ROUTES_PER_CITY"]), "campaign state validates, builds and suspends roads while limiting per-city route connections")
-check(all(token in trade_route_ui_text for token in ["ДОРОГИ И ТОРГОВЫЕ МАРШРУТЫ", "_refresh_trade_route_controls()", "_build_trade_route()", "_draw_trade_route_roads()"]), "mobile city panel can build trade routes and strategic map renders their physical road paths")
-check(trade_route_test_path.is_file() and all(token in trade_route_test_text for token in ["route quote accepts", "build a road and activate a trade route", "both connected cities gain one gold", "trade route record survives save and load", "enemy-controlled corridor suspends"]), "trade route regression tests cover path legality, costs, income, persistence and hostile interruption")
-check("const SAVE_VERSION := 1" in trade_route_state_text, "trade route data leaves the existing save version unchanged")
 
 # Army veterancy, role-specific upgrades and legacy-save compatibility.
 unit_catalog_text = (ROOT / "scripts/unit_catalog.gd").read_text(encoding="utf-8")
@@ -212,7 +121,7 @@ check(all(token in unit_catalog_text for token in ['"xp_required": 0', '"xp_requ
 check("get_battle_experience" in unit_catalog_text and "clampi(" in unit_catalog_text, "unit battle experience uses a capped deterministic formula")
 check(all(role_id in army_upgrade_text for role_id in ['"melee"', '"ranged"', '"spear"', '"cavalry"']) and "const MAX_RANK := 2" in army_upgrade_text, "army upgrade catalog covers all four stable roles with two ranks")
 check(all(token in battle_unit_text for token in ["var experience: int", "var army_upgrade_rank: int", "get_veterancy_data(experience)", "ArmyUpgradeCatalogScript.get_bonuses"]), "battle units apply per-unit veterancy and campaign upgrade bonuses")
-check(all(token in campaign_state_text for token in ["army_upgrades", "battle_xp_gained", "_read_army_upgrades", "get_army_veterancy_summary", '"army_upgrades": primary_upgrades', '"player_armies": player_armies']), "campaign records and root save preserve per-unit XP plus primary and independent army upgrades")
+check(all(token in campaign_state_text for token in ["army_upgrades", "battle_xp_gained", "_read_army_upgrades", "get_army_veterancy_summary", '"army_upgrades": army_upgrades']), "campaign records and root save persist individual XP and army upgrades")
 check('var experience := clampi(int(unit_value.get("experience", 0))' in kingdom_ai_text, "AI kingdom normalization preserves veterancy experience")
 check(all(token in strategy_map_text_for_upgrades for token in ["ВОЕННАЯ ПОДГОТОВКА", "_city_upgrade_buttons", "purchase_army_upgrade", "get_army_veterancy_summary"]), "city UI exposes army training, upgrade purchase and veteran ranks")
 check(progression_test_path.is_file(), "unit progression smoke test is included")
@@ -224,7 +133,7 @@ city_development_test_path = ROOT / "tests/city_development_smoke_test.gd"
 check(city_development_path.is_file(), "city development data catalog exists")
 check(all(token in city_development_text for token in ["population_min", "population_max", "province_slots", "get_city_level", "get_province_slots"]), "three city levels define population thresholds and province capacity")
 check(all(token in city_development_text for token in ['"agriculture"', '"commerce"', '"industry"', '"military"']), "four city specializations are data-driven")
-check(all(token in city_development_text for token in ['"farm_plot"', '"trade_post"', '"woodland_camp"', '"stone_quarry"', '"watchtower"', '"arcane_conduit"']), "six terrain-bound province improvements include the magical arcane conduit")
+check(all(token in city_development_text for token in ['"farm_plot"', '"trade_post"', '"woodland_camp"', '"stone_quarry"']), "four terrain-bound province improvements are catalogued")
 check(all(token in city_development_text for token in ['"farm"', '"market"', '"workshop"', '"barracks"', '"archery_range"', '"stable"']) and "2: {" in city_development_text and "3: {" in city_development_text, "all six existing buildings have level-two and level-three upgrades")
 check("get_city_income" in city_development_text and "food_multiplier" in city_development_text and "gold_multiplier" in city_development_text and "production_multiplier" in city_development_text, "city specialization and province improvements modify only the three existing incomes")
 check("static func get_army_upkeep" in unit_catalog_text and "ceili(total)" in unit_catalog_text, "army upkeep is calculated in the unit catalog and rounded up to whole gold")
@@ -233,10 +142,9 @@ check(all(token in campaign_state_text for token in ["city_specialization", "cit
 check(all(token in campaign_state_text for token in ["queue_city_building_upgrade", "queue_province_improvement", "get_city_level", "get_city_income"]), "campaign state exposes city upgrade, province and income APIs")
 check(all(token in kingdom_ai_text for token in ["CityDevelopment.get_city_income", "FactionCatalog.get_upkeep_multiplier", "FactionCatalog.apply_income_modifiers", "world_seed, world_generation_version", "building_upgrade", "province_improvement"]), "AI kingdoms use city specializations, faction-aware upkeep, improvements and upgrades")
 ai_order_block = kingdom_ai_text.split("static func _queue_next_order", 1)[1].split("static func _get_ai_building_upgrade_id", 1)[0] if "static func _queue_next_order" in kingdom_ai_text else ""
-check("strategic_plan" in ai_order_block and "desired_army_size" in ai_order_block and "recruit_unlock" in ai_order_block and ai_order_block.find('city_index == 0 and not buildings.has("market")') < ai_order_block.find('elif should_recruit and buildings.has(recruit_unlock)'), "AI city orders use strategic priorities and protect the capital market before recruitment")
+check("capital must offset army upkeep" in ai_order_block and ai_order_block.find('not buildings.has("market")') < ai_order_block.find('army.size() < 9 and buildings.has("barracks")'), "AI capital prioritizes a gold market before repeated recruitment")
 check(all(token in strategy_map_text_for_upgrades for token in ["РАЗВИТИЕ ГОРОДА И СПЕЦИАЛИЗАЦИЯ", "_city_specialization_buttons", "_city_province_buttons", "_city_building_upgrade_buttons", "_city_upkeep_label"]), "mobile city panel exposes specialization, provinces, building upgrades and upkeep")
 check(city_development_test_path.is_file(), "city development smoke test is included")
-check('"arcane_conduit"' in city_development_text and "arcane_victory" not in city_development_text, "arcane province infrastructure remains separate from food, gold and production income")
 check("CityDevelopmentCatalogScript.normalize_building_levels" in campaign_state_text and "CityDevelopmentCatalogScript.normalize_province_improvements" in campaign_state_text, "old city records receive safe level-one and empty-province defaults")
 
 # The owner-supplied Mythryl 2D Pixel Terrain pack is integrated only as part of
@@ -297,7 +205,7 @@ icon_catalog_text = icon_catalog_path.read_text(encoding="utf-8") if icon_catalo
 check(icon_catalog_path.is_file(), "central GameIconCatalog script exists")
 check(all(token in icon_catalog_text for token in ["_RESOURCE_GOLD", "_RESOURCE_FOOD", "_UNIT_INFANTRY", "_UNIT_ARCHER", "_UNIT_CAVALRY", "_MAP_CASTLE_BLUE", "_MAP_CASTLE_RED", "_MAP_CROSSED_SWORDS"]), "icon catalog covers current resource, unit and strategic marker roles")
 strategy_map_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
-check(("GameIconCatalogScript.medieval_prop_icon(\"castle_tower\")" in strategy_map_text or "GameIconCatalogScript.settlement_icon(sprite_id, true)" in strategy_map_text) and "GameIconCatalogScript.map_marker_icon(\"crossed_swords\")" in strategy_map_text, "strategic city and army markers use the supplied map icon pack")
+check("GameIconCatalogScript.settlement_icon(sprite_id, true)" in strategy_map_text and "GameIconCatalogScript.map_marker_icon(\"crossed_swords\")" in strategy_map_text, "strategic city and army markers use the supplied map icon pack")
 check("_add_icon_value(hud_resources" in strategy_map_text and "_add_icon_value(city_resources" in strategy_map_text, "HUD and city panel use iconized live resource values")
 check("button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST" in strategy_map_text, "pixel UI button icons explicitly use nearest-neighbour filtering")
 check((ROOT / "tests/icon_integration_smoke_test.gd").is_file(), "icon integration smoke test exists")
@@ -389,7 +297,7 @@ world_event_path = ROOT / "scripts/world_event_catalog.gd"
 world_event_text = world_event_path.read_text(encoding="utf-8") if world_event_path.is_file() else ""
 world_ai_text = (ROOT / "scripts/kingdom_ai.gd").read_text(encoding="utf-8")
 check(world_location_path.is_file(), "deterministic neutral location catalog exists")
-check(all(token in world_location_text for token in ["ancient_ruins", "monster_lair", "abandoned_mine", "forgotten_shrine", "mercenary_camp", "leyline_nexus"]), "neutral locations include the magical leyline nexus objective")
+check(all(token in world_location_text for token in ["ancient_ruins", "monster_lair", "abandoned_mine", "forgotten_shrine", "mercenary_camp"]), "five neutral location types are catalogued")
 check("MAX_LOCATIONS := 72" in world_location_text and "MIN_LOCATION_DISTANCE := 5" in world_location_text, "neutral location count and spacing are bounded")
 check("_cell_hash" in world_location_text and "generate_locations" in world_location_text and "normalize_locations" in world_location_text, "location generation is deterministic and save-normalized")
 check('"preferred": is_local_candidate' in world_location_text and "local_candidates.sort_custom" in world_location_text, "starting exploration targets have a deterministic fallback to preserve minimum local density")
@@ -401,34 +309,15 @@ check("get_event_by_id" in world_event_text and "normalize_event" in world_event
 check(all(token in campaign_state_text for token in ["neutral_locations", "pending_world_event", "world_events_resolved", "begin_location_battle", "_grant_neutral_location_reward", "guardian_health", "resolve_world_event", "city_population >= 20"]), "campaign state integrates persistent location battles, rewards, event effects and population-cap validation")
 check(all(token in campaign_state_text for token in ['"neutral_locations": neutral_locations', '"pending_world_event": pending_world_event', '"world_events_resolved": world_events_resolved', 'SAVE_VERSION := 1']), "world exploration data persists without changing save schema version")
 check(all(token in world_ai_text for token in ["neutral_location_cells", "_try_found_ai_city", "_move_army"]), "AI expansion and army movement avoid neutral location tiles")
-check(all(token in world_ai_text for token in ["neutral_target_id", "_choose_neutral_expedition_target", "_resolve_ai_neutral_battle", "_grant_ai_location_reward", "_apply_ai_mine_income"]), "AI kingdoms reserve neutral-site expeditions, resolve strategic battles and collect persistent rewards")
-check(all(token in world_ai_text for token in ["_estimate_force_strength", "_estimate_location_strength", "_damage_weakest_unit", "neutral_locations: Array[Dictionary] = []"]), "AI neutral expeditions use bounded force estimates and deterministic damage resolution")
-check(all(token in world_location_text for token in ['"cleared_by"', '"cleared_turn"', 'saved.get("cleared_by"']), "neutral site ownership and capture turn persist with legacy-player defaults")
-check("posmod(score, 23) == 0" in world_location_text and "nexus_count < 2" in world_location_text, "leyline nexus placement is deterministic and guarantees at least two race objectives")
-arcane_catalog_path = ROOT / "scripts/arcane_victory_catalog.gd"
-arcane_catalog_text = arcane_catalog_path.read_text(encoding="utf-8") if arcane_catalog_path.is_file() else ""
-arcane_test_path = ROOT / "tests/arcane_victory_smoke_test.gd"
-arcane_test_text = arcane_test_path.read_text(encoding="utf-8") if arcane_test_path.is_file() else ""
-check(arcane_catalog_path.is_file(), "magical ascension victory catalog exists")
-check(all(token in arcane_catalog_text for token in ["VICTORY_THRESHOLD := 120", "CONTAINMENT_THRESHOLD := 72", "NEXUS_POWER_PER_TURN := 4", "CONDUIT_POWER_PER_TURN := 2", "calculate_turn_power", "advance_progress", "needs_containment"]), "magical race defines bounded output, victory threshold and containment rules")
-check(all(token in campaign_state_text for token in ["arcane_victory_progress", "campaign_winner_id", "_advance_arcane_victory_race", "_apply_arcane_containment_pressure", '"campaign_winner_id": campaign_winner_id']), "campaign state advances and persists magical progress, winner and containment claims")
-check(all(token in kingdom_ai_text for token in ["arcane_victory_progress", "_get_ai_arcane_conduit_order", "ArcaneVictory.count_arcane_conduits"]), "AI kingdoms pursue magical progress and can construct arcane conduits")
-check(all(token in strategy_map_text for token in ['CampaignState.get_arcane_victory_summary()', "МАГИЧЕСКАЯ ПОБЕДА", 'top_panel.offset_bottom = UiMetrics.dp(78.0)']), "compact strategic HUD displays magical progress, leader and victory state without expanding the mobile top bar")
-check(arcane_test_path.is_file() and all(token in arcane_test_text for token in ["magical leader", "player can complete the magical ascension race", "AI kingdoms can win the magical race", "at least two magical nexus objectives"]), "arcane victory tests cover site generation, containment, player victory, AI victory and migration")
-
-check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored", "cleared_by", "уже захвачено"]), "strategic map identifies AI-captured sites and opens only uncleared neutral battles")
+check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored"]), "strategic map draws explored locations and opens neutral battles on tap")
 check(all(token in strategy_map_text for token in ["_create_world_event_panel", "_refresh_world_event_panel", "_resolve_world_event_choice", "touch_target(52.0)"]), "mobile map includes two large event choice buttons")
 check((ROOT / "tests/world_location_smoke_test.gd").is_file(), "neutral location smoke test is included")
 check((ROOT / "tests/world_event_smoke_test.gd").is_file(), "campaign event smoke test is included")
-check('"reveal_distance": 12' in world_event_text and "_find_scout_reveal_origin" in campaign_state_text, "scouting events reveal a distant region beyond the army's normal vision")
-check(all(token in campaign_state_text for token in ["_apply_neutral_location_special_reward", "_apply_neutral_mine_income", "abandoned_mine", "forgotten_shrine", "mercenary_camp"]), "neutral location types provide distinct victory rewards and persistent mine income")
 
 # Cleared points remain visible as map history even when the winning army occupies their hex.
 location_test_text = (ROOT / "tests/world_location_smoke_test.gd").read_text(encoding="utf-8")
 event_test_text = (ROOT / "tests/world_event_smoke_test.gd").read_text(encoding="utf-8")
 check('not bool(location.get("cleared", false))' in campaign_state_text and 'state.get_neutral_location_by_id(target_id)' in location_test_text, "cleared neutral sites remain in map history under the victorious army")
-check(all(token in location_test_text for token in ["neutral_target_id", "peaceful AI assigns and moves", "AI expedition defeats neutral guards", "AI ownership and turn survive"]), "neutral-site smoke tests cover AI targeting, battle capture, rewards and saved ownership")
-check('location["cleared_by"] = -1' in campaign_state_text and 'int(location.get("cleared_by", -1)) != -1' in campaign_state_text, "player passive mine income is isolated from AI-owned mines")
 check('"keep_food"' in event_test_text and '"sell_goods"' in event_test_text, "abandoned wagon validates both food and gold reward branches")
 
 # Faction creation: people, culture, two traits, campaign start UI and AI kingdoms.
@@ -468,8 +357,6 @@ diplomacy_test_path = ROOT / "tests/diplomacy_smoke_test.gd"
 diplomacy_test_text = diplomacy_test_path.read_text(encoding="utf-8") if diplomacy_test_path.is_file() else ""
 check(diplomacy_catalog_path.is_file(), "data-driven diplomacy catalog exists")
 check(all(token in diplomacy_catalog_text for token in ['"aggressor"', '"merchant"', '"isolationist"', '"honorable"', '"expansionist"']), "five deterministic AI diplomatic personalities are defined")
-check(all(token in diplomacy_catalog_text for token in ["create_leader_profile", "normalize_leader_profile", "ALIGNMENTS", "AFFINITY_IDS", '"likes"', '"dislikes"']), "diplomatic leader profiles persist alignment, affinities and personality preferences")
-check(all(token in diplomacy_catalog_text for token in ["calculate_relationship_modifiers", "refresh_relationship_modifiers", "shared_enemies", "shared_allies"]), "relationship score includes explainable profile compatibility and common allies or enemies")
 check(all(token in diplomacy_catalog_text for token in ["RELATION_MIN := -100", "RELATION_MAX := 100", "TRADE_DURATION := 6", "ALLIANCE_DURATION := 8", "TRIBUTE_DURATION := 5", "VASSAL_DURATION := 10", "TRUCE_DURATION := 4"]), "diplomacy relationship range and treaty durations are data-driven")
 check("create_initial_relations" in diplomacy_catalog_text and "pair_key" in diplomacy_catalog_text and '"-1:%d"' not in diplomacy_catalog_text, "diplomacy stores canonical player and AI pair records")
 check(all(token in diplomacy_catalog_text for token in ["normalize_relations", "RELATION_MIN", "RELATION_MAX", '"war_reason"']), "legacy relationship records are normalized with bounded values and explicit war causes")
@@ -478,264 +365,18 @@ check(all(token in diplomacy_catalog_text for token in ["BORDER_TENSION_DISTANCE
 check(all(token in diplomacy_catalog_text for token in ["war_exhaustion", "OFFER_LIFETIME", "offer_peace", "MAX_PENDING_OFFERS", "ai_peace"]), "war exhaustion can produce expiring AI peace proposals")
 check(all(token in diplomacy_catalog_text for token in ["TRADE_DURATION", "ALLIANCE_DURATION", "tribute", "vassal"]), "AI-AI and player diplomacy supports trade, alliances, tribute and vassalage")
 check("set_record(relations, first_id, second_id, record)" in diplomacy_catalog_text and "Persist the just-ticked record" in diplomacy_catalog_text, "AI treaty creation preserves same-turn relation changes")
-check(all(token in diplomacy_catalog_text for token in ["player_sources: Array[Vector2i] = []", "player_outpost_sources: Array[Vector2i] = []"]), "diplomacy distinguishes strategic map sources from player outposts")
-check(all(token in diplomacy_catalog_text for token in ["CASUS_BELLI_LIFETIME := 8", "CASUS_BELLI_CAUSES", "create_casus_belli", "get_active_casus_belli", "consume_casus_belli", "_normalize_casus_belli"]), "casus belli claims are bounded, typed, expiring and normalized for legacy saves")
-check(all(token in diplomacy_catalog_text for token in ["WAR_CALL_RESPONSE_TURNS := 3", "WAR_CALL_REFUSAL_PENALTY := 12", "_maybe_create_player_war_call", "_apply_war_call_refusal", '"call_to_war"']), "allied war calls have a three-turn deadline and explicit refusal consequences")
-check(all(token in diplomacy_catalog_text for token in ['"war_initiator_id"', '"war_target_id"', '"war_join_reason"', '"casus_belli"', '"last_war_call_turn"']), "pair diplomacy records persist the war cause, participants, claims and allied entry reason")
-check(all(token in campaign_state_text for token in ["get_active_casus_belli", "consume_casus_belli", "WAR_CALL_REFUSAL_PENALTY", 'action_id == "call_to_war"', '"enemy_kingdom_id"']), "campaign actions use war claims and resolve allied war calls")
-check(all(token in campaign_state_text for token in ['"call_to_war"].has(offer_action)', "SAVE_VERSION := 1"]), "pending war calls migrate through existing save data without a schema version bump")
-check('offer_action == "call_to_war"' in strategy_map_text, "diplomacy UI renders allied calls to war as a separate response request")
-check(all(token in strategy_map_text for token in ["Ответ нужен за 3 хода", "Действующие поводы для войны", "пограничное расширение", "спор из-за аванпоста"]), "diplomacy UI warns about casus belli and displays the three-turn allied call")
-check(all(token in diplomacy_test_text for token in ["casus belli remains active through its eighth turn", "casus belli expires after its eight-turn window", "AI ally sends a formal call to war", "three turns to answer", "explicitly decline a formal allied war call", "accept an allied war call"]), "diplomacy tests cover claims, their expiry and both responses to allied war calls")
-
+check("player_sources: Array[Vector2i] = []" in diplomacy_catalog_text, "diplomacy proximity checks accept typed strategic map sources")
 check(all(token in campaign_state_text for token in ["diplomacy_relations", "pending_diplomacy_offers", "perform_diplomacy_action", "respond_to_diplomacy_offer", "_apply_diplomacy_economy"]), "campaign state integrates diplomatic actions, offers and contract income")
-check(all(token in campaign_state_text for token in ['"diplomacy_relations": diplomacy_relations', '"pending_diplomacy_offers": pending_diplomacy_offers', '"player_diplomacy_profile": player_diplomacy_profile', 'data.get("player_diplomacy_profile", {})', 'SAVE_VERSION := 1', "normalize_relations"]), "diplomatic profile fields migrate through optional save data without changing schema version")
+check(all(token in campaign_state_text for token in ['"diplomacy_relations": diplomacy_relations', '"pending_diplomacy_offers": pending_diplomacy_offers', 'SAVE_VERSION := 1', "normalize_relations"]), "optional diplomacy save fields preserve legacy save schema version")
 check(all(token in campaign_state_text for token in ["player_declaration", "battle_provocation", 'peace_record["war_reason"] = "resolved"', "offer_still_valid"]), "war causes, peace resolution and stale-offer validation are persisted")
 check(all(token in campaign_state_text for token in ["_capital_gold_change", "_get_player_diplomacy_sources", "TRUCE_DURATION"]), "trade and tribute payments use capped existing gold and player border sources")
 check('if not bool(kingdoms[kingdom_id].get("alive", true))' in campaign_state_text and 'if not bool(kingdoms[second_id].get("alive", true))' in campaign_state_text, "dead AI kingdoms do not receive treaty income or pay diplomacy upkeep")
-check(all(token in world_ai_text for token in ["diplomacy_relations: Dictionary = {}", "StrategicAI.select_war_target", "_move_army"]), "AI armies use the strategic planner for movement decisions")
+check(all(token in world_ai_text for token in ["diplomacy_relations: Dictionary = {}", 'str(player_record.get("treaty", "peace")) == "war"', "_move_army"]), "AI armies only target realms with an active war treaty")
 check(all(token in strategy_map_text for token in ["_create_kingdoms_panel", "_open_diplomacy_panel", "_refresh_diplomacy_panel", "_respond_to_diplomacy_offer"]), "mobile kingdom interface exposes relationship details and incoming proposals")
-check(all(token in strategy_map_text for token in ["Характер:", "Мировоззрение:", "Аффинити:", "Предпочитает:", "Не любит:", "Совместимость:", "Отношение:", "Усталость от войны", "Повод:", "ПРЕДЛОЖИТЬ ТОРГОВЛЮ", "ПОТРЕБОВАТЬ ВАССАЛИТЕТ"]), "diplomacy UI exposes ruler alignment, affinities, preferences and the relationship breakdown")
+check(all(token in strategy_map_text for token in ["Характер:", "Отношение:", "Усталость от войны", "Повод:", "ПРЕДЛОЖИТЬ ТОРГОВЛЮ", "ПОТРЕБОВАТЬ ВАССАЛИТЕТ"]), "diplomacy UI explains personality, relation, war cause and treaty actions")
 check("Условия изменились. Предложение больше недействительно." in campaign_state_text and "stale trade offers are rejected" in diplomacy_test_text, "diplomacy acceptance checks current treaty state")
 check(diplomacy_test_path.is_file(), "diplomacy smoke-test source is included")
-check(all(token in diplomacy_test_text for token in ["merchant begins with a modest positive player relationship", "AI-AI treaty creation preserves the relation score", "aggressive AI applies deterministic border tension", "stale trade offers are rejected", "legacy profile migration", "share a formal ally", "same bonus twice"]), "diplomacy tests cover legacy migration, leader compatibility, shared allies and opinion stability")
-
-# Strategic kingdom planner: economy, force composition, war targets and expansion scoring.
-strategic_ai_path = ROOT / "scripts/strategic_ai_planner.gd"
-strategic_ai_text = strategic_ai_path.read_text(encoding="utf-8") if strategic_ai_path.is_file() else ""
-
-# Conquest Stage 1b: deterministic sieges, manual defense and kingdom elimination.
-conquest_stage_1b_test_path = ROOT / "tests" / "conquest_stage_1b_smoke_test.gd"
-conquest_stage_1b_test_text = conquest_stage_1b_test_path.read_text(encoding="utf-8") if conquest_stage_1b_test_path.is_file() else ""
-planner_text = (ROOT / "scripts" / "strategic_ai_planner.gd").read_text(encoding="utf-8")
-diplomacy_text = (ROOT / "scripts" / "diplomacy_catalog.gd").read_text(encoding="utf-8")
-settings_panel_text = (ROOT / "scripts" / "settings_panel.gd").read_text(encoding="utf-8")
-combat_test_text = (ROOT / "scripts" / "combat_test.gd").read_text(encoding="utf-8")
-check(all(token in kingdom_ai_text for token in [
-    "static func _resolve_ai_siege_battle(", "static func _capture_city_for_kingdom(",
-    '"pending_player_siege"', 'player_city_defense_mode == "manual"',
-    'player_city_defense_mode: String = "auto"', "ConquestCatalog.GARRISON_CAPACITY",
-]), "AI movement resolves field battles and city sieges while supporting automatic and pending manual defense")
-check(all(token in planner_text for token in [
-    '"target_kind": best_target_kind', '"city_index": best_city_index',
-    "var player_city_index := -1", "ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER",
-]), "war planner selects concrete city targets and budgets garrison upkeep")
-check(all(token in campaign_state_text for token in [
-    "func set_city_defense_mode(", "func begin_player_city_defense_battle(",
-    "func get_battle_player_units(", "func has_surviving_player_garrisons(",
-    '"city_defense_mode": city_defense_mode', '"player_capital_lost": player_capital_lost',
-    "DiplomacyCatalogScript.eliminate_kingdom(", "func _cleanup_pending_offers_for_eliminated_kingdoms(",
-]), "campaign state persists defense settings, protects field armies and tracks capital loss and garrison survival")
-check(all(token in diplomacy_text for token in [
-    "static func eliminate_kingdom(", 'record["war_target_id"] = -99',
-    'record["casus_belli"] = filtered_claims', 'record["containment_coalition"] = coalition',
-]), "kingdom elimination clears bilateral treaties, claims and containment coalitions")
-check(all(token in settings_panel_text for token in [
-    "ОБОРОНА ГОРОДОВ", "Автобой", "Ручной бой", "_on_city_defense_mode_selected",
-]), "settings panel exposes the saved automatic/manual city defense option")
-check("CampaignState.get_battle_player_units()" in combat_test_text,
-    "manual city defense spawns the city garrison without replacing the field army")
-check(all(token in conquest_stage_1b_test_text for token in [
-    "war planner selects a player settlement", "manual mode pauses an AI siege",
-    "automatic siege captures", "manual defense opens the existing tactical battle scene",
-    "successful manual defense preserves the city", "losing the capital removes the city",
-    "AI kingdom is eliminated after losing its final city", "elimination clears formal wars",
-    "city defense mode survives a campaign save and load",
-]), "Stage 1b smoke tests cover auto/manual sieges, capture, elimination, persistence and capital-loss tracking")
-
-strategic_ai_test_path = ROOT / "tests/strategic_ai_smoke_test.gd"
-strategic_ai_test_text = strategic_ai_test_path.read_text(encoding="utf-8") if strategic_ai_test_path.is_file() else ""
-check(strategic_ai_path.is_file(), "strategic AI planner module exists")
-check(all(token in strategic_ai_text for token in ["evaluate_kingdom", "select_recruitment_role", "select_war_target", "score_expansion_cell"]), "strategic AI planner exposes economy, recruitment, war and expansion decisions")
-check(all(token in strategic_ai_text for token in ['str(player_record.get("treaty", "peace")) == "war"', 'str(relation.get("treaty", "peace")) != "war"']), "strategic war targets require an active player or AI war treaty")
-check(all(token in strategic_ai_text for token in ["net_gold_per_turn", "desired_army_size", "economy_focus", "expansion_allowed"]), "strategic planner evaluates treasury, upkeep and expansion reserves")
-check(all(token in kingdom_ai_text for token in ["StrategicAI.evaluate_kingdom", "StrategicAI.select_war_target", "StrategicAI.score_expansion_cell", "strategic_plan.get(\"expansion_allowed\""]), "AI turn loop consumes strategic plans for city orders, movement and settlement placement")
-check(all(token in strategic_ai_text for token in ["5 + maxi(0, cities.size() - 1) * 2", "expansion_reserve_required", "net_gold_per_turn >= -1"]), "early AI army targets preserve enough income for settlement expansion")
-check(all(token in kingdom_ai_text for token in ["Resolve a due settlement foundation before purchasing upgrades or recruits", "cities.size() >= SettlementCatalog.MAX_AI_CITIES", "SettlementCatalog.AI_CITY_FOUND_GOLD_COST"]), "AI resolves city foundations before spending reserved gold and uses a shared city cap")
-check((ROOT / "tests" / "strategic_ai_smoke_test.gd").is_file() and all(token in strategic_ai_test_text for token in ["within 180 peaceful turns", "distributed across several kingdoms"]), "AI regression test simulates long-term peaceful expansion across multiple kingdoms")
-check(strategic_ai_test_path.is_file() and all(token in strategic_ai_test_text for token in ["low treasury", "active war", "expansion scoring", "save schema version one"]), "strategic AI smoke test covers economy, war, expansion and save compatibility")
-check(all(token in strategic_ai_text for token in ["PEACEFUL_THREAT_MAX_DISTANCE := 8", "PEACEFUL_THREAT_SCORE_THRESHOLD := 55.0", "DiplomacyCatalog.has_active_casus_belli", "hostility_pressure", "incoming_claim", "defensive_posture", "if threatened and gold_reserve >= 25"]), "strategic AI evaluates peace-time border threats and enables affordable pre-war defense")
-check(all(token in strategic_ai_test_text for token in ["nearby hostile neighbor triggers defensive readiness before war", "incoming casus belli raises a defensive alert", "an allied neighbor is excluded", "strong nearby neutral neighbor does not trigger a false defensive alert", "never creates a war target"]), "strategic AI regression covers hostile neighbors, claims, alliance safety and no surprise wars")
-check("const SAVE_VERSION := 1" in campaign_state_text and "const ARMY_CAPACITY := 24" in campaign_state_text, "strategic AI preserves campaign schema and army capacity")
-
-# Territorial control: deterministic city/army influence, disputed borders and frontier watchtowers.
-territory_path = ROOT / "scripts/territory_catalog.gd"
-territory_text = territory_path.read_text(encoding="utf-8") if territory_path.is_file() else ""
-territory_test_path = ROOT / "tests/territory_control_smoke_test.gd"
-territory_test_text = territory_test_path.read_text(encoding="utf-8") if territory_test_path.is_file() else ""
-check(territory_path.is_file(), "deterministic territorial control catalog exists")
-check(all(token in territory_text for token in ["build_owner_lookup", "get_owner_at", "OWNER_DISPUTED", "CONTEST_MARGIN"]), "territory catalog resolves owners and contested borders deterministically")
-check(all(token in territory_text for token in ["_append_city_sources", "_append_army_source", "watchtower", "get_defensive_armor_bonus"]), "city, field army and frontier fortifications project territorial influence")
-check(all(token in campaign_state_text for token in ["TerritoryCatalogScript.get_owner_at", "get_world_owner_at", "OWNER_DISPUTED", "battle_territory_armor_bonus"]), "campaign city founding and tactical battles consume territorial ownership")
-check(all(token in strategy_map_text for token in ["TerritoryCatalogScript.build_owner_lookup", "OWNER_DISPUTED", "watchtower"]), "strategic map renders dynamic ownership, contested borders and watchtowers")
-check(all(token in kingdom_ai_text for token in ["prefer_fortification", "has_watchtower", '"watchtower"']), "AI kingdoms build frontier watchtowers when their territory is threatened")
-check(all(token in battle_unit_text for token in ["territory_armor_bonus", "armor += territory_armor_bonus"]), "tactical units apply the territorial fortification armour bonus")
-check(territory_test_path.is_file() and all(token in territory_test_text for token in ["OWNER_DISPUTED", "watchtower", "field army", "SAVE_VERSION"]), "territory smoke tests cover ownership, disputed land, armies, forts and save compatibility")
-check("const SAVE_VERSION := 1" in campaign_state_text, "territorial control keeps legacy campaign saves at version one")
-
-
-# Stage V: stable player armies, per-army commanders and legacy compatibility.
-player_army_test_path = ROOT / "tests/player_army_smoke_test.gd"
-player_army_test_text = player_army_test_path.read_text(encoding="utf-8") if player_army_test_path.is_file() else ""
-check(all(token in campaign_state_text for token in [
-    "var player_armies: Array[Dictionary] = []",
-    "var selected_player_army_id: String",
-    "func create_player_army(",
-    "func select_player_army(",
-    "func move_selected_player_army(",
-    "func assign_hero_to_army(",
-    "func get_player_army_total_power(",
-    '"player_armies": player_armies',
-    '"selected_player_army_id": selected_player_army_id',
-]), "campaign state persists independent player armies and commander assignments")
-check(all(token in strategy_map_text for token in [
-    "РАЗДЕЛИТЬ АРМИЮ",
-    "get_player_army_at(cell)",
-    "move_selected_player_army(cell)",
-    "CampaignState.player_armies",
-]), "strategic map displays, selects and moves independent player armies")
-check("player_armies: Array[Dictionary] = []" in territory_text and "_append_army_source(sources, army_cell, units, OWNER_PLAYER)" in territory_text, "all player armies contribute to territorial influence")
-check(player_army_test_path.is_file(), "player army smoke test is included in automatic QA discovery")
-check(all(token in player_army_test_text for token in [
-    "splitting preserves the total number of troops",
-    "one hero cannot command two armies",
-    "recruit completion adds the unit to its originally assigned army",
-    "battle handoff uses the selected army's assigned hero",
-    "legacy single-army saves migrate to one army record",
-    "save/load restores the independent army roster",
-]), "player army smoke tests cover splitting, assignments, recruitment, battle handoff and save migration")
-
-
-# Stage VI: persistent hero equipment, deterministic loot and shared combat stat calculation.
-item_catalog_path = ROOT / "scripts/item_catalog.gd"
-item_catalog_text = item_catalog_path.read_text(encoding="utf-8") if item_catalog_path.is_file() else ""
-commander_stats_path = ROOT / "scripts/commander_stats.gd"
-commander_stats_text = commander_stats_path.read_text(encoding="utf-8") if commander_stats_path.is_file() else ""
-equipment_test_path = ROOT / "tests/equipment_smoke_test.gd"
-equipment_test_text = equipment_test_path.read_text(encoding="utf-8") if equipment_test_path.is_file() else ""
-check(item_catalog_path.is_file() and all(token in item_catalog_text for token in ["SLOT_IDS", "DEFINITIONS", "weapon", "armor", "relic", "get_deterministic_battle_reward"]), "data-driven equipment catalog defines hero slots and deterministic battle loot")
-check(commander_stats_path.is_file() and all(token in commander_stats_text for token in ["static func calculate", "attack_damage", "max_health", "move_speed", "armor"]), "commander campaign and combat stats use a shared calculator")
-check(all(token in campaign_state_text for token in [
-    '"equipment": {"weapon": "", "armor": "", "relic": ""}',
-    '"inventory": []',
-    "func get_hero_equipment_modifiers(",
-    "func equip_item_to_hero(",
-    "func unequip_hero_slot(",
-    "func get_hero_stats_with_item(",
-    "battle_reward_counter",
-    '"battle_reward_counter": battle_reward_counter',
-]), "hero equipment and inventory persist while legacy saves receive safe defaults")
-check(all(token in battle_unit_text for token in ["CommanderStatsScript.calculate", "commander_equipment_modifiers"]) and "get_hero_equipment_modifiers(hero_record)" in combat_test_text, "tactical commanders consume the same equipment modifiers as campaign stats")
-check(all(token in strategy_map_text for token in ["ЭКИПИРОВКА И ИНВЕНТАРЬ", "НАДЕТЬ", "СНЯТЬ", "get_hero_stats_with_item"]), "mobile equipment panel supports slot selection, comparison and equip actions")
-check(equipment_test_path.is_file() and all(token in equipment_test_text for token in [
-    "legacy hero records receive all missing equipment slots",
-    "replaced equipment returns to the inventory",
-    "tactical commander damage uses the shared equipment calculation",
-    "equipped weapon survives save and load",
-    "battle victory adds the reward to the assigned commander inventory",
-]), "equipment smoke test covers migration, slots, combat stats, save/load and loot")
-check("const SAVE_VERSION := 1" in campaign_state_text, "hero equipment remains additive to the existing campaign save schema")
-
-# Map motion: fog stays live while expensive cartographic overlays wait until the drag settles.
-strategy_map_path = ROOT / "scripts/strategy_map.gd"
-strategy_map_perf_text = strategy_map_path.read_text(encoding="utf-8") if strategy_map_path.is_file() else ""
-
-settlement_catalog_path = ROOT / "scripts" / "settlement_catalog.gd"
-settlement_catalog_text = settlement_catalog_path.read_text(encoding="utf-8") if settlement_catalog_path.exists() else ""
-territory_catalog_text = (ROOT / "scripts" / "territory_catalog.gd").read_text(encoding="utf-8")
-kingdom_ai_text = (ROOT / "scripts" / "kingdom_ai.gd").read_text(encoding="utf-8")
-strategic_ai_text = (ROOT / "scripts" / "strategic_ai_planner.gd").read_text(encoding="utf-8")
-strategy_map_text = (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
-check("OUTPOST_FOUND_GOLD_COST" in settlement_catalog_text and "OUTPOST_UPKEEP_PER_TURN" in settlement_catalog_text and "OUTPOST_INFLUENCE_POWER" in settlement_catalog_text and "OUTPOST_BASE_GOLD_INCOME := 2" in settlement_catalog_text, "settlement balance catalog centralizes outpost costs, net income, upkeep and influence")
-check("_append_outpost_sources(sources, player_outposts, OWNER_PLAYER)" in territory_catalog_text and 'kingdom.get("outposts", [])' in territory_catalog_text, "territory catalog applies outpost influence for player and AI kingdoms")
-check('"kind": "outpost"' in territory_catalog_text and "func get_owner_at(" in territory_catalog_text and "var result: Dictionary = {}" in territory_catalog_text, "settlement influence is calculated on demand without a saved owner grid")
-check('raw.get("outposts", result.get("outposts", []))' in kingdom_ai_text and 'result["outposts"] = outposts' in kingdom_ai_text, "AI kingdom normalization preserves optional outposts for old saves")
-check("_try_found_ai_outpost" in kingdom_ai_text and "_try_annex_ai_outpost" in kingdom_ai_text and "SettlementCatalog" in strategic_ai_text, "AI reserves, expansion and annexation account for outposts")
-check("_on_foundation_choice" in strategy_map_text and "ОСНОВАТЬ ПОСЕЛЕНИЕ" in strategy_map_text and "ЗАСТАВА" in strategy_map_text, "settler foundation UI offers city and outpost choices")
-check("_collect_outpost_income" in strategy_map_text and "_annex_outpost_merge" in strategy_map_text and "_annex_outpost_upgrade" in strategy_map_text, "outpost UI exposes stock collection and annexation controls")
-check("func get_economy_snapshot()" in campaign_state_text and "func collect_outpost_income" in campaign_state_text, "campaign economy aggregates city and outpost reserves and upkeep")
-check("const SAVE_VERSION := 1" in campaign_state_text and 'data.get("outposts", [])' in campaign_state_text, "settlement feature keeps existing save schema version one")
-check((ROOT / "tests" / "settlement_economy_smoke_test.gd").is_file(), "settlement economy test source exists")
-check("player_outpost_cells: Array[Vector2i] = []" in strategic_ai_text and "own_outpost_cells" in strategic_ai_text, "strategic expansion scores spacing against player and AI frontier posts")
-check('"settlement_upkeep"' in strategic_ai_text and '"outpost_count"' in strategic_ai_text and '"gold_reserve"' in strategic_ai_text, "AI economic plan includes outpost treasury and upkeep")
-check(all(token in (ROOT / "tests" / "settlement_economy_smoke_test.gd").read_text(encoding="utf-8") for token in ["state.found_outpost(found_cell)", "state.collect_outpost_income(0)", "state.annex_outpost(0, \"merge\")", "state._read_outposts([])"]), "settlement economy regression test covers founding, collection, annexation and legacy defaults")
-check(all(token in (ROOT / "tests" / "settlement_economy_smoke_test.gd").read_text(encoding="utf-8") for token in ["state.save_campaign()", "restored_state.load_campaign()", "v1 save round-trip"]), "settlement smoke test verifies outpost persistence across a save/load round-trip")
-check(all(token in (ROOT / "tests" / "settlement_economy_smoke_test.gd").read_text(encoding="utf-8") for token in ["KingdomAI._try_annex_ai_outpost", "KingdomAI._try_found_ai_outpost", "break its gold reserve"]), "settlement smoke test covers AI annexation and reserve protection")
-
-check("MAP_MOTION_DETAIL_COOLDOWN_MS := 160" in strategy_map_perf_text, "map motion detail cooldown is explicitly bounded")
-check(all(token in strategy_map_perf_text for token in [
-    "func _mark_map_motion()",
-    "func _process(_delta: float)",
-    "if not _map_motion_active:",
-    "if not CampaignState.is_cell_visible(cell):",
-    "_mark_map_motion()",
-]), "map drag uses a temporary low-cost render mode while preserving fog-of-war visibility")
-
-director_path = ROOT / "scripts/world_event_director.gd"
-director_text = director_path.read_text(encoding="utf-8") if director_path.is_file() else ""
-check(director_path.is_file() and all(token in director_text for token in [
-    "func get_pressure(", "func get_min_interval(", "func get_trigger_chance(",
-    "func evaluate(", "func choose_event_id(", "_deterministic_roll",
-]), "adaptive world-event director provides deterministic pacing and weighted event selection")
-check(all(token in campaign_state_text for token in [
-    "WorldEventDirectorScript.evaluate", "world_event_director_state",
-    '"world_event_director_state": world_event_director_state',
-]), "campaign scheduler persists adaptive event cooldown and short history")
-check((ROOT / "tests/world_event_smoke_test.gd").is_file() and all(token in (ROOT / "tests/world_event_smoke_test.gd").read_text(encoding="utf-8") for token in [
-    "adaptive director schedules multiple events", "cooldown survives save and load",
-]), "world-event regression tests cover adaptive pacing and persistence")
-
-# Conquest foundation: keep garrison rules isolated and the long peaceful-AI regression active.
-conquest_catalog_path = ROOT / "scripts" / "conquest_catalog.gd"
-conquest_catalog_text = conquest_catalog_path.read_text(encoding="utf-8") if conquest_catalog_path.is_file() else ""
-conquest_test_path = ROOT / "tests" / "conquest_catalog_smoke_test.gd"
-conquest_test_text = conquest_test_path.read_text(encoding="utf-8") if conquest_test_path.is_file() else ""
-check(conquest_catalog_path.is_file() and all(token in conquest_catalog_text for token in [
-    "class_name EmberConquestCatalog", "GARRISON_CAPACITY := 12",
-    "GARRISON_UPKEEP_MULTIPLIER := 1.0", "func normalize_garrison(",
-    "func get_garrison_upkeep(", "func transfer_to_garrison(",
-    "func transfer_from_garrison(", "func transfer_units(",
-]), "conquest catalog centralizes garrison capacity, upkeep and safe unit transfers")
-check(conquest_test_path.is_file() and all(token in conquest_test_text for token in [
-    "normalize_garrison", "get_garrison_upkeep", "transfer_to_garrison",
-    "transfer_from_garrison", "capacity_exceeded", "invalid_index",
-]), "conquest smoke tests cover garrison normalization, upkeep, transfers and failure paths")
-
-# Conquest Stage 1a: campaign-level garrison management and city capture.
-conquest_stage_test_path = ROOT / "tests" / "conquest_stage_1a_smoke_test.gd"
-conquest_stage_test_text = conquest_stage_test_path.read_text(encoding="utf-8") if conquest_stage_test_path.is_file() else ""
-check(all(token in campaign_state_text for token in [
-    "func get_kingdom_city_at(", "func get_kingdom_field_army_units(",
-    "func can_manage_active_city_garrison(", "func transfer_unit_to_active_city_garrison(",
-    "func transfer_unit_from_active_city_garrison(", "func begin_city_battle(",
-    "func capture_kingdom_city(", "_get_garrison_upkeep_fractional()",
-]), "campaign state separates city garrisons from field armies and accounts for their upkeep")
-check(all(token in strategy_map_text for token in [
-    "ГАРНИЗОН ГОРОДА", "В ГАРНИЗОН", "В АРМИЮ", "_refresh_city_garrison_controls()",
-    "get_kingdom_city_at(cell)", "begin_city_battle(enemy_kingdom_id, enemy_city_index)",
-]), "mobile city panel exposes garrison transfers and city assault entry points")
-check("if cities.is_empty():" in kingdom_ai_text and 'kingdom["alive"] = false' in kingdom_ai_text and "DiplomacyCatalog.eliminate_kingdom" in kingdom_ai_text,
-    "cityless AI realms are eliminated and diplomatic state is cleaned after losing their final city")
-check(all(token in conquest_stage_test_text for token in [
-    "does not reduce total military upkeep", "last field squad cannot be stranded",
-    "city cannot be assaulted while its kingdom still has a field army", "city defense uses the existing tactical battle state",
-    "conquered city is removed from the former kingdom", "empty city garrisons do not start",
-    "final city is not silently recreated", "cityless defeated realm is eliminated safely during turn processing",
-]), "Stage 1a smoke tests cover garrison management, upkeep and player city capture")
-check("func get_kingdom_field_army_units(" in campaign_state_text and "get_kingdom_field_army_units(enemy_kingdom_id)" in strategy_map_text,
-    "strategic-map assaults require the defending field army to be defeated first")
-
-strategic_ai_test_path = ROOT / "tests" / "strategic_ai_smoke_test.gd"
-strategic_ai_test_text = strategic_ai_test_path.read_text(encoding="utf-8") if strategic_ai_test_path.is_file() else ""
-check(all(token in strategic_ai_test_text for token in [
-    "for growth_turn in range(1, 181):",
-    "AI kingdoms found additional cities within 180 peaceful turns",
-    "AI expansion is distributed across several kingdoms",
-]), "the 180-turn peaceful AI expansion regression remains enabled")
-qa_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
-qa_runner_text = qa_runner_path.read_text(encoding="utf-8") if qa_runner_path.is_file() else ""
-check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd' | sort" in qa_runner_text,
-    "the QA runner automatically discovers the new conquest smoke test")
+check(all(token in diplomacy_test_text for token in ["merchant begins with a modest positive player relationship", "AI-AI treaty creation preserves the relation score", "aggressive AI applies deterministic border tension", "stale trade offers are rejected"]), "diplomacy tests cover treaty persistence, border tension and stale offers")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
