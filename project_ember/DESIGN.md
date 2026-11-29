@@ -9,7 +9,7 @@
 - Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use nearest-filtered animated pixel art. `SPRITE_ART_POLICY.md` is authoritative; procedural low-poly soldiers must not return.
 - Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play. The start menu exposes Continue/New Campaign, three world sizes and three difficulty presets; the first campaign includes a dismissible five-step tutorial.
 - Performance is a release constraint: avoid per-hex nodes and expensive per-frame scans.
-- The v0.41 12-scenario, 1,230-turn deterministic balance baseline passed all world-boundary and force-capacity invariants. No AI economy or magic-victory coefficients were changed; the compact-world magic-victory result needs additional seeds before tuning.
+- The v0.41 33-scenario, 4,780-turn deterministic balance matrix passed all world-boundary and force-capacity invariants. Eight matched seeds showed AI magical victories in 4/8 compact, 2/8 standard and 1/8 large worlds. A 24-case generator diagnostic found similar nexus counts but shorter nexus-to-capital distances on compact maps. No gameplay coefficients or the 120-point threshold were changed.
 - CI import/parser, smoke tests, static QA and playable ZIP packaging are required. FPS, touch response, safe-area rendering and long-session stability still need physical Android testing.
 
 ## High concept
