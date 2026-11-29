@@ -2631,13 +2631,15 @@ func _recruit_lord(candidate_id: String) -> void:
 
 
 func _on_equipment_slot_selected(index: int) -> void:
-	if not is_instance_valid(_equipment_slot_selector) or index < 0 or index >= _equipment_slot_selector.item_count:
+	if CampaignState.is_campaign_finished() or not is_instance_valid(_equipment_slot_selector) or index < 0 or index >= _equipment_slot_selector.item_count:
 		return
 	_equipment_selected_slot = str(_equipment_slot_selector.get_item_metadata(index))
 	_refresh_equipment_panel()
 
 
 func _on_equipment_inventory_selected(_index: int) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_refresh_equipment_comparison()
 
 
