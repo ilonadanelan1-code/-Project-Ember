@@ -217,7 +217,7 @@ static func _ensure_minimum_clearance_nexuses(
 		generation_version: int,
 		required_capital_distance: int
 ) -> Array[Dictionary]:
-	var result := locations.duplicate(true)
+	var result: Array[Dictionary] = locations.duplicate(true)
 	var nexus_count := 0
 	for location in result:
 		if str(location.get("type", "")) == "leyline_nexus":

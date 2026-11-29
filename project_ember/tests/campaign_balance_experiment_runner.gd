@@ -69,30 +69,30 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 				if WorldLocationCatalogScript.get_nearest_capital_distance(cell) < WorldLocationCatalogScript.get_minimum_leyline_capital_distance(radius, coefficient):
 					all_nexuses_clear = false
 
-		if not faction_ok:
-			failures.append("%s seed %d: default player faction rejected" % [world_id, seed_value])
-		if state.kingdoms.size() != CampaignStateScript.KINGDOM_COUNT:
-			failures.append("%s seed %d: AI slot count changed" % [world_id, seed_value])
-		if nexus_count < 2:
-			failures.append("%s seed %d: fewer than two leyline nexuses" % [world_id, seed_value])
-		if state.neutral_locations.size() > WorldLocationCatalogScript.MAX_LOCATIONS:
-			failures.append("%s seed %d: POI cap exceeded" % [world_id, seed_value])
-		if not all_nexuses_clear:
-			failures.append("%s seed %d: a nexus violates all-capital clearance" % [world_id, seed_value])
-		if int(state.world_generation_version) != 4:
-			failures.append("%s seed %d: test campaign did not use placement generation v4" % [world_id, seed_value])
-
-		var winner_name := state.get_campaign_winner_name().replace("|", "/")
-		var end_state := "defeat" if bool(state.campaign_lost) else ("victory" if winner_id != -2 else "ongoing")
-		print(
-			"BALANCE_SIMULATION|cohort=after_%s_%s|world=%s|radius=%d|seed=%d|turn=%d|end_state=%s|winner_id=%d|winner=%s|magic_victory=%s|winner_arcane_progress=%d|nexuses=%d|all_capitals_clear=%s"
-			% [
-				str(coefficient), cohort_id, world_id, radius, seed_value, played_turns,
-				end_state, winner_id, winner_name, str(is_ai_magic_victory),
-				winner_arcane_progress, nexus_count, str(all_nexuses_clear),
-			]
-		)
-		scenario_count += 1
+			if not faction_ok:
+				failures.append("%s seed %d: default player faction rejected" % [world_id, seed_value])
+			if state.kingdoms.size() != CampaignStateScript.KINGDOM_COUNT:
+				failures.append("%s seed %d: AI slot count changed" % [world_id, seed_value])
+			if nexus_count < 2:
+				failures.append("%s seed %d: fewer than two leyline nexuses" % [world_id, seed_value])
+			if state.neutral_locations.size() > WorldLocationCatalogScript.MAX_LOCATIONS:
+				failures.append("%s seed %d: POI cap exceeded" % [world_id, seed_value])
+			if not all_nexuses_clear:
+				failures.append("%s seed %d: a nexus violates all-capital clearance" % [world_id, seed_value])
+			if int(state.world_generation_version) != 4:
+				failures.append("%s seed %d: test campaign did not use placement generation v4" % [world_id, seed_value])
+	
+			var winner_name := state.get_campaign_winner_name().replace("|", "/")
+			var end_state := "defeat" if bool(state.campaign_lost) else ("victory" if winner_id != -2 else "ongoing")
+			print(
+				"BALANCE_SIMULATION|cohort=after_%s_%s|world=%s|radius=%d|seed=%d|turn=%d|end_state=%s|winner_id=%d|winner=%s|magic_victory=%s|winner_arcane_progress=%d|nexuses=%d|all_capitals_clear=%s"
+				% [
+					str(coefficient), cohort_id, world_id, radius, seed_value, played_turns,
+					end_state, winner_id, winner_name, str(is_ai_magic_victory),
+					winner_arcane_progress, nexus_count, str(all_nexuses_clear),
+				]
+			)
+			scenario_count += 1
 
 	for world_id in ["small", "standard", "large"]:
 		print("BALANCE_WIN_TURNS|cohort=after_%s_%s|world=%s|wins=%d/8|turns=%s" % [
