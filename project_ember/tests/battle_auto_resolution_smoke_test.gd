@@ -99,7 +99,8 @@ func _run() -> void:
 	)
 	var balanced_player_survivors: Array = balanced_resolution.get("player_survivors", [])
 	var balanced_enemy_survivors: Array = balanced_resolution.get("enemy_survivors", [])
-	_check(bool(balanced_resolution.get("mutual_destruction", false)), "identical forces resolve as an explicit mutual destruction")
+	var balanced_stats: Dictionary = balanced_resolution.get("stats", {})
+	_check(bool(balanced_stats.get("mutual_destruction", false)), "identical forces resolve as an explicit mutual destruction")
 	_check(balanced_player_survivors.is_empty() and balanced_enemy_survivors.is_empty(), "mutual destruction leaves neither field army with survivors")
 	_check(balanced_player == balanced_player_copy and balanced_enemy == balanced_enemy_copy, "automatic resolution never mutates its source army records")
 
