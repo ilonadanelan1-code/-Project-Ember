@@ -35,7 +35,7 @@ func _run() -> void:
 	_check(empty_hint_source, "city panel has a dedicated conditional food-growth hint")
 	_check(strategy_source.contains("Еды недостаточно для роста населения"), "low-food hint explains the 12-food growth threshold")
 	_check(strategy_source.contains("_city_food_hint_label.visible"), "food-growth hint is shown or hidden by the city panel state")
-	_check(strategy_source.contains("прироста еды сейчас нет"), "food hint handles zero food income without inventing growth")
+	_check(strategy_source.contains("Прироста еды сейчас нет"), "food hint handles zero food income without inventing growth")
 	_check(combat_source.contains("func _build_battle_result_summary("), "battle result summary is built by a dedicated formatter")
 	_check(combat_source.contains("Твои потери: %d из %d") and combat_source.contains("Потери врага: %d из %d"), "battle summary labels player and enemy casualties unambiguously")
 	_check(combat_source.contains("Выжившие: ты — %d · враг — %d · время: %s"), "battle result summary retains survivors and duration")
@@ -46,14 +46,14 @@ func _run() -> void:
 	_check(strategy_source.contains("Армия: %s\\n%s · Командир"), "commander panel does not display a potentially unrelated ruler title")
 	_check(strategy_source.contains("roster_lines.append(\"%s%s · ур. %d\""), "commander roster lists names and levels without city-ruler titles")
 
-	var bounds := Rect2(-12.0, -4.0, 24.0, 8.0)
+	var bounds := Rect2(-17.0, -8.0, 34.0, 16.0)
 	var landscape_16_9 := BattlefieldVisualsScript.calculate_camera_size_for_bounds(bounds, 16.0 / 9.0)
 	var landscape_20_9 := BattlefieldVisualsScript.calculate_camera_size_for_bounds(bounds, 20.0 / 9.0)
 	var portrait_20_9 := BattlefieldVisualsScript.calculate_camera_size_for_bounds(bounds, 9.0 / 20.0)
 	_check(landscape_16_9 >= 16.0 and landscape_20_9 >= 16.0, "camera fit stays within its lower zoom bound in landscape")
 	_check(portrait_20_9 > landscape_20_9 and portrait_20_9 < 96.0, "camera fit reserves enough vertical space for the narrow 9:20 portrait viewport")
 	_check(landscape_20_9 <= landscape_16_9, "20:9 landscape uses its wider viewport instead of portrait sizing")
-	var manual_zoom_factor := 0.72
+	var manual_zoom_factor := 0.90
 	var landscape_manual := BattlefieldVisualsScript.apply_camera_zoom_factor(landscape_20_9, manual_zoom_factor)
 	var portrait_manual := BattlefieldVisualsScript.apply_camera_zoom_factor(portrait_20_9, manual_zoom_factor)
 	_check(is_equal_approx(landscape_manual, landscape_20_9 * manual_zoom_factor), "manual zoom factor is applied after landscape auto-fit")
