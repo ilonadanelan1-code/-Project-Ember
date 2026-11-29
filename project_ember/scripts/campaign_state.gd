@@ -205,7 +205,7 @@ func prepare_new_campaign(preserve_existing_save: bool = false) -> void:
 
 
 func apply_player_faction(raw_selection: Dictionary) -> bool:
-	if not faction_setup_pending or not FactionCatalogScript.is_valid_selection(raw_selection):
+	if is_campaign_finished() or not faction_setup_pending or not FactionCatalogScript.is_valid_selection(raw_selection):
 		return false
 	player_faction = FactionCatalogScript.normalize_selection(raw_selection)
 	player_diplomacy_profile = DiplomacyCatalogScript.normalize_leader_profile(
@@ -3419,6 +3419,7 @@ func advance_campaign_turn() -> void:
 	if is_campaign_finished():
 		_sync_primary_kingdom()
 		refresh_fog_of_war()
+		save_campaign()
 		return
 	_begin_pending_player_city_defense_battle()
 	evaluate_campaign_end_state()
@@ -4010,6 +4011,8 @@ func perform_diplomacy_action(action_id: String, kingdom_id: int) -> Dictionary:
 
 
 func respond_to_diplomacy_offer(offer_id: String, accept: bool) -> Dictionary:
+	if is_campaign_finished():
+		return {"ok": false, "message": "Кампания уже завершена."}
 	for offer_index in range(pending_diplomacy_offers.size()):
 		var offer: Dictionary = pending_diplomacy_offers[offer_index]
 		if str(offer.get("offer_id", "")) != offer_id:
@@ -5012,6 +5015,8 @@ func load_campaign() -> bool:
 	refresh_fog_of_war()
 	battle_in_progress = false
 	evaluate_campaign_end_state()
+	if is_campaign_finished():
+		save_campaign()
 	return true
 
 
