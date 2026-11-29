@@ -28,6 +28,9 @@ func _run() -> void:
 	var scenarios: Array[Dictionary] = [
 		{"world": "small", "difficulty": "story", "turns": 80},
 		{"world": "small", "difficulty": "standard", "turns": 80},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 1},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 17},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 1902407},
 		{"world": "small", "difficulty": "standard", "turns": 180},
 		{"world": "small", "difficulty": "veteran", "turns": 80},
 		{"world": "standard", "difficulty": "story", "turns": 80},
@@ -46,7 +49,8 @@ func _run() -> void:
 		var world_id := str(scenario.get("world", "large"))
 		var difficulty_id := str(scenario.get("difficulty", "standard"))
 		var requested_turns := maxi(1, int(scenario.get("turns", 80)))
-		state.prepare_new_campaign(false, world_id, difficulty_id)
+		var scenario_seed: int = int(scenario.get("seed", WorldGeneratorScript.DEFAULT_SEED))
+		state.prepare_new_campaign(false, world_id, difficulty_id, scenario_seed)
 		var faction_selection := FactionCatalogScript.get_default_selection()
 		_check(
 			state.apply_player_faction(faction_selection),
@@ -144,6 +148,7 @@ func _run() -> void:
 		var report := {
 			"world_size": world_id,
 			"radius": WorldGeneratorScript.get_active_world_radius(),
+			"seed": scenario_seed,
 			"difficulty": difficulty_id,
 			"requested_turns": requested_turns,
 			"played_turns": played_turns,
@@ -205,12 +210,18 @@ func _run() -> void:
 		if str(report.get("world_size", "")) == "standard" and int(report.get("requested_turns", 0)) == 80:
 			standard_world_cases.append(report)
 	_check(standard_world_cases.size() == 3, "standard-size Story, Standard and Veteran reports are available at the same 80-turn horizon")
-	var extended_world_cases: Array[Dictionary] = []
+	var extended_world_sizes: Dictionary = {}
+	var compact_standard_seeds: Dictionary = {}
 	for report_value in _reports:
 		var report: Dictionary = report_value
-		if str(report.get("difficulty", "")) == "standard" and int(report.get("requested_turns", 0)) == 180:
-			extended_world_cases.append(report)
-	_check(extended_world_cases.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
+		if str(report.get("difficulty", "")) != "standard" or int(report.get("requested_turns", 0)) != 180:
+			continue
+		var report_world := str(report.get("world_size", ""))
+		extended_world_sizes[report_world] = true
+		if report_world == "small":
+			compact_standard_seeds[str(report.get("seed", -1))] = report
+	_check(extended_world_sizes.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
+	_check(compact_standard_seeds.size() == 4, "compact Standard magic-victory timing is measured over four deterministic seeds")
 	if not _reports.is_empty():
 		var final_summary := {
 			"scenario_count": _reports.size(),
