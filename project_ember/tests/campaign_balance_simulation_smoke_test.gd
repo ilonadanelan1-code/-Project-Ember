@@ -146,6 +146,33 @@ func _run() -> void:
 			var player_outpost_cell := WorldGeneratorScript.array_to_cell(player_outpost_value.get("cell", []), Vector2i(9999, 9999))
 			all_locations_inside = all_locations_inside and WorldGeneratorScript.is_inside_world(player_outpost_cell)
 
+		var leyline_nexus_total := 0
+		var controlled_nexuses_by_owner: Dictionary = {}
+		for location_value in state.neutral_locations:
+			if not location_value is Dictionary:
+				continue
+			var location: Dictionary = location_value
+			if str(location.get("type", "")) != "leyline_nexus":
+				continue
+			leyline_nexus_total += 1
+			if bool(location.get("cleared", false)):
+				var owner_key := str(int(location.get("cleared_by", -2)))
+				controlled_nexuses_by_owner[owner_key] = int(controlled_nexuses_by_owner.get(owner_key, 0)) + 1
+
+		var ai_arcane_leader_id := -2
+		var ai_arcane_leader_progress := 0
+		for kingdom_id in range(state.kingdoms.size()):
+			var arcane_kingdom: Dictionary = state.kingdoms[kingdom_id]
+			if not bool(arcane_kingdom.get("alive", true)):
+				continue
+			var arcane_progress := int(arcane_kingdom.get("arcane_victory_progress", 0))
+			if arcane_progress > ai_arcane_leader_progress:
+				ai_arcane_leader_progress = arcane_progress
+				ai_arcane_leader_id = kingdom_id
+		var winning_arcane_progress := state.arcane_victory_progress
+		if state.campaign_winner_id >= 0 and state.campaign_winner_id < state.kingdoms.size():
+			winning_arcane_progress = int(state.kingdoms[state.campaign_winner_id].get("arcane_victory_progress", 0))
+
 		var end_state := "ongoing"
 		if state.campaign_lost:
 			end_state = "defeat"
@@ -163,6 +190,11 @@ func _run() -> void:
 			"winner_name": state.get_campaign_winner_name(),
 			"end_reason": state.campaign_end_reason,
 			"arcane_victory_progress": state.arcane_victory_progress,
+			"winning_arcane_progress": winning_arcane_progress,
+			"ai_arcane_leader_id": ai_arcane_leader_id,
+			"ai_arcane_leader_progress": ai_arcane_leader_progress,
+			"leyline_nexus_total": leyline_nexus_total,
+			"controlled_nexuses_by_owner": controlled_nexuses_by_owner,
 			"player_cities": state.cities.size(),
 			"player_units": state.get_player_army_total_units(),
 			"player_gold": player_gold,
