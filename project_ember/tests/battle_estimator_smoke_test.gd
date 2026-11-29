@@ -113,6 +113,9 @@ func _run() -> void:
 	var empty_result := BattleEstimatorScript.estimate([], melee_force)
 	_check(not bool(empty_result.get("valid", true)), "empty armies are rejected without manufacturing a forecast")
 	_check(str(equal_result.get("estimate_note", "")).contains("Расстановка"), "the result explains the tactical factors not modelled by a strategic forecast")
+	_check(is_zero_approx(float(equal_result.get("player_remaining_ratio", -1.0))) and is_zero_approx(float(equal_result.get("enemy_remaining_ratio", -1.0))), "identical forces expose a mutual-destruction resolution ratio")
+	_check(float(equal_result.get("battle_duration", 0.0)) > 0.0 and float(equal_result.get("player_total_health", 0.0)) > 0.0 and float(equal_result.get("enemy_total_health", 0.0)) > 0.0, "the forecast exposes positive duration and both total force-health values")
+	_check(float(reinforced_result.get("player_remaining_ratio", 0.0)) > float(reinforced_result.get("enemy_remaining_ratio", 1.0)), "the stronger force retains a larger projected health ratio")
 
 	if _failures == 0:
 		print("All %d battle estimator checks passed." % _checks)
