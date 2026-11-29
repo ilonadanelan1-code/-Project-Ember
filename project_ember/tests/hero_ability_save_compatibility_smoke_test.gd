@@ -16,6 +16,9 @@ func _check(ok: bool, label: String) -> void:
         push_error("TEST FAILED: " + label)
 
 func _run() -> void:
+    var test_settings := ConfigFile.new()
+    test_settings.set_value("gameplay", "hero_abilities_enabled_v2", true)
+    test_settings.save("user://settings.cfg")
     ProjectSettings.set_setting(Catalog.FEATURE_SETTING, true)
     var state := StateScript.new()
     root.add_child(state)
