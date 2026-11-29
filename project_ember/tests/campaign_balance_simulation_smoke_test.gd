@@ -169,7 +169,7 @@ func _run() -> void:
 			if arcane_progress > ai_arcane_leader_progress:
 				ai_arcane_leader_progress = arcane_progress
 				ai_arcane_leader_id = kingdom_id
-		var winning_arcane_progress := state.arcane_victory_progress
+		var winning_arcane_progress: int = int(state.arcane_victory_progress)
 		if state.campaign_winner_id >= 0 and state.campaign_winner_id < state.kingdoms.size():
 			winning_arcane_progress = int(state.kingdoms[state.campaign_winner_id].get("arcane_victory_progress", 0))
 
