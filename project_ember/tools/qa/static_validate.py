@@ -932,13 +932,14 @@ check("AbilityPolicyScript.build_expected_profile(" in battle_estimator_text
 check('"resolution_model": "battle_estimator_v2_expected_hero_abilities"' in (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8"),
     "auto resolver consumes B2 forecast results without a separate battle simulation")
 check("HeroAbilityCatalogScript.is_feature_enabled()" in campaign_state_text
-    and "HeroAbilityCatalogScript.FEATURE_SETTING" in hero_catalog_text,
+    and "FEATURE_SETTING" in hero_catalog_text
+    and "hero_abilities_enabled_v2" in hero_catalog_text,
     "campaign battle forecast reads the device-level abilities feature switch")
 policy_test_path = ROOT / "tests" / "hero_ability_battle_policy_smoke_test.gd"
 policy_test_text = policy_test_path.read_text(encoding="utf-8") if policy_test_path.is_file() else ""
 check(policy_test_path.is_file() and all(token in policy_test_text for token in [
     "mirrored sides receive identical policy decisions", "resource", "expected healing",
-    "BREAKTHROUGH", "FEAR", "RALLY",
+    "Catalog.ABILITY_BREAKTHROUGH", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_RALLY",
 ]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
 tactical_benchmark_path = ROOT / "tests" / "tactical_scene_ai_benchmark_smoke_test.gd"
 tactical_benchmark_text = tactical_benchmark_path.read_text(encoding="utf-8") if tactical_benchmark_path.is_file() else ""
