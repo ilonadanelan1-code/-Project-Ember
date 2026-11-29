@@ -1,3 +1,13 @@
+## Unreleased — Campaign setup, world sizes and first-run tutorial
+
+- Adds a dedicated mobile start menu with Continue, New Campaign and Exit; replacing an existing campaign still requires confirmation.
+- Adds compact, standard and large world profiles with radii 72, 81 and 89 hexes. All nine AI kingdoms remain present; their capital coordinates scale into the selected boundary.
+- Makes the terrain renderer and world-detail renderer share the maximum radius from WorldGenerator. Runtime world bounds and neutral-site generation follow the selected campaign radius while fog-save cell encoding stays on the stable maximum grid.
+- Adds Story, Standard and Veteran difficulty presets. Story grants extra player food/gold and weakens AI income while raising AI army upkeep; Veteran strengthens AI income and lowers its upkeep.
+- Adds a five-step introductory tutorial after faction founding. Completion is stored in the campaign so it is not shown again.
+- Persists world size, difficulty and tutorial completion as optional fields. `SAVE_VERSION = 1` remains unchanged; legacy saves default to the original large world and standard difficulty.
+- Adds campaign-setup smoke tests for all world bounds, scaled capitals, starting bonuses, difficulty modifiers and save/load compatibility. Physical Android UI and balance QA remain pending.
+
 ## Unreleased — Automatic player-versus-AI field battles
 
 - Adds a deterministic auto-resolution option beside the existing manual tactical battle action in the field-battle forecast.
