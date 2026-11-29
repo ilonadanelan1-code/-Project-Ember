@@ -1,3 +1,12 @@
+## Unreleased — v0.42-rc2 Process-session start menu and battle return
+
+- Adds the `AppSession` autoload with an in-memory, process-only flag for the initial start menu; no campaign save fields are added and `SAVE_VERSION = 1` is unchanged.
+- Shows the New Campaign / Continue / Exit menu on the first strategic scene only. Tactical battle return and later strategy-scene recreation skip it.
+- Preserves the forced `_show_start_menu(true)` path for an explicitly confirmed New Campaign action.
+- Restores the selected player-army interaction state when the strategy scene is recreated after battle. The selected army ID and active city ID remain in the existing `CampaignState` autoload.
+- Adds AppSession smoke coverage for cold launch, battle return, independent test-state resets, tutorial non-reopening, and selected army / active city retention.
+- Leaves battle-result layout, tactical camera auto-fit and the low-food hint unchanged; these remain separate follow-up tasks.
+
 ## Unreleased — v0.42-rc1 Size-aware leyline placement and arcane diagnostics
 
 - Adds world-generation v4, applying a 0.20 radius-based minimum distance for new leyline nexus placement from all nine AI capitals and the player capital. The thresholds are 15 / 17 / 18 hexes on compact / standard / large worlds.

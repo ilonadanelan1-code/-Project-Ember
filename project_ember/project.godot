@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 config/quit_on_go_back=false
 
 [autoload]
+AppSession="*res://scripts/app_session.gd"
 GameSettings="*res://scripts/game_settings.gd"
 CampaignState="*res://scripts/campaign_state.gd"
 UiMetrics="*res://scripts/ui_metrics.gd"

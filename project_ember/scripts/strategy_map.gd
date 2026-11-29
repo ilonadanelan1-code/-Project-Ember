@@ -212,6 +212,13 @@ func _ready() -> void:
 		call_deferred("_show_campaign_end_screen")
 
 
+func _restore_selection_after_scene_return() -> void:
+	# CampaignState keeps the selected army and active city across scene changes.
+	# Re-enable map movement after a tactical scene recreates this Node2D.
+	var selected_army: Dictionary = CampaignState.get_player_army_at(CampaignState.player_cell)
+	_army_selected = not selected_army.is_empty() and not CampaignState.player_units.is_empty()
+
+
 func _resume_pending_city_defense_if_needed() -> void:
 	if CampaignState.is_campaign_finished():
 		_show_campaign_end_screen()
@@ -1148,7 +1155,10 @@ func _create_ui() -> void:
 	_exit_confirm_dialog.confirmed.connect(func() -> void: get_tree().quit())
 	root.add_child(_exit_confirm_dialog)
 	_refresh_ui()
-	_show_start_menu()
+	if AppSession.consume_initial_start_menu():
+		_show_start_menu()
+	else:
+		_restore_selection_after_scene_return()
 
 
 

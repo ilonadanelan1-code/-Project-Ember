@@ -1,4 +1,4 @@
-## Current release status — v0.42-rc1 (2026-11-29)
+## Current release status — v0.42-rc2 (2026-11-29)
 
 - `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
 - The current core includes nine AI kingdoms, diplomacy, city development, garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events and pixel-art tactical combat.
@@ -8,6 +8,18 @@
 - CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
 - The v0.41 baseline is preserved in `BALANCE_BASELINE_v0.41.md`; the v0.42 placement experiment and 16-seed victory diagnostics are recorded in `BALANCE_BASELINE_v0.42.md`.
 - PR #22 remains a draft. The v0.42 branch is not merged or published; Android device validation is still required.
+
+## v0.42-rc2 — Process-session menu lifecycle and battle return
+
+- [x] Add `AppSession` as a Godot autoload; keep the initial-menu flag in process memory only.
+- [x] Show the start menu only once per process; keep the explicit `_show_start_menu(true)` New Campaign flow.
+- [x] Skip the start menu when returning from tactical combat or recreating the strategy scene.
+- [x] Restore the selected player-army interaction state after tactical return; retain the selected army and active city in `CampaignState`.
+- [x] Add smoke tests for cold launch, battle return, tutorial non-reopening, army/city selection retention and explicit test-state resets between scenarios.
+- [x] Keep `SAVE_VERSION = 1`; add no campaign save fields.
+- [ ] Next separate UI task: compact battle result panel with a `НА КАРТУ` button and unambiguous loss labels.
+- [ ] Next separate camera task: fit the tactical camera to both deployed armies.
+- [ ] Next separate economy UI task: add a low-food / population-growth hint without adding food penalties.
 
 ## v0.42-rc1 — Size-aware leyline placement and diagnostics
 

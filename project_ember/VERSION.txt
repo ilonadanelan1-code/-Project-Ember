@@ -1,1 +1,1 @@
-Project Ember v0.42-rc1 — Size-aware Leyline Placement and Arcane Source Diagnostics
+Project Ember v0.42-rc2 — Process-session Start Menu and Battle Return Fix

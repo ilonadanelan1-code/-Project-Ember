@@ -1,0 +1,13 @@
+extends Node
+
+## Process-local session flags. This node is an autoload and is never serialized
+## into the campaign save, so the state resets only when the application exits.
+
+var start_menu_shown_this_process: bool = false
+
+
+func consume_initial_start_menu() -> bool:
+	if start_menu_shown_this_process:
+		return false
+	start_menu_shown_this_process = true
+	return true
