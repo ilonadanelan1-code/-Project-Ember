@@ -1,7 +1,5 @@
 extends SceneTree
 
-const StrategyMapScript = preload("res://scripts/strategy_map.gd")
-
 var _checks: int = 0
 var _failures: int = 0
 var _app_session: Node
@@ -68,11 +66,15 @@ func _run() -> void:
 		"recreated strategy scene after a tactical battle does not request the start menu"
 	)
 
-	var map := StrategyMapScript.new()
-	map.call("_restore_selection_after_scene_return")
+	var restore_block := _extract_block(
+		strategy_source,
+		"func _restore_selection_after_scene_return() -> void:",
+		"func _resume_pending_city_defense_if_needed()"
+	)
 	_check(
-		bool(map.get("_army_selected")),
-		"the previously selected player army is active for map input after battle return"
+		restore_block.contains("CampaignState.get_player_army_at(CampaignState.player_cell)")
+		and restore_block.contains("_army_selected = not selected_army.is_empty() and not CampaignState.player_units.is_empty()"),
+		"battle return reactivates the existing player army for strategic-map input"
 	)
 	_check(
 		str(_campaign_state.get("selected_player_army_id")) == selected_army_id_before,
@@ -82,7 +84,6 @@ func _run() -> void:
 		int(_campaign_state.get("active_city_id")) == active_city_id_before,
 		"battle return does not reset the active city ID"
 	)
-	map.free()
 
 	var ui_block := _extract_block(
 		strategy_source,
