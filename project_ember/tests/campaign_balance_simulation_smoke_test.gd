@@ -52,11 +52,11 @@ func _run() -> void:
 		)
 		# This is a read-only simulation: don't overwrite a developer's local save.
 		state._prevent_save_overwrite = true
-		var starting_turn := state.turn_number
+		var starting_turn: int = int(state.turn_number)
 		for _turn in range(requested_turns):
 			if state.is_campaign_finished():
 				break
-			var previous_turn := state.turn_number
+			var previous_turn: int = int(state.turn_number)
 			state.advance_campaign_turn()
 			if state.turn_number <= previous_turn:
 				break
