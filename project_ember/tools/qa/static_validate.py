@@ -712,6 +712,14 @@ qa_runner_text = qa_runner_path.read_text(encoding="utf-8") if qa_runner_path.is
 check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd' | sort" in qa_runner_text,
     "the QA runner automatically discovers the new conquest smoke test")
 
+# Campaign completion guards: defeat requires capital loss or both no cities and no field army.
+end_state_path = ROOT / "scripts/campaign_state.gd"
+end_state_text = end_state_path.read_text(encoding="utf-8") if end_state_path.is_file() else ""
+check("func is_campaign_finished() -> bool:" in end_state_text and "return campaign_lost or campaign_winner_id != -2" in end_state_text, "campaign end state recognizes both defeat and every winner ID")
+check("campaign_lost = player_capital_lost or (cities.is_empty() and get_player_army_total_units() <= 0)" in end_state_text, "defeat requires capital loss or simultaneous loss of all cities and field armies")
+check('"campaign_statistics": campaign_statistics' in end_state_text and '"campaign_end_reason": campaign_end_reason' in end_state_text, "campaign result statistics and end reason persist as optional save fields")
+check((ROOT / "tests/campaign_end_smoke_test.gd").is_file(), "campaign end regression smoke test is included")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
