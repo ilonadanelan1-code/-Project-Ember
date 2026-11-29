@@ -6,6 +6,7 @@ const BattleEstimatorScript = preload("res://scripts/battle_estimator.gd")
 const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
 const BattlefieldBiomesScript = preload("res://scripts/battlefield_biomes.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const Catalog = preload("res://scripts/hero_ability_catalog.gd")
 
 const WORLD_PROFILES: Array[Dictionary] = [
 	{"id": "small", "radius": 72},
