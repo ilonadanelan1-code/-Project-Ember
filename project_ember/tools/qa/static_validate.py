@@ -739,7 +739,7 @@ check(all(token in world_generator_text for token in [
 ]) and "active_world_radius" in world_generator_text, "world generator applies per-campaign radius while preserving the maximum coordinate envelope")
 check("const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in hex_renderer_text and "const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in detail_renderer_text,
     "terrain and detail renderers use the world generator as their single radius source")
-check("World.get_active_world_radius()" in location_catalog_text, "neutral location placement uses the selected active world bounds")
+check("World.get_active_world_radius()" in world_location_text, "neutral location placement uses the selected active world bounds")
 check(all(token in campaign_state_text for token in [
     "world_size_id: String", "difficulty_id: String", "tutorial_completed: bool",
     "prepare_new_campaign(", "set_active_world_radius(", '"world_size_id": world_size_id',
