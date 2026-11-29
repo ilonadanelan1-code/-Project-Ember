@@ -868,8 +868,33 @@ check(hero_layout_path.is_file() and all(token in hero_layout_text for token in 
     "class_name HeroAbilityLayout", "LANDSCAPE_BUTTON_WIDTH_DP", "BUTTON_HEIGHT_DP",
     "QUICK_DOCK_TOP_OFFSET_DP", "button_rects", "quick_dock_rect",
 ]), "hero ability layout calculates landscape and portrait HUD geometry independently from the battlefield")
-check("[ember_features]\nhero_abilities_enabled=false" in project_settings_text,
-    "project feature flag is present and disabled by default")
+check("[ember_features]\nhero_abilities_enabled=true" in project_settings_text,
+    "test build enables the project hero ability feature flag by default")
+hero_settings_path = ROOT / "scripts" / "game_settings.gd"
+hero_settings_text = hero_settings_path.read_text(encoding="utf-8") if hero_settings_path.is_file() else ""
+hero_settings_panel_path = ROOT / "scripts" / "settings_panel.gd"
+hero_settings_panel_text = hero_settings_panel_path.read_text(encoding="utf-8") if hero_settings_panel_path.is_file() else ""
+hero_settings_test_path = ROOT / "tests" / "hero_ability_settings_smoke_test.gd"
+hero_settings_test_text = hero_settings_test_path.read_text(encoding="utf-8") if hero_settings_test_path.is_file() else ""
+check(hero_settings_path.is_file() and all(token in hero_settings_text for token in [
+    "hero_abilities_enabled: bool = true",
+    'config.get_value("gameplay", "hero_abilities_enabled", true)',
+    'config.set_value("gameplay", "hero_abilities_enabled", hero_abilities_enabled)',
+    "func set_hero_abilities_enabled(value: bool) -> void:",
+]), "hero ability test preference defaults on and persists in player settings, not campaign saves")
+check(hero_settings_panel_path.is_file() and all(token in hero_settings_panel_text for token in [
+    "HeroAbilitiesTestToggle", "Способности героев (тест)",
+    "GameSettings.hero_abilities_enabled", "GameSettings.set_hero_abilities_enabled",
+]), "gear settings expose the saved hero ability test checkbox")
+check("func _on_game_settings_changed() -> void:" in hero_combat_text
+    and "GameSettings.settings_changed.connect(_on_game_settings_changed)" in hero_combat_text
+    and "_create_ability_dock(_ability_root)" in hero_combat_text,
+    "hero ability test setting updates the tactical HUD live without restarting the battle")
+check(hero_settings_test_path.is_file() and all(token in hero_settings_test_text for token in [
+    "HeroAbilitiesTestToggle", "Способности героев (тест)",
+    'saved_disabled.get_value("gameplay", "hero_abilities_enabled", true)',
+    'saved_enabled.get_value("gameplay", "hero_abilities_enabled", false)',
+]), "hero ability settings smoke test covers the checkbox and both saved states")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
     and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text,
     "feature-off tactical battle creates neither ability controls nor an ability-system instance")
