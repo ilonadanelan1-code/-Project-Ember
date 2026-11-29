@@ -1,23 +1,25 @@
-Build: Project Ember v0.39.2 — Capital Defeat & Campaign End State
+Build: Project Ember v0.39.2 — Conquest Stage 1c / Capital Defeat
 Engine target: Godot 4.7.2-stable
 Renderer: GL Compatibility
 Platform target: Android landscape
-Source branch: feature/conquest-stage-1c (PR review); Stage 1b is published on main
+Source branch: main
+Published mainline: Conquest Stages 0–1c
 Campaign save format: SAVE_VERSION = 1
 
 Changes in this build:
-- Original-capital capture is now a final defeat condition for automatic and manually played sieges.
-- A lost non-capital city does not end the campaign while the original capital remains controlled.
-- Adds a safe, mobile-friendly defeat overlay and access to the strategic map after defeat.
+- Original-capital capture is a final defeat condition for automatic and manually played sieges.
+- Losing a non-capital city does not end the campaign while the original capital remains held.
+- Adds a mobile-friendly defeat overlay and access to the strategic map after defeat.
 - The new-campaign action retains the existing destructive confirmation flow.
 - Stops campaign turn advancement, map actions and pending world-event choices after defeat.
-- Automatically migrates Stage 1b saves that already record the original capital as lost.
+- Automatically migrates Stage 1b saves that already recorded the original capital as lost.
 
 Compatibility:
-- SAVE_VERSION = 1; no new persistent fields, unit IDs or faction IDs.
-- Old campaign saves without the capital-loss field retain the previous safe default.
+- SAVE_VERSION = 1; old saves load with optional-field defaults.
+- Stable unit, faction, building and resource IDs are preserved.
 - Android target remains landscape; no new permissions or external plugins.
 
 Verification:
-- Full Godot 4.7.2 import, project-context parser, smoke-test suite, static QA and strategic-map visual capture run in GitHub Actions for this branch.
-- Android device FPS, touch and long-session validation still require on-device testing.
+- Mainline Stage 1c CI completed Godot 4.7.2 import/parser, smoke tests, static QA, strategic-map visual capture and playable ZIP packaging successfully.
+- Android FPS, touch response, safe-area rendering and long-session stability still require on-device testing.
+- The playable ZIP is a Godot source project, not an APK.
