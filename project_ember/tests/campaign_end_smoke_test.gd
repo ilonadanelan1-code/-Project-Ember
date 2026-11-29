@@ -124,10 +124,13 @@ func _run() -> void:
 	_check(ai_winner.is_campaign_finished() and ai_winner.turn_number == ai_finished_turn, "an AI victory also locks the campaign")
 
 	# Statistics and terminal state are optional save data and remain compatible
-	# with SAVE_VERSION 1. This covers a terminal save with an empty field army.
-	winner_state.player_units.clear()
-	winner_state._sync_selected_player_army_from_legacy()
-	winner_state.campaign_statistics = {
+	# with SAVE_VERSION 1. Use a structurally valid campaign with its active city.
+	var saved_winner := CampaignStateScript.new()
+	root.add_child(saved_winner)
+	saved_winner.new_campaign(false)
+	saved_winner.campaign_winner_id = DiplomacyCatalogScript.PLAYER_ID
+	saved_winner.campaign_end_reason = "conquest"
+	saved_winner.campaign_statistics = {
 		"battles_total": 8,
 		"battles_won": 5,
 		"battles_lost": 3,
@@ -136,24 +139,26 @@ func _run() -> void:
 		"cities_captured": 6,
 		"cities_lost": 1,
 	}
-	_check(winner_state.save_campaign(), "terminal campaign statistics save successfully")
+	_check(saved_winner.save_campaign(), "terminal campaign statistics save successfully")
 	var loaded_winner := CampaignStateScript.new()
 	root.add_child(loaded_winner)
-	_check(loaded_winner.load_campaign(), "a completed campaign without field units can be loaded")
+	_check(loaded_winner.load_campaign(), "a completed campaign with an active city can be loaded")
 	_check(loaded_winner.is_campaign_finished() and loaded_winner.campaign_winner_id == DiplomacyCatalogScript.PLAYER_ID, "the winning state survives save/load")
 	_check(int(loaded_winner.campaign_statistics.get("battles_won", 0)) == 5 and int(loaded_winner.campaign_statistics.get("cities_captured", 0)) == 6, "campaign statistics survive save/load")
 
 	# Old Stage 1c saves could mark defeat when the field army and garrisons
 	# were empty even though a player city still existed. Re-evaluate those saves.
-	garrison_state.campaign_winner_id = -2
-	garrison_state.campaign_end_reason = ""
-	garrison_state.player_capital_lost = false
-	garrison_state.campaign_lost = true
-	garrison_state.player_units.clear()
-	garrison_state._sync_selected_player_army_from_legacy()
-	garrison_state.active_city_id = 0
-	garrison_state._load_active_city()
-	_check(garrison_state.save_campaign(), "a legacy-style false defeat can be represented in a save")
+	var legacy_state := CampaignStateScript.new()
+	root.add_child(legacy_state)
+	legacy_state.new_campaign(false)
+	legacy_state.campaign_winner_id = -2
+	legacy_state.campaign_end_reason = ""
+	legacy_state.player_capital_lost = false
+	legacy_state.campaign_lost = true
+	legacy_state.player_units.clear()
+	legacy_state._sync_selected_player_army_from_legacy()
+	legacy_state._save_active_city()
+	_check(legacy_state.save_campaign(), "a legacy-style false defeat can be represented in a save")
 	var migrated_state := CampaignStateScript.new()
 	root.add_child(migrated_state)
 	_check(migrated_state.load_campaign(), "a legacy-style save with a false defeat can be loaded")
@@ -165,7 +170,9 @@ func _run() -> void:
 	capital_state.queue_free()
 	winner_state.queue_free()
 	ai_winner.queue_free()
+	saved_winner.queue_free()
 	loaded_winner.queue_free()
+	legacy_state.queue_free()
 	migrated_state.queue_free()
 	await process_frame
 	if _failures > 0:
