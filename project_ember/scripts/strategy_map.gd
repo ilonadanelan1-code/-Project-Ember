@@ -3972,6 +3972,347 @@ func _create_campaign_menu_panel(root: Control) -> void:
 	exit_button.custom_minimum_size.y = UiMetrics.dp(50.0)
 
 
+
+func _create_start_menu_panel(root: Control) -> void:
+	_start_menu_overlay = ColorRect.new()
+	_start_menu_overlay.name = "NewCampaignStartMenuOverlay"
+	_start_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_start_menu_overlay.color = Color(0.012, 0.016, 0.023, 0.97)
+	_start_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_start_menu_overlay.visible = false
+	_start_menu_overlay.z_index = 75
+	root.add_child(_start_menu_overlay)
+
+	var panel := PanelContainer.new()
+	panel.name = "NewCampaignStartMenuPanel"
+	panel.anchor_left = 0.055
+	panel.anchor_top = 0.055
+	panel.anchor_right = 0.945
+	panel.anchor_bottom = 0.945
+	_start_menu_overlay.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(14.0)))
+	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(10.0)))
+	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(14.0)))
+	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(10.0)))
+	panel.add_child(margin)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", int(UiMetrics.dp(7.0)))
+	margin.add_child(layout)
+
+	var title := Label.new()
+	title.text = "PROJECT EMBER"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(25))
+	title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	layout.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "Стратегия. Дипломатия. Завоевание."
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	subtitle.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	layout.add_child(subtitle)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+	var options := VBoxContainer.new()
+	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	options.add_theme_constant_override("separation", int(UiMetrics.dp(5.0)))
+	scroll.add_child(options)
+
+	var world_label := Label.new()
+	world_label.text = "РАЗМЕР МИРА"
+	world_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	world_label.add_theme_color_override("font_color", Palette.UI_TEXT_CITY_TITLE)
+	options.add_child(world_label)
+
+	_start_world_size_option = OptionButton.new()
+	_start_world_size_option.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	_start_world_size_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_start_world_size_option.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	for world_id in CampaignSetupCatalogScript.world_size_ids():
+		var world_data := CampaignSetupCatalogScript.get_world_size(world_id)
+		var item_index := _start_world_size_option.item_count
+		_start_world_size_option.add_item("%s · %s гексов" % [
+			str(world_data.get("name", world_id)),
+			_format_grouped_number(int(world_data.get("hex_count", 0))),
+		])
+		_start_world_size_option.set_item_metadata(item_index, world_id)
+	_start_world_size_option.item_selected.connect(_on_start_world_size_changed)
+	options.add_child(_start_world_size_option)
+
+	_start_world_size_description = Label.new()
+	_start_world_size_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_start_world_size_description.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_start_world_size_description.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	options.add_child(_start_world_size_description)
+
+	var difficulty_label := Label.new()
+	difficulty_label.text = "СЛОЖНОСТЬ"
+	difficulty_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	difficulty_label.add_theme_color_override("font_color", Palette.UI_TEXT_CITY_TITLE)
+	options.add_child(difficulty_label)
+
+	_start_difficulty_option = OptionButton.new()
+	_start_difficulty_option.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	_start_difficulty_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_start_difficulty_option.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	for difficulty_value in CampaignSetupCatalogScript.difficulty_ids():
+		var difficulty_data := CampaignSetupCatalogScript.get_difficulty(difficulty_value)
+		var item_index := _start_difficulty_option.item_count
+		_start_difficulty_option.add_item(str(difficulty_data.get("name", difficulty_value)))
+		_start_difficulty_option.set_item_metadata(item_index, difficulty_value)
+	_start_difficulty_option.item_selected.connect(_on_start_difficulty_changed)
+	options.add_child(_start_difficulty_option)
+
+	_start_difficulty_description = Label.new()
+	_start_difficulty_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_start_difficulty_description.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_start_difficulty_description.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	options.add_child(_start_difficulty_description)
+
+	var new_button := _add_button(layout, "НОВАЯ КАМПАНИЯ", _start_menu_new_campaign, true)
+	new_button.custom_minimum_size.y = UiThemeScript.touch_target(54.0)
+	_start_continue_button = _add_button(layout, "ПРОДОЛЖИТЬ", _continue_campaign_from_menu, true)
+	_start_continue_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	var exit_button := _add_button(layout, "ВЫЙТИ", _open_exit_confirmation, true)
+	exit_button.custom_minimum_size.y = UiThemeScript.touch_target(46.0)
+
+	_select_option_metadata(_start_world_size_option, CampaignState.world_size_id)
+	_select_option_metadata(_start_difficulty_option, CampaignState.difficulty_id)
+	_on_start_world_size_changed(_start_world_size_option.selected)
+	_on_start_difficulty_changed(_start_difficulty_option.selected)
+
+
+func _create_tutorial_panel(root: Control) -> void:
+	_tutorial_overlay = ColorRect.new()
+	_tutorial_overlay.name = "FirstCampaignTutorialOverlay"
+	_tutorial_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tutorial_overlay.color = Color(0.012, 0.016, 0.023, 0.84)
+	_tutorial_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tutorial_overlay.visible = false
+	_tutorial_overlay.z_index = 65
+	root.add_child(_tutorial_overlay)
+
+	var panel := PanelContainer.new()
+	panel.name = "FirstCampaignTutorialPanel"
+	panel.anchor_left = 0.06
+	panel.anchor_top = 0.20
+	panel.anchor_right = 0.94
+	panel.anchor_bottom = 0.80
+	_tutorial_overlay.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(15.0)))
+	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(12.0)))
+	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(15.0)))
+	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(12.0)))
+	panel.add_child(margin)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", int(UiMetrics.dp(10.0)))
+	margin.add_child(layout)
+
+	_tutorial_step_label = Label.new()
+	_tutorial_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tutorial_step_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_tutorial_step_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	layout.add_child(_tutorial_step_label)
+
+	_tutorial_title_label = Label.new()
+	_tutorial_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tutorial_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(22))
+	_tutorial_title_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	layout.add_child(_tutorial_title_label)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+
+	_tutorial_body_label = Label.new()
+	_tutorial_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tutorial_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_body_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	_tutorial_body_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	scroll.add_child(_tutorial_body_label)
+
+	_tutorial_next_button = _add_button(layout, "ДАЛЕЕ", _advance_tutorial, true)
+	_tutorial_next_button.custom_minimum_size.y = UiThemeScript.touch_target(52.0)
+	var skip_button := _add_button(layout, "ПРОПУСТИТЬ ОБУЧЕНИЕ", _finish_tutorial, true)
+	skip_button.custom_minimum_size.y = UiThemeScript.touch_target(44.0)
+
+
+func _select_option_metadata(option: OptionButton, value: String) -> void:
+	for index in range(option.item_count):
+		if str(option.get_item_metadata(index)) == value:
+			option.select(index)
+			return
+
+
+func _selected_option_metadata(option: OptionButton, fallback: String) -> String:
+	if option.selected < 0 or option.selected >= option.item_count:
+		return fallback
+	return str(option.get_item_metadata(option.selected))
+
+
+func _on_start_world_size_changed(index: int) -> void:
+	if not is_instance_valid(_start_world_size_option) or index < 0 or index >= _start_world_size_option.item_count:
+		return
+	var world_id := str(_start_world_size_option.get_item_metadata(index))
+	var data := CampaignSetupCatalogScript.get_world_size(world_id)
+	_start_world_size_description.text = "Радиус: %d гексов. %s" % [
+		int(data.get("radius", 89)),
+		str(data.get("description", "")),
+	]
+
+
+func _on_start_difficulty_changed(index: int) -> void:
+	if not is_instance_valid(_start_difficulty_option) or index < 0 or index >= _start_difficulty_option.item_count:
+		return
+	var difficulty_id := str(_start_difficulty_option.get_item_metadata(index))
+	var data := CampaignSetupCatalogScript.get_difficulty(difficulty_id)
+	_start_difficulty_description.text = str(data.get("description", ""))
+
+
+func _show_start_menu(force_new_campaign: bool = false) -> void:
+	if not is_instance_valid(_start_menu_overlay):
+		return
+	_start_menu_force_new = force_new_campaign
+	_select_option_metadata(_start_world_size_option, CampaignState.world_size_id)
+	_select_option_metadata(_start_difficulty_option, CampaignState.difficulty_id)
+	_on_start_world_size_changed(_start_world_size_option.selected)
+	_on_start_difficulty_changed(_start_difficulty_option.selected)
+	var can_continue := (
+		not force_new_campaign
+		and CampaignState.campaign_started
+		and not CampaignState.faction_setup_pending
+		and not CampaignState.is_campaign_finished()
+	)
+	_start_continue_button.disabled = not can_continue
+	_start_continue_button.visible = can_continue
+	_start_menu_overlay.visible = true
+	if is_instance_valid(_main_menu_overlay):
+		_main_menu_overlay.visible = false
+	if is_instance_valid(_defeat_overlay):
+		_defeat_overlay.visible = false
+	if is_instance_valid(_tutorial_overlay):
+		_tutorial_overlay.visible = false
+	if is_instance_valid(_faction_setup_panel):
+		_faction_setup_panel.visible = false
+	if is_instance_valid(_bottom_panel):
+		_bottom_panel.visible = false
+	if is_instance_valid(_map_more_panel):
+		_map_more_panel.visible = false
+	if is_instance_valid(_city_panel):
+		_city_panel.visible = false
+	if is_instance_valid(_outpost_panel):
+		_outpost_panel.visible = false
+	if is_instance_valid(_kingdoms_panel):
+		_kingdoms_panel.visible = false
+	if is_instance_valid(_settings_panel):
+		_settings_panel.close_panel()
+
+
+func _start_menu_new_campaign() -> void:
+	if (
+		not _start_menu_force_new
+		and is_instance_valid(_start_continue_button)
+		and not _start_continue_button.disabled
+	):
+		_restart_campaign()
+		return
+	_begin_new_campaign_from_menu()
+
+
+func _begin_new_campaign_from_menu() -> void:
+	var selected_world_size := _selected_option_metadata(
+		_start_world_size_option,
+		CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID
+	)
+	var selected_difficulty := _selected_option_metadata(
+		_start_difficulty_option,
+		CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID
+	)
+	CampaignState.prepare_new_campaign(false, selected_world_size, selected_difficulty)
+	_start_menu_overlay.visible = false
+	_start_menu_force_new = false
+	if is_instance_valid(_main_menu_overlay):
+		_main_menu_overlay.visible = false
+	if is_instance_valid(_defeat_overlay):
+		_defeat_overlay.visible = false
+	if is_instance_valid(_hex_tileset_renderer):
+		_hex_tileset_renderer.invalidate_world()
+	_army_selected = false
+	_settler_selected = false
+	_build_map()
+	_message_text = "Выбери народ, культуру и две черты нового королевства."
+	_refresh_ui()
+	_open_faction_setup_panel()
+	queue_redraw()
+	if is_instance_valid(_toast_manager):
+		_toast_manager.show_toast("Настройки кампании применены", 2.2, "✓")
+
+
+func _continue_campaign_from_menu() -> void:
+	if CampaignState.faction_setup_pending or CampaignState.is_campaign_finished():
+		return
+	_start_menu_overlay.visible = false
+	_start_menu_force_new = false
+	if is_instance_valid(_bottom_panel):
+		_bottom_panel.visible = true
+	_refresh_ui()
+	queue_redraw()
+	call_deferred("_resume_pending_city_defense_if_needed")
+
+
+func _open_first_campaign_tutorial() -> void:
+	if CampaignState.tutorial_completed or not is_instance_valid(_tutorial_overlay):
+		return
+	_tutorial_step_index = 0
+	_update_tutorial_panel()
+	if is_instance_valid(_faction_setup_panel):
+		_faction_setup_panel.visible = false
+	_tutorial_overlay.visible = true
+
+
+func _update_tutorial_panel() -> void:
+	if _tutorial_step_index < 0 or _tutorial_step_index >= TUTORIAL_STEPS.size():
+		return
+	var step: Dictionary = TUTORIAL_STEPS[_tutorial_step_index]
+	_tutorial_step_label.text = "ОБУЧЕНИЕ · %d ИЗ %d" % [_tutorial_step_index + 1, TUTORIAL_STEPS.size()]
+	_tutorial_title_label.text = str(step.get("title", "Project Ember"))
+	_tutorial_body_label.text = str(step.get("body", ""))
+	_tutorial_next_button.text = "ЗАВЕРШИТЬ" if _tutorial_step_index >= TUTORIAL_STEPS.size() - 1 else "ДАЛЕЕ"
+
+
+func _advance_tutorial() -> void:
+	if _tutorial_step_index >= TUTORIAL_STEPS.size() - 1:
+		_finish_tutorial()
+		return
+	_tutorial_step_index += 1
+	_update_tutorial_panel()
+	Haptics.confirm()
+
+
+func _finish_tutorial() -> void:
+	if is_instance_valid(_tutorial_overlay):
+		_tutorial_overlay.visible = false
+	CampaignState.tutorial_completed = true
+	CampaignState.save_campaign()
+	_message_text = "Обучение завершено. Начинай расширять свою державу."
+	_refresh_ui()
+	if is_instance_valid(_toast_manager):
+		_toast_manager.show_toast("Основы кампании пройдены", 2.2, "✓")
+	Haptics.confirm()
+
 func _is_player_campaign_victory() -> bool:
 	return CampaignState.campaign_winner_id == DiplomacyCatalogScript.PLAYER_ID and not CampaignState.campaign_lost
 
