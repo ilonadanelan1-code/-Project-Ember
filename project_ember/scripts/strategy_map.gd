@@ -1234,6 +1234,7 @@ func _open_battle_estimate(kingdom_id: int) -> void:
 	var enemy_survivors := int(estimate.get("enemy_survivors", 0))
 	var war_warning := "\nАтака нарушит мир и начнёт войну." if bool(estimate.get("will_start_war", false)) else ""
 	var commander_note := "Оба командира учтены." if bool(estimate.get("player_hero_included", false)) and bool(estimate.get("enemy_hero_included", false)) else "Не все командиры участвуют в прогнозе."
+	var ability_note := _format_ability_forecast_note(estimate)
 	_battle_estimate_title_label.text = "ПРОГНОЗ: " + str(estimate.get("kingdom_name", "Вражеская держава"))
 	_battle_estimate_body_label.text = "%s\nВероятность победы: %d%% (ориентир %d–%d%%)\n%s\n\nТвои силы: %d бойцов · сохранится около %d · потери около %d\nПротивник: %d бойцов · сохранится около %d · потери около %d\nМестность: %s%s\n\n%s" % [
 		str(estimate.get("outcome_label", "Силы примерно равны")),
@@ -1249,11 +1250,26 @@ func _open_battle_estimate(kingdom_id: int) -> void:
 		enemy_losses,
 		str(estimate.get("biome_name", "Равнина")),
 		war_warning,
-		str(estimate.get("estimate_note", "Прогноз приблизительный.")) + "\n\nАвтобой использует стратегическую модель: ручные приказы, расстановка и фланги не учитываются.",
+		str(estimate.get("estimate_note", "Прогноз приблизительный.")) + "\n" + ability_note + "\n\nАвтобой использует стратегическую модель: ручные приказы, расстановка и фланги не учитываются.",
 	]
 	_battle_estimate_start_button.disabled = false
 	_battle_estimate_auto_button.disabled = false
 	_battle_estimate_panel.visible = true
+
+
+func _format_ability_forecast_note(estimate: Dictionary) -> String:
+	if not bool(estimate.get("abilities_enabled", false)):
+		return "Способности героев выключены в настройках."
+	var player_profile: Dictionary = estimate.get("player_ability_profile", {})
+	var enemy_profile: Dictionary = estimate.get("enemy_ability_profile", {})
+	var player_count := int(player_profile.get("activation_count", 0))
+	var enemy_count := int(enemy_profile.get("activation_count", 0))
+	var player_gain := (float(player_profile.get("outgoing_dps_multiplier", 1.0)) - 1.0) * 100.0
+	var enemy_gain := (float(enemy_profile.get("outgoing_dps_multiplier", 1.0)) - 1.0) * 100.0
+	var healing := float(player_profile.get("expected_healing", 0.0))
+	return "Ожидаемые активации: твоя сторона %d (урон %+0.1f%%, лечение %.0f HP); враг %d (урон %+0.1f%%)." % [
+		player_count, player_gain, healing, enemy_count, enemy_gain,
+	]
 
 
 func _close_battle_estimate() -> void:
