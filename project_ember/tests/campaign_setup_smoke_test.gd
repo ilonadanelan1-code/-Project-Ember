@@ -80,7 +80,7 @@ func _run() -> void:
 		var all_inside := capitals.size() == WorldGeneratorScript.KINGDOM_COUNT
 		for capital in capitals:
 			all_inside = all_inside and WorldGeneratorScript.is_inside_world(capital)
-			unique_capitals[WorldGeneratorScript.cell_to_array(capital).to_string()] = true
+			unique_capitals[str(capital.x) + ":" + str(capital.y)] = true
 		_check(
 			all_inside and unique_capitals.size() == WorldGeneratorScript.KINGDOM_COUNT,
 			"%s keeps all nine AI capitals inside the world with unique cells" % size_id
