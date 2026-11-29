@@ -10,7 +10,7 @@ const QUALITY_MEDIUM := 1
 const QUALITY_HIGH := 2
 const CAMERA_FIT_PADDING := 1.20
 const CAMERA_FIT_MIN_SIZE := 16.0
-const CAMERA_FIT_MAX_SIZE := 42.0
+const CAMERA_FIT_MAX_SIZE := 96.0
 
 const TERRAIN_ROOT := "res://assets/combat/mythryl_pixel_terrain/64px"
 const GROUND_ATLAS_PATH := "res://assets/combat/mythryl_pixel_terrain/ground_atlas_64.png"
@@ -38,9 +38,13 @@ const WATER_NEIGHBOURS: Array[Dictionary] = [
 ]
 
 static func calculate_camera_size_for_bounds(projected_bounds: Rect2, aspect_ratio: float, padding: float = CAMERA_FIT_PADDING) -> float:
-	var safe_aspect := maxf(aspect_ratio, 0.5)
+	var safe_aspect := maxf(aspect_ratio, 0.35)
 	var required_height := maxf(projected_bounds.size.y, projected_bounds.size.x / safe_aspect)
 	return clampf(required_height * maxf(1.0, padding), CAMERA_FIT_MIN_SIZE, CAMERA_FIT_MAX_SIZE)
+
+
+static func apply_camera_zoom_factor(fit_size: float, zoom_factor: float) -> float:
+	return clampf(fit_size * maxf(0.01, zoom_factor), CAMERA_FIT_MIN_SIZE, CAMERA_FIT_MAX_SIZE)
 
 
 static var _ground_atlas: Texture2D
