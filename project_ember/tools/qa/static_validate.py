@@ -720,6 +720,51 @@ check("campaign_lost = player_capital_lost or (cities.is_empty() and get_player_
 check('"campaign_statistics": campaign_statistics' in end_state_text and '"campaign_end_reason": campaign_end_reason' in end_state_text, "campaign result statistics and end reason persist as optional save fields")
 check((ROOT / "tests/campaign_end_smoke_test.gd").is_file(), "campaign end regression smoke test is included")
 
+# New-campaign setup: world size, difficulty, save migration and first-run tutorial.
+setup_catalog_path = ROOT / "scripts" / "campaign_setup_catalog.gd"
+setup_catalog_text = setup_catalog_path.read_text(encoding="utf-8") if setup_catalog_path.is_file() else ""
+setup_test_path = ROOT / "tests" / "campaign_setup_smoke_test.gd"
+setup_test_text = setup_test_path.read_text(encoding="utf-8") if setup_test_path.is_file() else ""
+world_generator_text = (ROOT / "scripts" / "world_generator.gd").read_text(encoding="utf-8")
+hex_renderer_text = (ROOT / "scripts" / "hex_map_batch_renderer.gd").read_text(encoding="utf-8")
+detail_renderer_text = (ROOT / "scripts" / "world_detail_batch_renderer.gd").read_text(encoding="utf-8")
+check(setup_catalog_path.is_file() and all(token in setup_catalog_text for token in [
+    '"small"', '"standard"', '"large"', '"story"', '"veteran"',
+    '"radius": 72', '"radius": 81', '"radius": 89',
+    '"ai_income_multiplier"', '"ai_upkeep_multiplier"',
+]), "campaign setup catalog defines three world sizes and three playable difficulty presets")
+check(all(token in world_generator_text for token in [
+    "static var active_world_radius", "set_active_world_radius(", "get_active_world_radius(",
+    "get_active_world_hex_count(", "kingdom_capital_cells()",
+]) and "active_world_radius" in world_generator_text, "world generator applies per-campaign radius while preserving the maximum coordinate envelope")
+check("const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in hex_renderer_text and "const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in detail_renderer_text,
+    "terrain and detail renderers use the world generator as their single radius source")
+check("World.get_active_world_radius()" in location_catalog_text, "neutral location placement uses the selected active world bounds")
+check(all(token in campaign_state_text for token in [
+    "world_size_id: String", "difficulty_id: String", "tutorial_completed: bool",
+    "prepare_new_campaign(", "set_active_world_radius(", '"world_size_id": world_size_id',
+    '"difficulty_id": difficulty_id', '"tutorial_completed": tutorial_completed',
+    'data.get("world_size_id"', 'data.get("difficulty_id"', 'data.get("tutorial_completed", true)',
+]), "campaign state persists setup choices and defaults legacy campaigns to the original world and standard difficulty")
+check(all(token in kingdom_ai_text for token in [
+    "CampaignSetupCatalog.get_ai_income_multiplier", "CampaignSetupCatalog.get_ai_upkeep_multiplier",
+    "difficulty_id: String", "ai_income_multiplier", "ai_upkeep_multiplier",
+]), "AI city/outpost income and army upkeep respond to the selected campaign difficulty")
+check(all(token in strategy_map_text for token in [
+    "_create_start_menu_panel(", "_start_world_size_option", "_start_difficulty_option",
+    "_start_menu_new_campaign(", "_continue_campaign_from_menu(", "_begin_new_campaign_from_menu(",
+    "НОВАЯ КАМПАНИЯ", "ПРОДОЛЖИТЬ",
+]), "mobile start menu exposes world size, difficulty, new campaign and saved campaign continuation")
+check(all(token in strategy_map_text for token in [
+    "TUTORIAL_STEPS", "_create_tutorial_panel(", "_open_first_campaign_tutorial(",
+    "_advance_tutorial(", "_finish_tutorial(", "CampaignState.tutorial_completed",
+]), "first-run tutorial presents guided steps and persists completion")
+check(setup_test_path.is_file() and all(token in setup_test_text for token in [
+    "compact world", "standard world", "large world", "all nine AI capitals",
+    "story difficulty", "world size, difficulty and tutorial completion survive save/load",
+    "SAVE_VERSION",
+]), "campaign setup smoke tests cover world boundaries, difficulty, and backwards-compatible persistence")
+
 # Normal player-versus-AI automatic field battles must reuse the campaign result path.
 auto_resolver_path = ROOT / "scripts" / "battle_auto_resolver.gd"
 auto_resolver_text = auto_resolver_path.read_text(encoding="utf-8") if auto_resolver_path.is_file() else ""
