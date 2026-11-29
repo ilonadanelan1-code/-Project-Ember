@@ -1662,6 +1662,8 @@ func _confirm_faction_setup() -> void:
 	if is_instance_valid(_toast_manager):
 		_toast_manager.show_toast("Королевство основано", 2.2, "✓")
 	Haptics.confirm()
+	if not CampaignState.tutorial_completed:
+		_open_first_campaign_tutorial()
 
 
 func _create_kingdoms_panel(root: Control) -> void:
@@ -3346,6 +3348,14 @@ func _notification(what: int) -> void:
 
 
 func _handle_system_back() -> void:
+	if is_instance_valid(_tutorial_overlay) and _tutorial_overlay.visible:
+		return
+	if is_instance_valid(_start_menu_overlay) and _start_menu_overlay.visible:
+		if is_instance_valid(_exit_confirm_dialog) and _exit_confirm_dialog.visible:
+			_exit_confirm_dialog.cancel()
+		else:
+			_open_exit_confirmation()
+		return
 	if CampaignState.is_campaign_finished():
 		if is_instance_valid(_restart_confirm_dialog) and _restart_confirm_dialog.visible:
 			_restart_confirm_dialog.cancel()
@@ -3717,23 +3727,9 @@ func _restart_campaign() -> void:
 
 
 func _perform_restart_campaign() -> void:
-	if is_instance_valid(_defeat_overlay):
-		_defeat_overlay.visible = false
-	if is_instance_valid(_main_menu_overlay):
-		_main_menu_overlay.visible = false
+	# Keep the old campaign intact until the player confirms the new setup.
 	_close_city()
-	CampaignState.prepare_new_campaign(false)
-	if is_instance_valid(_hex_tileset_renderer):
-		_hex_tileset_renderer.invalidate_world()
-	_army_selected = false
-	_settler_selected = false
-	_message_text = "Выбери народ, культуру и черты нового королевства."
-	_build_map()
-	_refresh_ui()
-	_open_faction_setup_panel()
-	queue_redraw()
-	if is_instance_valid(_toast_manager):
-		_toast_manager.show_toast("Начата новая кампания", 2.5, "✓")
+	_show_start_menu(true)
 	Haptics.confirm()
 
 
@@ -4041,7 +4037,7 @@ func _create_start_menu_panel(root: Control) -> void:
 		var item_index := _start_world_size_option.item_count
 		_start_world_size_option.add_item("%s · %s гексов" % [
 			str(world_data.get("name", world_id)),
-			_format_grouped_number(int(world_data.get("hex_count", 0))),
+			str(int(world_data.get("hex_count", 0))),
 		])
 		_start_world_size_option.set_item_metadata(item_index, world_id)
 	_start_world_size_option.item_selected.connect(_on_start_world_size_changed)
@@ -4338,6 +4334,10 @@ func _show_campaign_end_screen() -> void:
 		_settings_panel.close_panel()
 	if is_instance_valid(_main_menu_overlay):
 		_main_menu_overlay.visible = false
+	if is_instance_valid(_start_menu_overlay):
+		_start_menu_overlay.visible = false
+	if is_instance_valid(_tutorial_overlay):
+		_tutorial_overlay.visible = false
 	if _is_player_campaign_victory():
 		_defeat_title_label.text = "ПОБЕДА"
 		if CampaignState.campaign_end_reason == "conquest":
@@ -4360,6 +4360,10 @@ func _show_campaign_end_screen() -> void:
 func _show_campaign_menu() -> void:
 	if not CampaignState.is_campaign_finished() or not is_instance_valid(_main_menu_overlay):
 		return
+	if is_instance_valid(_start_menu_overlay):
+		_start_menu_overlay.visible = false
+	if is_instance_valid(_tutorial_overlay):
+		_tutorial_overlay.visible = false
 	if is_instance_valid(_defeat_overlay):
 		_defeat_overlay.visible = false
 	_main_menu_overlay.visible = true
@@ -4372,7 +4376,7 @@ func _return_to_campaign_results() -> void:
 
 
 func _open_exit_confirmation() -> void:
-	if CampaignState.is_campaign_finished() and is_instance_valid(_exit_confirm_dialog):
+	if is_instance_valid(_exit_confirm_dialog):
 		_exit_confirm_dialog.open()
 
 
