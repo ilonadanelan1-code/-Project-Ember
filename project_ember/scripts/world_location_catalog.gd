@@ -67,8 +67,9 @@ static func generate_locations(world_seed: int, generation_version: int) -> Arra
 	var candidates: Array[Dictionary] = []
 	var local_candidates: Array[Dictionary] = []
 	var capitals := World.kingdom_capital_cells()
-	for q in range(-World.WORLD_RADIUS, World.WORLD_RADIUS + 1):
-		for r in range(-World.WORLD_RADIUS, World.WORLD_RADIUS + 1):
+	var active_radius := World.get_active_world_radius()
+	for q in range(-active_radius, active_radius + 1):
+		for r in range(-active_radius, active_radius + 1):
 			var cell := Vector2i(q, r)
 			if not World.is_inside_world(cell):
 				continue

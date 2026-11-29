@@ -42,7 +42,14 @@ func _run() -> void:
 	_check(request_start >= 0 and perform_start > request_start, "strategy map has separate request and execution functions")
 	_check(request_block.contains("_restart_confirm_dialog.open()"), "new campaign request opens the confirmation dialog")
 	_check(not request_block.contains("CampaignState.new_campaign()"), "request path cannot clear campaign progress directly")
-	_check(perform_block.contains("CampaignState.prepare_new_campaign(false)"), "actual reset opens the protected faction-founding flow behind the confirmation callback")
+	_check(perform_block.contains("_show_start_menu(true)"), "confirmed reset opens new-campaign setup before replacing the current save")
+	var setup_start := source.find("func _begin_new_campaign_from_menu() -> void:")
+	var continue_start := source.find("\n\nfunc _continue_campaign_from_menu()", setup_start + 1)
+	var setup_block := source.substr(setup_start, continue_start - setup_start) if setup_start >= 0 and continue_start > setup_start else ""
+	_check(
+		setup_block.contains("CampaignState.prepare_new_campaign(false, selected_world_size, selected_difficulty)"),
+		"the selected world size and difficulty are applied only after new campaign confirmation"
+	)
 
 	var dialog := ConfirmDialogScript.new()
 	root.add_child(dialog)
