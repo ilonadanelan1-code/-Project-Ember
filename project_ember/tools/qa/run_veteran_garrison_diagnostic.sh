@@ -21,8 +21,8 @@ set -e
 
 if [[ $status -ne 0 ]] \
   || grep -Eq 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file' "$LOG_FILE" \
-  || ! grep -Fq 'GARRISON_BALANCE_COMPARISON_COMPLETE|' "$LOG_FILE"; then
-  echo "Veteran versus Standard garrison diagnostic did not complete cleanly." >&2
+  || ! grep -Fq 'HERO_ABILITY_CAMPAIGN_REGRESSION_COMPLETE|' "$LOG_FILE"; then
+  echo "B2 abilities-off/on paired campaign regression did not complete cleanly." >&2
   exit 1
 fi
 
