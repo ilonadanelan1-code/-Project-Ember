@@ -63,6 +63,28 @@ static func build_expected_profile(
 	for _activation_index in range(MAX_EXPECTED_ACTIVATIONS):
 		var selected_id := ""
 		var selected_time := INF
+		var pending_heal_time := INF
+		var pending_heal_cost := 0.0
+		var heal_data := Catalog.get_data(Catalog.ABILITY_HEAL)
+		var heal_limit := int(heal_data.get("uses_per_battle", -1))
+		if Catalog.is_unlocked(skills, Catalog.ABILITY_HEAL) 				and (heal_limit < 0 or int(uses.get(Catalog.ABILITY_HEAL, 0)) < heal_limit):
+			var heal_desired_time := _find_heal_activation_time(
+				own_combatants,
+				incoming_base_dps,
+				_get_total_max_health(own_combatants),
+				maxf(
+					float(desired_at.get(Catalog.ABILITY_HEAL, duration)),
+					float(cooldown_until.get(Catalog.ABILITY_HEAL, 0.0))
+				),
+				duration
+			)
+			if is_finite(heal_desired_time):
+				pending_heal_cost = float(heal_data.get("cost", 0.0))
+				var heal_affordability_time := current_time + maxf(
+					0.0,
+					pending_heal_cost - resource
+				) / maxf(0.001, Catalog.RESOURCE_REGEN_PER_SECOND)
+				pending_heal_time = maxf(heal_desired_time, heal_affordability_time)
 		for ability_id in PRIORITY:
 			var data := Catalog.get_data(ability_id)
 			if data.is_empty() or not Catalog.is_unlocked(skills, ability_id):
@@ -84,9 +106,17 @@ static func build_expected_profile(
 				)
 			if not is_finite(desired_time):
 				continue
+			var reserve_heal_resource := (
+				ability_id != Catalog.ABILITY_HEAL
+				and int(uses.get(Catalog.ABILITY_HEAL, 0)) == 0
+				and is_finite(pending_heal_time)
+			)
+			var required_resource := float(data.get("cost", 0))
+			if reserve_heal_resource:
+				required_resource += pending_heal_cost
 			var affordability_time := current_time + maxf(
 				0.0,
-				float(data.get("cost", 0)) - resource
+				required_resource - resource
 			) / maxf(0.001, Catalog.RESOURCE_REGEN_PER_SECOND)
 			var candidate_time := maxf(
 				desired_time,
