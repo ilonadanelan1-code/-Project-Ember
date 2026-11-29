@@ -36,10 +36,16 @@ func _run() -> void:
 		{"world": "standard", "difficulty": "story", "turns": 80},
 		{"world": "standard", "difficulty": "standard", "turns": 80},
 		{"world": "standard", "difficulty": "standard", "turns": 180},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 1},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 17},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 1902407},
 		{"world": "standard", "difficulty": "veteran", "turns": 80},
 		{"world": "large", "difficulty": "story", "turns": 80},
 		{"world": "large", "difficulty": "standard", "turns": 80},
 		{"world": "large", "difficulty": "standard", "turns": 180},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 1},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 17},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 1902407},
 		{"world": "large", "difficulty": "veteran", "turns": 80},
 	]
 
@@ -211,17 +217,30 @@ func _run() -> void:
 			standard_world_cases.append(report)
 	_check(standard_world_cases.size() == 3, "standard-size Story, Standard and Veteran reports are available at the same 80-turn horizon")
 	var extended_world_sizes: Dictionary = {}
+	var seed_world_matrix: Dictionary = {}
 	var compact_standard_seeds: Dictionary = {}
 	for report_value in _reports:
 		var report: Dictionary = report_value
 		if str(report.get("difficulty", "")) != "standard" or int(report.get("requested_turns", 0)) != 180:
 			continue
 		var report_world := str(report.get("world_size", ""))
+		var report_seed := str(report.get("seed", -1))
 		extended_world_sizes[report_world] = true
+		if not seed_world_matrix.has(report_seed):
+			seed_world_matrix[report_seed] = {}
+		var seed_worlds: Dictionary = seed_world_matrix[report_seed]
+		seed_worlds[report_world] = report
+		seed_world_matrix[report_seed] = seed_worlds
 		if report_world == "small":
-			compact_standard_seeds[str(report.get("seed", -1))] = report
+			compact_standard_seeds[report_seed] = report
+	var matched_seed_comparisons := 0
+	for seed_key in seed_world_matrix.keys():
+		var seed_worlds: Dictionary = seed_world_matrix[seed_key]
+		if seed_worlds.size() == 3:
+			matched_seed_comparisons += 1
 	_check(extended_world_sizes.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
 	_check(compact_standard_seeds.size() == 4, "compact Standard magic-victory timing is measured over four deterministic seeds")
+	_check(matched_seed_comparisons == 4, "four identical seeds are compared across all three world sizes")
 	if not _reports.is_empty():
 		var final_summary := {
 			"scenario_count": _reports.size(),
