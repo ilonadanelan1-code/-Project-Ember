@@ -27,6 +27,9 @@ static func run(
 		abilities_enabled: bool = false
 ) -> Dictionary:
 	var previous_feature_setting := bool(ProjectSettings.get_setting(HeroAbilityCatalogScript.FEATURE_SETTING, false))
+	var game_settings_node := tree.root.get_node_or_null("GameSettings")
+	var has_game_settings_autoload := is_instance_valid(game_settings_node)
+	var previous_autoload_preference := bool(game_settings_node.get("hero_abilities_enabled")) if has_game_settings_autoload else false
 	var settings_config := ConfigFile.new()
 	var settings_config_exists := settings_config.load("user://settings.cfg") == OK
 	var had_saved_ability_preference := settings_config.has_section_key("gameplay", "hero_abilities_enabled_v2")
@@ -37,6 +40,8 @@ static func run(
 		push_error("Unable to set the isolated B2 campaign test preference: %s" % error_string(settings_save_error))
 		return {}
 	ProjectSettings.set_setting(HeroAbilityCatalogScript.FEATURE_SETTING, abilities_enabled)
+	if has_game_settings_autoload:
+		game_settings_node.call("set_hero_abilities_enabled", abilities_enabled)
 	var failures: Array[String] = []
 	var scenario_count := 0
 	var actual_turns := 0
@@ -166,6 +171,8 @@ static func run(
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
 	state.free()
 	ProjectSettings.set_setting(HeroAbilityCatalogScript.FEATURE_SETTING, previous_feature_setting)
+	if has_game_settings_autoload:
+		game_settings_node.call("set_hero_abilities_enabled", previous_autoload_preference)
 	var restore_settings := ConfigFile.new()
 	var restore_error := restore_settings.load("user://settings.cfg")
 	if restore_error != OK:
