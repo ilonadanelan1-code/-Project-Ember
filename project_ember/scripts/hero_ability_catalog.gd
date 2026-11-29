@@ -37,21 +37,17 @@ const FEAR_ATTACK_SPEED_MULTIPLIER: float = 0.80
 
 
 static func is_feature_enabled() -> bool:
-	if not bool(ProjectSettings.get_setting(FEATURE_SETTING, true)):
-		return false
-
-	# Runtime uses the persisted GameSettings Autoload. Standalone --script
-	# smoke tests have no project Autoloads, so read the same config directly.
+	# v0.44 defaults to disabled. The device settings checkbox is the only
+	# runtime override; the legacy rc2 "true" key is deliberately ignored.
 	var main_loop := Engine.get_main_loop()
 	if main_loop is SceneTree:
 		var settings_node := (main_loop as SceneTree).root.get_node_or_null("GameSettings")
 		if is_instance_valid(settings_node):
 			return bool(settings_node.get("hero_abilities_enabled"))
-
 	var config := ConfigFile.new()
 	if config.load("user://settings.cfg") == OK:
-		return bool(config.get_value("gameplay", "hero_abilities_enabled", true))
-	return true
+		return bool(config.get_value("gameplay", "hero_abilities_enabled_v2", false))
+	return bool(ProjectSettings.get_setting(FEATURE_SETTING, false))
 
 
 static func get_ability_ids() -> Array[String]:
