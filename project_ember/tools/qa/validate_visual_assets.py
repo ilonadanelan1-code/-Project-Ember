@@ -83,7 +83,7 @@ animations = red_knight.get("animations", {})
 check(red_knight.get("cell") == [71, 54] and all(animations.get(key, {}).get("frames") == count for key, count in {"idle": 8, "run": 8, "attack": 10}.items()), "red knight animation metadata matches the 71x54 frame sheet")
 
 for source, tokens, label in [
-    (SCRIPTS / "visual_asset_catalog.gd", ["ATLAS_TEXTURE", "visual_assets_runtime.json", "get_monster_frames", "get_faction_banner"], "runtime atlas loader"),
+    (SCRIPTS / "visual_asset_catalog.gd", ["ATLAS_PATH", "load_webp_from_buffer", "visual_assets_runtime.json", "get_monster_frames", "get_faction_banner"], "runtime atlas loader"),
     (SCRIPTS / "game_icon_catalog.gd", ["medieval_prop_icon", "faction_banner_icon", "VisualAssetCatalogScript"], "game icon integration"),
     (SCRIPTS / "strategy_map.gd", ["faction_settlement_icon", "faction_standard_icon", "kingdom_standard_icon", "world_location_icon", "neutral_guard_icon", "func _draw_army_marker", "standard: Texture2D = null", "var target_long_side := 32.0 * _map_zoom", "var target_long_side := maxf(14.0, 26.0 * _map_zoom)"], "strategic map faction and neutral-site visual integration"),
     (SCRIPTS / "battle_unit.gd", ["visual_override_id", "get_monster_frames", "get_red_knight_frames"], "battle unit visual overrides"),
