@@ -938,7 +938,7 @@ check("HeroAbilityCatalogScript.is_feature_enabled()" in campaign_state_text
 policy_test_path = ROOT / "tests" / "hero_ability_battle_policy_smoke_test.gd"
 policy_test_text = policy_test_path.read_text(encoding="utf-8") if policy_test_path.is_file() else ""
 check(policy_test_path.is_file() and all(token in policy_test_text for token in [
-    "mirrored sides receive identical policy decisions", "resource", "expected healing",
+    "mirrored sides receive identical policy decisions", "resource", "expected_healing",
     "Catalog.ABILITY_BREAKTHROUGH", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_RALLY",
 ]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
 tactical_benchmark_path = ROOT / "tests" / "tactical_scene_ai_benchmark_smoke_test.gd"
