@@ -1,1 +1,1 @@
-Project Ember v0.42-rc2 — Process-session Start Menu and Battle Return Fix
+Project Ember v0.42-rc3 — Veteran Capital Garrison, Battle Results and Tactical Camera
