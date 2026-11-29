@@ -29,6 +29,8 @@ enum FormationMode {
 }
 
 var _camera: Camera3D
+var _camera_fit_base_size: float = 27.0
+var _camera_manual_zoom_factor: float = 1.0
 var _ground_body: StaticBody3D
 var _battlefield_biome_name: String = "Равнина"
 var _battlefield_biome_id: String = "grassland"
@@ -81,6 +83,9 @@ var _commands_button: Button
 
 
 func _ready() -> void:
+	var viewport := get_viewport()
+	if not viewport.size_changed.is_connected(_on_camera_viewport_size_changed):
+		viewport.size_changed.connect(_on_camera_viewport_size_changed)
 	get_tree().set_auto_accept_quit(false)
 	get_tree().paused = false
 	Engine.time_scale = 1.0
@@ -160,7 +165,13 @@ func _fit_camera_to_armies() -> void:
 	var projected_bounds := Rect2(projected_min, projected_max - projected_min)
 	var viewport_size := get_viewport().get_visible_rect().size
 	var aspect_ratio := viewport_size.x / maxf(viewport_size.y, 1.0)
-	_camera.size = BattlefieldVisualsScript.calculate_camera_size_for_bounds(projected_bounds, aspect_ratio)
+	_camera_fit_base_size = BattlefieldVisualsScript.calculate_camera_size_for_bounds(projected_bounds, aspect_ratio)
+	_camera.size = BattlefieldVisualsScript.apply_camera_zoom_factor(_camera_fit_base_size, _camera_manual_zoom_factor)
+
+
+func _on_camera_viewport_size_changed() -> void:
+	# Refit on orientation changes while retaining the player's zoom multiplier.
+	call_deferred("_fit_camera_to_armies")
 
 
 func _spawn_armies() -> void:
@@ -704,7 +715,10 @@ func _pan_camera(screen_delta: Vector2) -> void:
 
 
 func _set_camera_zoom(new_size: float) -> void:
-	_camera.size = clampf(new_size, 16.0, 42.0)
+	if not is_instance_valid(_camera):
+		return
+	_camera.size = clampf(new_size, 16.0, 96.0)
+	_camera_manual_zoom_factor = _camera.size / maxf(_camera_fit_base_size, 0.01)
 	_refresh_ui()
 
 
