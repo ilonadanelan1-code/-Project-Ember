@@ -18,6 +18,7 @@ const SEEDS: Array[int] = [
 	42424242, 31415926, 2718281, 654321,
 ]
 const TEST_SKILLS := {"leadership": 3, "tactics": 2, "might": 2}
+const ENEMY_TEST_SKILLS := {"leadership": 1, "tactics": 0, "might": 0}
 
 var _checks := 0
 var _failures := 0
@@ -74,7 +75,8 @@ func _run() -> void:
 			)
 			var enemy_hero: Dictionary = _hero_with_test_skills(
 				state.call("_read_hero_record", enemy_kingdom.get("hero", default_enemy_hero), default_enemy_hero),
-				"b2-enemy-%s-%d" % [world_id, seed_value]
+				"b2-enemy-%s-%d" % [world_id, seed_value],
+				ENEMY_TEST_SKILLS
 			)
 			var player_stats: Dictionary = state.get_hero_combat_stats(player_hero)
 			var enemy_stats: Dictionary = state.get_hero_combat_stats(enemy_hero)
@@ -111,6 +113,12 @@ func _run() -> void:
 			_check(int(on_player_profile.get("activation_count", 0)) > 0
 				and int(on_enemy_profile.get("activation_count", 0)) > 0,
 				"%s seed %d: enabled mode schedules abilities for both sides" % [world_id, seed_value])
+			_check(on_player_profile.get("used_abilities", {}).has(Catalog.ABILITY_HEAL)
+				and not on_enemy_profile.get("used_abilities", {}).has(Catalog.ABILITY_HEAL),
+				"%s seed %d: higher-ranked player commander unlocks Heal while Standard AI commander does not" % [world_id, seed_value])
+			_check(float(on_player_profile.get("expected_healing", 0.0)) > 0.0
+				and is_zero_approx(float(on_enemy_profile.get("expected_healing", 0.0))),
+				"%s seed %d: expected healing is asymmetric and tied to the commander's unlocked skill" % [world_id, seed_value])
 			_check(not bool(off_estimate.get("abilities_enabled", true))
 				and bool(on_estimate.get("abilities_enabled", false)),
 				"%s seed %d: estimator feature state matches the paired case" % [world_id, seed_value])
@@ -126,11 +134,15 @@ func _run() -> void:
 			totals[world_id]["off"] = float(totals[world_id]["off"]) + off_chance
 			totals[world_id]["on"] = float(totals[world_id]["on"]) + on_chance
 			totals[world_id]["activations"] = int(totals[world_id]["activations"]) + activation_total
-			print("HERO_ABILITY_SCENARIO|world=%s|radius=%d|seed=%d|difficulty=standard|off_player_chance=%.2f|on_player_chance=%.2f|delta_chance=%+.2f|off_player_uses=%s|on_player_uses=%s|on_enemy_uses=%s|off_victory=%s|on_victory=%s" % [
+			print("HERO_ABILITY_SCENARIO|world=%s|radius=%d|seed=%d|difficulty=standard|off_player_chance=%.2f|on_player_chance=%.2f|delta_chance=%+.2f|off_player_uses=%s|on_player_uses=%s|on_enemy_uses=%s|on_player_healing=%.2f|on_enemy_healing=%.2f|on_player_dps_multiplier=%.4f|on_enemy_dps_multiplier=%.4f|off_victory=%s|on_victory=%s" % [
 				world_id, radius, seed_value, off_chance, on_chance, on_chance - off_chance,
 				JSON.stringify(off_player_profile.get("used_abilities", {})),
 				JSON.stringify(on_player_profile.get("used_abilities", {})),
 				JSON.stringify(on_enemy_profile.get("used_abilities", {})),
+				float(on_player_profile.get("expected_healing", 0.0)),
+				float(on_enemy_profile.get("expected_healing", 0.0)),
+				float(on_player_profile.get("outgoing_dps_multiplier", 1.0)),
+				float(on_enemy_profile.get("outgoing_dps_multiplier", 1.0)),
 				str(bool(off_resolution.get("victory", false))),
 				str(bool(on_resolution.get("victory", false))),
 			])
@@ -155,11 +167,11 @@ func _run() -> void:
 	quit(0 if _failures == 0 and scenario_count == 48 else 1)
 
 
-func _hero_with_test_skills(source: Dictionary, hero_id: String) -> Dictionary:
+func _hero_with_test_skills(source: Dictionary, hero_id: String, skills: Dictionary = TEST_SKILLS) -> Dictionary:
 	var result := source.duplicate(true)
 	result["id"] = hero_id
 	result["health"] = maxf(1.0, float(result.get("health", 210.0)))
-	result["skills"] = TEST_SKILLS.duplicate(true)
+	result["skills"] = skills.duplicate(true)
 	return result
 
 
