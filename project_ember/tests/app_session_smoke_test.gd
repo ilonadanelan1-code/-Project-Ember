@@ -4,6 +4,8 @@ const StrategyMapScript = preload("res://scripts/strategy_map.gd")
 
 var _checks: int = 0
 var _failures: int = 0
+var _app_session: Node
+var _campaign_state: Node
 
 
 func _initialize() -> void:
@@ -31,10 +33,12 @@ func _extract_block(source: String, start_marker: String, end_marker: String) ->
 
 func _reset_app_session_between_scenarios() -> void:
 	# Explicitly isolate each scenario; the result must not depend on test order.
-	AppSession.start_menu_shown_this_process = false
+	_app_session.set("start_menu_shown_this_process", false)
 
 
 func _run() -> void:
+	_app_session = root.get_node("AppSession") as Node
+	_campaign_state = root.get_node("CampaignState") as Node
 	var strategy_file := FileAccess.open("res://scripts/strategy_map.gd", FileAccess.READ)
 	var strategy_source := strategy_file.get_as_text() if strategy_file != null else ""
 	if strategy_file != null:
@@ -42,22 +46,22 @@ func _run() -> void:
 
 	_reset_app_session_between_scenarios()
 	_check(
-		AppSession.consume_initial_start_menu(),
+		bool(_app_session.call("consume_initial_start_menu")),
 		"cold application launch consumes the initial menu flag and shows the start menu"
 	)
 	_check(
-		AppSession.start_menu_shown_this_process,
+		bool(_app_session.get("start_menu_shown_this_process")),
 		"initial menu display is remembered only in the AppSession process state"
 	)
 
 	_reset_app_session_between_scenarios()
-	CampaignState.new_campaign(false, 842173)
-	var selected_army_id_before := CampaignState.selected_player_army_id
-	var active_city_id_before := CampaignState.active_city_id
+	_campaign_state.call("new_campaign", false, 842173)
+	var selected_army_id_before := str(_campaign_state.get("selected_player_army_id"))
+	var active_city_id_before := int(_campaign_state.get("active_city_id"))
 	_check(not selected_army_id_before.is_empty(), "return scenario starts with a selected player army")
 
-	var return_scenario_initial_menu := AppSession.consume_initial_start_menu()
-	var battle_return_menu := AppSession.consume_initial_start_menu()
+	var return_scenario_initial_menu := bool(_app_session.call("consume_initial_start_menu"))
+	var battle_return_menu := bool(_app_session.call("consume_initial_start_menu"))
 	_check(return_scenario_initial_menu, "return scenario establishes its own cold-start baseline")
 	_check(
 		not battle_return_menu,
@@ -71,11 +75,11 @@ func _run() -> void:
 		"the previously selected player army is active for map input after battle return"
 	)
 	_check(
-		CampaignState.selected_player_army_id == selected_army_id_before,
+		str(_campaign_state.get("selected_player_army_id")) == selected_army_id_before,
 		"battle return does not replace the selected player army ID"
 	)
 	_check(
-		CampaignState.active_city_id == active_city_id_before,
+		int(_campaign_state.get("active_city_id")) == active_city_id_before,
 		"battle return does not reset the active city ID"
 	)
 	map.free()
@@ -127,7 +131,7 @@ func _run() -> void:
 		"the explicit New Campaign action still forces the start menu"
 	)
 
-	AppSession.start_menu_shown_this_process = false
+	_app_session.set("start_menu_shown_this_process", false)
 	if _failures == 0:
 		print("All %d AppSession smoke checks passed." % _checks)
 	else:
