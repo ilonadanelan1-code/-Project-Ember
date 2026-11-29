@@ -49,6 +49,8 @@ func _run() -> void:
 	_check(combat_source.contains("_add_action_button(content, \"НА КАРТУ\""), "battle results return with the requested map button label")
 	_check(strategy_source.contains("КОМАНДИР ВЫБРАННОЙ АРМИИ"), "city panel identifies the selected army commander, not a city ruler")
 	_check(strategy_source.contains("selected_army_name") and strategy_source.contains("Армия: %s"), "city panel identifies which field army the commander leads")
+	_check(strategy_source.contains("Армия: %s\\n%s · Командир"), "commander panel does not display a potentially unrelated ruler title")
+	_check(strategy_source.contains("roster_lines.append(\"%s%s · ур. %d\""), "commander roster lists names and levels without city-ruler titles")
 	var landscape_size := BattlefieldVisualsScript.calculate_camera_size_for_bounds(Rect2(-12.0, -4.0, 24.0, 8.0), 16.0 / 9.0)
 	var portrait_size := BattlefieldVisualsScript.calculate_camera_size_for_bounds(Rect2(-12.0, -4.0, 24.0, 8.0), 9.0 / 16.0)
 	_check(landscape_size < portrait_size, "camera fit respects the viewport aspect ratio")
