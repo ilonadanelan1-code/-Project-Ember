@@ -13,6 +13,7 @@ const WORLD_PROFILES: Array[Dictionary] = [
 	{"id": "large", "radius": 89},
 ]
 const REQUESTED_TURNS := 180
+const AI_MOVE_INTERVAL_BASE := 2
 
 
 static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: Array[int]) -> void:
@@ -55,6 +56,18 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 			if is_ai_magic_victory:
 				wins_by_world[world_id] = int(wins_by_world[world_id]) + 1
 				winning_turns[world_id].append(played_turns)
+				var victory_detail := _get_winner_arcane_diagnostic(state, winner_id)
+				print("ARCANE_VICTORY_DETAIL|world=%s|radius=%d|seed=%d|turn=%d|winner_id=%d|winner=%s|owned_nexus_nodes=%d|nexus_power=%d|conduits=%d|conduit_power=%d|dominant_affinity=%s|affinity_power=%d|raw_power=%d|effective_turn_power=%d|ai_move_interval=%d|city_path_report=%s|nearest_any_path_turns=%d|nearest_unclaimed_path_turns=%d" % [
+					world_id, radius, seed_value, played_turns, winner_id,
+					state.get_campaign_winner_name().replace("|", "/"),
+					int(victory_detail.get("owned_nexus_nodes", 0)), int(victory_detail.get("nexus_power", 0)),
+					int(victory_detail.get("conduit_count", 0)), int(victory_detail.get("conduit_power", 0)),
+					str(victory_detail.get("dominant_affinity", "order")), int(victory_detail.get("affinity_power", 0)),
+					int(victory_detail.get("raw_power", 0)), int(victory_detail.get("effective_turn_power", 0)),
+					int(victory_detail.get("ai_move_interval", 0)), str(victory_detail.get("city_path_report", "none")),
+					int(victory_detail.get("nearest_any_path_turns", -1)),
+					int(victory_detail.get("nearest_unclaimed_path_turns", -1)),
+				])
 
 			var nexus_count := 0
 			var all_nexuses_clear := true
@@ -95,16 +108,17 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 			scenario_count += 1
 
 	for world_id in ["small", "standard", "large"]:
-		print("BALANCE_WIN_TURNS|cohort=after_%s_%s|world=%s|wins=%d/8|turns=%s" % [
+		print("BALANCE_WIN_TURNS|cohort=after_%s_%s|world=%s|wins=%d/%d|turns=%s" % [
 			str(coefficient), cohort_id, world_id,
-			int(wins_by_world[world_id]), JSON.stringify(winning_turns[world_id])
+			int(wins_by_world[world_id]), seeds.size(), JSON.stringify(winning_turns[world_id])
 		])
 	if scenario_count != 24:
 		failures.append("expected 24 scenarios, got %d" % scenario_count)
-	print("BALANCE_COHORT_SUMMARY|cohort=after_%s_%s|scenarios=%d|actual_turns=%d|compact_magic_wins=%d/8|standard_magic_wins=%d/8|large_magic_wins=%d/8" % [
+	print("BALANCE_COHORT_SUMMARY|cohort=after_%s_%s|scenarios=%d|actual_turns=%d|compact_magic_wins=%d/%d|standard_magic_wins=%d/%d|large_magic_wins=%d/%d" % [
 		str(coefficient), cohort_id, scenario_count, actual_turns,
-		int(wins_by_world["small"]), int(wins_by_world["standard"]), int(wins_by_world["large"])
+		int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()
 	])
+	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
 	state.free()
 	if failures.is_empty():
@@ -114,3 +128,103 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 		for failure in failures:
 			push_error("TEST FAILED: " + failure)
 		tree.quit(1)
+
+
+
+static func _get_winner_arcane_diagnostic(state, kingdom_id: int) -> Dictionary:
+	if kingdom_id < 0 or kingdom_id >= state.kingdoms.size():
+		return {}
+	var kingdom: Dictionary = state.kingdoms[kingdom_id]
+	var cities_value: Variant = kingdom.get("cities", [])
+	var cities: Array = cities_value if cities_value is Array else []
+	var outposts_value: Variant = kingdom.get("outposts", [])
+	var outposts: Array = outposts_value if outposts_value is Array else []
+	var profile_value: Variant = kingdom.get("diplomacy_profile", {})
+	var profile: Dictionary = profile_value if profile_value is Dictionary else {}
+	var owned_nexus_nodes := ArcaneVictoryCatalogScript.count_controlled_nexuses(state.neutral_locations, kingdom_id)
+	var conduit_count := ArcaneVictoryCatalogScript.count_arcane_conduits(cities, outposts)
+	var affinity_power := ArcaneVictoryCatalogScript.get_affinity_power(profile)
+	var nexus_power := owned_nexus_nodes * ArcaneVictoryCatalogScript.NEXUS_POWER_PER_TURN
+	var conduit_power := conduit_count * ArcaneVictoryCatalogScript.CONDUIT_POWER_PER_TURN
+	var raw_power := nexus_power + conduit_power + affinity_power
+	var effective_turn_power := ArcaneVictoryCatalogScript.calculate_turn_power(state.neutral_locations, cities, profile, kingdom_id, outposts)
+	var ai_move_interval := AI_MOVE_INTERVAL_BASE + posmod(kingdom_id, 3)
+	var city_path_reports: Array[String] = []
+	var nearest_any_path_turns := 999999
+	var nearest_unclaimed_path_turns := 999999
+	for city_value in cities:
+		if not city_value is Dictionary:
+			continue
+		var city: Dictionary = city_value
+		var city_name := str(city.get("name", "City")).replace("|", "/")
+		var city_cell := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+		var any_path := _find_nearest_nexus_land_path(state, city_cell, false)
+		var unclaimed_path := _find_nearest_nexus_land_path(state, city_cell, true)
+		var any_steps := int(any_path.get("steps", -1))
+		var unclaimed_steps := int(unclaimed_path.get("steps", -1))
+		var any_turns := any_steps * ai_move_interval if any_steps >= 0 else -1
+		var unclaimed_turns := unclaimed_steps * ai_move_interval if unclaimed_steps >= 0 else -1
+		if any_turns >= 0:
+			nearest_any_path_turns = mini(nearest_any_path_turns, any_turns)
+		if unclaimed_turns >= 0:
+			nearest_unclaimed_path_turns = mini(nearest_unclaimed_path_turns, unclaimed_turns)
+		city_path_reports.append("%s:any=%dsteps/%dturns(%s);unclaimed=%dsteps/%dturns(%s)" % [
+			city_name, any_steps, any_turns, str(any_path.get("location_id", "none")),
+			unclaimed_steps, unclaimed_turns, str(unclaimed_path.get("location_id", "none")),
+		])
+	return {
+		"owned_nexus_nodes": owned_nexus_nodes,
+		"nexus_power": nexus_power,
+		"conduit_count": conduit_count,
+		"conduit_power": conduit_power,
+		"dominant_affinity": ArcaneVictoryCatalogScript.get_dominant_affinity(profile),
+		"affinity_power": affinity_power,
+		"raw_power": raw_power,
+		"effective_turn_power": effective_turn_power,
+		"ai_move_interval": ai_move_interval,
+		"city_path_report": ";".join(city_path_reports),
+		"nearest_any_path_turns": nearest_any_path_turns if nearest_any_path_turns < 999999 else -1,
+		"nearest_unclaimed_path_turns": nearest_unclaimed_path_turns if nearest_unclaimed_path_turns < 999999 else -1,
+	}
+
+
+static func _find_nearest_nexus_land_path(state, start_cell: Vector2i, only_unclaimed: bool) -> Dictionary:
+	var targets: Array[Dictionary] = []
+	for location_value in state.neutral_locations:
+		if not location_value is Dictionary:
+			continue
+		var location: Dictionary = location_value
+		if str(location.get("type", "")) != "leyline_nexus":
+			continue
+		if only_unclaimed and bool(location.get("cleared", false)):
+			continue
+		targets.append({"id": str(location.get("id", "")), "cell": WorldGeneratorScript.array_to_cell(location.get("cell", []), Vector2i(9999, 9999))})
+	if targets.is_empty():
+		return {"steps": -1, "location_id": ""}
+	for target in targets:
+		if WorldGeneratorScript.hex_distance(start_cell, target["cell"]) <= 1:
+			return {"steps": 0, "location_id": str(target["id"])}
+	var queue: Array[Vector2i] = [start_cell]
+	var distance_by_key: Dictionary = {"%d:%d" % [start_cell.x, start_cell.y]: 0}
+	var queue_index := 0
+	while queue_index < queue.size():
+		var current: Vector2i = queue[queue_index]
+		queue_index += 1
+		var current_key := "%d:%d" % [current.x, current.y]
+		var next_distance := int(distance_by_key[current_key]) + 1
+		for offset in WorldGeneratorScript.neighbors():
+			var next_cell := current + offset
+			if not WorldGeneratorScript.is_inside_world(next_cell):
+				continue
+			var terrain := WorldGeneratorScript.terrain_at(next_cell, state.world_seed, state.world_generation_version)
+			if terrain == "water" or terrain == "void":
+				continue
+			var next_key := "%d:%d" % [next_cell.x, next_cell.y]
+			if distance_by_key.has(next_key):
+				continue
+			distance_by_key[next_key] = next_distance
+			for target in targets:
+				if WorldGeneratorScript.hex_distance(next_cell, target["cell"]) <= 1:
+					return {"steps": next_distance, "location_id": str(target["id"])}
+			queue.append(next_cell)
+	return {"steps": -1, "location_id": ""}

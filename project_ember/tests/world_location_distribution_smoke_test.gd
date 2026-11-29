@@ -35,7 +35,6 @@ func _run() -> void:
 		var world_id := str(profile.get("id", "unknown"))
 		var radius := int(profile.get("radius", WorldGeneratorScript.WORLD_RADIUS))
 		WorldGeneratorScript.set_active_world_radius(radius)
-		var capitals := WorldGeneratorScript.kingdom_capital_cells()
 		var profile_nexuses := 0
 		var profile_locations := 0
 		for seed_value in MATCHED_SEEDS:
@@ -48,6 +47,7 @@ func _run() -> void:
 			var unique_cells: Dictionary = {}
 			var all_inside := true
 			var all_spaced := true
+			var all_nexuses_clear := true
 			for index in range(locations.size()):
 				var location: Dictionary = locations[index]
 				var cell := WorldGeneratorScript.array_to_cell(location.get("cell", []), Vector2i(9999, 9999))
@@ -66,18 +66,16 @@ func _run() -> void:
 				if str(location.get("type", "")) != "leyline_nexus":
 					continue
 				nexus_count += 1
-				var nearest_capital_distance := 999999
-				for capital in capitals:
-					nearest_capital_distance = mini(
-						nearest_capital_distance,
-						WorldGeneratorScript.hex_distance(cell, capital)
-					)
+				var nearest_capital_distance := WorldLocationCatalogScript.get_nearest_capital_distance(cell)
+				var minimum_clearance := WorldLocationCatalogScript.get_minimum_leyline_capital_distance(radius)
+				all_nexuses_clear = all_nexuses_clear and nearest_capital_distance >= minimum_clearance
 				nexus_distances.append(nearest_capital_distance)
 
 			_check(locations.size() <= WorldLocationCatalogScript.MAX_LOCATIONS, "%s seed %d: POI limit respected" % [world_id, seed_value])
 			_check(nexus_count >= 2, "%s seed %d: at least two leyline nexuses generated" % [world_id, seed_value])
 			_check(all_inside, "%s seed %d: every POI is inside the selected world" % [world_id, seed_value])
 			_check(all_spaced, "%s seed %d: POIs are unique and respect minimum spacing" % [world_id, seed_value])
+			_check(all_nexuses_clear, "%s seed %d: v4 nexuses meet the 0.20 clearance from all ten capitals" % [world_id, seed_value])
 			print(
 				"PLACEMENT|world=%s|radius=%d|seed=%d|locations=%d|nexuses=%d|nearest_capital_distances=%s"
 				% [world_id, radius, seed_value, locations.size(), nexus_count, JSON.stringify(nexus_distances)]

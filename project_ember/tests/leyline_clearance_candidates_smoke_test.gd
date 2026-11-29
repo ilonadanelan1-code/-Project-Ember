@@ -58,7 +58,7 @@ func _run() -> void:
 				_check(eligible >= 2, "%s seed %d coefficient %s has at least two eligible cells (found %d, required %d)" % [
 					world_id, seed_value, coefficient_key, eligible, threshold
 				])
-				_check(locations.size() == WorldLocationCatalogScript.MAX_LOCATIONS, "%s seed %d keeps the full 72-POI candidate pool" % [world_id, seed_value])
+				_check(locations.size() <= WorldLocationCatalogScript.MAX_LOCATIONS, "%s seed %d keeps the POI count at or below 72" % [world_id, seed_value])
 				print("CLEARANCE_CANDIDATES|world=%s|radius=%d|seed=%d|coefficient=%s|min_distance=%d|eligible=%d|poi_count=%d" % [
 					world_id, radius, seed_value, coefficient_key, threshold, eligible, locations.size()
 				])

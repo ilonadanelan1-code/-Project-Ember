@@ -47,6 +47,7 @@ func _run() -> void:
 	var valid_rewards := true
 	var valid_location_terrain := true
 	var arcane_nexus_count := 0
+	var all_nexuses_respect_clearance := true
 	for index in range(locations.size()):
 		var location: Dictionary = locations[index]
 		var location_id := str(location.get("id", ""))
@@ -67,6 +68,8 @@ func _run() -> void:
 		var type_id := str(location.get("type", ""))
 		if type_id == "leyline_nexus":
 			arcane_nexus_count += 1
+			var required_clearance := WorldLocationScript.get_minimum_leyline_capital_distance(WorldGeneratorScript.get_active_world_radius())
+			all_nexuses_respect_clearance = all_nexuses_respect_clearance and WorldLocationScript.get_nearest_capital_distance(cell) >= required_clearance
 		var type_data := WorldLocationScript.get_type_data(type_id)
 		var allowed_terrain: Array = type_data.get("terrain", [])
 		valid_location_terrain = valid_location_terrain and allowed_terrain.has(terrain_id)
@@ -93,6 +96,7 @@ func _run() -> void:
 	_check(valid_terrain, "locations never occupy water or void")
 	_check(valid_location_terrain, "each neutral location type matches its catalogued terrain")
 	_check(arcane_nexus_count >= 2, "every generated world contains at least two spaced magical leyline nexuses")
+	_check(all_nexuses_respect_clearance, "v4 nexuses respect ceil(radius * 0.20) from the nine AI capitals and player capital")
 	_check(clear_of_cities and clear_of_capitals, "locations respect starting city and AI capital exclusion rings")
 	_check(enough_spacing, "locations respect the minimum five-hex spacing")
 	_check(valid_guards, "all neutral guard rosters use valid tiers and stable campaign role IDs")
@@ -137,6 +141,16 @@ func _run() -> void:
 	state._prevent_save_overwrite = true
 	_check(state.neutral_locations.size() == locations.size(), "new campaigns initialize the deterministic neutral location catalog")
 	_check(CampaignStateScript.SAVE_VERSION == 1, "neutral locations do not require a save schema version bump")
+	_check(generation_version == 4, "new campaigns use the v4 size-aware leyline placement")
+	var legacy_v3_locations := WorldLocationScript.generate_locations(seed_value, 3)
+	var legacy_v3_repeat := WorldLocationScript.generate_locations(seed_value, 3)
+	_check(legacy_v3_locations == legacy_v3_repeat, "legacy v3 neutral placement remains deterministic and isolated from v4 rules")
+	if not legacy_v3_locations.is_empty():
+		var legacy_sample: Dictionary = legacy_v3_locations[0]
+		var legacy_id := str(legacy_sample.get("id", ""))
+		var legacy_saved := WorldLocationScript.normalize_locations([{"id": legacy_id, "cleared": true, "cleared_by": 4, "cleared_turn": 29, "guards": []}], seed_value, 3)
+		var legacy_restored := _find_location(legacy_saved, legacy_id)
+		_check(bool(legacy_restored.get("cleared", false)) and int(legacy_restored.get("cleared_by", -2)) == 4 and int(legacy_restored.get("cleared_turn", 0)) == 29, "v3 save normalization preserves existing node IDs and AI ownership")
 	if not state.neutral_locations.is_empty():
 		var target: Dictionary = state.neutral_locations[0]
 		var target_cell := WorldGeneratorScript.array_to_cell(target.get("cell", []))

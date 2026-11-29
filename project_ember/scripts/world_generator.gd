@@ -5,8 +5,10 @@ const WORLD_RADIUS := 89
 const WORLD_HEX_COUNT := 24031
 const DEFAULT_SEED := 842173
 const KINGDOM_COUNT := 9
-const WORLD_GENERATION_VERSION := 3
+const WORLD_GENERATION_VERSION := 4
 
+# World generation v4 changes only neutral leyline placement in the location catalog.
+# Terrain generation remains byte-for-byte compatible with v3.
 # WORLD_RADIUS is the stable maximum coordinate envelope used by fog-save
 # encoding and atlas UVs. The active radius changes per campaign profile.
 static var active_world_radius: int = WORLD_RADIUS
