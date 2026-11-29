@@ -1,3 +1,10 @@
+## Unreleased — Campaign balance baseline
+
+- Adds a deterministic 12-scenario balance matrix: all three world sizes and difficulty presets for 80 turns, plus 180-turn Standard-difficulty runs for compact, standard and large worlds.
+- Simulates 1,230 actual turns under Godot 4.7.2 with world generation version 3 and fixed seed 842173. The compact Standard scenario ends at turn 150 with an AI magical ascension; standard and large Standard scenarios remain ongoing through turn 180.
+- Validates all nine AI slots, map boundaries, field-army and garrison capacities, living-realm city presence and non-negative stores.
+- Records metrics and the follow-up experiment in `BALANCE_BASELINE_v0.41.md`. No difficulty, economy or magic-victory constants were modified by this measurement pass.
+
 ## Unreleased — Campaign setup, world sizes and first-run tutorial
 
 - Adds a dedicated mobile start menu with Continue, New Campaign and Exit; replacing an existing campaign still requires confirmation.
