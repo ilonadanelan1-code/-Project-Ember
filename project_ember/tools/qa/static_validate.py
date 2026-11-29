@@ -868,8 +868,8 @@ check(hero_layout_path.is_file() and all(token in hero_layout_text for token in 
     "class_name HeroAbilityLayout", "LANDSCAPE_BUTTON_WIDTH_DP", "BUTTON_HEIGHT_DP",
     "QUICK_DOCK_TOP_OFFSET_DP", "button_rects", "quick_dock_rect",
 ]), "hero ability layout calculates landscape and portrait HUD geometry independently from the battlefield")
-check("[ember_features]\nhero_abilities_enabled=true" in project_settings_text,
-    "test build enables the project hero ability feature flag by default")
+check("[ember_features]\nhero_abilities_enabled=false" in project_settings_text,
+    "v0.44 project ability feature flag defaults to disabled")
 hero_settings_path = ROOT / "scripts" / "game_settings.gd"
 hero_settings_text = hero_settings_path.read_text(encoding="utf-8") if hero_settings_path.is_file() else ""
 hero_settings_panel_path = ROOT / "scripts" / "settings_panel.gd"
@@ -877,11 +877,11 @@ hero_settings_panel_text = hero_settings_panel_path.read_text(encoding="utf-8") 
 hero_settings_test_path = ROOT / "tests" / "hero_ability_settings_smoke_test.gd"
 hero_settings_test_text = hero_settings_test_path.read_text(encoding="utf-8") if hero_settings_test_path.is_file() else ""
 check(hero_settings_path.is_file() and all(token in hero_settings_text for token in [
-    "hero_abilities_enabled: bool = true",
-    'config.get_value("gameplay", "hero_abilities_enabled", true)',
-    'config.set_value("gameplay", "hero_abilities_enabled", hero_abilities_enabled)',
+    "hero_abilities_enabled: bool = false",
+    'config.get_value("gameplay", "hero_abilities_enabled_v2", false)',
+    'config.set_value("gameplay", "hero_abilities_enabled_v2", hero_abilities_enabled)',
     "func set_hero_abilities_enabled(value: bool) -> void:",
-]), "hero ability test preference defaults on and persists in player settings, not campaign saves")
+]), "hero ability test preference defaults off and persists separately from campaign saves")
 check("Engine.get_main_loop()" in hero_catalog_text
     and 'get_node_or_null("GameSettings")' in hero_catalog_text
     and 'config.load("user://settings.cfg")' in hero_catalog_text,
@@ -896,12 +896,13 @@ check("func _on_game_settings_changed() -> void:" in hero_combat_text
     "hero ability test setting updates the tactical HUD live without restarting the battle")
 check(hero_settings_test_path.is_file() and all(token in hero_settings_test_text for token in [
     "HeroAbilitiesTestToggle", "Способности героев (тест)",
-    'saved_disabled.get_value("gameplay", "hero_abilities_enabled", true)',
-    'saved_enabled.get_value("gameplay", "hero_abilities_enabled", false)',
+    'saved_disabled.get_value("gameplay", "hero_abilities_enabled_v2", true)',
+    'saved_enabled.get_value("gameplay", "hero_abilities_enabled_v2", false)',
 ]), "hero ability settings smoke test covers the checkbox and both saved states")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
-    and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text,
-    "feature-off tactical battle creates neither ability controls nor an ability-system instance")
+    and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
+    and "_enemy_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text,
+    "feature-off tactical battle creates no ability controls or systems; enabled enemy AI receives its own system")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
     and "unit.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
     "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
@@ -916,6 +917,44 @@ check(hero_flag_test_path.is_file() and all(token in hero_flag_test_text for tok
     "FEATURE_SETTING, false", "_ability_dock", "_activate_commander_rally",
     "rally_cooldown_timer", "resource_before", "hero_ability_effects.is_empty()",
 ]), "feature-off smoke test checks hidden HUD, no resource use and legacy Rally parity")
+# B2 shared activation policy, expected-use estimator and real headless tactical benchmark.
+ability_policy_path = ROOT / "scripts" / "hero_ability_battle_policy.gd"
+ability_policy_text = ability_policy_path.read_text(encoding="utf-8") if ability_policy_path.is_file() else ""
+check(ability_policy_path.is_file() and all(token in ability_policy_text for token in [
+    "class_name HeroAbilityBattlePolicy", "RALLY_TRIGGER_FRACTION", "FEAR_TRIGGER_FRACTION",
+    "BREAKTHROUGH_TRIGGER_FRACTION", "HEAL_TRIGGER_FRACTION", "RESOURCE_REGEN_PER_SECOND",
+    "cooldown_until", "uses_per_battle", "_integrate_effect_intervals",
+]), "B2 keeps thresholds, resource, cooldown, uses and effect timing in one shared policy")
+check("AbilityPolicyScript.build_expected_profile(" in battle_estimator_text
+    and '"player_ability_profile": player_ability_profile.duplicate(true)' in battle_estimator_text
+    and '"enemy_ability_profile": enemy_ability_profile.duplicate(true)' in battle_estimator_text,
+    "battle forecast uses the same policy for player and enemy without replacing its base DPS model")
+check('"resolution_model": "battle_estimator_v2_expected_hero_abilities"' in (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8"),
+    "auto resolver consumes B2 forecast results without a separate battle simulation")
+check("HeroAbilityCatalogScript.is_feature_enabled()" in campaign_state_text
+    and "HeroAbilityCatalogScript.FEATURE_SETTING" in hero_catalog_text,
+    "campaign battle forecast reads the device-level abilities feature switch")
+policy_test_path = ROOT / "tests" / "hero_ability_battle_policy_smoke_test.gd"
+policy_test_text = policy_test_path.read_text(encoding="utf-8") if policy_test_path.is_file() else ""
+check(policy_test_path.is_file() and all(token in policy_test_text for token in [
+    "mirrored sides receive identical policy decisions", "resource", "expected healing",
+    "BREAKTHROUGH", "FEAR", "RALLY",
+]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
+tactical_benchmark_path = ROOT / "tests" / "tactical_scene_ai_benchmark_smoke_test.gd"
+tactical_benchmark_text = tactical_benchmark_path.read_text(encoding="utf-8") if tactical_benchmark_path.is_file() else ""
+check(tactical_benchmark_path.is_file() and all(token in tactical_benchmark_text for token in [
+    "CombatScene.instantiate()", "_headless_qa_mode", "player_ability_uses", "enemy_ability_uses",
+    "AutoResolverScript.resolve", "TACTICAL_SCENE_VS_AUTO_RESOLVER",
+]), "headless comparison runs the actual tactical scene with both AI sides and logs auto-resolver deltas")
+check("headless_benchmark_mode" in hero_battle_unit_text
+    and "HeroAbilityCatalogScript.is_feature_enabled()" in hero_battle_unit_text,
+    "headless benchmark avoids the old enemy-only legacy Rally so both sides use one shared B2 policy")
+campaign_regression_path = ROOT / "tests" / "experiments" / "campaign_balance_garrison_difficulty_smoke_test.gd"
+campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
+check(campaign_regression_path.is_file() and "paired_scenarios=48" in campaign_regression_text
+    and '"standard"' in campaign_regression_text and "b2-abilities-off" in campaign_regression_text
+    and "b2-abilities-on" in campaign_regression_text,
+    "campaign regression runs the same 48 Standard scenarios with abilities disabled and enabled")
 smoke_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
 smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runner_path.is_file() else ""
 check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd'" in smoke_runner_text,
