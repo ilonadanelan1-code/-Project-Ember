@@ -4262,6 +4262,9 @@ func _continue_campaign_from_menu() -> void:
 		return
 	_start_menu_overlay.visible = false
 	_start_menu_force_new = false
+	if not CampaignState.tutorial_completed:
+		_open_first_campaign_tutorial()
+		return
 	if is_instance_valid(_bottom_panel):
 		_bottom_panel.visible = true
 	_refresh_ui()
