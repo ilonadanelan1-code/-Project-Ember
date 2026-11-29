@@ -203,14 +203,15 @@ func _ready() -> void:
 func prepare_new_campaign(
 		preserve_existing_save: bool = false,
 		selected_world_size_id: String = CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID,
-		selected_difficulty_id: String = CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID
+		selected_difficulty_id: String = CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID,
+		selected_world_seed: int = -1
 ) -> void:
 	## Builds a fresh campaign in memory and waits for the player to choose a faction.
 	## A protected unreadable save is never overwritten by the setup confirmation.
 	world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(selected_world_size_id)
 	difficulty_id = CampaignSetupCatalogScript.normalize_difficulty_id(selected_difficulty_id)
 	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(world_size_id))
-	new_campaign(false)
+	new_campaign(false, selected_world_seed)
 	player_faction = {}
 	faction_setup_pending = true
 	# Do not replace the previous campaign until the new faction is confirmed.
@@ -276,7 +277,7 @@ func _preserve_unreadable_save() -> bool:
 	return true
 
 
-func new_campaign(persist: bool = true) -> void:
+func new_campaign(persist: bool = true, selected_world_seed: int = -1) -> void:
 	world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(world_size_id)
 	difficulty_id = CampaignSetupCatalogScript.normalize_difficulty_id(difficulty_id)
 	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(world_size_id))
@@ -295,7 +296,7 @@ func new_campaign(persist: bool = true) -> void:
 	battle_reward_counter = 0
 	player_moves_left = 1
 	player_cell = Vector2i(-2, 0)
-	world_seed = WorldGeneratorScript.DEFAULT_SEED
+	world_seed = selected_world_seed if selected_world_seed >= 0 else WorldGeneratorScript.DEFAULT_SEED
 	world_generation_version = WorldGeneratorScript.WORLD_GENERATION_VERSION
 	player_units = _make_starting_army()
 	army_upgrades = {"melee": 0, "ranged": 0, "spear": 0, "cavalry": 0}
