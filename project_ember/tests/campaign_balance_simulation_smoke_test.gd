@@ -151,6 +151,7 @@ func _run() -> void:
 			"player_gold": player_gold,
 			"player_food": player_food,
 			"kingdom_slots": state.kingdoms.size(),
+			"kingdom_slots": state.kingdoms.size(),
 			"alive_ai": alive_ai,
 			"ai_cities": ai_city_count,
 			"ai_outposts": ai_outpost_count,
@@ -205,12 +206,14 @@ func _run() -> void:
 			"total_simulated_turns": 0,
 			"all_worlds_valid": true,
 			"all_nine_kingdom_slots_preserved": true,
+			"all_force_caps_valid": true,
 		}
 		for report_value in _reports:
 			var report: Dictionary = report_value
 			final_summary["total_simulated_turns"] = int(final_summary.get("total_simulated_turns", 0)) + int(report.get("played_turns", 0))
 			final_summary["all_worlds_valid"] = bool(final_summary.get("all_worlds_valid", true)) and bool(report.get("all_settlements_inside_world", false))
 			final_summary["all_nine_kingdom_slots_preserved"] = bool(final_summary.get("all_nine_kingdom_slots_preserved", true)) and int(report.get("kingdom_slots", 0)) == CampaignStateScript.KINGDOM_COUNT
+			final_summary["all_force_caps_valid"] = bool(final_summary.get("all_force_caps_valid", true)) and bool(report.get("all_force_caps_valid", false))
 		print("BALANCE_SIMULATION_SUMMARY " + JSON.stringify(final_summary))
 
 	state.free()
