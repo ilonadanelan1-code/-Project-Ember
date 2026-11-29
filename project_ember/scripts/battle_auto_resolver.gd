@@ -32,8 +32,10 @@ static func resolve(
 
 	var enemy_total_health := maxf(0.0, float(estimate.get("enemy_total_health", 0.0)))
 	var player_total_health := maxf(0.0, float(estimate.get("player_total_health", 0.0)))
-	var player_damage := minf(enemy_total_health, maxf(0.0, float(estimate.get("player_dps", 0.0)) * duration))
-	var enemy_damage := minf(player_total_health, maxf(0.0, float(estimate.get("enemy_dps", 0.0)) * duration))
+	var enemy_effective_health := maxf(enemy_total_health, float(estimate.get("enemy_effective_total_health", enemy_total_health)))
+	var player_effective_health := maxf(player_total_health, float(estimate.get("player_effective_total_health", player_total_health)))
+	var player_damage := minf(enemy_effective_health, maxf(0.0, float(estimate.get("player_dps", 0.0)) * duration))
+	var enemy_damage := minf(player_effective_health, maxf(0.0, float(estimate.get("enemy_dps", 0.0)) * duration))
 
 	var resolved_player_units := _build_survivors(
 		player_units,
@@ -71,6 +73,8 @@ static func resolve(
 		"abilities_enabled": bool(estimate.get("abilities_enabled", false)),
 		"player_ability_profile": estimate.get("player_ability_profile", {}).duplicate(true),
 		"enemy_ability_profile": estimate.get("enemy_ability_profile", {}).duplicate(true),
+		"player_expected_healing": float(estimate.get("player_ability_profile", {}).get("expected_healing", 0.0)),
+		"enemy_expected_healing": float(estimate.get("enemy_ability_profile", {}).get("expected_healing", 0.0)),
 	}
 	return {
 		"valid": true,

@@ -67,7 +67,7 @@ static func build_expected_profile(
 		var pending_heal_cost := 0.0
 		var heal_data := Catalog.get_data(Catalog.ABILITY_HEAL)
 		var heal_limit := int(heal_data.get("uses_per_battle", -1))
-		if Catalog.is_unlocked(skills, Catalog.ABILITY_HEAL) 				and (heal_limit < 0 or int(uses.get(Catalog.ABILITY_HEAL, 0)) < heal_limit):
+		if Catalog.is_unlocked(skills, Catalog.ABILITY_HEAL) and (heal_limit < 0 or int(uses.get(Catalog.ABILITY_HEAL, 0)) < heal_limit):
 			var heal_desired_time := _find_heal_activation_time(
 				own_combatants,
 				incoming_base_dps,
@@ -195,37 +195,6 @@ static func build_expected_profile(
 	}
 
 
-static func choose_tactical_ability(
-		system: Variant,
-		commander: BattleUnit,
-		own_units: Array,
-		enemy_units: Array,
-		elapsed: float,
-		expected_duration: float
-) -> String:
-	if not is_instance_valid(commander) or commander.health <= 0.0 or system == null:
-		return ""
-	var duration := maxf(1.0, expected_duration)
-	var all_units: Array = []
-	all_units.append_array(own_units)
-	all_units.append_array(enemy_units)
-	for ability_id in PRIORITY:
-		if elapsed < duration * _get_trigger_fraction(ability_id):
-			continue
-		if not _has_live_targets(ability_id, own_units, enemy_units):
-			continue
-		if ability_id == Catalog.ABILITY_HEAL:
-			var heal_value := _get_live_heal_potential(own_units)
-			var own_health := _get_live_total_max_health(own_units)
-			if int(heal_value.get("targets", 0)) < MIN_HEAL_TARGETS:
-				continue
-			if float(heal_value.get("amount", 0.0)) < own_health * MIN_HEAL_TOTAL_HEALTH_RATIO:
-				continue
-		if system.can_activate(ability_id, commander, all_units):
-			return ability_id
-	return ""
-
-
 static func _neutral_profile(duration: float, feature_active: bool) -> Dictionary:
 	return {
 		"enabled": false,
@@ -243,19 +212,6 @@ static func _neutral_profile(duration: float, feature_active: bool) -> Dictionar
 		"schedule": [],
 		"duration": snappedf(duration, 0.01),
 	}
-
-
-static func _get_trigger_fraction(ability_id: String) -> float:
-	match ability_id:
-		Catalog.ABILITY_RALLY:
-			return RALLY_TRIGGER_FRACTION
-		Catalog.ABILITY_FEAR:
-			return FEAR_TRIGGER_FRACTION
-		Catalog.ABILITY_BREAKTHROUGH:
-			return BREAKTHROUGH_TRIGGER_FRACTION
-		Catalog.ABILITY_HEAL:
-			return HEAL_TRIGGER_FRACTION
-	return 1.0
 
 
 static func _has_static_targets(ability_id: String, own_count: int, enemy_count: int, breakthrough_count: int) -> bool:
@@ -395,53 +351,3 @@ static func _integrate_effect_intervals(events: Array[Dictionary], duration: flo
 	}
 
 
-static func _has_live_targets(ability_id: String, own_units: Array, enemy_units: Array) -> bool:
-	match ability_id:
-		Catalog.ABILITY_RALLY:
-			return _count_live(own_units) >= MIN_RALLY_ALLIES
-		Catalog.ABILITY_FEAR:
-			return _count_live(enemy_units) >= MIN_FEAR_ENEMIES
-		Catalog.ABILITY_BREAKTHROUGH:
-			return _count_live_breakthrough_units(own_units) >= MIN_BREAKTHROUGH_UNITS
-		Catalog.ABILITY_HEAL:
-			return _count_live(own_units) >= MIN_HEAL_TARGETS
-	return false
-
-
-static func _count_live(units: Array) -> int:
-	var count := 0
-	for unit in units:
-		if is_instance_valid(unit) and unit is BattleUnit and unit.health > 0.0:
-			count += 1
-	return count
-
-
-static func _count_live_breakthrough_units(units: Array) -> int:
-	var count := 0
-	for unit in units:
-		if not is_instance_valid(unit) or not unit is BattleUnit or unit.health <= 0.0:
-			continue
-		if unit.role != BattleUnit.UnitRole.COMMANDER:
-			count += 1
-	return count
-
-
-static func _get_live_total_max_health(units: Array) -> float:
-	var total := 0.0
-	for unit in units:
-		if is_instance_valid(unit) and unit is BattleUnit and unit.health > 0.0:
-			total += unit.max_health
-	return total
-
-
-static func _get_live_heal_potential(units: Array) -> Dictionary:
-	var amount := 0.0
-	var targets := 0
-	for unit in units:
-		if not is_instance_valid(unit) or not unit is BattleUnit or unit.health <= 0.0:
-			continue
-		var missing := maxf(0.0, unit.max_health - unit.health)
-		if missing > 0.01:
-			targets += 1
-			amount += minf(missing, unit.max_health * Catalog.HEAL_HEALTH_PERCENT)
-	return {"amount": amount, "targets": targets}

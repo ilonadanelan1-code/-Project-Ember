@@ -941,21 +941,22 @@ check(policy_test_path.is_file() and all(token in policy_test_text for token in 
     "mirrored sides receive identical policy decisions", "resource", "expected_healing",
     "Catalog.ABILITY_BREAKTHROUGH", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_RALLY",
 ]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
-tactical_benchmark_path = ROOT / "tests" / "tactical_scene_ai_benchmark_smoke_test.gd"
-tactical_benchmark_text = tactical_benchmark_path.read_text(encoding="utf-8") if tactical_benchmark_path.is_file() else ""
-check(tactical_benchmark_path.is_file() and all(token in tactical_benchmark_text for token in [
-    "CombatScene.instantiate()", "_headless_qa_mode", "player_ability_uses", "enemy_ability_uses",
-    "AutoResolverScript.resolve", "TACTICAL_SCENE_VS_AUTO_RESOLVER",
-]), "headless comparison runs the actual tactical scene with both AI sides and logs auto-resolver deltas")
-check("headless_benchmark_mode" in hero_battle_unit_text
-    and "HeroAbilityCatalogScript.is_feature_enabled()" in hero_battle_unit_text,
-    "headless benchmark avoids the old enemy-only legacy Rally so both sides use one shared B2 policy")
-campaign_regression_path = ROOT / "tests" / "experiments" / "campaign_balance_garrison_difficulty_smoke_test.gd"
+check("choose_tactical_ability" not in ability_policy_text
+    and "BattleUnit" not in ability_policy_text
+    and "_headless_qa_mode" not in hero_combat_text
+    and "headless_benchmark_mode" not in hero_battle_unit_text,
+    "B2 policy is forecast-only and leaves live tactical combat for B3")
+campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_smoke_test.gd"
 campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
-check(campaign_regression_path.is_file() and "paired_scenarios=48" in campaign_regression_text
-    and '"standard"' in campaign_regression_text and "b2-abilities-off" in campaign_regression_text
-    and "b2-abilities-on" in campaign_regression_text,
-    "campaign regression runs the same 48 Standard scenarios with abilities disabled and enabled")
+check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
+    "WORLD_PROFILES", "SEEDS", "BattleEstimatorScript.estimate(", "BattleAutoResolverScript.resolve(",
+    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 48",
+]), "B2 regression runs 48 paired Standard campaign-derived estimator and auto-resolver scenarios")
+ability_regression_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_regression.sh"
+ability_regression_runner_text = ability_regression_runner_path.read_text(encoding="utf-8") if ability_regression_runner_path.is_file() else ""
+check(ability_regression_runner_path.is_file() and all(token in ability_regression_runner_text for token in [
+    "hero_ability_campaign_regression_smoke_test.gd", "HERO_ABILITY_REGRESSION_COMPLETE", "REPORT_FILE",
+]), "B2 CI runner fails unless all 48 scenario pairs finish and writes a compact report")
 smoke_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
 smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runner_path.is_file() else ""
 check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd'" in smoke_runner_text,
