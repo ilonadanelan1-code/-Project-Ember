@@ -6,8 +6,8 @@
 - World generation version: 3.
 - Deterministic world seed: 842173.
 - AI kingdoms: 9 stable slots in every scenario.
-- Matrix: 3 world sizes × 3 difficulty presets at 80 turns, plus an additional 180-turn Standard-difficulty scenario for each world size.
-- Requested total: 1,260 turns. Actual simulated total: 1,230 turns because the compact-world Standard scenario ended by a legitimate AI victory at turn 150.
+- Matrix: 3 world sizes × 3 difficulty presets at 80 turns, plus 4 matched 180-turn Standard-difficulty seeds for each world size (21 scenarios total).
+- Requested total: 2,880 turns. Actual simulated total: 2,812 turns because two compact-world Standard scenarios ended by legitimate AI victories at turns 142 and 150.
 - No campaign balance constants were modified for this baseline.
 
 ## 80-turn comparison
@@ -26,15 +26,28 @@
 
 The AI economy and field-force metrics separate consistently by difficulty at this horizon. On the standard map, Veteran has 56 field units versus 44 on Standard and 35 on Story. Story has lower AI food/gold stores and the player's +10 food reserve remains visible at turn 80.
 
-## 180-turn Standard-difficulty comparison
+## 180-turn Standard-difficulty comparison — four matched seeds
 
-| World | Played turns | End state | Winner | AI cities | Expanded realms | AI field units | AI garrison units | AI food | AI gold |
-|---|---:|---|---|---:|---:|---:|---:|---:|---:|
-| Compact (72) | 150 | AI magic victory | Forest Throne (ID 5) | 19 | 5 | 88 | 28 | 26,189 | 393 |
-| Standard (81) | 180 | Ongoing | — | 24 | 6 | 88 | 33 | 37,566 | 1,748 |
-| Large (89) | 180 | Ongoing | — | 24 | 6 | 96 | 33 | 37,225 | 1,685 |
+The extended comparison uses the same four seeds (842173, 1, 17, 1902407) on compact, standard and large worlds.
 
-The compact world ended at turn 150 with `opponent_magic_ascension`. This is a legitimate victory state, not a cityless-realm, map-boundary or capacity failure. The standard and large worlds both reached turn 180 without a winner.
+| World | Seed | Played turns | End state | Winner / arcane progress | AI cities | AI field units | AI garrison | Leyline nexuses | Cleared nexuses |
+|---|---:|---:|---|---|---:|---:|---:|---:|---|
+| Compact (72) | 842173 | 150 | AI magic victory | Forest Throne (ID 5), 120 | 19 | 88 | 28 | 2 | 1 (ID 5) |
+| Compact (72) | 1 | 180 | Ongoing | — | 27 | 107 | 36 | 2 | 0 |
+| Compact (72) | 17 | 142 | AI magic victory | Western March (ID 3), 120 | 21 | 99 | 30 | 5 | 1 (ID 3) |
+| Compact (72) | 1902407 | 180 | Ongoing | — | 22 | 94 | 31 | 2 | 0 |
+| Standard (81) | 842173 | 180 | Ongoing | — | 24 | 88 | 33 | 2 | 0 |
+| Standard (81) | 1 | 180 | Ongoing | — | 30 | 117 | 39 | 3 | 0 |
+| Standard (81) | 17 | 180 | Ongoing | ID 1 led at 40 | 27 | 107 | 36 | 5 | 1 (ID 1) |
+| Standard (81) | 1902407 | 180 | Ongoing | — | 23 | 91 | 32 | 2 | 0 |
+| Large (89) | 842173 | 180 | Ongoing | — | 24 | 96 | 33 | 2 | 0 |
+| Large (89) | 1 | 180 | Ongoing | — | 30 | 118 | 39 | 3 | 0 |
+| Large (89) | 17 | 180 | Ongoing | — | 26 | 110 | 35 | 5 | 1 (ID 1) |
+| Large (89) | 1902407 | 180 | Ongoing | — | 24 | 91 | 33 | 2 | 0 |
+
+Compact worlds produced AI magical ascension in 2/4 seeds (turns 142 and 150). Standard and large worlds produced no victory in these four seeds by turn 180. One standard-world and one large-world scenario had an AI at 40 arcane progress and one cleared nexus; neither approached the 120-point threshold.
+
+The signal is now repeatable across two compact seeds, but this is still a small sample. It supports a targeted investigation of leyline availability/placement on compact maps, not an arbitrary global increase to the 120-point victory threshold. No gameplay coefficients were changed.
 
 ## Invariants and CI results
 
@@ -57,6 +70,6 @@ Latest GitHub Actions run: [Run 46212630212](https://github.com/ilonadanelan1-co
 
 The current difficulty coefficients are measurably distinct and pass the campaign invariants. No coefficients were changed for this baseline.
 
-The compact world reaches AI magic ascension earlier than the other two maps in this single deterministic run. The likely design pressure is shorter travel between magical race objectives, but this run does not capture per-kingdom nexus ownership/progress histories or multiple seeds. It is not enough evidence to change the victory threshold or to nerf the compact-world profile.
+The compact world reaches AI magic ascension in 2/4 matched seeds, while standard and large worlds do not reach victory by turn 180 in any of the four seeds. This supports investigating compact-world leyline placement/availability. It is not enough evidence to change the global victory threshold or broadly nerf the compact-world profile.
 
-Recommended next balance experiment: repeat the compact Standard 180-turn scenario over at least three additional fixed seeds and log per-kingdom arcane progress plus controlled leyline nexuses. Only tune race-objective placement or power if the early-victory tendency reproduces. Keep the existing 120-point victory threshold unchanged until then.
+Recommended next balance experiment: inspect compact-world nexus generation density and placement rules, then repeat with at least four more matched seeds. Prefer a map-size-specific objective distribution fix over a global victory threshold change. Keep the existing 120-point victory threshold unchanged until then.
