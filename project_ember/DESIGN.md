@@ -74,17 +74,16 @@ Diplomacy currently includes relations, war, peace, alliances, trade, casus bell
 - Nine AI kingdoms have independent economies, strategic movement, settlement expansion, diplomacy, war planning, garrisons, sieges and realm elimination.
 - Conquest Stages 0–1c are implemented: player/AI garrisons, city capture, automatic/manual sieges, elimination of defeated realms and defeat on loss of the original capital.
 - Heroes and armies include recruitable lords, a persistent roster, independent player armies, hero assignments, equipment, loot, veterancy and commander progression.
-- Tactical combat is a real-time pixel-isometric battle with four unit roles, commanders, formations, terrain modifiers, flanking, status effects, combat reports and a read-only battle forecast.
+- Tactical combat is a real-time pixel-isometric battle with four unit roles, commanders, formations, terrain modifiers, flanking, status effects and combat reports. The strategic forecast also supports deterministic automatic resolution for ordinary player-versus-AI field battles; manual tactical combat remains available.
 - Magical ascension is the existing campaign victory race. The Priority 1 follow-up adds the planned conquest win condition, terminal campaign report and complete post-victory/defeat lock.
 - Campaign schema remains version 1. Godot 4.7.2 CI validates import/parser, smoke suites, static QA, map captures and playable ZIP packaging. Physical Android testing remains a separate release gate.
 
 ## Current development priorities
 
-1. Complete and verify the campaign end state: conquest victory, corrected defeat semantics, terminal action lock and campaign statistics.
-2. Add manual/automatic resolution for ordinary player-versus-AI tactical battles using the existing battle estimator and shared battle-result application path.
-3. Add a dedicated start menu, first-campaign tutorial, world-size selection and difficulty settings with backwards-compatible saves.
-4. Run long 80–180 turn balance simulations and tune existing catalogue constants from the reports.
-5. Expand tactical hero abilities and then add the next unit role, preserving stable IDs and mobile performance.
+1. Verify end-of-campaign reporting, terminal-state behaviour and automatic field battles on the target Android device.
+2. Add a dedicated start menu, first-campaign tutorial, world-size selection and difficulty settings with backwards-compatible saves.
+3. Run long 80–180 turn balance simulations and tune existing catalogue constants from the reports.
+4. Expand tactical hero abilities and then add the next unit role, preserving stable IDs and mobile performance.
 
 ## Visual direction — v0.8.0
 
