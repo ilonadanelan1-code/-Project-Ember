@@ -22,6 +22,7 @@ const CommanderStatsScript = preload("res://scripts/commander_stats.gd")
 const SettlementCatalogScript = preload("res://scripts/settlement_catalog.gd")
 const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog.gd")
 const BattleEstimatorScript = preload("res://scripts/battle_estimator.gd")
+const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
@@ -1620,7 +1621,8 @@ func get_battle_estimate(kingdom_id: int) -> Dictionary:
 		army_upgrades,
 		_read_army_upgrades(target_kingdom.get("army_upgrades", {})),
 		biome_id,
-		territory_bonus
+		territory_bonus,
+		HeroAbilityCatalogScript.is_feature_enabled()
 	)
 	if not bool(estimate.get("valid", false)):
 		unavailable["message"] = str(estimate.get("message", "Не удалось рассчитать силы армий."))
