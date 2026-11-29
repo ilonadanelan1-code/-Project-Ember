@@ -1,3 +1,14 @@
+## Unreleased — v0.42-rc3 Veteran capital garrison, battle UX and tactical framing
+
+- Adds a catalog-owned starting capital garrison profile: Veteran AI capitals receive a swordsman, spearman and archer; Story and Standard retain the original swordsman + spearman. Field armies remain separate and AI field movement does not draw from city garrisons.
+- Adds smoke tests for the three difficulty profiles, full-health Veteran defenders, garrison persistence during ordinary AI turns and a four-stage test-only diagnostic trace (new campaign, before field battle, before siege and after capture).
+- Runs a paired 180-turn regression on the same sixteen seeds and all three world sizes for Standard and Veteran at coefficient 0.20. Reports AI magical victories, aggregate AI treasury, average treasury per living AI realm and AI-cleared leyline nexuses / POIs.
+- Renames the city-panel commander section to “КОМАНДИР ВЫБРАННОЙ АРМИИ” and explicitly identifies the selected field army, so the commander is not presented as the ruler of the open city.
+- Replaces the long battle-result wall with a three-line summary, exact player/enemy casualty wording, expandable detailed statistics and the “НА КАРТУ” action.
+- Adds a contextual food-growth hint below the 12-food threshold. It reports the current food balance and actual income without introducing starvation, resource penalties or changes to the economy rules.
+- Fits the tactical orthographic camera to the projected bounds of both deployed armies after spawn, respecting the viewport aspect ratio and retaining manual zoom controls.
+- Leaves early-rush balance, leyline placement, magic-victory constants, Story and Standard garrison counts and SAVE_VERSION = 1 unchanged. The early-rush telemetry remains a proposal only.
+
 ## Unreleased — v0.42-rc2 Process-session start menu and battle return
 
 - Adds the `AppSession` autoload with an in-memory, process-only flag for the initial start menu; no campaign save fields are added and `SAVE_VERSION = 1` is unchanged.
