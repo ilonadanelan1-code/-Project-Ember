@@ -12,6 +12,7 @@ const StrategicAI = preload("res://scripts/strategic_ai_planner.gd")
 const SettlementCatalog = preload("res://scripts/settlement_catalog.gd")
 const ArcaneVictory = preload("res://scripts/arcane_victory_catalog.gd")
 const ConquestCatalog = preload("res://scripts/conquest_catalog.gd")
+const CampaignSetupCatalog = preload("res://scripts/campaign_setup_catalog.gd")
 
 const KINGDOM_NAMES := [
 	"Королевство Алых Парусов",
@@ -260,9 +261,12 @@ static func process_turns(
 		neutral_locations: Array[Dictionary] = [],
 		player_outpost_cells: Array[Vector2i] = [],
 		player_cities: Array[Dictionary] = [],
-		player_city_defense_mode: String = "auto"
+		player_city_defense_mode: String = "auto",
+		difficulty_id: String = CampaignSetupCatalog.DEFAULT_DIFFICULTY_ID
 ) -> Array[String]:
 	var events: Array[String] = []
+	var ai_income_multiplier := CampaignSetupCatalog.get_ai_income_multiplier(difficulty_id)
+	var ai_upkeep_multiplier := CampaignSetupCatalog.get_ai_upkeep_multiplier(difficulty_id)
 	for index in range(kingdoms.size()):
 		var kingdom: Dictionary = kingdoms[index]
 		if not bool(kingdom.get("alive", true)):
@@ -288,9 +292,9 @@ static func process_turns(
 			var outpost_improvements_value: Variant = outpost.get("province_improvements", [])
 			var outpost_improvements: Array = outpost_improvements_value if outpost_improvements_value is Array else []
 			var outpost_income := SettlementCatalog.get_outpost_income(outpost_improvements)
-			outpost["food"] = maxi(0, int(outpost.get("food", 0))) + int(outpost_income.get("food", 0))
-			outpost["gold"] = maxi(0, int(outpost.get("gold", 0))) + int(outpost_income.get("gold", 0))
-			outpost["production_bank"] = maxi(0, int(outpost.get("production_bank", 0))) + int(outpost_income.get("production", 0))
+			outpost["food"] = maxi(0, int(outpost.get("food", 0))) + floori(float(outpost_income.get("food", 0)) * ai_income_multiplier)
+			outpost["gold"] = maxi(0, int(outpost.get("gold", 0))) + floori(float(outpost_income.get("gold", 0)) * ai_income_multiplier)
+			outpost["production_bank"] = maxi(0, int(outpost.get("production_bank", 0))) + floori(float(outpost_income.get("production", 0)) * ai_income_multiplier)
 			var outpost_upkeep := SettlementCatalog.OUTPOST_UPKEEP_PER_TURN
 			var upkeep_payment := mini(outpost_upkeep, int(outpost.get("gold", 0)))
 			outpost["gold"] = int(outpost.get("gold", 0)) - upkeep_payment
@@ -308,9 +312,9 @@ static func process_turns(
 			var buildings: Array = city.get("buildings", [])
 			var base_income := CityDevelopment.get_city_income(buildings, city.get("building_levels", {}), city.get("province_improvements", []), str(city.get("specialization", "")))
 			var income := FactionCatalog.apply_income_modifiers(base_income, buildings, kingdom_faction)
-			city["food"] = int(city.get("food", 0)) + int(income.get("food", 2))
-			city["gold"] = int(city.get("gold", 0)) + int(income.get("gold", 4))
-			city["production_bank"] = int(city.get("production_bank", 0)) + int(income.get("production", 4))
+			city["food"] = int(city.get("food", 0)) + floori(float(income.get("food", 2)) * ai_income_multiplier)
+			city["gold"] = int(city.get("gold", 0)) + floori(float(income.get("gold", 4)) * ai_income_multiplier)
+			city["production_bank"] = int(city.get("production_bank", 0)) + floori(float(income.get("production", 4)) * ai_income_multiplier)
 			if int(city.get("population", 1)) < 20 and int(city["food"]) >= 12:
 				city["food"] = int(city["food"]) - 12
 				city["population"] = int(city.get("population", 1)) + 1
@@ -410,6 +414,7 @@ static func process_turns(
 				var garrison_role := str(garrison_unit.get("role", UnitCatalog.ROLE_MELEE))
 				var garrison_data := UnitCatalog.get_data(garrison_role)
 				upkeep_total += float(garrison_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(garrison_role, kingdom_faction) * ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER
+		upkeep_total *= ai_upkeep_multiplier
 		var upkeep_due := ceili(upkeep_total)
 		var upkeep_remaining := upkeep_due
 		for city_index in range(cities.size()):
