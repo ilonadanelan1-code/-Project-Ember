@@ -28,8 +28,7 @@ static func resolve(
 	var duration := maxf(0.01, float(estimate.get("battle_duration", 0.01)))
 	var player_ratio := clampf(float(estimate.get("player_remaining_ratio", 0.0)), 0.0, 1.0)
 	var enemy_ratio := clampf(float(estimate.get("enemy_remaining_ratio", 0.0)), 0.0, 1.0)
-	var mutual_destruction := is_zero_approx(player_ratio) and is_zero_approx(enemy_ratio)
-	var player_won := player_ratio > enemy_ratio and not mutual_destruction
+	
 
 	var enemy_total_health := maxf(0.0, float(estimate.get("enemy_total_health", 0.0)))
 	var player_total_health := maxf(0.0, float(estimate.get("player_total_health", 0.0)))
@@ -48,6 +47,8 @@ static func resolve(
 		player_units.size() - _count_survivors(player_units, player_ratio),
 		enemy_damage
 	)
+	var mutual_destruction := resolved_player_units.is_empty() and resolved_enemy_units.is_empty()
+	var player_won := player_ratio > enemy_ratio and not mutual_destruction
 	var player_losses := maxi(0, player_units.size() - resolved_player_units.size())
 	var enemy_losses := maxi(0, enemy_units.size() - resolved_enemy_units.size())
 	var player_commander_health := _get_commander_health(player_hero, player_hero_stats, player_ratio, bool(estimate.get("player_hero_included", false)))
