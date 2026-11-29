@@ -720,6 +720,26 @@ check("campaign_lost = player_capital_lost or (cities.is_empty() and get_player_
 check('"campaign_statistics": campaign_statistics' in end_state_text and '"campaign_end_reason": campaign_end_reason' in end_state_text, "campaign result statistics and end reason persist as optional save fields")
 check((ROOT / "tests/campaign_end_smoke_test.gd").is_file(), "campaign end regression smoke test is included")
 
+# Normal player-versus-AI automatic field battles must reuse the campaign result path.
+auto_resolver_path = ROOT / "scripts" / "battle_auto_resolver.gd"
+auto_resolver_text = auto_resolver_path.read_text(encoding="utf-8") if auto_resolver_path.is_file() else ""
+auto_battle_test_path = ROOT / "tests" / "battle_auto_resolution_smoke_test.gd"
+auto_battle_test_text = auto_battle_test_path.read_text(encoding="utf-8") if auto_battle_test_path.is_file() else ""
+check(auto_resolver_path.is_file() and all(token in auto_resolver_text for token in [
+    "class_name BattleAutoResolver", "player_remaining_ratio", "enemy_remaining_ratio",
+    "battle_xp_gained", "mutual_destruction", "MIN_SURVIVOR_HEALTH_RATIO",
+]), "automatic battle resolver deterministically applies forecast health ratios, progression and draw handling")
+check(all(token in end_state_text for token in [
+    "func resolve_battle_automatically(", "BattleAutoResolverScript.resolve(", "complete_battle(",
+]), "CampaignState routes automatic field battle results through the shared campaign completion path")
+check(all(token in strategy_map_text for token in [
+    "АВТОРАЗРЕШИТЬ БОЙ", "_resolve_battle_automatically(", "_battle_estimate_auto_button",
+]), "the battle forecast provides a dedicated mobile auto-resolution action alongside manual combat")
+check(auto_battle_test_path.is_file() and all(token in auto_battle_test_text for token in [
+    "mutual destruction", "source army records", "CampaignState starts and completes an automatic field battle",
+    "campaign save schema version",
+]), "automatic battle smoke tests cover deterministic outcomes, no source mutation and campaign integration")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
