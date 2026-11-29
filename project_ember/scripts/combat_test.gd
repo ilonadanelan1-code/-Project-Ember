@@ -51,7 +51,11 @@ var _speed_button: Button
 var _result_panel: PanelContainer
 var _settings_panel: SettingsPanel
 var _result_title: Label
+var _result_summary: Label
+var _result_details_scroll: ScrollContainer
+var _result_details_toggle: Button
 var _result_details: Label
+var _result_details_expanded: bool = false
 var _formation_mode: FormationMode = FormationMode.LINE
 var _focused_target: BattleUnit
 var _eliminated_kills: Array[int] = [0, 0]
@@ -85,6 +89,7 @@ func _ready() -> void:
 	combat_effects.name = "CombatEffects"
 	add_child(combat_effects)
 	_spawn_armies()
+	call_deferred("_fit_camera_to_armies")
 	_create_ui()
 	add_child(PerfOverlayScript.new())
 	_refresh_ui()
@@ -116,6 +121,46 @@ func _create_environment() -> void:
 	_battlefield_biome_id = biome_id
 	_battlefield_seed = biome_seed
 
+
+
+func _fit_camera_to_armies() -> void:
+	if not is_instance_valid(_camera):
+		return
+	var units := get_tree().get_nodes_in_group("battle_units")
+	if units.is_empty():
+		return
+	var minimum_x := INF
+	var maximum_x := -INF
+	var minimum_z := INF
+	var maximum_z := -INF
+	for node in units:
+		if not node is Node3D or node.is_queued_for_deletion():
+			continue
+		var unit_position := (node as Node3D).global_position
+		minimum_x = minf(minimum_x, unit_position.x)
+		maximum_x = maxf(maximum_x, unit_position.x)
+		minimum_z = minf(minimum_z, unit_position.z)
+		maximum_z = maxf(maximum_z, unit_position.z)
+	if not is_finite(minimum_x) or not is_finite(minimum_z):
+		return
+	var focus := Vector3((minimum_x + maximum_x) * 0.5, 0.0, (minimum_z + maximum_z) * 0.5)
+	var camera_offset := Vector3(0.0, 23.0, 16.0)
+	_camera.global_position = focus + camera_offset
+	_camera.look_at(focus, Vector3.UP)
+	var projected_min := Vector2(INF, INF)
+	var projected_max := Vector2(-INF, -INF)
+	for node in units:
+		if not node is Node3D or node.is_queued_for_deletion():
+			continue
+		var projected := _camera.to_local((node as Node3D).global_position)
+		projected_min.x = minf(projected_min.x, projected.x)
+		projected_min.y = minf(projected_min.y, projected.y)
+		projected_max.x = maxf(projected_max.x, projected.x)
+		projected_max.y = maxf(projected_max.y, projected.y)
+	var projected_bounds := Rect2(projected_min, projected_max - projected_min)
+	var viewport_size := get_viewport().get_visible_rect().size
+	var aspect_ratio := viewport_size.x / maxf(viewport_size.y, 1.0)
+	_camera.size = BattlefieldVisualsScript.calculate_camera_size_for_bounds(projected_bounds, aspect_ratio)
 
 
 func _spawn_armies() -> void:
@@ -427,27 +472,26 @@ func _create_ui() -> void:
 
 func _create_result_panel(parent: Control) -> void:
 	_result_panel = PanelContainer.new()
-	_result_panel.anchor_left = 0.5
-	_result_panel.anchor_top = 0.5
-	_result_panel.anchor_right = 0.5
-	_result_panel.anchor_bottom = 0.5
-	_result_panel.offset_left = -UiMetrics.dp(270.0)
-	_result_panel.offset_top = -UiMetrics.dp(158.0)
-	_result_panel.offset_right = UiMetrics.dp(270.0)
-	_result_panel.offset_bottom = UiMetrics.dp(158.0)
-	_result_panel.custom_minimum_size = Vector2(UiMetrics.dp(540.0), UiMetrics.dp(316.0))
+	_result_panel.anchor_left = 0.05
+	_result_panel.anchor_top = 0.25
+	_result_panel.anchor_right = 0.95
+	_result_panel.anchor_bottom = 0.75
+	_result_panel.offset_left = 0.0
+	_result_panel.offset_top = 0.0
+	_result_panel.offset_right = 0.0
+	_result_panel.offset_bottom = 0.0
 	_result_panel.visible = false
 	parent.add_child(_result_panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_bottom", 14)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	_result_panel.add_child(margin)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", int(UiMetrics.dp(8)))
+	content.add_theme_constant_override("separation", int(UiMetrics.dp(7)))
 	margin.add_child(content)
 
 	_result_title = Label.new()
@@ -456,15 +500,61 @@ func _create_result_panel(parent: Control) -> void:
 	_result_title.add_theme_color_override("font_color", Palette.UI_RESULT_GOLD)
 	content.add_child(_result_title)
 
+	_result_summary = Label.new()
+	_result_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_summary.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	_result_summary.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	content.add_child(_result_summary)
+
+	_result_details_toggle = _add_action_button(content, "ПОДРОБНАЯ СТАТИСТИКА ▾", _toggle_result_details)
+	_result_details_toggle.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(44.0))
+	_result_details_toggle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	_result_details_scroll = ScrollContainer.new()
+	_result_details_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_details_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_result_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_result_details_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_result_details_scroll.visible = false
+	content.add_child(_result_details_scroll)
+
 	_result_details = Label.new()
+	_result_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_result_details.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	_result_details.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
 	_result_details.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	content.add_child(_result_details)
+	_result_details_scroll.add_child(_result_details)
 
-	var return_button := _add_action_button(content, "НА СТРАТЕГИЧЕСКУЮ КАРТУ", _return_to_strategy_map)
-	return_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(56.0))
+	var return_button := _add_action_button(content, "НА КАРТУ", _return_to_strategy_map)
+	return_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
+	return_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
+
+func _build_battle_result_summary(
+		player_losses: int,
+		player_initial: int,
+		enemy_losses: int,
+		enemy_initial: int,
+		player_survivors: int,
+		enemy_survivors: int,
+		elapsed: String
+) -> String:
+	return "Твои потери: %d из %d\nПотери врага: %d из %d\nВыжившие: ты — %d · враг — %d · время: %s" % [
+		player_losses, player_initial, enemy_losses, enemy_initial,
+		player_survivors, enemy_survivors, elapsed,
+	]
+
+
+func _toggle_result_details() -> void:
+	if not is_instance_valid(_result_details_scroll) or not is_instance_valid(_result_details_toggle):
+		return
+	_result_details_expanded = not _result_details_expanded
+	_result_details_scroll.visible = _result_details_expanded
+	_result_details_toggle.text = "СКРЫТЬ СТАТИСТИКУ ▴" if _result_details_expanded else "ПОДРОБНАЯ СТАТИСТИКА ▾"
+	_result_panel.anchor_top = 0.08 if _result_details_expanded else 0.25
+	_result_panel.anchor_bottom = 0.92 if _result_details_expanded else 0.75
 
 
 func _add_action_button(parent: Container, title: String, callback: Callable) -> Button:
@@ -1071,7 +1161,16 @@ func _check_battle_result() -> void:
 		var player_survivors := _collect_survivors(PLAYER_TEAM)
 		var enemy_survivors := _collect_survivors(ENEMY_TEAM)
 		var progression_summary := _get_progression_summary(player_survivors)
-		_result_details.text = "Время боя: %s\nТвои потери: %d из %d\nПотери врага: %d из %d\nУничтожено врагов: %d\nОсталось у тебя: %s\nОсталось у врага: %s\nУрон: твои %.0f · враг %.0f" % [
+		_result_summary.text = _build_battle_result_summary(
+			player_losses,
+			_initial_team_counts[PLAYER_TEAM],
+			enemy_losses,
+			_initial_team_counts[ENEMY_TEAM],
+			player_count,
+			enemy_count,
+			elapsed,
+		)
+		_result_details.text = "Время боя: %s\nПотери игрока: %d из %d\nПотери врага: %d из %d\nУничтожено врагов: %d\nСостав выживших — игрок: %s; враг: %s\nУрон нанесён — игрок: %.0f; враг: %.0f" % [
 			elapsed,
 			player_losses,
 			_initial_team_counts[PLAYER_TEAM],
@@ -1082,7 +1181,7 @@ func _check_battle_result() -> void:
 			enemy_composition,
 			player_damage,
 			enemy_damage,
-		] + "\nФланговые удары: твои %d · враг %d" % [player_flanks, enemy_flanks]
+		] + "\nФланговые удары — игрок: %d; враг: %d" % [player_flanks, enemy_flanks]
 		_result_details.text += "\nОпыт выживших: +%d · повышений ранга: %d" % [
 			int(progression_summary.get("xp_awarded", 0)),
 			int(progression_summary.get("promotions", 0)),
@@ -1108,6 +1207,11 @@ func _check_battle_result() -> void:
 				_get_commander_health(PLAYER_TEAM),
 				_get_commander_health(ENEMY_TEAM)
 			)
+		_result_details_expanded = false
+		_result_details_scroll.visible = false
+		_result_details_toggle.text = "ПОДРОБНАЯ СТАТИСТИКА ▾"
+		_result_panel.anchor_top = 0.25
+		_result_panel.anchor_bottom = 0.75
 		_result_panel.visible = true
 		for button in _combat_buttons:
 			button.disabled = true
