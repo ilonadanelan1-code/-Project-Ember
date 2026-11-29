@@ -127,7 +127,7 @@ func _run() -> void:
 	# with SAVE_VERSION 1. Use a structurally valid campaign with its active city.
 	var saved_winner := CampaignStateScript.new()
 	root.add_child(saved_winner)
-	saved_winner.new_campaign(false)
+	saved_winner.new_campaign(true)
 	saved_winner.campaign_winner_id = DiplomacyCatalogScript.PLAYER_ID
 	saved_winner.campaign_end_reason = "conquest"
 	saved_winner.campaign_statistics = {
@@ -150,7 +150,7 @@ func _run() -> void:
 	# were empty even though a player city still existed. Re-evaluate those saves.
 	var legacy_state := CampaignStateScript.new()
 	root.add_child(legacy_state)
-	legacy_state.new_campaign(false)
+	legacy_state.new_campaign(true)
 	legacy_state.campaign_winner_id = -2
 	legacy_state.campaign_end_reason = ""
 	legacy_state.player_capital_lost = false
