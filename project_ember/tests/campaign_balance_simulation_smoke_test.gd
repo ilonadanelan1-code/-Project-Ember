@@ -153,7 +153,6 @@ func _run() -> void:
 			"player_gold": player_gold,
 			"player_food": player_food,
 			"kingdom_slots": state.kingdoms.size(),
-			"kingdom_slots": state.kingdoms.size(),
 			"alive_ai": alive_ai,
 			"ai_cities": ai_city_count,
 			"ai_outposts": ai_outpost_count,
