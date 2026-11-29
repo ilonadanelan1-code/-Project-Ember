@@ -44,6 +44,31 @@ feature_tiles = re.findall(r'"([a-z0-9_]+)"', re.sub(r'"(?:plain|forest|hills|wa
 check(bool(feature_tiles) and all(any(name.endswith("/" + tile) for name in tile_names) for tile in feature_tiles), "all deterministic feature placements reference authored TileSet tiles")
 check((ROOT / "VERSION.txt").is_file(), "version metadata exists")
 
+world_generator_text = (ROOT / "scripts/world_generator.gd").read_text(encoding="utf-8")
+hex_renderer_text = (ROOT / "scripts/hex_map_batch_renderer.gd").read_text(encoding="utf-8")
+detail_renderer_text = (ROOT / "scripts/world_detail_batch_renderer.gd").read_text(encoding="utf-8")
+check(
+    "const WORLD_RADIUS := 89" in world_generator_text
+    and "const WORLD_RADIUS := 89" not in hex_renderer_text
+    and "const WORLD_RADIUS := 89" not in detail_renderer_text
+    and "const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in hex_renderer_text
+    and "const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS" in detail_renderer_text,
+    "world radius has one source of truth in WorldGenerator"
+)
+check(all(token in hex_renderer_text for token in [
+    "uniform float world_radius;",
+    "uniform float world_diameter;",
+    "uniform float mask_radius;",
+    "uniform float mask_size;",
+    'set_shader_parameter("world_radius", WORLD_RADIUS)',
+    'set_shader_parameter("world_diameter", WORLD_RADIUS * 2)',
+    'set_shader_parameter("mask_radius", BIOME_MASK_RADIUS)',
+    'set_shader_parameter("mask_size", BIOME_MASK_SIZE)',
+    "instance_payload.r * world_diameter",
+    "instance_payload.g * world_diameter",
+]) and not any(token in hex_renderer_text for token in ["const float MASK_SIZE = 181.0", "instance_payload.r * 178.0", "instance_payload.g * 178.0"]), "terrain shader radius and mask bounds come from the generator radius")
+
+
 # Pixel battlefield and mounted cavalry asset integrity checks.
 cavalry_root = ROOT / "assets/combat/cavalry"
 cavalry_manifest_path = cavalry_root / "animation_manifest.json"
