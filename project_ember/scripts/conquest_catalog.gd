@@ -36,40 +36,7 @@ static func owns_all_capitals(player_cities: Array, capital_cells: Array) -> boo
 		owned_cells["%d:%d" % [int(cell_value[0]), int(cell_value[1])]] = true
 	for capital_value in capital_cells:
 		if typeof(capital_value) != TYPE_VECTOR2I:
-			continue
-		var capital: Vector2i = capital_value
-		if not owned_cells.has("%d:%d" % [capital.x, capital.y]):
 			return false
-	return true
-
-## Conquest victory is reached by holding every AI capital or at least this
-## share of all currently existing world cities.
-const CONQUEST_VICTORY_CITY_SHARE_PERCENT := 75.0
-const CONQUEST_VICTORY_MIN_WORLD_CITIES := 1
-
-
-static func is_city_share_victory(owned_cities: int, total_world_cities: int) -> bool:
-	if total_world_cities < CONQUEST_VICTORY_MIN_WORLD_CITIES:
-		return false
-	var safe_total := maxi(1, total_world_cities)
-	var safe_owned := clampi(owned_cities, 0, safe_total)
-	return float(safe_owned) / float(safe_total) * 100.0 >= CONQUEST_VICTORY_CITY_SHARE_PERCENT
-
-
-static func owns_all_capitals(player_cities: Array, capital_cells: Array) -> bool:
-	if capital_cells.is_empty():
-		return false
-	var owned_cells: Dictionary = {}
-	for city_value in player_cities:
-		if not city_value is Dictionary:
-			continue
-		var cell_value: Variant = city_value.get("cell", [])
-		if not cell_value is Array or cell_value.size() < 2:
-			continue
-		owned_cells["%d:%d" % [int(cell_value[0]), int(cell_value[1])]] = true
-	for capital_value in capital_cells:
-		if typeof(capital_value) != TYPE_VECTOR2I:
-			continue
 		var capital: Vector2i = capital_value
 		if not owned_cells.has("%d:%d" % [capital.x, capital.y]):
 			return false
