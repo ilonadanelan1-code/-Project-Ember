@@ -26,6 +26,10 @@ func _run() -> void:
     var test_settings := ConfigFile.new()
     test_settings.set_value("gameplay", "hero_abilities_enabled_v2", true)
     test_settings.save("user://settings.cfg")
+    var main_tree := Engine.get_main_loop() as SceneTree
+    var settings_node := main_tree.root.get_node_or_null("GameSettings") if is_instance_valid(main_tree) else null
+    if is_instance_valid(settings_node):
+        settings_node.call("set_hero_abilities_enabled", true)
     ProjectSettings.set_setting(Catalog.FEATURE_SETTING, true)
     var arena := Node3D.new()
     root.add_child(arena)
