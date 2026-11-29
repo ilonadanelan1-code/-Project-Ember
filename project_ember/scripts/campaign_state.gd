@@ -110,6 +110,16 @@ var player_diplomacy_profile: Dictionary = {}
 var arcane_victory_progress: int = 0
 var last_arcane_power_gain: int = 0
 var campaign_winner_id: int = -2
+var campaign_end_reason: String = ""
+var campaign_statistics: Dictionary = {
+	"battles_total": 0,
+	"battles_won": 0,
+	"battles_lost": 0,
+	"player_unit_losses": 0,
+	"enemy_unit_losses": 0,
+	"cities_captured": 0,
+	"cities_lost": 0,
+}
 var pending_diplomacy_offers: Array[Dictionary] = []
 var last_diplomacy_events: Array[String] = []
 var last_kingdom_events: Array[String] = []
@@ -258,6 +268,8 @@ func new_campaign(persist: bool = true) -> void:
 	arcane_victory_progress = 0
 	last_arcane_power_gain = 0
 	campaign_winner_id = -2
+	campaign_end_reason = ""
+	campaign_statistics = _make_default_campaign_statistics()
 	turn_number = 1
 	battle_reward_counter = 0
 	player_moves_left = 1
@@ -445,6 +457,83 @@ func get_player_army_total_units() -> int:
 	return total
 
 
+func is_campaign_finished() -> bool:
+	return campaign_lost or campaign_winner_id != -2
+
+
+func _make_default_campaign_statistics() -> Dictionary:
+	return {
+		"battles_total": 0,
+		"battles_won": 0,
+		"battles_lost": 0,
+		"player_unit_losses": 0,
+		"enemy_unit_losses": 0,
+		"cities_captured": 0,
+		"cities_lost": 0,
+	}
+
+
+func _normalize_campaign_statistics(raw_value: Variant) -> Dictionary:
+	var normalized := _make_default_campaign_statistics()
+	if not raw_value is Dictionary:
+		return normalized
+	for key in normalized.keys():
+		normalized[key] = maxi(0, int(raw_value.get(key, 0)))
+	return normalized
+
+
+func _increment_campaign_stat(stat_id: String, amount: int = 1) -> void:
+	if not campaign_statistics.has(stat_id):
+		campaign_statistics[stat_id] = 0
+	campaign_statistics[stat_id] = maxi(0, int(campaign_statistics.get(stat_id, 0)) + amount)
+
+
+func _get_total_world_city_count() -> int:
+	var total := cities.size()
+	for kingdom in kingdoms:
+		var kingdom_cities: Variant = kingdom.get("cities", [])
+		if kingdom_cities is Array:
+			total += kingdom_cities.size()
+	return total
+
+
+func _has_conquest_victory() -> bool:
+	if ConquestCatalogScript.owns_all_capitals(cities, WorldGeneratorScript.kingdom_capital_cells()):
+		return true
+	return ConquestCatalogScript.is_city_share_victory(cities.size(), _get_total_world_city_count())
+
+
+func evaluate_campaign_end_state() -> void:
+	campaign_lost = player_capital_lost or (cities.is_empty() and get_player_army_total_units() <= 0)
+	if campaign_lost:
+		campaign_end_reason = "capital_lost" if player_capital_lost else "realm_eliminated"
+		return
+	if campaign_winner_id != -2:
+		return
+	if _has_conquest_victory():
+		campaign_winner_id = DiplomacyCatalogScript.PLAYER_ID
+		campaign_end_reason = "conquest"
+		last_world_event_text = "Твоя держава завоевала все столицы или установила контроль над %d%% городов мира. Кампания выиграна." % int(ConquestCatalogScript.CONQUEST_VICTORY_CITY_SHARE_PERCENT)
+		last_diplomacy_events.append(last_world_event_text)
+
+
+func get_campaign_statistics_summary() -> String:
+	var battles_total := int(campaign_statistics.get("battles_total", 0))
+	var battles_won := int(campaign_statistics.get("battles_won", 0))
+	var battles_lost := int(campaign_statistics.get("battles_lost", 0))
+	return "Ход кампании: %d\nГородов под контролем: %d\nЗахвачено / потеряно городов: %d / %d\nСражения: %d · победы: %d · поражения: %d\nПотери своих / врага: %d / %d" % [
+		turn_number,
+		cities.size(),
+		int(campaign_statistics.get("cities_captured", 0)),
+		int(campaign_statistics.get("cities_lost", 0)),
+		battles_total,
+		battles_won,
+		battles_lost,
+		int(campaign_statistics.get("player_unit_losses", 0)),
+		int(campaign_statistics.get("enemy_unit_losses", 0)),
+	]
+
+
 func get_hero_assigned_army_id(hero_id: String) -> String:
 	if hero_id.is_empty():
 		return ""
@@ -487,7 +576,7 @@ func get_player_army_spawn_cell(origin: Vector2i) -> Vector2i:
 
 func can_create_player_army() -> bool:
 	_sync_selected_player_army_from_legacy()
-	if battle_in_progress or campaign_lost or player_armies.size() >= MAX_PLAYER_ARMIES:
+	if battle_in_progress or is_campaign_finished() or player_armies.size() >= MAX_PLAYER_ARMIES:
 		return false
 	if player_armies.size() >= hero_roster.size() or player_units.size() < 2:
 		return false
@@ -539,7 +628,7 @@ func create_player_army(split_count: int = 0) -> bool:
 
 
 func select_player_army(army_id: String) -> bool:
-	if battle_in_progress or army_id.is_empty() or _get_player_army_index(army_id) < 0:
+	if is_campaign_finished() or battle_in_progress or army_id.is_empty() or _get_player_army_index(army_id) < 0:
 		return false
 	_sync_selected_player_army_from_legacy()
 	selected_player_army_id = army_id
@@ -551,7 +640,7 @@ func select_player_army(army_id: String) -> bool:
 
 
 func move_selected_player_army(target_cell: Vector2i) -> bool:
-	if battle_in_progress or player_moves_left <= 0:
+	if is_campaign_finished() or battle_in_progress or player_moves_left <= 0:
 		return false
 	_sync_selected_player_army_from_legacy()
 	if WorldGeneratorScript.hex_distance(player_cell, target_cell) != 1:
@@ -695,7 +784,7 @@ func is_lord_recruited(candidate_id: String) -> bool:
 
 func can_recruit_lord(candidate_id: String) -> bool:
 	var candidate := LordCatalogScript.get_candidate(candidate_id)
-	if candidate.is_empty() or battle_in_progress:
+	if is_campaign_finished() or candidate.is_empty() or battle_in_progress:
 		return false
 	if hero_roster.size() >= LordCatalogScript.MAX_HERO_ROSTER_SIZE:
 		return false
@@ -735,7 +824,7 @@ func activate_hero(hero_id: String) -> bool:
 
 
 func assign_hero_to_army(army_id: String, hero_id: String) -> bool:
-	if battle_in_progress or hero_id.is_empty():
+	if is_campaign_finished() or battle_in_progress or hero_id.is_empty():
 		return false
 	_sync_selected_player_army_from_legacy()
 	_sync_active_hero_to_roster()
@@ -856,7 +945,7 @@ func get_hero_inventory_item_ids(hero_id: String) -> Array[String]:
 
 
 func equip_item_to_hero(hero_id: String, item_id: String) -> bool:
-	if battle_in_progress or not ItemCatalogScript.is_valid_item(item_id):
+	if is_campaign_finished() or battle_in_progress or not ItemCatalogScript.is_valid_item(item_id):
 		return false
 	var hero := _get_hero_record(hero_id)
 	if hero.is_empty():
@@ -887,7 +976,7 @@ func equip_item_to_hero(hero_id: String, item_id: String) -> bool:
 
 
 func unequip_hero_slot(hero_id: String, slot_id: String) -> bool:
-	if battle_in_progress or not ItemCatalogScript.SLOT_IDS.has(slot_id):
+	if is_campaign_finished() or battle_in_progress or not ItemCatalogScript.SLOT_IDS.has(slot_id):
 		return false
 	var hero := _get_hero_record(hero_id)
 	if hero.is_empty():
@@ -988,7 +1077,7 @@ func award_hero_experience(victory: bool, kills: int, damage: float) -> int:
 
 
 func upgrade_hero_skill(skill_id: String) -> bool:
-	if not ["leadership", "tactics", "might"].has(skill_id):
+	if is_campaign_finished() or not ["leadership", "tactics", "might"].has(skill_id):
 		return false
 	if int(player_hero.get("skill_points", 0)) <= 0:
 		return false
@@ -1111,7 +1200,7 @@ func _recover_campaign_heroes() -> void:
 	enemy_hero = _read_hero_record(primary.get("hero", primary_fallback), primary_fallback)
 
 func begin_battle(biome_id: String = "", kingdom_id: int = -1) -> bool:
-	if battle_in_progress or campaign_lost or player_units.is_empty():
+	if battle_in_progress or is_campaign_finished() or player_units.is_empty():
 		return false
 	if kingdom_id < 0:
 		kingdom_id = get_kingdom_index_at_army(enemy_cell)
@@ -1192,7 +1281,7 @@ func _ensure_war_for_city_attack(kingdom_id: int) -> bool:
 
 
 func begin_city_battle(kingdom_id: int, city_index: int) -> bool:
-	if battle_in_progress or campaign_lost or player_units.is_empty() or kingdom_id < 0 or kingdom_id >= kingdoms.size():
+	if battle_in_progress or is_campaign_finished() or player_units.is_empty() or kingdom_id < 0 or kingdom_id >= kingdoms.size():
 		return false
 	if cities.size() >= SettlementCatalogScript.MAX_PLAYER_SETTLEMENTS:
 		return false
@@ -1246,7 +1335,7 @@ func get_battle_player_units() -> Array[Dictionary]:
 
 
 func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int) -> bool:
-	if battle_in_progress or campaign_lost or player_capital_lost or attacker_kingdom_id < 0 or attacker_kingdom_id >= kingdoms.size():
+	if battle_in_progress or is_campaign_finished() or player_capital_lost or attacker_kingdom_id < 0 or attacker_kingdom_id >= kingdoms.size():
 		return false
 	if city_index < 0 or city_index >= cities.size():
 		return false
@@ -1264,9 +1353,10 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 	var defenders := ConquestCatalogScript.normalize_garrison(city.get("garrison", []))
 	if defenders.is_empty():
 		KingdomAIScript._capture_city_for_kingdom(kingdoms, attacker_kingdom_id, DiplomacyCatalogScript.PLAYER_ID, city_index, cities, attackers, turn_number, diplomacy_relations)
+		_increment_campaign_stat("cities_lost")
 		if city_cell_value == player_capital_cell:
 			player_capital_lost = true
-		campaign_lost = player_capital_lost or (get_player_army_total_units() <= 0 and not has_surviving_player_garrisons())
+		evaluate_campaign_end_state()
 		if cities.is_empty():
 			active_city_id = -1
 			city_garrison.clear()
@@ -1314,6 +1404,8 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 
 
 func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
+	if is_campaign_finished():
+		return false
 	if kingdom_id < 0 or kingdom_id >= kingdoms.size() or cities.size() >= SettlementCatalogScript.MAX_PLAYER_SETTLEMENTS:
 		return false
 	var kingdom: Dictionary = kingdoms[kingdom_id]
@@ -1346,6 +1438,7 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 	)
 	conquered["last_event"] = "Город завоёван на %d-м ходу. Гарнизон уничтожен." % turn_number
 	cities.append(conquered)
+	_increment_campaign_stat("cities_captured")
 	source_cities.remove_at(city_index)
 	for index in range(source_cities.size()):
 		if source_cities[index] is Dictionary:
@@ -1365,12 +1458,15 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 	active_city_id = cities.size() - 1
 	_load_active_city()
 	_sync_primary_kingdom()
+	evaluate_campaign_end_state()
+	if not battle_in_progress:
+		save_campaign()
 	return true
 
 
 func get_battle_estimate(kingdom_id: int) -> Dictionary:
 	var unavailable := {"available": false, "message": "Сейчас нельзя начать это сражение."}
-	if battle_in_progress or campaign_lost or campaign_winner_id != -2:
+	if battle_in_progress or is_campaign_finished():
 		unavailable["message"] = "Кампания сейчас не готова к новому сражению."
 		return unavailable
 	if player_units.is_empty():
@@ -1455,7 +1551,7 @@ func get_neutral_location_by_id(location_id: String) -> Dictionary:
 
 
 func begin_location_battle(location_id: String) -> bool:
-	if battle_in_progress or campaign_lost or player_units.is_empty():
+	if battle_in_progress or is_campaign_finished() or player_units.is_empty():
 		return false
 	var location_index := -1
 	for index in range(neutral_locations.size()):
@@ -1594,6 +1690,14 @@ func complete_battle(
 	if not battle_in_progress:
 		return
 
+	var initial_player_force_size := battle_defender_units.size() if battle_target_type == "player_city_defense" else player_units.size()
+	var initial_enemy_force_size := enemy_units.size()
+	var player_losses := maxi(0, initial_player_force_size - player_survivors.size())
+	var enemy_losses := maxi(0, initial_enemy_force_size - enemy_survivors.size())
+	_increment_campaign_stat("battles_total")
+	_increment_campaign_stat("battles_won" if victory else "battles_lost")
+	_increment_campaign_stat("player_unit_losses", player_losses)
+	_increment_campaign_stat("enemy_unit_losses", enemy_losses)
 	var player_progression := _summarize_unit_progression(player_survivors)
 	var enemy_progression := _summarize_unit_progression(enemy_survivors)
 	if battle_target_type != "player_city_defense":
@@ -1656,6 +1760,7 @@ func complete_battle(
 				conquered_city["garrison"] = occupying_garrison
 				attacker_cities.append(conquered_city)
 				attacker["cities"] = attacker_cities
+				_increment_campaign_stat("cities_lost")
 				attacker["army"] = remaining_attackers
 				attacker["army_cell"] = WorldGeneratorScript.cell_to_array(defended_cell)
 				attacker["last_action"] = "Захватил город игрока «%s»" % defended_city_name
@@ -1785,8 +1890,8 @@ func complete_battle(
 			player_cell = battle_origin_cell
 
 	_sync_selected_player_army_from_legacy()
-	campaign_lost = player_capital_lost or (get_player_army_total_units() <= 0 and not has_surviving_player_garrisons())
 	battle_in_progress = false
+	evaluate_campaign_end_state()
 	battle_kingdom_id = -1
 	battle_target_type = "kingdom"
 	battle_location_id = ""
@@ -1994,7 +2099,7 @@ func _load_active_city() -> void:
 	city_last_event = str(c.get("last_event", ""))
 
 func select_city_by_id(city_id: int) -> bool:
-	if city_id < 0 or city_id >= cities.size():
+	if is_campaign_finished() or city_id < 0 or city_id >= cities.size():
 		return false
 	if city_id == active_city_id:
 		return true
@@ -2032,7 +2137,7 @@ func get_kingdom_city_at(cell: Vector2i) -> Dictionary:
 
 
 func can_manage_active_city_garrison() -> bool:
-	if campaign_lost or battle_in_progress or active_city_id < 0 or active_city_id >= cities.size():
+	if is_campaign_finished() or battle_in_progress or active_city_id < 0 or active_city_id >= cities.size():
 		return false
 	var city_cell_value := WorldGeneratorScript.array_to_cell(cities[active_city_id].get("cell", []), Vector2i(9999, 9999))
 	return WorldGeneratorScript.hex_distance(player_cell, city_cell_value) <= 1
@@ -2094,7 +2199,7 @@ func _has_settler_order() -> bool:
 func can_queue_settler() -> bool:
 	var cost := get_settler_cost_preview()
 	return (
-		not campaign_lost
+		not is_campaign_finished()
 		and city_population >= int(cost.get("minimum_population", SettlementCatalogScript.SETTLER_MIN_POPULATION))
 		and city_gold >= int(cost.get("gold", SettlementCatalogScript.SETTLER_BASE_GOLD_COST))
 		and not settler_active
@@ -2164,7 +2269,7 @@ func _is_settlement_spacing_valid(cell: Vector2i, settlement_type: String) -> bo
 
 
 func can_found_settlement(cell: Vector2i, settlement_type: String) -> bool:
-	if not settler_active or campaign_lost or battle_in_progress or not SettlementCatalogScript.is_valid_settlement_type(settlement_type):
+	if not settler_active or is_campaign_finished() or battle_in_progress or not SettlementCatalogScript.is_valid_settlement_type(settlement_type):
 		return false
 	if cities.size() + outposts.size() >= SettlementCatalogScript.MAX_PLAYER_SETTLEMENTS:
 		return false
@@ -2277,7 +2382,7 @@ func _city_province_slot_capacity(city: Dictionary) -> int:
 
 
 func can_annex_outpost(outpost_index: int, mode: String = "merge") -> bool:
-	if campaign_lost or battle_in_progress or outpost_index < 0 or outpost_index >= outposts.size():
+	if is_campaign_finished() or battle_in_progress or outpost_index < 0 or outpost_index >= outposts.size():
 		return false
 	if mode != "merge" and mode != "upgrade":
 		return false
@@ -2384,7 +2489,7 @@ func annex_outpost(outpost_index: int, mode: String = "merge") -> bool:
 
 
 func can_collect_outpost_income(outpost_index: int) -> bool:
-	if outpost_index < 0 or outpost_index >= outposts.size() or cities.is_empty():
+	if is_campaign_finished() or outpost_index < 0 or outpost_index >= outposts.size() or cities.is_empty():
 		return false
 	var outpost: Dictionary = outposts[outpost_index]
 	return int(outpost.get("food", 0)) > 0 or int(outpost.get("gold", 0)) > 0 or int(outpost.get("production_bank", 0)) > 0
@@ -2562,7 +2667,7 @@ func get_city_level_name() -> String:
 
 
 func can_choose_city_specialization(specialization_id: String) -> bool:
-	return not campaign_lost and city_specialization.is_empty() and get_city_level() >= 2 and CityDevelopmentCatalogScript.is_valid_specialization(specialization_id)
+	return not is_campaign_finished() and city_specialization.is_empty() and get_city_level() >= 2 and CityDevelopmentCatalogScript.is_valid_specialization(specialization_id)
 
 
 func choose_city_specialization(specialization_id: String) -> bool:
@@ -2596,7 +2701,7 @@ func city_building_upgrade_is_queued(building_id: String) -> bool:
 
 
 func can_queue_city_building_upgrade(building_id: String) -> bool:
-	if campaign_lost or battle_in_progress or city_building_upgrade_is_queued(building_id):
+	if is_campaign_finished() or battle_in_progress or city_building_upgrade_is_queued(building_id):
 		return false
 	var target_level := get_city_building_level(building_id) + 1
 	var data := CityDevelopmentCatalogScript.get_building_upgrade_data(building_id, target_level)
@@ -2662,7 +2767,7 @@ func get_next_province_cell(improvement_id: String) -> Vector2i:
 
 
 func can_queue_province_improvement(improvement_id: String) -> bool:
-	if campaign_lost or battle_in_progress or get_city_available_province_slots() <= 0:
+	if is_campaign_finished() or battle_in_progress or get_city_available_province_slots() <= 0:
 		return false
 	var data := CityDevelopmentCatalogScript.get_improvement_data(improvement_id)
 	if data.is_empty() or city_gold < int(data.get("gold_cost", 0)):
@@ -2845,7 +2950,7 @@ func _trade_route_pair_key(first_city_id: int, second_city_id: int) -> String:
 
 func get_trade_route_quote(from_city_id: int, to_city_id: int) -> Dictionary:
 	var quote := {"valid": false, "reason": "Выбери другой основанный город.", "distance": 0, "gold_cost": 0, "production_cost": 0, "cells": []}
-	if campaign_lost or battle_in_progress:
+	if is_campaign_finished() or battle_in_progress:
 		quote["reason"] = "Строительство дорог сейчас недоступно."
 		return quote
 	if from_city_id < 0 or to_city_id < 0 or from_city_id >= cities.size() or to_city_id >= cities.size() or from_city_id == to_city_id:
@@ -3015,7 +3120,7 @@ func get_city_income() -> Dictionary:
 
 
 func can_queue_building(building_id: String) -> bool:
-	if campaign_lost or not city_founded or not CITY_BUILDINGS.has(building_id):
+	if is_campaign_finished() or not city_founded or not CITY_BUILDINGS.has(building_id):
 		return false
 	if city_has_building(building_id) or city_is_building_queued(building_id):
 		return false
@@ -3053,7 +3158,7 @@ func get_recruit_data(role_name: String) -> Dictionary:
 
 
 func can_queue_recruit(role_name: String) -> bool:
-	if campaign_lost or not city_founded:
+	if is_campaign_finished() or not city_founded:
 		return false
 	var data: Dictionary = get_recruit_data(role_name)
 	if data.is_empty():
@@ -3094,7 +3199,7 @@ func get_next_army_upgrade_data(role_id: String) -> Dictionary:
 
 
 func can_purchase_army_upgrade(role_id: String) -> bool:
-	if campaign_lost or battle_in_progress:
+	if is_campaign_finished() or battle_in_progress:
 		return false
 	var upgrade_data := get_next_army_upgrade_data(role_id)
 	if upgrade_data.is_empty():
@@ -3165,7 +3270,7 @@ func get_city_queue_summary() -> String:
 
 
 func set_city_defense_mode(mode: String) -> bool:
-	if not ["auto", "manual"].has(mode):
+	if is_campaign_finished() or not ["auto", "manual"].has(mode):
 		return false
 	if city_defense_mode == mode:
 		return true
@@ -3186,7 +3291,7 @@ func _has_player_capital_city() -> bool:
 
 
 func _begin_pending_player_city_defense_battle() -> bool:
-	if campaign_lost or player_capital_lost or city_defense_mode != "manual" or battle_in_progress:
+	if is_campaign_finished() or player_capital_lost or city_defense_mode != "manual" or battle_in_progress:
 		return false
 	for kingdom_id in range(kingdoms.size()):
 		var kingdom: Dictionary = kingdoms[kingdom_id]
@@ -3223,7 +3328,7 @@ func _cleanup_pending_offers_for_eliminated_kingdoms() -> void:
 
 
 func advance_campaign_turn() -> void:
-	if campaign_lost or player_capital_lost or campaign_winner_id != -2:
+	if is_campaign_finished() or player_capital_lost:
 		return
 	_sync_selected_player_army_from_legacy()
 	turn_number += 1
@@ -3280,6 +3385,7 @@ func advance_campaign_turn() -> void:
 			_capital_gold_change(cities, gift_gold)
 		_load_active_city()
 	var active_city_cell_before_ai := city_cell
+	var player_city_count_before_ai := cities.size()
 	last_kingdom_events = KingdomAIScript.process_turns(
 		kingdoms,
 		turn_number,
@@ -3294,6 +3400,8 @@ func advance_campaign_turn() -> void:
 		cities,
 		city_defense_mode
 	)
+	if cities.size() < player_city_count_before_ai:
+		_increment_campaign_stat("cities_lost", player_city_count_before_ai - cities.size())
 	if cities.is_empty():
 		active_city_id = -1
 		_load_active_city()
@@ -3307,19 +3415,25 @@ func advance_campaign_turn() -> void:
 	_cleanup_pending_offers_for_eliminated_kingdoms()
 	if not _has_player_capital_city():
 		player_capital_lost = true
-	if player_capital_lost:
-		campaign_lost = true
+	evaluate_campaign_end_state()
+	if is_campaign_finished():
 		_sync_primary_kingdom()
 		refresh_fog_of_war()
 		return
 	_begin_pending_player_city_defense_battle()
-	if campaign_lost or player_capital_lost:
-		campaign_lost = true
+	evaluate_campaign_end_state()
+	if is_campaign_finished():
 		_sync_primary_kingdom()
 		refresh_fog_of_war()
 		return
 	_apply_affinity_improvement_claims()
 	_advance_arcane_victory_race()
+	evaluate_campaign_end_state()
+	if is_campaign_finished():
+		_sync_primary_kingdom()
+		refresh_fog_of_war()
+		save_campaign()
+		return
 	_apply_diplomacy_economy()
 	_sync_primary_kingdom()
 	refresh_fog_of_war()
@@ -3402,6 +3516,7 @@ func _advance_arcane_victory_race() -> void:
 			winner_id = kingdom_id
 	if winner_id != -2:
 		campaign_winner_id = winner_id
+		campaign_end_reason = "magic_ascension" if winner_id == DiplomacyCatalogScript.PLAYER_ID else "opponent_magic_ascension"
 		var winner_name := get_campaign_winner_name()
 		if winner_id == DiplomacyCatalogScript.PLAYER_ID:
 			last_world_event_text = "Магическое восхождение завершено. Твоя держава объединила силу узлов лей-линий и одержала победу."
@@ -3805,7 +3920,7 @@ func get_diplomacy_action_preview(kingdom_id: int, action_id: String) -> Diction
 
 
 func perform_diplomacy_action(action_id: String, kingdom_id: int) -> Dictionary:
-	if campaign_lost or battle_in_progress or faction_setup_pending:
+	if is_campaign_finished() or battle_in_progress or faction_setup_pending:
 		return {"ok": false, "message": "Дипломатия сейчас недоступна."}
 	var preview := get_diplomacy_action_preview(kingdom_id, action_id)
 	if not bool(preview.get("available", false)):
@@ -4144,7 +4259,7 @@ func _queue_world_event_if_due() -> void:
 
 
 func can_resolve_world_event(choice_id: String) -> bool:
-	if pending_world_event.is_empty():
+	if is_campaign_finished() or pending_world_event.is_empty():
 		return false
 	var choice := WorldEventCatalogScript.get_choice(pending_world_event, choice_id)
 	if choice.is_empty():
@@ -4535,6 +4650,8 @@ func save_campaign() -> bool:
 		"arcane_victory_progress": arcane_victory_progress,
 		"last_arcane_power_gain": last_arcane_power_gain,
 		"campaign_winner_id": campaign_winner_id,
+		"campaign_end_reason": campaign_end_reason,
+		"campaign_statistics": campaign_statistics,
 		"diplomacy_relations": diplomacy_relations,
 		"pending_diplomacy_offers": pending_diplomacy_offers,
 		"campaign_lost": campaign_lost,
@@ -4678,9 +4795,14 @@ func load_campaign() -> bool:
 	var enemy_cell_data: Variant = data.get("enemy_cell", [])
 	var loaded_player := _read_unit_records(data.get("player_units", []))
 	var loaded_enemy := _read_unit_records(data.get("enemy_units", []))
-	# Stage 1c migration: a Stage 1b save may already record the capital's loss
-	# while still having campaign_lost=false. Treat that saved fact as final defeat.
-	var lost := bool(data.get("campaign_lost", false)) or bool(data.get("player_capital_lost", false))
+	# Preserve terminal victories/losses during migration, but re-evaluate legacy
+	# no-army defeats against the corrected city-and-army rule after loading.
+	var saved_campaign_end_state := (
+		bool(data.get("campaign_lost", false))
+		or bool(data.get("player_capital_lost", false))
+		or int(data.get("campaign_winner_id", -2)) != -2
+	)
+	var lost := bool(data.get("player_capital_lost", false))
 	var saved_armies_value: Variant = data.get("player_armies", [])
 	var has_saved_army_units := false
 	if saved_armies_value is Array:
@@ -4688,7 +4810,7 @@ func load_campaign() -> bool:
 			if saved_army_value is Dictionary and saved_army_value.get("units", []) is Array and not saved_army_value.get("units", []).is_empty():
 				has_saved_army_units = true
 				break
-	if loaded_player.is_empty() and not has_saved_army_units and not lost:
+	if loaded_player.is_empty() and not has_saved_army_units and not saved_campaign_end_state:
 		return false
 
 	campaign_started = true
@@ -4696,6 +4818,8 @@ func load_campaign() -> bool:
 	arcane_victory_progress = clampi(int(data.get("arcane_victory_progress", 0)), 0, ArcaneVictoryCatalogScript.VICTORY_THRESHOLD)
 	last_arcane_power_gain = clampi(int(data.get("last_arcane_power_gain", 0)), 0, ArcaneVictoryCatalogScript.MAX_TURN_POWER)
 	campaign_winner_id = clampi(int(data.get("campaign_winner_id", -2)), -2, KINGDOM_COUNT - 1)
+	campaign_end_reason = str(data.get("campaign_end_reason", ""))
+	campaign_statistics = _normalize_campaign_statistics(data.get("campaign_statistics", {}))
 	turn_number = maxi(1, int(data.get("turn_number", 1)))
 	player_moves_left = clampi(int(data.get("player_moves_left", 1)), 0, 1)
 	player_cell = Vector2i(int(player_cell_data[0]), int(player_cell_data[1]))
@@ -4887,6 +5011,7 @@ func load_campaign() -> bool:
 	# player sources while keeping all prior save fields and campaign data intact.
 	refresh_fog_of_war()
 	battle_in_progress = false
+	evaluate_campaign_end_state()
 	return true
 
 
