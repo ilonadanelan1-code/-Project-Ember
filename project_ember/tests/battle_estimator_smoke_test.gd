@@ -104,6 +104,31 @@ func _run() -> void:
 	_check(int(commander_result.get("player_units", 0)) == 2 and bool(commander_result.get("player_hero_included", false)), "a living commander is included as a separate tactical combatant")
 	_check(float(commander_result.get("player_strength", 0.0)) > float(healthy_result.get("player_strength", 0.0)), "commander combat stats contribute to the estimated battle strength")
 
+	var ability_hero := {
+		"id": "hero_b2_test",
+		"health": 210.0,
+		"level": 4,
+		"skills": {"leadership": 3, "tactics": 2, "might": 2},
+	}
+	var ability_stats := {
+		"max_health": 272.0, "attack_damage": 39.0, "attack_cooldown": 0.88,
+		"armor": 5.6, "leadership": 2, "tactics": 2,
+	}
+	var ability_off := BattleEstimatorScript.estimate(
+		balanced_player, balanced_enemy, ability_hero, ability_hero,
+		ability_stats, ability_stats
+	)
+	var ability_on := BattleEstimatorScript.estimate(
+		balanced_player, balanced_enemy, ability_hero, ability_hero,
+		ability_stats, ability_stats, {}, {}, "grassland", 0.0, true
+	)
+	var ability_off_profile: Dictionary = ability_off.get("player_ability_profile", {})
+	var ability_on_profile: Dictionary = ability_on.get("player_ability_profile", {})
+	_check(int(ability_off_profile.get("activation_count", -1)) == 0, "default estimator call keeps hero abilities disabled")
+	_check(bool(ability_on.get("abilities_enabled", false)), "explicit B2 estimator option enables expected ability effects")
+	_check(ability_on_profile == ability_on.get("enemy_ability_profile", {}), "symmetric forecast applies the exact same policy to both commanders")
+	_check(float(ability_on.get("player_base_dps", 0.0)) > 0.0, "B2 forecast exposes the unchanged base DPS separately")
+	_check(float(ability_on.get("player_dps", 0.0)) >= float(ability_on.get("player_base_dps", 0.0)), "B2 applies expected timed ability output over the original base DPS")
 	var recovered_hero := {"id": "hero_defeated", "health": 0.0}
 	var recovered_result := BattleEstimatorScript.estimate(novice_force, melee_force, recovered_hero, {}, {
 		"max_health": 210.0, "attack_damage": 24.0, "attack_cooldown": 0.88, "armor": 4.0,
