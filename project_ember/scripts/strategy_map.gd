@@ -147,7 +147,10 @@ var _faction_auto_name: String = ""
 var _faction_confirm_button: Button
 var _bottom_panel: PanelContainer
 var _defeat_overlay: ColorRect
+var _defeat_title_label: Label
 var _defeat_body_label: Label
+var _defeat_stats_label: Label
+var _main_menu_overlay: ColorRect
 
 
 func _ready() -> void:
@@ -165,23 +168,23 @@ func _ready() -> void:
 	add_child(PerfOverlayScript.new())
 	if CampaignState.last_battle_report_pending:
 		_show_last_battle_report()
-	elif CampaignState.campaign_lost:
-		_message_text = "Кампания завершена."
 	_refresh_ui()
 	_refresh_world_event_panel()
 	queue_redraw()
-	if CampaignState.campaign_lost:
-		call_deferred("_show_defeat_screen")
+	if CampaignState.is_campaign_finished():
+		call_deferred("_show_campaign_end_screen")
 	else:
 		call_deferred("_resume_pending_city_defense_if_needed")
 
 
 func _resume_pending_city_defense_if_needed() -> void:
+	if CampaignState.is_campaign_finished():
+		_show_campaign_end_screen()
+		return
 	if CampaignState.resume_pending_player_city_defense_battle():
 		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
-	elif CampaignState.campaign_lost:
-		_message_text = "Столица захвачена. Кампания завершена." if CampaignState.player_capital_lost else "Все армии и гарнизоны уничтожены. Кампания завершена."
-		_show_defeat_screen()
+	elif CampaignState.is_campaign_finished():
+		_show_campaign_end_screen()
 
 
 func _draw() -> void:
@@ -887,12 +890,16 @@ func _center_map_on_cell(cell: Vector2i) -> void:
 
 
 func _pan_map(delta_screen: Vector2) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_camera_center_world -= delta_screen / _map_zoom
 	_mark_map_motion()
 	queue_redraw()
 
 
 func _zoom_map(factor: float, screen_anchor: Vector2) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	var before := _screen_to_world(screen_anchor)
 	_map_zoom = clampf(_map_zoom * factor, MAP_ZOOM_MIN, MAP_ZOOM_MAX)
 	var after := _screen_to_world(screen_anchor)
@@ -921,18 +928,26 @@ func _process(_delta: float) -> void:
 
 
 func _on_mobile_map_drag(_position: Vector2, delta: Vector2) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_pan_map(delta)
 
 
 func _on_mobile_map_pinch(factor: float, center: Vector2) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_zoom_map(factor, center)
 
 
 func _on_mobile_map_two_finger_pan(delta: Vector2) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_pan_map(delta)
 
 
 func _on_mobile_map_double_tap(tap_position: Vector2) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_zoom_map(1.2, tap_position)
 
 
@@ -1081,6 +1096,7 @@ func _create_ui() -> void:
 	_create_battle_estimate_panel(root)
 	_create_world_event_panel(root)
 	_create_defeat_panel(root)
+	_create_campaign_menu_panel(root)
 	_create_faction_setup_panel(root)
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = false
@@ -1259,7 +1275,7 @@ func _refresh_world_event_panel() -> void:
 	if not is_instance_valid(_world_event_panel):
 		return
 	var event_data: Dictionary = CampaignState.pending_world_event
-	_world_event_panel.visible = not CampaignState.campaign_lost and not event_data.is_empty()
+	_world_event_panel.visible = not CampaignState.is_campaign_finished() and not event_data.is_empty()
 	if event_data.is_empty():
 		return
 	_world_event_title_label.text = str(event_data.get("title", "Событие мира"))
@@ -1278,7 +1294,7 @@ func _refresh_world_event_panel() -> void:
 
 
 func _resolve_world_event_choice(choice_index: int) -> void:
-	if CampaignState.campaign_lost:
+	if CampaignState.is_campaign_finished():
 		return
 	var choices: Array = CampaignState.pending_world_event.get("choices", [])
 	if choice_index < 0 or choice_index >= choices.size() or not choices[choice_index] is Dictionary:
@@ -1478,6 +1494,8 @@ func _get_faction_option_id(option: OptionButton) -> String:
 
 
 func _on_faction_option_changed(_index: int = -1) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	if not is_instance_valid(_faction_people_option):
 		return
 	if is_instance_valid(_faction_trait_a_option) and is_instance_valid(_faction_trait_b_option):
@@ -1916,7 +1934,7 @@ func _refresh_diplomacy_panel() -> void:
 			str(action_value.get("label", "ДЕЙСТВИЕ")) + chance_text,
 			Callable(self, "_perform_diplomacy_action").bind(action_id, kingdom_id)
 		)
-		action_button.disabled = not bool(preview.get("available", false)) or CampaignState.campaign_lost
+		action_button.disabled = not bool(preview.get("available", false)) or CampaignState.is_campaign_finished()
 		var reason_label := Label.new()
 		reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		reason_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
@@ -2613,13 +2631,15 @@ func _recruit_lord(candidate_id: String) -> void:
 
 
 func _on_equipment_slot_selected(index: int) -> void:
-	if not is_instance_valid(_equipment_slot_selector) or index < 0 or index >= _equipment_slot_selector.item_count:
+	if CampaignState.is_campaign_finished() or not is_instance_valid(_equipment_slot_selector) or index < 0 or index >= _equipment_slot_selector.item_count:
 		return
 	_equipment_selected_slot = str(_equipment_slot_selector.get_item_metadata(index))
 	_refresh_equipment_panel()
 
 
 func _on_equipment_inventory_selected(_index: int) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	_refresh_equipment_comparison()
 
 
@@ -2761,6 +2781,8 @@ func _found_city() -> void:
 
 
 func _on_foundation_choice(choice_id: int) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	var founded := false
 	if choice_id == 0:
 		founded = CampaignState.found_city(CampaignState.settler_cell)
@@ -2812,6 +2834,8 @@ func _refresh_city_selector() -> void:
 
 
 func _select_city_from_list(city_index: int) -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	if not CampaignState.select_city_by_id(city_index):
 		return
 	_message_text = "Активный город: %s." % CampaignState.city_name
@@ -2858,7 +2882,7 @@ func _refresh_trade_route_controls() -> void:
 
 
 func _on_trade_route_target_changed(_index: int) -> void:
-	if not is_instance_valid(_trade_route_target_selector):
+	if CampaignState.is_campaign_finished() or not is_instance_valid(_trade_route_target_selector):
 		return
 	var target_city_id := _trade_route_target_selector.get_selected_id()
 	var quote := CampaignState.get_trade_route_quote(CampaignState.active_city_id, target_city_id)
@@ -2872,6 +2896,8 @@ func _on_trade_route_target_changed(_index: int) -> void:
 
 
 func _build_trade_route() -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	if not is_instance_valid(_trade_route_target_selector):
 		return
 	var target_city_id := _trade_route_target_selector.get_selected_id()
@@ -3219,7 +3245,7 @@ func _set_button_icon(button: Button, icon_texture: Texture2D) -> void:
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-func _add_button(parent: Container, text_value: String, callback: Callable) -> Button:
+func _add_button(parent: Container, text_value: String, callback: Callable, allow_after_campaign_end: bool = false) -> Button:
 	var button := Button.new()
 	button.text = text_value
 	button.focus_mode = Control.FOCUS_NONE
@@ -3228,7 +3254,11 @@ func _add_button(parent: Container, text_value: String, callback: Callable) -> B
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
-	button.pressed.connect(callback)
+	button.pressed.connect(func() -> void:
+		if CampaignState.is_campaign_finished() and not allow_after_campaign_end:
+			return
+		callback.call()
+	)
 	parent.add_child(button)
 	return button
 
@@ -3241,6 +3271,8 @@ func _toggle_map_commands() -> void:
 
 
 func _open_settings() -> void:
+	if CampaignState.is_campaign_finished():
+		return
 	if is_instance_valid(_map_more_panel) and _map_more_panel.visible:
 		_toggle_map_commands()
 	if is_instance_valid(_settings_panel):
@@ -3255,6 +3287,16 @@ func _notification(what: int) -> void:
 
 
 func _handle_system_back() -> void:
+	if CampaignState.is_campaign_finished():
+		if is_instance_valid(_restart_confirm_dialog) and _restart_confirm_dialog.visible:
+			_restart_confirm_dialog.cancel()
+			return
+		if is_instance_valid(_exit_confirm_dialog) and _exit_confirm_dialog.visible:
+			_exit_confirm_dialog.cancel()
+			return
+		if is_instance_valid(_main_menu_overlay) and _main_menu_overlay.visible:
+			_return_to_campaign_results()
+		return
 	if is_instance_valid(_battle_estimate_panel) and _battle_estimate_panel.visible:
 		_close_battle_estimate()
 		return
@@ -3283,7 +3325,7 @@ func _handle_system_back() -> void:
 	_open_settings()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if CampaignState.battle_in_progress or OS.has_feature("mobile"):
+	if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress or OS.has_feature("mobile"):
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -3313,7 +3355,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_map_tap(screen_position: Vector2) -> void:
-	if CampaignState.campaign_lost or CampaignState.faction_setup_pending or CampaignState.battle_in_progress:
+	if CampaignState.is_campaign_finished() or CampaignState.faction_setup_pending or CampaignState.battle_in_progress:
 		return
 	var cell := _screen_to_cell(screen_position)
 	if cell == Vector2i(9999, 9999):
@@ -3412,6 +3454,8 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 				return
 			_message_text = "Город «%s» захвачен. Теперь он принадлежит твоей державе." % enemy_city_name
 			_refresh_ui()
+			if CampaignState.is_campaign_finished():
+				_show_campaign_end_screen()
 			queue_redraw()
 		else:
 			_message_text = "Штурм недоступен: проверь перемирие, договор вассалитета и лимит поселений."
@@ -3546,7 +3590,7 @@ func _attack_kingdom(kingdom_id: int) -> void:
 
 
 func _advance_turn() -> void:
-	if CampaignState.campaign_lost or CampaignState.battle_in_progress:
+	if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress:
 		return
 	# A turn can be ended early; any unused movement point is simply forfeited.
 	CampaignState.advance_campaign_turn()
@@ -3555,11 +3599,10 @@ func _advance_turn() -> void:
 	if CampaignState.battle_in_progress:
 		get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
 		return
-	if CampaignState.campaign_lost:
-		_message_text = "Столица захвачена. Кампания завершена." if CampaignState.player_capital_lost else "Все армии и гарнизоны уничтожены. Кампания завершена."
+	if CampaignState.is_campaign_finished():
 		_refresh_world_event_panel()
 		_refresh_ui()
-		_show_defeat_screen()
+		_show_campaign_end_screen()
 		queue_redraw()
 		return
 	var nearest_kingdom := -1
@@ -3590,8 +3633,8 @@ func _advance_turn() -> void:
 			if str(kingdom_event).contains("захватил город игрока") or str(kingdom_event).contains("Королевство уничтожено"):
 				if not _message_text.contains(str(kingdom_event)):
 					_message_text += " " + str(kingdom_event)
-		if CampaignState.player_capital_lost:
-			_message_text += " Столица потеряна. Условия поражения будут применены следующим этапом."
+		if CampaignState.is_campaign_finished():
+			_message_text += " Кампания завершена."
 	if not CampaignState.city_last_event.is_empty():
 		_message_text += " Город: " + CampaignState.city_last_event
 	_refresh_city_panel()
@@ -3617,6 +3660,8 @@ func _restart_campaign() -> void:
 func _perform_restart_campaign() -> void:
 	if is_instance_valid(_defeat_overlay):
 		_defeat_overlay.visible = false
+	if is_instance_valid(_main_menu_overlay):
+		_main_menu_overlay.visible = false
 	_close_city()
 	CampaignState.prepare_new_campaign(false)
 	if is_instance_valid(_hex_tileset_renderer):
@@ -3683,11 +3728,11 @@ func _get_alive_kingdom_count() -> int:
 func _refresh_ui() -> void:
 	if not is_instance_valid(_status_label):
 		return
-	if CampaignState.campaign_lost:
+	if CampaignState.campaign_lost or (CampaignState.campaign_winner_id != -2 and CampaignState.campaign_winner_id != DiplomacyCatalogScript.PLAYER_ID):
 		_status_label.text = "ПОРАЖЕНИЕ · КАМПАНИЯ ЗАВЕРШЕНА"
 		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
-	elif CampaignState.campaign_winner_id != -2:
-		_status_label.text = "МАГИЧЕСКАЯ ПОБЕДА: " + CampaignState.get_campaign_winner_name()
+	elif CampaignState.campaign_winner_id == DiplomacyCatalogScript.PLAYER_ID:
+		_status_label.text = "ПОБЕДА: ЗАВОЕВАНИЕ" if CampaignState.campaign_end_reason == "conquest" else "МАГИЧЕСКАЯ ПОБЕДА"
 		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
 	else:
 		_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
@@ -3701,23 +3746,24 @@ func _refresh_ui() -> void:
 		_hud_resource_labels["food"].text = str(CampaignState.city_food)
 		_hud_resource_labels["production"].text = str(CampaignState.city_production_bank)
 	_message_label.text = _message_text
+	var campaign_locked := CampaignState.is_campaign_finished()
 	if is_instance_valid(_attack_button):
 		var selected_kingdom_valid := _selected_kingdom_id >= 0 and _selected_kingdom_id < CampaignState.kingdoms.size()
 		var selected_army_cell := WorldGeneratorScript.array_to_cell(CampaignState.kingdoms[_selected_kingdom_id].get("army_cell", [])) if selected_kingdom_valid else CampaignState.enemy_cell
-		_attack_button.disabled = CampaignState.campaign_lost or not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
+		_attack_button.disabled = campaign_locked or not selected_kingdom_valid or _hex_distance(CampaignState.player_cell, selected_army_cell) > 1 or CampaignState.player_units.is_empty()
 	if is_instance_valid(_turn_button):
-		_turn_button.disabled = CampaignState.campaign_lost or CampaignState.campaign_winner_id != -2
+		_turn_button.disabled = campaign_locked
 	if is_instance_valid(_map_more_button):
-		_map_more_button.disabled = CampaignState.campaign_lost
+		_map_more_button.disabled = campaign_locked
 	if is_instance_valid(_selection_button):
-		_selection_button.disabled = CampaignState.campaign_lost or CampaignState.player_armies.is_empty()
+		_selection_button.disabled = campaign_locked or CampaignState.player_armies.is_empty()
 	if is_instance_valid(_split_army_button):
-		_split_army_button.disabled = CampaignState.campaign_lost or not CampaignState.can_create_player_army()
+		_split_army_button.disabled = campaign_locked or not CampaignState.can_create_player_army()
 	if is_instance_valid(_city_button):
-		_city_button.disabled = CampaignState.cities.is_empty() or CampaignState.campaign_lost
+		_city_button.disabled = CampaignState.cities.is_empty() or campaign_locked
 	if is_instance_valid(_found_city_button):
 		var can_found_any_settlement := CampaignState.settler_active and (CampaignState.can_found_city(CampaignState.settler_cell) or CampaignState.can_found_outpost(CampaignState.settler_cell))
-		_found_city_button.disabled = CampaignState.campaign_lost or not can_found_any_settlement or not _is_traversable(CampaignState.settler_cell)
+		_found_city_button.disabled = campaign_locked or not can_found_any_settlement or not _is_traversable(CampaignState.settler_cell)
 	if is_instance_valid(_city_panel) and _city_panel.visible:
 		_refresh_city_panel()
 	if is_instance_valid(_kingdoms_panel) and _kingdoms_panel.visible:
@@ -3752,66 +3798,123 @@ func _hex_distance(a: Vector2i, b: Vector2i) -> int:
 
 func _create_defeat_panel(root: Control) -> void:
 	_defeat_overlay = ColorRect.new()
-	_defeat_overlay.name = "CampaignDefeatOverlay"
+	_defeat_overlay.name = "CampaignEndOverlay"
 	_defeat_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_defeat_overlay.color = Color(0.012, 0.016, 0.023, 0.88)
+	_defeat_overlay.color = Color(0.012, 0.016, 0.023, 0.92)
 	_defeat_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_defeat_overlay.visible = false
 	_defeat_overlay.z_index = 60
 	root.add_child(_defeat_overlay)
 
 	var panel := PanelContainer.new()
-	panel.name = "CampaignDefeatPanel"
-	panel.anchor_left = 0.07
-	panel.anchor_top = 0.30
-	panel.anchor_right = 0.93
-	panel.anchor_bottom = 0.70
-	panel.custom_minimum_size = Vector2(UiMetrics.dp(280.0), UiMetrics.dp(218.0))
+	panel.name = "CampaignEndPanel"
+	panel.anchor_left = 0.06
+	panel.anchor_top = 0.14
+	panel.anchor_right = 0.94
+	panel.anchor_bottom = 0.86
+	panel.custom_minimum_size = Vector2(UiMetrics.dp(300.0), UiMetrics.dp(360.0))
 	_defeat_overlay.add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(14.0)))
-	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(12.0)))
-	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(14.0)))
-	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(12.0)))
+	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(16.0)))
+	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(14.0)))
+	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(16.0)))
+	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(14.0)))
 	panel.add_child(margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
+	layout.add_theme_constant_override("separation", int(UiMetrics.dp(10.0)))
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_child(layout)
 
-	var title := Label.new()
-	title.text = "ПОРАЖЕНИЕ"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(24))
-	title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
-	layout.add_child(title)
+	_defeat_title_label = Label.new()
+	_defeat_title_label.name = "CampaignEndTitle"
+	_defeat_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defeat_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(25))
+	_defeat_title_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	layout.add_child(_defeat_title_label)
 
 	_defeat_body_label = Label.new()
-	_defeat_body_label.name = "DefeatDescription"
+	_defeat_body_label.name = "CampaignEndDescription"
 	_defeat_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_defeat_body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_defeat_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_defeat_body_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
 	layout.add_child(_defeat_body_label)
 
+	_defeat_stats_label = Label.new()
+	_defeat_stats_label.name = "CampaignEndStatistics"
+	_defeat_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_defeat_stats_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	_defeat_stats_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	layout.add_child(_defeat_stats_label)
+
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", int(UiMetrics.dp(8.0)))
 	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(actions)
 
-	var map_button := _add_button(actions, "ОСТАТЬСЯ НА КАРТЕ", _dismiss_defeat_screen)
-	map_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_button.custom_minimum_size.y = UiMetrics.dp(48.0)
-	var restart_button := _add_button(actions, "НОВАЯ КАМПАНИЯ", _restart_campaign)
+	var restart_button := _add_button(actions, "НОВАЯ КАМПАНИЯ", _restart_campaign, true)
 	restart_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	restart_button.custom_minimum_size.y = UiMetrics.dp(48.0)
+	restart_button.custom_minimum_size.y = UiMetrics.dp(50.0)
+	var menu_button := _add_button(actions, "В МЕНЮ", _show_campaign_menu, true)
+	menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_button.custom_minimum_size.y = UiMetrics.dp(50.0)
 
 
-func _show_defeat_screen() -> void:
-	if not CampaignState.campaign_lost or not is_instance_valid(_defeat_overlay):
+func _create_campaign_menu_panel(root: Control) -> void:
+	_main_menu_overlay = ColorRect.new()
+	_main_menu_overlay.name = "CampaignReturnMenuOverlay"
+	_main_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_main_menu_overlay.color = Color(0.012, 0.016, 0.023, 0.96)
+	_main_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_main_menu_overlay.visible = false
+	_main_menu_overlay.z_index = 70
+	root.add_child(_main_menu_overlay)
+
+	var panel := PanelContainer.new()
+	panel.name = "CampaignReturnMenuPanel"
+	panel.anchor_left = 0.12
+	panel.anchor_top = 0.25
+	panel.anchor_right = 0.88
+	panel.anchor_bottom = 0.75
+	panel.custom_minimum_size = Vector2(UiMetrics.dp(280.0), UiMetrics.dp(240.0))
+	_main_menu_overlay.add_child(panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(16.0)))
+	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(16.0)))
+	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(16.0)))
+	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(16.0)))
+	panel.add_child(margin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", int(UiMetrics.dp(10.0)))
+	margin.add_child(layout)
+	var title := Label.new()
+	title.text = "PROJECT EMBER"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(24))
+	title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	layout.add_child(title)
+	var note := Label.new()
+	note.text = "Кампания завершена. Можно начать новую игру или закрыть проект."
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(note)
+	var restart_button := _add_button(layout, "НОВАЯ КАМПАНИЯ", _restart_campaign, true)
+	restart_button.custom_minimum_size.y = UiMetrics.dp(50.0)
+	var results_button := _add_button(layout, "РЕЗУЛЬТАТЫ КАМПАНИИ", _return_to_campaign_results, true)
+	results_button.custom_minimum_size.y = UiMetrics.dp(50.0)
+	var exit_button := _add_button(layout, "ВЫЙТИ", _open_exit_confirmation, true)
+	exit_button.custom_minimum_size.y = UiMetrics.dp(50.0)
+
+
+func _is_player_campaign_victory() -> bool:
+	return CampaignState.campaign_winner_id == DiplomacyCatalogScript.PLAYER_ID and not CampaignState.campaign_lost
+
+
+func _show_campaign_end_screen() -> void:
+	if not CampaignState.is_campaign_finished() or not is_instance_valid(_defeat_overlay):
 		return
 	if is_instance_valid(_city_panel):
 		_city_panel.visible = false
@@ -3825,17 +3928,49 @@ func _show_defeat_screen() -> void:
 		_world_event_panel.visible = false
 	if is_instance_valid(_map_more_panel):
 		_map_more_panel.visible = false
-	if is_instance_valid(_defeat_body_label):
-		if CampaignState.player_capital_lost:
-			_defeat_body_label.text = "Столица захвачена вражеской державой. Без своего политического центра королевство не может продолжать кампанию."
+	if is_instance_valid(_battle_estimate_panel):
+		_battle_estimate_panel.visible = false
+	if is_instance_valid(_settings_panel):
+		_settings_panel.close_panel()
+	if is_instance_valid(_main_menu_overlay):
+		_main_menu_overlay.visible = false
+	if _is_player_campaign_victory():
+		_defeat_title_label.text = "ПОБЕДА"
+		if CampaignState.campaign_end_reason == "conquest":
+			_defeat_body_label.text = "Твоя держава выполнила условия завоевания и стала владыкой мира."
 		else:
-			_defeat_body_label.text = "Все боеспособные полевые армии и городские гарнизоны уничтожены. Королевство больше не может вести кампанию."
-		_defeat_body_label.text += "\n\nТы можешь осмотреть карту или начать новую кампанию."
+			_defeat_body_label.text = "Твоя держава завершила магическое восхождение и победила в кампании."
+	else:
+		_defeat_title_label.text = "ПОРАЖЕНИЕ"
+		if CampaignState.player_capital_lost:
+			_defeat_body_label.text = "Столица захвачена вражеской державой. Твоя кампания завершена."
+		elif CampaignState.campaign_lost:
+			_defeat_body_label.text = "Держава потеряла все города и полевые армии. Продолжать кампанию больше некому."
+		else:
+			_defeat_body_label.text = "Держава «%s» завершила магическое восхождение раньше тебя." % CampaignState.get_campaign_winner_name()
+	_defeat_stats_label.text = CampaignState.get_campaign_statistics_summary()
 	_defeat_overlay.visible = true
 	_refresh_ui()
 
 
-func _dismiss_defeat_screen() -> void:
+func _show_campaign_menu() -> void:
+	if not CampaignState.is_campaign_finished() or not is_instance_valid(_main_menu_overlay):
+		return
 	if is_instance_valid(_defeat_overlay):
 		_defeat_overlay.visible = false
-	_refresh_ui()
+	_main_menu_overlay.visible = true
+
+
+func _return_to_campaign_results() -> void:
+	if is_instance_valid(_main_menu_overlay):
+		_main_menu_overlay.visible = false
+	_show_campaign_end_screen()
+
+
+func _open_exit_confirmation() -> void:
+	if CampaignState.is_campaign_finished() and is_instance_valid(_exit_confirm_dialog):
+		_exit_confirm_dialog.open()
+
+
+func _dismiss_defeat_screen() -> void:
+	_show_campaign_menu()
