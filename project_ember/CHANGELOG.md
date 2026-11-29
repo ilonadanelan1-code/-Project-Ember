@@ -1,3 +1,11 @@
+## Unreleased — Automatic player-versus-AI field battles
+
+- Adds a deterministic auto-resolution option beside the existing manual tactical battle action in the field-battle forecast.
+- Resolves projected survivor health, unit experience, commander health and battle statistics from the same role-, veterancy-, upgrade-, terrain- and commander-aware forecast.
+- Applies results through the existing campaign battle completion path so diplomacy, campaign statistics, deterministic rewards, movement and endgame checks remain shared.
+- Makes equal-strength simultaneous wipeouts explicit as mutual destruction; the manual tactical scene remains available.
+- Keeps SAVE_VERSION = 1 and adds no persistent campaign fields. Android touch, balance and long-session QA remain pending.
+
 ## Unreleased — Campaign victory, defeat and end-of-campaign report
 
 - Corrects defeat to trigger only when the original capital is lost, or when the player has neither cities nor field-army units. Remaining cities (with or without garrisons) and surviving field armies prevent realm-elimination defeat.
