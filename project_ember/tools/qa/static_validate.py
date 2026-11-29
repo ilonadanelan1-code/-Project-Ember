@@ -874,7 +874,7 @@ check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_do
     and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text,
     "feature-off tactical battle creates neither ability controls nor an ability-system instance")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
-    and "commander.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
+    and "unit.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
     "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
 check("_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()" in hero_strategy_text,
     "strategic hero ability overview remains hidden when the project feature flag is false")
