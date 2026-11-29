@@ -28,6 +28,7 @@ func _run() -> void:
 	var scenarios: Array[Dictionary] = [
 		{"world": "small", "difficulty": "story", "turns": 80},
 		{"world": "small", "difficulty": "standard", "turns": 80},
+		{"world": "small", "difficulty": "standard", "turns": 180},
 		{"world": "small", "difficulty": "veteran", "turns": 80},
 		{"world": "standard", "difficulty": "story", "turns": 80},
 		{"world": "standard", "difficulty": "standard", "turns": 80},
@@ -35,6 +36,7 @@ func _run() -> void:
 		{"world": "standard", "difficulty": "veteran", "turns": 80},
 		{"world": "large", "difficulty": "story", "turns": 80},
 		{"world": "large", "difficulty": "standard", "turns": 80},
+		{"world": "large", "difficulty": "standard", "turns": 180},
 		{"world": "large", "difficulty": "veteran", "turns": 80},
 	]
 
@@ -200,6 +202,12 @@ func _run() -> void:
 		if str(report.get("world_size", "")) == "standard" and int(report.get("requested_turns", 0)) == 80:
 			standard_world_cases.append(report)
 	_check(standard_world_cases.size() == 3, "standard-size Story, Standard and Veteran reports are available at the same 80-turn horizon")
+	var extended_world_cases: Array[Dictionary] = []
+	for report_value in _reports:
+		var report: Dictionary = report_value
+		if str(report.get("difficulty", "")) == "standard" and int(report.get("requested_turns", 0)) == 180:
+			extended_world_cases.append(report)
+	_check(extended_world_cases.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
 	if not _reports.is_empty():
 		var final_summary := {
 			"scenario_count": _reports.size(),
