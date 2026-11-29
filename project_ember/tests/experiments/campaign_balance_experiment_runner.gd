@@ -6,6 +6,7 @@ const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog.gd")
+const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 
 const WORLD_PROFILES: Array[Dictionary] = [
 	{"id": "small", "radius": 72},
@@ -22,8 +23,11 @@ static func run(
 		coefficient: float,
 		seeds: Array[int],
 		difficulty_id: String = "standard",
-		quit_tree: bool = true
+		quit_tree: bool = true,
+		abilities_enabled: bool = false
 ) -> Dictionary:
+	var previous_feature_setting := bool(ProjectSettings.get_setting(HeroAbilityCatalogScript.FEATURE_SETTING, false))
+	ProjectSettings.set_setting(HeroAbilityCatalogScript.FEATURE_SETTING, abilities_enabled)
 	var failures: Array[String] = []
 	var scenario_count := 0
 	var actual_turns := 0
@@ -149,12 +153,14 @@ static func run(
 		cohort_id, difficulty_id, scenario_count, actual_turns,
 		int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()
 	])
-	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|difficulty=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, difficulty_id, scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
+	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|difficulty=%s|abilities=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, difficulty_id, str(abilities_enabled), scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
 	state.free()
+	ProjectSettings.set_setting(HeroAbilityCatalogScript.FEATURE_SETTING, previous_feature_setting)
 	var summary := {
 		"success": failures.is_empty() and scenario_count == expected_scenarios,
 		"difficulty_id": difficulty_id,
+		"abilities_enabled": abilities_enabled,
 		"scenario_count": scenario_count,
 		"actual_turns": actual_turns,
 		"wins_by_world": wins_by_world.duplicate(true),
