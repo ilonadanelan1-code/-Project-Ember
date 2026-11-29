@@ -44,4 +44,8 @@ func _run() -> void:
     _check(not state.player_hero.has("ability_resource"), "battle resource never mutates the saved hero")
     state.queue_free()
     await process_frame
+    if failures > 0:
+        print("hero ability save compatibility failed: %d" % failures)
+    else:
+        print("All hero ability save compatibility tests passed.")
     quit(1 if failures > 0 else 0)

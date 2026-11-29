@@ -63,4 +63,8 @@ func _run() -> void:
     _check(is_equal_approx(dead_system.resource, before), "dead commander stops resource regeneration")
     arena.queue_free()
     await process_frame
+    if failures > 0:
+        print("hero ability system failed: %d" % failures)
+    else:
+        print("All hero ability system tests passed.")
     quit(1 if failures > 0 else 0)

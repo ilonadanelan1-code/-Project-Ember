@@ -30,4 +30,8 @@ func _run() -> void:
     _check(Catalog.is_unlocked({"tactics": 2}, Catalog.ABILITY_BREAKTHROUGH), "Tactics II unlocks Breakthrough")
     _check(Catalog.is_unlocked({"might": 2}, Catalog.ABILITY_FEAR), "Might II unlocks Fear")
     _check(Catalog.get_unlocked_ids({}).is_empty(), "unranked hero unlocks no abilities")
+    if failures > 0:
+        print("hero ability catalog failed: %d" % failures)
+    else:
+        print("All hero ability catalog tests passed.")
     quit(1 if failures > 0 else 0)

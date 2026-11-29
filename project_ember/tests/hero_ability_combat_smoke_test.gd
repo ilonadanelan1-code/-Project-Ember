@@ -73,4 +73,8 @@ func _run() -> void:
     _check(not heal.can_activate(Catalog.ABILITY_HEAL, commander, units), "Army Heal cannot be used a second time in one battle")
     arena.queue_free()
     await process_frame
+    if failures > 0:
+        print("hero ability combat failed: %d" % failures)
+    else:
+        print("All hero ability combat tests passed.")
     quit(1 if failures > 0 else 0)

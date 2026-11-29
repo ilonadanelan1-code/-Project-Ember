@@ -57,4 +57,8 @@ func _run() -> void:
     _check(strategy_source.contains("_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()"), "strategic ability overview is also hidden by this flag")
     combat.queue_free()
     await process_frame
+    if failures > 0:
+        print("hero ability feature flag failed: %d" % failures)
+    else:
+        print("All hero ability feature flag tests passed.")
     quit(1 if failures > 0 else 0)

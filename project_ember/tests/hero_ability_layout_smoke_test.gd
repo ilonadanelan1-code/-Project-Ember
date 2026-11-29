@@ -40,4 +40,8 @@ func _run() -> void:
     _check_size(Vector2(1280.0, 720.0), "16:9")
     _check_size(Vector2(1600.0, 720.0), "20:9")
     _check_size(Vector2(360.0, 800.0), "9:20")
+    if failures > 0:
+        print("hero ability layout failed: %d" % failures)
+    else:
+        print("All hero ability layout tests passed.")
     quit(1 if failures > 0 else 0)
