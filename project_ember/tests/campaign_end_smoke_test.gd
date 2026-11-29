@@ -42,8 +42,10 @@ func _run() -> void:
 	garrison_state.evaluate_campaign_end_state()
 	_check(not garrison_state.campaign_lost, "a surviving city with a garrison prevents defeat")
 	_check(garrison_state.get_player_army_total_units() == 0 and not garrison_state.cities.is_empty(), "the garrison-survival case has no field army and retains its city")
+	garrison_state.campaign_winner_id = DiplomacyCatalogScript.PLAYER_ID
 	_check(not garrison_state.move_selected_player_army(garrison_state.player_cell + Vector2i(1, 0)), "army movement is blocked after a campaign result")
 	_check(not garrison_state.queue_settler(), "settler recruitment is blocked after a campaign result")
+	garrison_state.campaign_winner_id = -2
 
 	# A field army prevents defeat even when no city currently remains.
 	var army_state := CampaignStateScript.new()
