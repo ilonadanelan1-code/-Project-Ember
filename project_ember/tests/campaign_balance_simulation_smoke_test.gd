@@ -31,6 +31,10 @@ func _run() -> void:
 		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 1},
 		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 17},
 		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 1902407},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 3},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 42},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 314159},
+		{"world": "small", "difficulty": "standard", "turns": 180, "seed": 27182818},
 		{"world": "small", "difficulty": "standard", "turns": 180},
 		{"world": "small", "difficulty": "veteran", "turns": 80},
 		{"world": "standard", "difficulty": "story", "turns": 80},
@@ -39,6 +43,10 @@ func _run() -> void:
 		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 1},
 		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 17},
 		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 1902407},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 3},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 42},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 314159},
+		{"world": "standard", "difficulty": "standard", "turns": 180, "seed": 27182818},
 		{"world": "standard", "difficulty": "veteran", "turns": 80},
 		{"world": "large", "difficulty": "story", "turns": 80},
 		{"world": "large", "difficulty": "standard", "turns": 80},
@@ -46,6 +54,10 @@ func _run() -> void:
 		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 1},
 		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 17},
 		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 1902407},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 3},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 42},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 314159},
+		{"world": "large", "difficulty": "standard", "turns": 180, "seed": 27182818},
 		{"world": "large", "difficulty": "veteran", "turns": 80},
 	]
 
@@ -271,8 +283,8 @@ func _run() -> void:
 		if seed_worlds.size() == 3:
 			matched_seed_comparisons += 1
 	_check(extended_world_sizes.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
-	_check(compact_standard_seeds.size() == 4, "compact Standard magic-victory timing is measured over four deterministic seeds")
-	_check(matched_seed_comparisons == 4, "four identical seeds are compared across all three world sizes")
+	_check(compact_standard_seeds.size() == 8, "compact Standard magic-victory timing is measured over eight deterministic seeds")
+	_check(matched_seed_comparisons == 8, "eight identical seeds are compared across all three world sizes")
 	if not _reports.is_empty():
 		var final_summary := {
 			"scenario_count": _reports.size(),
