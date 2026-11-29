@@ -16,13 +16,17 @@ func _initialize() -> void:
 
 
 func _check(condition: bool, description: String) -> void:
+	_checks += 1
 	if condition:
 		print("PASS: " + description)
 	else:
+		_failures += 1
 		push_error("TEST FAILED: " + description)
 
 
 func _run() -> void:
+	var _checks: int = 0
+	var _failures: int = 0
 	var scenario_count := 0
 	var total_nexuses := 0
 	var total_locations := 0
@@ -97,4 +101,8 @@ func _run() -> void:
 		% [scenario_count, total_locations, total_nexuses]
 	)
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
-	print("World location distribution smoke test finished.")
+	if _failures == 0:
+		print("All %d world location distribution checks passed." % _checks)
+	else:
+		push_error("World location distribution checks failed: %d/%d" % [_failures, _checks])
+	quit(0 if _failures == 0 else 1)
