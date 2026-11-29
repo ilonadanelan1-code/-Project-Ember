@@ -202,7 +202,7 @@ jobs:
             exit 1
           fi
 
-      - name: Run matched Standard / Veteran capital-garrison regression (16 seeds × 3 world sizes × 180 turns)
+      - name: Run B2 paired campaign regression (16 seeds × 3 world sizes × Standard × abilities off/on)
         shell: bash
         env:
           GODOT_BIN: godot
@@ -211,8 +211,8 @@ jobs:
           set -euo pipefail
           log_file="$(mktemp)"
           bash project_ember/tools/qa/run_veteran_garrison_diagnostic.sh project_ember 2>&1 | tee "$log_file"
-          if ! grep -Fq 'GARRISON_BALANCE_COMPARISON_COMPLETE|' "$log_file"; then
-            echo "The Standard / Veteran garrison comparison did not complete." >&2
+          if ! grep -Fq 'HERO_ABILITY_CAMPAIGN_REGRESSION_COMPLETE|' "$log_file"; then
+            echo "The B2 abilities-off/on campaign comparison did not complete." >&2
             exit 1
           fi
 
