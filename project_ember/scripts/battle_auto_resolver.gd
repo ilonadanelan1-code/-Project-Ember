@@ -67,7 +67,10 @@ static func resolve(
 		"terrain_rules_version": 1,
 		"auto_resolved": true,
 		"mutual_destruction": mutual_destruction,
-		"resolution_model": "battle_estimator_v1",
+		"resolution_model": "battle_estimator_v2_expected_hero_abilities",
+		"abilities_enabled": bool(estimate.get("abilities_enabled", false)),
+		"player_ability_profile": estimate.get("player_ability_profile", {}).duplicate(true),
+		"enemy_ability_profile": estimate.get("enemy_ability_profile", {}).duplicate(true),
 	}
 	return {
 		"valid": true,
