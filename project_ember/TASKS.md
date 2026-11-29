@@ -1,3 +1,12 @@
+## Current release status — v0.39.2 (2026-11-29)
+
+- `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
+- The current core includes nine AI kingdoms, diplomacy, city development, garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events and pixel-art tactical combat.
+- SAVE_VERSION remains 1. Old campaign records must continue to load through optional-field defaults and migrations.
+- Remaining campaign work: complete the Priority 1 victory/defeat report and terminal-action lock (PR #14), then implement normal player-vs-AI auto-battle, world setup/tutorial, balance reporting and deeper hero combat abilities.
+- Feature implementation is ahead of physical device QA. Map readability, touch feel, safe areas, long-session stability, animation scale and Android FPS still require testing on the target phone.
+- CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
+
 ## Conquest system — staged rollout
 
 ### Stage 0 — shared catalog foundation
@@ -69,7 +78,7 @@
 - [x] Add city-panel recruitment, roster display and active-commander selection for the existing player army.
 - [x] Preserve each hero's level, experience, skill ranks, health and wounds when switching commanders.
 - [x] Add recruitment, duplicate-hire, roster-cap, commander-switch and legacy-save smoke coverage.
-- [ ] Verify the commander roster UI and battle handoff on the target Android device.
+- [ ] On-device QA: verify the commander roster UI, recruitment and battle handoff on Android.
 
 ## v0.35.0 — Stage V: Multiple Armies & Hero Assignments
 
@@ -79,7 +88,7 @@
 - [x] Migrate legacy player_units and player_cell into the original primary army while retaining legacy save fields.
 - [x] Preserve existing unit records, role IDs, per-army upgrades, movement allowance and campaign save version.
 - [x] Add smoke coverage for army creation, assignment, recruitment targeting, movement, combat handoff/results, legacy migration and save/load.
-- [ ] Validate map readability, touch selection and performance on the target Android device.
+- [ ] On-device QA: validate map readability, touch selection and performance on Android.
 
 ## v0.36.0 — Stage VI: Hero Equipment & Loot
 
@@ -89,7 +98,7 @@
 - [x] Add mobile inventory/equipment UI with item comparison and equip/unequip actions.
 - [x] Preserve old hero records and normalize missing equipment/inventory fields safely without changing SAVE_VERSION.
 - [x] Add smoke coverage for item definitions, inventory, equip/unequip, deterministic rewards, commander stats and save/load.
-- [ ] Verify equipment UI and battle stat feedback on the target Android device.
+- [ ] On-device QA: verify equipment UI and battle-stat feedback on Android.
 
 ## v0.33.1 — Pixel Art Restoration & Release Guard
 
@@ -322,9 +331,9 @@
 
 ## Next gameplay targets
 
-- [ ] Stage IV: recruitable lords and a persistent hero roster (see v0.34.0 above).
-- [ ] Stage V: assign heroes to independent player armies (see v0.35.0 above).
-- [ ] Stage VI: hero equipment slots and loot rewards (see v0.36.0 above).
+- [x] Stage IV: recruitable lords and a persistent hero roster (implemented in v0.34.0; Android verification remains open).
+- [x] Stage V: assign heroes to independent player armies (implemented in v0.35.0; Android verification remains open).
+- [x] Stage VI: hero equipment slots and loot rewards (implemented in v0.36.0; Android verification remains open).
 - [x] Gameplay terrain modifiers for forest cover, high ground, marsh movement and flanking (v0.24.1).
 - [x] Neutral camps, resource sites and exploration rewards (v0.27.0–v0.30.0).
 - [x] AI kingdom settlement expansion and strategic target planning (v0.32.0).
@@ -408,7 +417,7 @@
 - [x] Allow the player to assault an AI city only after its field army is defeated, using the existing tactical battle scene against the city's separate garrison.
 - [x] Transfer a captured city to the player's settlement list after victory; do not restore it to the former kingdom.
 - [x] Stage 1b: add AI city sieges, automated/manual city-defense resolution setting, and kingdom elimination.
-- [ ] Stage 1c: add defeat handling when the player's capital is lost.
+- [x] Stage 1c: add defeat handling when the original capital is lost; publish the end-of-campaign defeat flow (v0.39.2).
 
 
 ## Conquest roadmap — Stage 1b
@@ -423,4 +432,4 @@
 - [x] Exclude eliminated kingdoms from the magic-victory race and show their status in the diplomacy panel.
 - [x] Keep `SAVE_VERSION = 1`; missing defense settings in old saves default to automatic defense.
 - [x] Add regression coverage for automatic/manual sieges, garrison persistence, capital-loss tracking and kingdom elimination.
-- [ ] Stage 1c: add defeat handling when the player's capital is lost, including the end-of-campaign screen and safe save state.
+- [x] Stage 1c: add defeat handling when the original capital is lost, including the end-of-campaign screen and safe save state (v0.39.2).
