@@ -28,8 +28,6 @@ func _check(condition: bool, description: String) -> void:
 
 
 func _run() -> void:
-	var _checks: int = 0
-	var _failures: int = 0
 	var scenario_count := 0
 	var total_nexuses := 0
 	var total_locations := 0
