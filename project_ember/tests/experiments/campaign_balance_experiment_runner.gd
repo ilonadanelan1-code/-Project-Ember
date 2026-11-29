@@ -202,7 +202,8 @@ static func _find_nearest_nexus_land_path(state, start_cell: Vector2i, only_uncl
 	if targets.is_empty():
 		return {"steps": -1, "location_id": ""}
 	for target in targets:
-		if WorldGeneratorScript.hex_distance(start_cell, target["cell"]) <= 1:
+		var target_cell: Vector2i = target["cell"]
+		if WorldGeneratorScript.hex_distance(start_cell, target_cell) <= 1:
 			return {"steps": 0, "location_id": str(target["id"])}
 	var queue: Array[Vector2i] = [start_cell]
 	var distance_by_key: Dictionary = {"%d:%d" % [start_cell.x, start_cell.y]: 0}
@@ -224,7 +225,8 @@ static func _find_nearest_nexus_land_path(state, start_cell: Vector2i, only_uncl
 				continue
 			distance_by_key[next_key] = next_distance
 			for target in targets:
-				if WorldGeneratorScript.hex_distance(next_cell, target["cell"]) <= 1:
+				var target_cell: Vector2i = target["cell"]
+				if WorldGeneratorScript.hex_distance(next_cell, target_cell) <= 1:
 					return {"steps": next_distance, "location_id": str(target["id"])}
 			queue.append(next_cell)
 	return {"steps": -1, "location_id": ""}

@@ -3,6 +3,7 @@ extends SceneTree
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog.gd")
 
 const WORLD_PROFILES: Array[Dictionary] = [
@@ -45,6 +46,9 @@ func _run() -> void:
 		var radius := int(profile["radius"])
 		for seed_value in VALIDATION_SEEDS:
 			state.prepare_new_campaign(false, world_id, "standard", seed_value)
+			# This fixture is the v0.41 BEFORE baseline; do not inherit new-campaign v4 placement.
+			state.world_generation_version = 3
+			state.neutral_locations = WorldLocationCatalogScript.generate_locations(seed_value, 3)
 			var faction_ok: bool = state.apply_player_faction(FactionCatalogScript.get_default_selection())
 			state._prevent_save_overwrite = true
 
