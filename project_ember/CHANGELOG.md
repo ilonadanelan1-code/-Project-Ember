@@ -1,3 +1,11 @@
+## Unreleased — Campaign balance and leyline placement QA
+
+- Adds a deterministic 33-scenario campaign balance matrix: all three world sizes × all three difficulty presets at 80 turns, plus eight matched Standard-difficulty seeds × all three world sizes at up to 180 turns.
+- Simulates 4,780 actual turns under Godot 4.7.2, preserving all nine AI kingdoms and validating world bounds, army/garrison limits and non-negative resources.
+- Measures AI magical victories across eight matched seeds: 4/8 compact, 2/8 standard and 1/8 large worlds. No gameplay coefficients or the 120-point victory threshold were changed.
+- Adds 24 matched world-size/seed checks for neutral-site placement: 1,728 points of interest, 76 leyline nexuses and 97/97 placement assertions passed.
+- Records the full matrix, placement distances and recommended size-aware follow-up in `BALANCE_BASELINE_v0.41.md`.
+
 ## Unreleased — Campaign setup, world sizes and first-run tutorial
 
 - Adds a dedicated mobile start menu with Continue, New Campaign and Exit; replacing an existing campaign still requires confirmation.
