@@ -4,7 +4,8 @@ class_name HexMapBatchRenderer
 ## One MultiMesh draws the explored world. Terrain textures are sampled in
 ## shared axial world coordinates, avoiding the tiled-stamp look.
 
-const WORLD_RADIUS := 89
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS
 const HEX_SIZE := 30.0
 const BASE_QUAD_SIZE := Vector2(63.6948, 70.4895)
 const TERRAIN_FAMILY_COUNT := 6
@@ -23,7 +24,6 @@ const LOD_SURFACE_VARIANT := 24
 const BIOME_BLEND_WIDTH := 17.0
 const SURFACE_ATLAS_PATH := "res://assets/map/world_surface_atlas.png"
 const SURFACE_ATLAS_RESOURCE: Texture2D = preload("res://assets/map/world_surface_atlas.png")
-const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 const TERRAIN_SHADER_CODE := """
 shader_type canvas_item;
@@ -240,7 +240,7 @@ func _ready() -> void:
 func refresh_biome_mask() -> void:
     if not is_instance_valid(_terrain_material):
         return
-    var signature := "%d:%d" % [CampaignState.world_seed, CampaignState.world_generation_version]
+    var signature := "%d:%d:%s" % [CampaignState.world_seed, CampaignState.world_generation_version, CampaignState.world_size_id]
     if signature == _biome_mask_signature and is_instance_valid(_biome_mask_texture):
         return
     var mask_image := Image.create(BIOME_MASK_SIZE, BIOME_MASK_SIZE, false, Image.FORMAT_RGBA8)
