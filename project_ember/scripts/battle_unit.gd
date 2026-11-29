@@ -7,7 +7,6 @@ const VisualCacheScript = preload("res://scripts/visual_cache.gd")
 const Palette = preload("res://scripts/art_palette.gd")
 const BattlefieldRulesScript = preload("res://scripts/battlefield_rules.gd")
 const BattleFlankingScript = preload("res://scripts/battle_flanking.gd")
-const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const CombatStatusCatalogScript = preload("res://scripts/combat_status_catalog.gd")
 const BattleAITacticsScript = preload("res://scripts/battle_ai_tactics.gd")
 const CommanderStatsScript = preload("res://scripts/commander_stats.gd")
@@ -87,7 +86,6 @@ var _target: BattleUnit
 var _retreat_cooldown_timer: float = 0.0
 var _retreat_reengage_after_arrival: bool = false
 static var _active_corpse_count: int = 0
-static var headless_benchmark_mode: bool = false
 const CORPSE_KEEP_SECONDS := 8.0
 const CORPSE_FADE_SECONDS := 2.0
 
@@ -761,10 +759,6 @@ func _refresh_commander_aura() -> void:
 
 
 func _try_auto_rally() -> void:
-	# B2 enemy commanders use the shared HeroAbilityBattlePolicy. The old
-	# free legacy rally remains only when hero abilities are disabled.
-	if headless_benchmark_mode or HeroAbilityCatalogScript.is_feature_enabled():
-		return
 	if role != UnitRole.COMMANDER or team == 0 or rally_cooldown_timer > 0.0:
 		return
 	var radius := 8.0 + float(commander_leadership) * 0.85

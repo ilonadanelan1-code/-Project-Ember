@@ -16,7 +16,6 @@ const BattlefieldRulesScript = preload("res://scripts/battlefield_rules.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const HeroAbilitySystemScript = preload("res://scripts/hero_ability_system.gd")
-const AbilityPolicyScript = preload("res://scripts/hero_ability_battle_policy.gd")
 const HeroAbilityLayoutScript = preload("res://scripts/hero_ability_layout.gd")
 
 const FIELD_SIZE := Vector2(38.0, 26.0)
@@ -25,9 +24,6 @@ const ENEMY_TEAM := 1
 const FALLBACK_UNITS_PER_TEAM := 5
 const SPEED_VALUES = [1.0, 1.5, 2.0]
 const SPEED_LABELS = ["1x", "1.5x", "2x"]
-const HEADLESS_POLICY_EXPECTED_DURATION := 55.0
-
-signal qa_battle_finished(result: Dictionary)
 
 enum FormationMode {
 	LINE,
@@ -95,9 +91,6 @@ var _gesture_router: TouchGestureRouter
 var _toast_manager: ToastManager
 var _commands_panel: PanelContainer
 var _commands_button: Button
-var _headless_qa_mode: bool = false
-var _headless_qa_result: Dictionary = {}
-var _enemy_hero_ability_system: HeroAbilitySystem
 
 
 func _ready() -> void:
@@ -106,12 +99,8 @@ func _ready() -> void:
 		viewport.size_changed.connect(_on_camera_viewport_size_changed)
 	get_tree().set_auto_accept_quit(false)
 	get_tree().paused = false
-	Engine.time_scale = 4.0 if _headless_qa_mode else 1.0
-	BattleUnit.headless_benchmark_mode = _headless_qa_mode
-	if _headless_qa_mode:
-		_create_headless_environment()
-	else:
-		_create_environment()
+	Engine.time_scale = 1.0
+	_create_environment()
 	var combat_effects := CombatEffectsScript.new()
 	combat_effects.name = "CombatEffects"
 	add_child(combat_effects)
@@ -119,13 +108,10 @@ func _ready() -> void:
 	if HeroAbilityCatalogScript.is_feature_enabled():
 		_hero_ability_system = HeroAbilitySystemScript.new()
 		_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
-		_enemy_hero_ability_system = HeroAbilitySystemScript.new()
-		_enemy_hero_ability_system.begin_battle(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {})
 	call_deferred("_fit_camera_to_armies")
-	if not _headless_qa_mode:
-		_create_ui()
-		add_child(PerfOverlayScript.new())
-		_refresh_ui()
+	_create_ui()
+	add_child(PerfOverlayScript.new())
+	_refresh_ui()
 
 
 func _process(delta: float) -> void:
@@ -134,55 +120,10 @@ func _process(delta: float) -> void:
 	_battle_time += delta
 	if is_instance_valid(_hero_ability_system):
 		_hero_ability_system.tick(delta, _get_commander(PLAYER_TEAM))
-	if is_instance_valid(_enemy_hero_ability_system):
-		_enemy_hero_ability_system.tick(delta, _get_commander(ENEMY_TEAM))
-		_try_ai_hero_ability(ENEMY_TEAM, _enemy_hero_ability_system)
-	if _headless_qa_mode and HeroAbilityCatalogScript.is_feature_enabled():
-		_try_ai_hero_ability(PLAYER_TEAM, _hero_ability_system)
-	if not _headless_qa_mode:
-		_ui_refresh_timer += delta
-		if _ui_refresh_timer >= 0.5:
-			_ui_refresh_timer = 0.0
-			_refresh_ui()
-
-
-func _create_headless_environment() -> void:
-	# Keep real BattleUnits, collision and movement; omit render-only elements and HUD.
-	var ground := StaticBody3D.new()
-	ground.name = "HeadlessBattleGround"
-	var shape_node := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(90.0, 1.0, 90.0)
-	shape_node.shape = shape
-	shape_node.position.y = -0.5
-	ground.add_child(shape_node)
-	add_child(ground)
-
-
-func _try_ai_hero_ability(team: int, system: HeroAbilitySystem) -> void:
-	if not is_instance_valid(system):
-		return
-	var commander := _get_commander(team)
-	if not is_instance_valid(commander) or commander.health <= 0.0:
-		return
-	var own_units: Array = []
-	var enemy_units: Array = []
-	for node in get_tree().get_nodes_in_group("battle_units"):
-		if not node is BattleUnit or node.is_queued_for_deletion() or node.health <= 0.0:
-			continue
-		if node.team == team:
-			own_units.append(node)
-		else:
-			enemy_units.append(node)
-	var ability_id := AbilityPolicyScript.choose_tactical_ability(
-		system, commander, own_units, enemy_units, _battle_time, HEADLESS_POLICY_EXPECTED_DURATION
-	)
-	if ability_id.is_empty():
-		return
-	var all_units: Array = []
-	all_units.append_array(own_units)
-	all_units.append_array(enemy_units)
-	system.activate(ability_id, commander, all_units)
+	_ui_refresh_timer += delta
+	if _ui_refresh_timer >= 0.5:
+		_ui_refresh_timer = 0.0
+		_refresh_ui()
 
 
 func _create_environment() -> void:
@@ -392,12 +333,6 @@ func _activate_commander_rally() -> void:
 					_help_label.text = "Боевой клич пока недоступен или рядом нет союзных отрядов."
 				return
 	_help_label.text = "Командир не участвует в этом сражении."
-
-
-func _exit_tree() -> void:
-	if _headless_qa_mode:
-		BattleUnit.headless_benchmark_mode = false
-		Engine.time_scale = 1.0
 
 
 func _get_commander(team: int) -> BattleUnit:
@@ -1459,33 +1394,14 @@ func _on_unit_eliminated(unit: BattleUnit, _killer: BattleUnit) -> void:
 func _check_battle_result() -> void:
 	if _game_over:
 		return
-	var player_count := _count_alive_team(PLAYER_TEAM) if _headless_qa_mode else _count_team(PLAYER_TEAM)
-	var enemy_count := _count_alive_team(ENEMY_TEAM) if _headless_qa_mode else _count_team(ENEMY_TEAM)
+	var player_count := _count_team(PLAYER_TEAM)
+	var enemy_count := _count_team(ENEMY_TEAM)
 	if player_count == 0 or enemy_count == 0:
 		_game_over = true
 		_paused = false
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		var victory := enemy_count == 0 and player_count > 0
-		if _headless_qa_mode:
-			var report := {
-				"winner": "player" if victory else ("enemy" if player_count == 0 and enemy_count > 0 else "draw"),
-				"player_survivors": player_count,
-				"enemy_survivors": enemy_count,
-				"player_losses": maxi(0, _initial_team_counts[PLAYER_TEAM] - player_count),
-				"enemy_losses": maxi(0, _initial_team_counts[ENEMY_TEAM] - enemy_count),
-				"player_kills": _get_team_kills(PLAYER_TEAM),
-				"enemy_kills": _get_team_kills(ENEMY_TEAM),
-				"player_damage": snappedf(_get_team_damage(PLAYER_TEAM), 0.01),
-				"enemy_damage": snappedf(_get_team_damage(ENEMY_TEAM), 0.01),
-				"duration": snappedf(_battle_time, 0.01),
-				"player_ability_uses": _get_ability_use_report(_hero_ability_system),
-				"enemy_ability_uses": _get_ability_use_report(_enemy_hero_ability_system),
-			}
-			_headless_qa_result = report.duplicate(true)
-			print("TACTICAL_SCENE_HEADLESS_RESULT|%s" % JSON.stringify(_headless_qa_result))
-			qa_battle_finished.emit(_headless_qa_result)
-			return
 		_result_title.text = "ПОБЕДА!" if victory else "ПОРАЖЕНИЕ"
 		var elapsed := _format_battle_time(_battle_time)
 		var player_losses := _initial_team_counts[PLAYER_TEAM] - player_count
@@ -1556,23 +1472,6 @@ func _check_battle_result() -> void:
 		for button in _combat_buttons:
 			button.disabled = true
 		_refresh_ui()
-
-
-func _count_alive_team(team: int) -> int:
-	var count := 0
-	for node in get_tree().get_nodes_in_group("battle_units"):
-		if node is BattleUnit and not node.is_queued_for_deletion() and node.health > 0.0 and node.team == team:
-			count += 1
-	return count
-
-
-func _get_ability_use_report(system: HeroAbilitySystem) -> Dictionary:
-	var result := {}
-	if not is_instance_valid(system):
-		return result
-	for ability_id in HeroAbilityCatalogScript.get_ability_ids():
-		result[ability_id] = system.get_uses(ability_id)
-	return result
 
 
 func _get_team_composition(team: int) -> String:

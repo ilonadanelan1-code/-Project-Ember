@@ -12,33 +12,29 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	print("HERO_ABILITY_CAMPAIGN_REGRESSION_START|coefficient=%s|seeds=%s|turns=180|world_sizes=small,standard,large|difficulty=standard" % [
-		str(COEFFICIENT), JSON.stringify(SEEDS),
-	])
-	var off_summary: Dictionary = Runner.run(
-		self, "b2-abilities-off", COEFFICIENT, SEEDS, "standard", false, false
-	)
-	var on_summary: Dictionary = Runner.run(
-		self, "b2-abilities-on", COEFFICIENT, SEEDS, "standard", false, true
-	)
-	if not bool(off_summary.get("success", false)) or not bool(on_summary.get("success", false)):
-		push_error("B2 campaign regression did not complete all 48 scenarios with abilities both off and on.")
-		quit(1)
-		return
-	if int(off_summary.get("scenario_count", 0)) != 48 or int(on_summary.get("scenario_count", 0)) != 48:
-		push_error("B2 paired regression expected exactly 48 scenarios for each feature state.")
+	print("GARRISON_BALANCE_COMPARISON_START|coefficient=%s|seeds=%s|turns=180|profiles=compact,standard,large" % [str(COEFFICIENT), JSON.stringify(SEEDS)])
+	var standard_summary: Dictionary = Runner.run(self, "garrison-comparison", COEFFICIENT, SEEDS, "standard", false)
+	var veteran_summary: Dictionary = Runner.run(self, "garrison-comparison", COEFFICIENT, SEEDS, "veteran", false)
+	if not bool(standard_summary.get("success", false)) or not bool(veteran_summary.get("success", false)):
+		push_error("Garrison comparison did not complete successfully for both difficulty profiles.")
 		quit(1)
 		return
 	for world_id in ["small", "standard", "large"]:
-		var off_wins := int(off_summary["wins_by_world"][world_id])
-		var on_wins := int(on_summary["wins_by_world"][world_id])
-		var off_gold := float(off_summary["gold_total_by_world"][world_id]) / float(SEEDS.size())
-		var on_gold := float(on_summary["gold_total_by_world"][world_id]) / float(SEEDS.size())
-		var off_nexuses := float(off_summary["nexus_clears_by_world"][world_id]) / float(SEEDS.size())
-		var on_nexuses := float(on_summary["nexus_clears_by_world"][world_id]) / float(SEEDS.size())
-		print("HERO_ABILITY_CAMPAIGN_DELTA|world=%s|abilities_off_magic_wins=%d/%d|abilities_on_magic_wins=%d/%d|delta_wins=%+d|abilities_off_avg_ai_gold=%.2f|abilities_on_avg_ai_gold=%.2f|delta_gold=%.2f|abilities_off_avg_nexus_clears=%.2f|abilities_on_avg_nexus_clears=%.2f" % [
-			world_id, off_wins, SEEDS.size(), on_wins, SEEDS.size(), on_wins - off_wins,
-			off_gold, on_gold, on_gold - off_gold, off_nexuses, on_nexuses,
+		var standard_wins := int(standard_summary["wins_by_world"][world_id])
+		var veteran_wins := int(veteran_summary["wins_by_world"][world_id])
+		var standard_gold := float(standard_summary["gold_total_by_world"][world_id]) / float(SEEDS.size())
+		var veteran_gold := float(veteran_summary["gold_total_by_world"][world_id]) / float(SEEDS.size())
+		var standard_gold_per_realm := float(standard_summary["gold_per_living_realm_by_world"][world_id]) / float(SEEDS.size())
+		var veteran_gold_per_realm := float(veteran_summary["gold_per_living_realm_by_world"][world_id]) / float(SEEDS.size())
+		var standard_nexuses := float(standard_summary["nexus_clears_by_world"][world_id]) / float(SEEDS.size())
+		var veteran_nexuses := float(veteran_summary["nexus_clears_by_world"][world_id]) / float(SEEDS.size())
+		var standard_pois := float(standard_summary["poi_clears_by_world"][world_id]) / float(SEEDS.size())
+		var veteran_pois := float(veteran_summary["poi_clears_by_world"][world_id]) / float(SEEDS.size())
+		print("GARRISON_BALANCE_COMPARISON|world=%s|standard_magic_wins=%d/%d|veteran_magic_wins=%d/%d|delta_wins=%+d|standard_avg_ai_gold=%.2f|veteran_avg_ai_gold=%.2f|delta_gold=%.2f|standard_avg_gold_per_living_realm=%.2f|veteran_avg_gold_per_living_realm=%.2f|standard_avg_ai_cleared_nexuses=%.2f|veteran_avg_ai_cleared_nexuses=%.2f|standard_avg_ai_cleared_pois=%.2f|veteran_avg_ai_cleared_pois=%.2f" % [
+			world_id, standard_wins, SEEDS.size(), veteran_wins, SEEDS.size(), veteran_wins - standard_wins,
+			standard_gold, veteran_gold, veteran_gold - standard_gold,
+			standard_gold_per_realm, veteran_gold_per_realm,
+			standard_nexuses, veteran_nexuses, standard_pois, veteran_pois,
 		])
-	print("HERO_ABILITY_CAMPAIGN_REGRESSION_COMPLETE|paired_scenarios=48|runs=96|seeds=16|world_sizes=3|difficulty=standard|abilities=off,on")
+	print("GARRISON_BALANCE_COMPARISON_COMPLETE|coefficient=%s|same_seeds=%d|world_profiles=3|difficulty_pairs=%d" % [str(COEFFICIENT), SEEDS.size(), SEEDS.size() * 3])
 	quit(0)

@@ -6,7 +6,6 @@ const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog.gd")
-const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 
 const WORLD_PROFILES: Array[Dictionary] = [
 	{"id": "small", "radius": 72},
@@ -23,25 +22,8 @@ static func run(
 		coefficient: float,
 		seeds: Array[int],
 		difficulty_id: String = "standard",
-		quit_tree: bool = true,
-		abilities_enabled: bool = false
+		quit_tree: bool = true
 ) -> Dictionary:
-	var previous_feature_setting := bool(ProjectSettings.get_setting(HeroAbilityCatalogScript.FEATURE_SETTING, false))
-	var game_settings_node := tree.root.get_node_or_null("GameSettings")
-	var has_game_settings_autoload := is_instance_valid(game_settings_node)
-	var previous_autoload_preference := bool(game_settings_node.get("hero_abilities_enabled")) if has_game_settings_autoload else false
-	var settings_config := ConfigFile.new()
-	var settings_config_exists := settings_config.load("user://settings.cfg") == OK
-	var had_saved_ability_preference := settings_config.has_section_key("gameplay", "hero_abilities_enabled_v2")
-	var previous_saved_ability_preference := bool(settings_config.get_value("gameplay", "hero_abilities_enabled_v2", false))
-	settings_config.set_value("gameplay", "hero_abilities_enabled_v2", abilities_enabled)
-	var settings_save_error := settings_config.save("user://settings.cfg")
-	if settings_save_error != OK:
-		push_error("Unable to set the isolated B2 campaign test preference: %s" % error_string(settings_save_error))
-		return {}
-	ProjectSettings.set_setting(HeroAbilityCatalogScript.FEATURE_SETTING, abilities_enabled)
-	if has_game_settings_autoload:
-		game_settings_node.call("set_hero_abilities_enabled", abilities_enabled)
 	var failures: Array[String] = []
 	var scenario_count := 0
 	var actual_turns := 0
@@ -167,26 +149,12 @@ static func run(
 		cohort_id, difficulty_id, scenario_count, actual_turns,
 		int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()
 	])
-	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|difficulty=%s|abilities=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, difficulty_id, str(abilities_enabled), scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
+	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|difficulty=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, difficulty_id, scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
 	state.free()
-	ProjectSettings.set_setting(HeroAbilityCatalogScript.FEATURE_SETTING, previous_feature_setting)
-	if has_game_settings_autoload:
-		game_settings_node.call("set_hero_abilities_enabled", previous_autoload_preference)
-	var restore_settings := ConfigFile.new()
-	var restore_error := restore_settings.load("user://settings.cfg")
-	if restore_error != OK:
-		restore_settings = ConfigFile.new()
-	if had_saved_ability_preference:
-		restore_settings.set_value("gameplay", "hero_abilities_enabled_v2", previous_saved_ability_preference)
-	else:
-		restore_settings.erase_section_key("gameplay", "hero_abilities_enabled_v2")
-	if restore_settings.save("user://settings.cfg") != OK:
-		push_error("Unable to restore the isolated B2 campaign test preference.")
 	var summary := {
 		"success": failures.is_empty() and scenario_count == expected_scenarios,
 		"difficulty_id": difficulty_id,
-		"abilities_enabled": abilities_enabled,
 		"scenario_count": scenario_count,
 		"actual_turns": actual_turns,
 		"wins_by_world": wins_by_world.duplicate(true),

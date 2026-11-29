@@ -127,8 +127,12 @@ jobs:
       - name: Parse every GDScript and run all smoke tests
         run: bash project_ember/tools/qa/run_smoke_tests.sh project_ember
 
-      - name: Run B2 paired Standard campaign regression (abilities off/on, 48 matched scenarios)
+      - name: Compare Standard and Veteran over matched 180-turn campaigns
         run: bash project_ember/tools/qa/run_veteran_garrison_diagnostic.sh project_ember
+
+      - name: Run B2 paired hero-ability forecast and auto-resolution regression (48 Standard scenarios)
+        shell: bash
+        run: bash project_ember/tools/qa/run_hero_ability_regression.sh project_ember
 
       - name: Capture strategic map at four zoom levels
         shell: bash
