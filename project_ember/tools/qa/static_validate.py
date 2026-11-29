@@ -901,8 +901,8 @@ check(hero_settings_test_path.is_file() and all(token in hero_settings_test_text
 ]), "hero ability settings smoke test covers the checkbox and both saved states")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
     and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
-    and "_enemy_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text,
-    "feature-off tactical battle creates no ability controls or systems; enabled enemy AI receives its own system")
+    and "_enemy_hero_ability_system" not in hero_combat_text,
+    "B1 player ability controls stay feature-gated; B2 does not add enemy AI commander systems")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
     and "unit.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
     "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
@@ -917,7 +917,7 @@ check(hero_flag_test_path.is_file() and all(token in hero_flag_test_text for tok
     "FEATURE_SETTING, false", "_ability_dock", "_activate_commander_rally",
     "rally_cooldown_timer", "resource_before", "hero_ability_effects.is_empty()",
 ]), "feature-off smoke test checks hidden HUD, no resource use and legacy Rally parity")
-# B2 shared activation policy, expected-use estimator and real headless tactical benchmark.
+# B2 shared expected-use policy and paired forecast / auto-resolver regression.
 ability_policy_path = ROOT / "scripts" / "hero_ability_battle_policy.gd"
 ability_policy_text = ability_policy_path.read_text(encoding="utf-8") if ability_policy_path.is_file() else ""
 check(ability_policy_path.is_file() and all(token in ability_policy_text for token in [
