@@ -3168,10 +3168,9 @@ func _refresh_city_panel() -> void:
 	var hero_max_health := CampaignState.get_hero_max_health(hero)
 	var selected_army_record := CampaignState.get_player_army_at(CampaignState.player_cell)
 	var selected_army_name := str(selected_army_record.get("name", "Выбранная армия"))
-	_hero_overview_label.text = "Армия: %s\n%s · %s\nУровень %d · Опыт %d/%d · Очки навыков: %d\nЗдоровье: %.0f/%.0f · Раны: %d" % [
+	_hero_overview_label.text = "Армия: %s\n%s · Командир\nУровень %d · Опыт %d/%d · Очки навыков: %d\nЗдоровье: %.0f/%.0f · Раны: %d" % [
 		selected_army_name,
 		str(hero.get("name", "Правитель")),
-		str(hero.get("title", "Командир")),
 		int(hero.get("level", 1)),
 		int(hero.get("experience", 0)),
 		CampaignState.get_hero_xp_to_next_level(),
@@ -3192,7 +3191,7 @@ func _refresh_city_panel() -> void:
 		for roster_hero in CampaignState.hero_roster:
 			var roster_id := str(roster_hero.get("id", ""))
 			var assigned_mark := "▶ " if roster_id == CampaignState.active_hero_id else "• "
-			roster_lines.append("%s%s — %s · ур. %d" % [assigned_mark, str(roster_hero.get("name", "Командир")), str(roster_hero.get("title", "")), int(roster_hero.get("level", 1))])
+			roster_lines.append("%s%s · ур. %d" % [assigned_mark, str(roster_hero.get("name", "Командир")), int(roster_hero.get("level", 1))])
 		_hero_roster_label.text = "Героев: %d/%d\n%s\nСейчас командует: %s" % [
 			CampaignState.hero_roster.size(),
 			LordCatalogScript.MAX_HERO_ROSTER_SIZE,
