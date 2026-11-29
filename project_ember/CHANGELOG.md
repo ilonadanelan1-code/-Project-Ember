@@ -1,3 +1,12 @@
+## Unreleased — v0.43-rc1 Hero Abilities B1 (feature-gated)
+
+- Adds a shared catalog for Battle Cry, Army Heal, Breakthrough and Fear. Costs are 30 / 50 / 35 / 40 respectively; battle resource starts at 80, caps at 100 and regenerates by 3 per second.
+- Battle Cry grants all living allies +25% damage and +20% attack speed for 5 seconds. Breakthrough grants eligible foot units and cavalry +25% movement and damage for 4 seconds. Fear applies -25% movement and -20% attack speed to living enemies for 5 seconds. Army Heal restores up to 25% maximum health to living allies, never revives and can be used once per battle.
+- Adds adaptive tactical ability controls: a right-edge vertical column in landscape and a 2×2 grid in portrait, both above the original four-button lower dock. Buttons are translucent, at least 48 dp, use icon + one-line caption and show cooldown / unavailable overlays.
+- Adds a strategic hero ability overview. Unlocks derive from existing Leadership / Tactics / Might ranks; battle resource and cooldowns remain transient. Campaign SAVE_VERSION stays 1.
+- Adds five B1 ability smoke tests plus a separate feature-off regression test. The ember_features/hero_abilities_enabled flag defaults to false. With the flag off, the ability HUD and system remain absent and the v0.42-rc3 Rally route stays active.
+- B2 battle forecast / auto-battle and B3 AI commander decisions are not included.
+
 ## Unreleased — v0.42-rc3 Veteran capital garrison, battle UX and tactical framing
 
 - Adds a catalog-owned starting capital garrison profile: Veteran AI capitals receive a swordsman, spearman and archer; Story and Standard retain the original swordsman + spearman. Field armies remain separate and AI field movement does not draw from city garrisons.

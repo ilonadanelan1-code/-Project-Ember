@@ -1,1 +1,1 @@
-Project Ember v0.42-rc3 — Veteran Capital Garrison, Battle Results and Tactical Camera
+Project Ember v0.43-rc1 — Hero Abilities B1 (feature-gated)

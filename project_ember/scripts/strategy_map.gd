@@ -12,6 +12,7 @@ const ConfirmDialogScript = preload("res://scripts/confirm_dialog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
+const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
@@ -126,6 +127,8 @@ var _city_income_label: Label
 var _city_food_hint_label: Label
 var _city_queue_label: Label
 var _hero_overview_label: Label
+var _hero_ability_summary_container: VBoxContainer
+var _hero_ability_summary_label: Label
 var _hero_roster_label: Label
 var _hero_selector: OptionButton
 var _hero_switch_button: Button
@@ -2263,6 +2266,22 @@ func _create_city_panel(root: Control) -> void:
 	_hero_overview_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
 	details.add_child(_hero_overview_label)
 
+	_hero_ability_summary_container = VBoxContainer.new()
+	_hero_ability_summary_container.name = "HeroAbilityOverview"
+	_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()
+	_hero_ability_summary_container.add_theme_constant_override("separation", int(UiMetrics.dp(3.0)))
+	details.add_child(_hero_ability_summary_container)
+	var ability_title := Label.new()
+	ability_title.text = "СПОСОБНОСТИ КОМАНДИРА"
+	ability_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	ability_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	_hero_ability_summary_container.add_child(ability_title)
+	_hero_ability_summary_label = Label.new()
+	_hero_ability_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hero_ability_summary_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_hero_ability_summary_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	_hero_ability_summary_container.add_child(_hero_ability_summary_label)
+
 	var hero_skill_grid := GridContainer.new()
 	hero_skill_grid.columns = 3
 	hero_skill_grid.add_theme_constant_override("h_separation", 7)
@@ -3185,6 +3204,21 @@ func _refresh_city_panel() -> void:
 		var skill_button: Button = _hero_skill_buttons[skill_id]
 		skill_button.text = "%s\nРАНГ %d/5" % [str(skill_names.get(skill_id, skill_id)).to_upper(), skill_rank]
 		skill_button.disabled = int(hero.get("skill_points", 0)) <= 0 or skill_rank >= 5
+
+	if is_instance_valid(_hero_ability_summary_container) and is_instance_valid(_hero_ability_summary_label):
+		_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()
+		if _hero_ability_summary_container.visible:
+			var current_hero: Dictionary = CampaignState.player_hero if CampaignState.player_hero is Dictionary else {}
+			if current_hero.is_empty():
+				_hero_ability_summary_label.text = "У этой армии нет назначенного героя. Способности недоступны."
+			else:
+				var ability_lines: Array[String] = []
+				for ability_id in HeroAbilityCatalogScript.get_ability_ids():
+					var ability_data := HeroAbilityCatalogScript.get_data(ability_id)
+					var is_unlocked := HeroAbilityCatalogScript.is_unlocked(hero_skills, ability_id)
+					var ability_state := "ОТКРЫТА" if is_unlocked else "ЗАКРЫТА · нужно %s" % HeroAbilityCatalogScript.get_requirement_text(ability_id)
+					ability_lines.append("%s %s — %s · %d ресурса · откат %d с\n%s" % [str(ability_data.get("icon", "•")), str(ability_data.get("name", "Способность")), ability_state, int(ability_data.get("cost", 0)), int(ability_data.get("cooldown", 0)), str(ability_data.get("description", ""))])
+				_hero_ability_summary_label.text = "\n".join(ability_lines)
 
 	if is_instance_valid(_hero_roster_label):
 		var roster_lines: Array[String] = []

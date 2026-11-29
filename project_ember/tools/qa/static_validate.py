@@ -839,6 +839,59 @@ diagnostic_script_path = ROOT / "tools" / "qa" / "run_leyline_diagnostic.sh"
 check(diagnostic_script_path.is_file(),
     "a separate command exists to run the selected sixteen-seed leyline diagnostic")
 
+
+# Hero abilities B1: catalog, transient state, HUD geometry, feature gate and regression coverage.
+hero_catalog_path = ROOT / "scripts" / "hero_ability_catalog.gd"
+hero_catalog_text = hero_catalog_path.read_text(encoding="utf-8") if hero_catalog_path.is_file() else ""
+hero_system_path = ROOT / "scripts" / "hero_ability_system.gd"
+hero_system_text = hero_system_path.read_text(encoding="utf-8") if hero_system_path.is_file() else ""
+hero_layout_path = ROOT / "scripts" / "hero_ability_layout.gd"
+hero_layout_text = hero_layout_path.read_text(encoding="utf-8") if hero_layout_path.is_file() else ""
+hero_combat_text = (ROOT / "scripts" / "combat_test.gd").read_text(encoding="utf-8")
+hero_battle_unit_text = (ROOT / "scripts" / "battle_unit.gd").read_text(encoding="utf-8")
+hero_strategy_text = (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+project_settings_text = (ROOT / "project.godot").read_text(encoding="utf-8")
+hero_flag_test_path = ROOT / "tests" / "hero_ability_feature_flag_smoke_test.gd"
+hero_flag_test_text = hero_flag_test_path.read_text(encoding="utf-8") if hero_flag_test_path.is_file() else ""
+
+check(hero_catalog_path.is_file() and all(token in hero_catalog_text for token in [
+    "class_name HeroAbilityCatalog", "RESOURCE_INITIAL: float = 80.0", "RESOURCE_MAX: float = 100.0",
+    "RESOURCE_REGEN_PER_SECOND: float = 3.0", "RALLY_COST: int = 30", "BREAKTHROUGH_COST: int = 35",
+    "FEAR_COST: int = 40", "HEAL_COST: int = 50", "func get_data(ability_id: String)",
+]), "hero ability catalog exists and owns the stable ability IDs, costs and resource constants")
+check(hero_system_path.is_file() and all(token in hero_system_text for token in [
+    "class_name HeroAbilitySystem", "func begin_battle(", "func can_activate(", "func activate(",
+    "func tick(", "not Catalog.is_feature_enabled()", "commander.health <= 0.0",
+    "_uses[ability_id] = get_uses(ability_id) + 1",
+]), "hero ability system gates activation, handles commander death, cooldowns and per-battle use limits")
+check(hero_layout_path.is_file() and all(token in hero_layout_text for token in [
+    "class_name HeroAbilityLayout", "LANDSCAPE_BUTTON_WIDTH_DP", "BUTTON_HEIGHT_DP",
+    "QUICK_DOCK_TOP_OFFSET_DP", "button_rects", "quick_dock_rect",
+]), "hero ability layout calculates landscape and portrait HUD geometry independently from the battlefield")
+check("[ember_features]\nhero_abilities_enabled=false" in project_settings_text,
+    "project feature flag is present and disabled by default")
+check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
+    and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text,
+    "feature-off tactical battle creates neither ability controls nor an ability-system instance")
+check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
+    and "commander.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
+    "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
+check("_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()" in hero_strategy_text,
+    "strategic hero ability overview remains hidden when the project feature flag is false")
+check(all((ROOT / "tests" / name).is_file() for name in [
+    "hero_ability_catalog_smoke_test.gd", "hero_ability_system_smoke_test.gd",
+    "hero_ability_combat_smoke_test.gd", "hero_ability_layout_smoke_test.gd",
+    "hero_ability_save_compatibility_smoke_test.gd", "hero_ability_feature_flag_smoke_test.gd",
+]), "all five B1 ability tests plus the separate feature-off parity test are present")
+check(hero_flag_test_path.is_file() and all(token in hero_flag_test_text for token in [
+    "FEATURE_SETTING, false", "_ability_dock", "_activate_commander_rally",
+    "rally_cooldown_timer", "resource_before", "hero_ability_effects.is_empty()",
+]), "feature-off smoke test checks hidden HUD, no resource use and legacy Rally parity")
+smoke_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
+smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runner_path.is_file() else ""
+check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd'" in smoke_runner_text,
+    "smoke runner automatically includes all new root-level ability regression tests")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

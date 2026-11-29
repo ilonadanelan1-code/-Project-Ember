@@ -29,6 +29,9 @@ pointing/emulate_mouse_from_touch=true
 [ember_debug]
 early_rush_logging=false
 
+[ember_features]
+hero_abilities_enabled=false
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
