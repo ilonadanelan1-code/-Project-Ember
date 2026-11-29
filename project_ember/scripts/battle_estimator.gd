@@ -84,8 +84,16 @@ static func estimate(
 		baseline_duration,
 		abilities_enabled
 	)
-	var player_dps := player_base_dps 		* float(player_ability_profile.get("outgoing_dps_multiplier", 1.0)) 		* float(enemy_ability_profile.get("incoming_dps_multiplier", 1.0))
-	var enemy_dps := enemy_base_dps 		* float(enemy_ability_profile.get("outgoing_dps_multiplier", 1.0)) 		* float(player_ability_profile.get("incoming_dps_multiplier", 1.0))
+	var player_dps := (
+		player_base_dps
+		* float(player_ability_profile.get("outgoing_dps_multiplier", 1.0))
+		* float(enemy_ability_profile.get("incoming_dps_multiplier", 1.0))
+	)
+	var enemy_dps := (
+		enemy_base_dps
+		* float(enemy_ability_profile.get("outgoing_dps_multiplier", 1.0))
+		* float(player_ability_profile.get("incoming_dps_multiplier", 1.0))
+	)
 	var player_health := maxf(1.0, player_base_health + float(player_ability_profile.get("expected_healing", 0.0)))
 	var enemy_health := maxf(1.0, enemy_base_health + float(enemy_ability_profile.get("expected_healing", 0.0)))
 	var time_to_defeat_enemy := enemy_health / maxf(0.1, player_dps)
