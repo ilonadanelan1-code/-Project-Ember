@@ -78,6 +78,7 @@ var _control_group_buttons: Dictionary = {}
 var _group_store_mode: bool = false
 var _group_store_button: Button
 var _rally_button: Button
+var _commands_actions_grid: GridContainer
 var _hero_ability_system: HeroAbilitySystem
 var _ability_root: Control
 var _ability_dock: Panel
@@ -402,6 +403,7 @@ func _create_ui() -> void:
 	_safe_area = SafeAreaContainerScript.new()
 	layer.add_child(_safe_area)
 	var root := _safe_area.get_content_root()
+	_ability_root = root
 	root.theme = UiThemeScript.create_theme(GameSettings.ui_scale)
 	_gesture_router = TouchGestureRouterScript.new()
 	_gesture_router.name = "TouchGestureRouter"
@@ -474,6 +476,7 @@ func _create_ui() -> void:
 	drawer_scroll.add_child(drawer_content)
 
 	var buttons := GridContainer.new()
+	_commands_actions_grid = buttons
 	buttons.columns = 4
 	buttons.add_theme_constant_override("h_separation", int(UiMetrics.dp(5.0)))
 	buttons.add_theme_constant_override("v_separation", int(UiMetrics.dp(4.0)))
@@ -535,6 +538,8 @@ func _create_ui() -> void:
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = true
 	root.add_child(_settings_panel)
+	if not GameSettings.settings_changed.is_connected(_on_game_settings_changed):
+		GameSettings.settings_changed.connect(_on_game_settings_changed)
 
 
 func _create_result_panel(parent: Control) -> void:
@@ -1173,6 +1178,32 @@ func _toggle_commands_panel() -> void:
 	_commands_panel.visible = not _commands_panel.visible
 	_commands_button.text = "ЗАКРЫТЬ" if _commands_panel.visible else "КОМАНДЫ"
 	_refresh_ability_dock()
+
+
+func _on_game_settings_changed() -> void:
+	var enabled := HeroAbilityCatalogScript.is_feature_enabled()
+	if enabled:
+		if not is_instance_valid(_hero_ability_system):
+			_hero_ability_system = HeroAbilitySystemScript.new()
+			_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
+		if is_instance_valid(_rally_button):
+			_combat_buttons.erase(_rally_button)
+			_rally_button.queue_free()
+			_rally_button = null
+		if not is_instance_valid(_ability_dock) and is_instance_valid(_ability_root):
+			_create_ability_dock(_ability_root)
+	else:
+		if is_instance_valid(_ability_dock):
+			_ability_dock.queue_free()
+		_ability_dock = null
+		_ability_resource_label = null
+		_ability_buttons.clear()
+		_ability_overlays.clear()
+		_ability_overlay_labels.clear()
+		if not is_instance_valid(_rally_button) and is_instance_valid(_commands_actions_grid):
+			_rally_button = _add_action_button(_commands_actions_grid, "БОЕВОЙ КЛИЧ", _activate_commander_rally)
+			_combat_buttons.append(_rally_button)
+	_refresh_ui()
 
 
 func _open_settings() -> void:

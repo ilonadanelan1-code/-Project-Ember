@@ -37,7 +37,7 @@ const FEAR_ATTACK_SPEED_MULTIPLIER: float = 0.80
 
 
 static func is_feature_enabled() -> bool:
-	return bool(ProjectSettings.get_setting(FEATURE_SETTING, false))
+	return bool(ProjectSettings.get_setting(FEATURE_SETTING, true)) and bool(GameSettings.hero_abilities_enabled)
 
 
 static func get_ability_ids() -> Array[String]:

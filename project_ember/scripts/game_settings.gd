@@ -12,6 +12,7 @@ var music_volume: float = DEFAULT_MUSIC_VOLUME
 var sfx_volume: float = DEFAULT_SFX_VOLUME
 var ui_scale: float = 1.0
 var show_fps_overlay: bool = false
+var hero_abilities_enabled: bool = true
 var vibration_enabled: bool = true
 var camera_speed: float = 1.0
 var quality_auto_detected: bool = false
@@ -30,6 +31,7 @@ func load_settings() -> bool:
 		sfx_volume = DEFAULT_SFX_VOLUME
 		ui_scale = 1.0
 		show_fps_overlay = false
+		hero_abilities_enabled = true
 		vibration_enabled = true
 		camera_speed = 1.0
 		quality_auto_detected = true
@@ -41,6 +43,7 @@ func load_settings() -> bool:
 	sfx_volume = clampf(float(config.get_value("audio", "sfx", DEFAULT_SFX_VOLUME)), 0.0, 1.0)
 	ui_scale = clampf(float(config.get_value("interface", "scale", 1.0)), 0.8, 1.6)
 	show_fps_overlay = bool(config.get_value("debug", "show_fps_overlay", false))
+	hero_abilities_enabled = bool(config.get_value("gameplay", "hero_abilities_enabled", true))
 	vibration_enabled = bool(config.get_value("accessibility", "vibration", true))
 	camera_speed = clampf(float(config.get_value("controls", "camera_speed", 1.0)), 0.5, 2.0)
 	quality_auto_detected = bool(config.get_value("graphics", "auto_detected", false))
@@ -57,6 +60,7 @@ func save_settings() -> bool:
 	config.set_value("audio", "sfx", sfx_volume)
 	config.set_value("interface", "scale", ui_scale)
 	config.set_value("debug", "show_fps_overlay", show_fps_overlay)
+	config.set_value("gameplay", "hero_abilities_enabled", hero_abilities_enabled)
 	config.set_value("accessibility", "vibration", vibration_enabled)
 	config.set_value("controls", "camera_speed", camera_speed)
 	return config.save(SETTINGS_PATH) == OK
@@ -85,6 +89,9 @@ func set_show_fps_overlay(value: bool) -> void:
 	_commit_change()
 func set_vibration_enabled(value: bool) -> void:
 	vibration_enabled = value
+	_commit_change()
+func set_hero_abilities_enabled(value: bool) -> void:
+	hero_abilities_enabled = value
 	_commit_change()
 func set_camera_speed(value: float) -> void:
 	camera_speed = clampf(value, 0.5, 2.0)

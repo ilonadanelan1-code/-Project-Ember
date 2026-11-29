@@ -1,1 +1,1 @@
-Project Ember v0.43-rc1 — Hero Abilities B1 (feature-gated)
+Project Ember v0.43-rc2-test — Hero Abilities B1 (enabled by default + settings toggle)

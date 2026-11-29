@@ -11,6 +11,7 @@ var _sfx_slider: HSlider
 var _scale_slider: HSlider
 var _fps_toggle: CheckButton
 var _vibration_toggle: CheckButton
+var _hero_abilities_test_toggle: CheckButton
 var _camera_slider: HSlider
 var _city_defense_option: OptionButton
 func _ready() -> void:
@@ -90,6 +91,20 @@ func _build_contents() -> void:
 	_vibration_toggle.custom_minimum_size.y = UiMetrics.dp(48.0)
 	_vibration_toggle.toggled.connect(GameSettings.set_vibration_enabled)
 	settings.add_child(_vibration_toggle)
+	_add_section_label(settings, "ТЕСТИРОВАНИЕ")
+	_hero_abilities_test_toggle = CheckButton.new()
+	_hero_abilities_test_toggle.name = "HeroAbilitiesTestToggle"
+	_hero_abilities_test_toggle.text = "Способности героев (тест)"
+	_hero_abilities_test_toggle.button_pressed = GameSettings.hero_abilities_enabled
+	_hero_abilities_test_toggle.custom_minimum_size.y = UiMetrics.dp(48.0)
+	_hero_abilities_test_toggle.toggled.connect(GameSettings.set_hero_abilities_enabled)
+	settings.add_child(_hero_abilities_test_toggle)
+	var abilities_help := Label.new()
+	abilities_help.text = "Показывает панель способностей в тактическом бою. Выбор сохраняется в настройках устройства отдельно от кампании."
+	abilities_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	abilities_help.add_theme_font_size_override("font_size", int(UiMetrics.dp(12.0)))
+	abilities_help.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	settings.add_child(abilities_help)
 	_add_section_label(settings, "ОБОРОНА ГОРОДОВ")
 	_city_defense_option = OptionButton.new()
 	_city_defense_option.custom_minimum_size.y = UiMetrics.dp(48.0)
