@@ -112,8 +112,9 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 			str(coefficient), cohort_id, world_id,
 			int(wins_by_world[world_id]), seeds.size(), JSON.stringify(winning_turns[world_id])
 		])
-	if scenario_count != 24:
-		failures.append("expected 24 scenarios, got %d" % scenario_count)
+	var expected_scenarios := seeds.size() * WORLD_PROFILES.size()
+	if scenario_count != expected_scenarios:
+		failures.append("expected %d scenarios, got %d" % [expected_scenarios, scenario_count])
 	print("BALANCE_COHORT_SUMMARY|cohort=after_%s_%s|scenarios=%d|actual_turns=%d|compact_magic_wins=%d/%d|standard_magic_wins=%d/%d|large_magic_wins=%d/%d" % [
 		str(coefficient), cohort_id, scenario_count, actual_turns,
 		int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()

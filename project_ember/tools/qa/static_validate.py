@@ -822,7 +822,7 @@ balance_experiment_runner_text = balance_experiment_runner_path.read_text(encodi
 check(balance_experiment_runner_path.is_file() and all(token in balance_experiment_runner_text for token in [
     "generate_locations(seed_value, 4, coefficient)", "REQUESTED_TURNS := 180",
     "get_nearest_capital_distance", "all_nexuses_clear", "ARCANE_VICTORY_DETAIL",
-    "_find_nearest_nexus_land_path", "AI_MOVE_INTERVAL_BASE",
+    "_find_nearest_nexus_land_path", "AI_MOVE_INTERVAL_BASE", "seeds.size() * WORLD_PROFILES.size()",
 ]), "separate 180-turn runner records arcane source types and land-path campaign-turn estimates")
 balance_experiment_files = [
     "campaign_balance_after_0_15_legacy8_smoke_test.gd",
