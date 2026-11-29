@@ -3,9 +3,20 @@
 - `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
 - The current core includes nine AI kingdoms, diplomacy, city development, garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events and pixel-art tactical combat.
 - SAVE_VERSION remains 1. Old campaign records must continue to load through optional-field defaults and migrations.
-- Priority 1 victory/defeat reporting and terminal-action lock are implemented on the endgame feature branch (PR #14) and await Android device validation. The next feature branch adds automatic resolution for ordinary player-versus-AI field battles while retaining the manual tactical option.
+- Priority 1 campaign end-state work (PR #14) and normal field-battle auto-resolution (PR #17) are implemented and await Android device validation. This branch adds the new-campaign menu, world-size/difficulty selection and first-run tutorial while preserving the original save schema.
 - Feature implementation is ahead of physical device QA. Map readability, touch feel, safe areas, long-session stability, animation scale and Android FPS still require testing on the target phone.
 - CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
+
+## v0.41 — Campaign setup, world sizes and first-run tutorial
+
+- [x] Add a mobile start menu with Continue, New Campaign and Exit actions.
+- [x] Add compact, standard and large world profiles with radii 72, 81 and 89; keep all nine AI kingdoms in each profile.
+- [x] Make the terrain and detail renderers share the radius constant from WorldGenerator.
+- [x] Scale AI capital positions to the selected world and bound neutral-site generation to that world.
+- [x] Add Story, Standard and Veteran difficulties with player starting reserves and AI economy/upkeep modifiers.
+- [x] Add a guided five-step first-campaign tutorial with a saved completion flag.
+- [x] Persist world size, difficulty and tutorial completion as optional fields; keep SAVE_VERSION = 1 and default old saves to the original large world and standard difficulty.
+- [ ] Verify menu flow, safe areas, world readability, performance and tutorial progression on the target Android device.
 
 ## v0.40 — Automatic field-battle resolution
 
