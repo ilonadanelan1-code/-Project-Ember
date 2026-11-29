@@ -16,12 +16,23 @@ const REQUESTED_TURNS := 180
 const AI_MOVE_INTERVAL_BASE := 2
 
 
-static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: Array[int]) -> void:
+static func run(
+		tree: SceneTree,
+		cohort_id: String,
+		coefficient: float,
+		seeds: Array[int],
+		difficulty_id: String = "standard",
+		quit_tree: bool = true
+) -> Dictionary:
 	var failures: Array[String] = []
 	var scenario_count := 0
 	var actual_turns := 0
 	var wins_by_world: Dictionary = {"small": 0, "standard": 0, "large": 0}
 	var winning_turns: Dictionary = {"small": [], "standard": [], "large": []}
+	var gold_total_by_world: Dictionary = {"small": 0, "standard": 0, "large": 0}
+	var gold_per_living_realm_by_world: Dictionary = {"small": 0.0, "standard": 0.0, "large": 0.0}
+	var nexus_clears_by_world: Dictionary = {"small": 0, "standard": 0, "large": 0}
+	var poi_clears_by_world: Dictionary = {"small": 0, "standard": 0, "large": 0}
 	var state = CampaignStateScript.new()
 	tree.root.add_child(state)
 
@@ -29,7 +40,7 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 		var world_id := str(profile["id"])
 		var radius := int(profile["radius"])
 		for seed_value in seeds:
-			state.prepare_new_campaign(false, world_id, "standard", seed_value)
+			state.prepare_new_campaign(false, world_id, difficulty_id, seed_value)
 			var faction_ok: bool = state.apply_player_faction(FactionCatalogScript.get_default_selection())
 			state._prevent_save_overwrite = true
 			# Isolate placement only: terrain v4 is byte-for-byte the v3 terrain field.
@@ -69,6 +80,16 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 					int(victory_detail.get("nearest_unclaimed_path_turns", -1)),
 				])
 
+			var scenario_ai_gold := _get_total_ai_gold(state.kingdoms)
+			var scenario_alive_kingdoms := _get_alive_ai_kingdom_count(state.kingdoms)
+			var scenario_gold_per_alive_realm := float(scenario_ai_gold) / float(maxi(1, scenario_alive_kingdoms))
+			var scenario_ai_nexus_clears := _count_ai_cleared_nexuses(state.neutral_locations)
+			var scenario_ai_poi_clears := _count_ai_cleared_pois(state.neutral_locations)
+			gold_total_by_world[world_id] = int(gold_total_by_world[world_id]) + scenario_ai_gold
+			gold_per_living_realm_by_world[world_id] = float(gold_per_living_realm_by_world[world_id]) + scenario_gold_per_alive_realm
+			nexus_clears_by_world[world_id] = int(nexus_clears_by_world[world_id]) + scenario_ai_nexus_clears
+			poi_clears_by_world[world_id] = int(poi_clears_by_world[world_id]) + scenario_ai_poi_clears
+
 			var nexus_count := 0
 			var all_nexuses_clear := true
 			for location_value in state.neutral_locations:
@@ -98,38 +119,97 @@ static func run(tree: SceneTree, cohort_id: String, coefficient: float, seeds: A
 			var winner_name := state.get_campaign_winner_name().replace("|", "/")
 			var end_state := "defeat" if bool(state.campaign_lost) else ("victory" if winner_id != -2 else "ongoing")
 			print(
-				"BALANCE_SIMULATION|cohort=after_%s_%s|world=%s|radius=%d|seed=%d|turn=%d|end_state=%s|winner_id=%d|winner=%s|magic_victory=%s|winner_arcane_progress=%d|nexuses=%d|all_capitals_clear=%s"
+				"BALANCE_SIMULATION|cohort=%s|difficulty=%s|world=%s|radius=%d|seed=%d|turn=%d|end_state=%s|winner_id=%d|winner=%s|magic_victory=%s|winner_arcane_progress=%d|nexuses=%d|all_capitals_clear=%s|ai_gold_total=%d|ai_gold_per_living_realm=%.2f|ai_cleared_nexuses=%d|ai_cleared_pois=%d"
 				% [
-					str(coefficient), cohort_id, world_id, radius, seed_value, played_turns,
+					cohort_id, difficulty_id, world_id, radius, seed_value, played_turns,
 					end_state, winner_id, winner_name, str(is_ai_magic_victory),
 					winner_arcane_progress, nexus_count, str(all_nexuses_clear),
+					scenario_ai_gold, scenario_gold_per_alive_realm, scenario_ai_nexus_clears, scenario_ai_poi_clears,
 				]
 			)
 			scenario_count += 1
 
 	for world_id in ["small", "standard", "large"]:
-		print("BALANCE_WIN_TURNS|cohort=after_%s_%s|world=%s|wins=%d/%d|turns=%s" % [
-			str(coefficient), cohort_id, world_id,
+		print("BALANCE_WIN_TURNS|cohort=%s|difficulty=%s|world=%s|wins=%d/%d|turns=%s" % [
+			cohort_id, difficulty_id, world_id,
 			int(wins_by_world[world_id]), seeds.size(), JSON.stringify(winning_turns[world_id])
+		])
+		print("GARRISON_BALANCE_WORLD|cohort=%s|difficulty=%s|world=%s|magic_wins=%d/%d|avg_ai_gold_total=%.2f|avg_ai_gold_per_living_realm=%.2f|avg_ai_cleared_nexuses=%.2f|avg_ai_cleared_pois=%.2f" % [
+			cohort_id, difficulty_id, world_id,
+			int(wins_by_world[world_id]), seeds.size(),
+			float(gold_total_by_world[world_id]) / float(maxi(1, seeds.size())),
+			float(gold_per_living_realm_by_world[world_id]) / float(maxi(1, seeds.size())),
+			float(nexus_clears_by_world[world_id]) / float(maxi(1, seeds.size())),
+			float(poi_clears_by_world[world_id]) / float(maxi(1, seeds.size())),
 		])
 	var expected_scenarios := seeds.size() * WORLD_PROFILES.size()
 	if scenario_count != expected_scenarios:
 		failures.append("expected %d scenarios, got %d" % [expected_scenarios, scenario_count])
-	print("BALANCE_COHORT_SUMMARY|cohort=after_%s_%s|scenarios=%d|actual_turns=%d|compact_magic_wins=%d/%d|standard_magic_wins=%d/%d|large_magic_wins=%d/%d" % [
-		str(coefficient), cohort_id, scenario_count, actual_turns,
+	print("BALANCE_COHORT_SUMMARY|cohort=%s|difficulty=%s|scenarios=%d|actual_turns=%d|compact_magic_wins=%d/%d|standard_magic_wins=%d/%d|large_magic_wins=%d/%d" % [
+		cohort_id, difficulty_id, scenario_count, actual_turns,
 		int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()
 	])
-	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
+	print("BALANCE_DIAGNOSTIC_COMPLETE|coefficient=%s|cohort=%s|difficulty=%s|scenarios=%d|compact=%d/%d|standard=%d/%d|large=%d/%d" % [str(coefficient), cohort_id, difficulty_id, scenario_count, int(wins_by_world["small"]), seeds.size(), int(wins_by_world["standard"]), seeds.size(), int(wins_by_world["large"]), seeds.size()])
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
 	state.free()
+	var summary := {
+		"success": failures.is_empty() and scenario_count == expected_scenarios,
+		"difficulty_id": difficulty_id,
+		"scenario_count": scenario_count,
+		"actual_turns": actual_turns,
+		"wins_by_world": wins_by_world.duplicate(true),
+		"gold_total_by_world": gold_total_by_world.duplicate(true),
+		"gold_per_living_realm_by_world": gold_per_living_realm_by_world.duplicate(true),
+		"nexus_clears_by_world": nexus_clears_by_world.duplicate(true),
+		"poi_clears_by_world": poi_clears_by_world.duplicate(true),
+	}
 	if failures.is_empty():
-		print("All %d balance experiment checks passed for coefficient %s / %s." % [scenario_count, str(coefficient), cohort_id])
-		tree.quit(0)
+		print("All %d balance experiment checks passed for coefficient %s / %s / %s." % [scenario_count, str(coefficient), cohort_id, difficulty_id])
+		if quit_tree:
+			tree.quit(0)
 	else:
 		for failure in failures:
 			push_error("TEST FAILED: " + failure)
-		tree.quit(1)
+		if quit_tree:
+			tree.quit(1)
+	return summary
 
+
+
+static func _get_total_ai_gold(kingdoms: Array[Dictionary]) -> int:
+	var total := 0
+	for kingdom in kingdoms:
+		for city_value in kingdom.get("cities", []):
+			if city_value is Dictionary:
+				total += maxi(0, int(city_value.get("gold", 0)))
+		for outpost_value in kingdom.get("outposts", []):
+			if outpost_value is Dictionary:
+				total += maxi(0, int(outpost_value.get("gold", 0)))
+	return total
+
+
+static func _get_alive_ai_kingdom_count(kingdoms: Array[Dictionary]) -> int:
+	var total := 0
+	for kingdom in kingdoms:
+		if bool(kingdom.get("alive", true)):
+			total += 1
+	return total
+
+
+static func _count_ai_cleared_nexuses(locations: Array[Dictionary]) -> int:
+	var total := 0
+	for location in locations:
+		if str(location.get("type", "")) == "leyline_nexus" and bool(location.get("cleared", false)) and int(location.get("cleared_by", -1)) >= 0:
+			total += 1
+	return total
+
+
+static func _count_ai_cleared_pois(locations: Array[Dictionary]) -> int:
+	var total := 0
+	for location in locations:
+		if bool(location.get("cleared", false)) and int(location.get("cleared_by", -1)) >= 0:
+			total += 1
+	return total
 
 
 static func _get_winner_arcane_diagnostic(state, kingdom_id: int) -> Dictionary:
