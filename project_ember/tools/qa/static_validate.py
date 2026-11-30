@@ -955,7 +955,7 @@ check(campaign_regression_path.is_file() and all(token in campaign_regression_te
 ability_regression_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_regression.sh"
 ability_regression_runner_text = ability_regression_runner_path.read_text(encoding="utf-8") if ability_regression_runner_path.is_file() else ""
 check(ability_regression_runner_path.is_file() and all(token in ability_regression_runner_text for token in [
-    "hero_ability_campaign_regression_smoke_test.gd", "HERO_ABILITY_REGRESSION_COMPLETE", "REPORT_FILE",
+    "hero_ability_campaign_regression_smoke_test.gd", "HERO_ABILITY_REGRESSION_COMPLETE", "scenarios=288", "REPORT_FILE",
 ]), "B2 CI runner fails unless all 48 scenario pairs finish and writes a compact report")
 smoke_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
 smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runner_path.is_file() else ""
@@ -1003,7 +1003,10 @@ check(tactical_benchmark_path.is_file() and tactical_benchmark_scene_path.is_fil
     'preload("res://scenes/combat_test.tscn")', "CombatScene.instantiate()",
     "_count_team", "_collect_survivors", "_game_over", "CampaignState.battle_in_progress = false",
     "TACTICAL_SCENE_VS_AUTO_COMPLETE", "criterion_pass",
-]), "headless comparison instantiates the real combat_test.tscn and measures production BattleUnit AI survivors")
+    "_configure_symmetric_test_ai", "_mirror_team_zero_auto_behaviors",
+    "_mirror_legacy_auto_rally", "detection_range = 32.0",
+    "_retreat_reengage_after_arrival",
+]), "headless comparison uses the real combat_test.tscn and symmetric production AUTO AI via a test-only adapter")
 check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=16" in tactical_benchmark_runner_text
     and "B2-AUTO-VS-TACTICAL.txt" in tactical_benchmark_runner_text,
     "CI enforces the average real-scene versus auto-resolver criterion and saves its own report")
