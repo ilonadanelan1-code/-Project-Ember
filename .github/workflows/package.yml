@@ -2,6 +2,7 @@ name: Validate and package Project Ember
 
 on:
   push:
+    branches: [main, 'release/**']
     paths:
       - "project_ember/**"
       - ".github/workflows/package.yml"
@@ -55,42 +56,6 @@ jobs:
           test -f project_ember/tests/diplomacy_smoke_test.gd
           test -f project_ember/tools/qa/run_smoke_tests.sh
           test -f project_ember/scripts/unit_catalog.gd
-      - name: Restore licensed Tiny Swords atlas from the audited release (CI workspace only)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/ember-release"
-          gh release download v0.38.2 \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern "Project-Ember-v0.38.2-Godot-Audited.zip" \
-            --dir "$RUNNER_TEMP/ember-release"
-          python3 - "$RUNNER_TEMP/ember-release/Project-Ember-v0.38.2-Godot-Audited.zip" <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          import hashlib
-          import sys
-
-          archive_path = Path(sys.argv[1])
-          expected = {
-              "combat_units_atlas.png": "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00",
-              "atlas_manifest.json": "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b",
-          }
-          target = Path("project_ember/assets/combat/tiny_swords")
-          target.mkdir(parents=True, exist_ok=True)
-          with ZipFile(archive_path) as zf:
-              for name, digest in expected.items():
-                  matches = [item for item in zf.namelist() if item.endswith(f"assets/combat/tiny_swords/{name}")]
-                  if len(matches) != 1:
-                      raise SystemExit(f"Expected one {name} in playable release; found {len(matches)}")
-                  data = zf.read(matches[0])
-                  actual = hashlib.sha256(data).hexdigest()
-                  if actual != digest:
-                      raise SystemExit(f"SHA-256 mismatch for {name}: {actual}")
-                  (target / name).write_bytes(data)
-                  print(f"Restored {name} in CI workspace only; sha256={actual}")
-          PY
       - name: Check complete commander animation set
         id: commander-art
         shell: bash
@@ -319,16 +284,15 @@ jobs:
           stage="$RUNNER_TEMP/ember-source-${BUILD_TAG}"
           rm -rf "$stage"
           mkdir -p "$stage"
-          # Archive only Git-tracked files. Assets restored into the CI workspace
-          # from private/licensed packages must never leak into a source-only ZIP.
+          # Archive only Git-tracked files. CI does not restore or transfer runtime art.
           git archive --format=tar HEAD project_ember README.md | tar -xf - -C "$stage"
           cat > "$stage/BUILD-LIMITATIONS.txt" <<EOF
           Project Ember ${BUILD_TAG} — source-only archive
           This archive contains the Git-tracked Godot project source and documentation.
           It is not a complete playable release. The public source tree excludes the
           owner-provided Tiny Swords runtime atlas and the twelve derived commander PNG strips.
-          CI may restore the Tiny Swords atlas temporarily for validation; this source
-          archive deliberately excludes all such untracked runtime art.
+          CI does not download, restore or transfer the Tiny Swords atlas. Runtime art is
+          absent from the public source checkout and remains outside this source archive.
           To create a complete playable ZIP, supply the licensed base atlas and all
           twelve commander strips, then run:
           bash project_ember/tools/assets/package_playable_release.sh
@@ -378,61 +342,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Recover the original Tiny Swords atlas from retained Project Ember packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import hashlib
-          import zipfile
-          from pathlib import Path
-
-          project = Path("project_ember")
-          target_dir = project / "assets/combat/tiny_swords"
-          target_dir.mkdir(parents=True, exist_ok=True)
-          expected = {
-              "combat_units_atlas.png": "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00",
-              "atlas_manifest.json": "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b",
-          }
-          archives = sorted(Path(".").glob("*.zip"))
-          found = {}
-          for archive_path in archives:
-              try:
-                  with zipfile.ZipFile(archive_path) as archive:
-                      for member in archive.namelist():
-                          base = Path(member).name
-                          if base not in expected or base in found:
-                              continue
-                          data = archive.read(member)
-                          digest = hashlib.sha256(data).hexdigest()
-                          if digest == expected[base]:
-                              destination = target_dir / base
-                              destination.write_bytes(data)
-                              found[base] = (str(archive_path), member, digest, len(data))
-                              print(f"RECOVERED {base} from {archive_path}:{member} ({len(data)} bytes)")
-              except (zipfile.BadZipFile, OSError) as exc:
-                  print(f"SKIP {archive_path}: {exc}")
-          for name in expected:
-              if name not in found and (target_dir / name).is_file():
-                  data = (target_dir / name).read_bytes()
-                  digest = hashlib.sha256(data).hexdigest()
-                  if digest == expected[name]:
-                      found[name] = ("checkout", str(target_dir / name), digest, len(data))
-          if len(found) == len(expected):
-              Path("tiny-swords-recovery.txt").write_text(
-                  "\\n".join(f"{name}: {value[0]} / {value[1]} / sha256={value[2]}" for name, value in found.items()) + "\\n",
-                  encoding="utf-8",
-              )
-              print("RECOVERY RESULT: both manifest-matched assets are available.")
-          else:
-              missing = sorted(set(expected) - set(found))
-              print("RECOVERY RESULT: still missing: " + ", ".join(missing))
-              Path("tiny-swords-recovery.txt").write_text(
-                  "Missing from all tracked repository ZIP archives: " + ", ".join(missing) + "\\n",
-                  encoding="utf-8",
-              )
-          PY
-
       - name: Assemble complete playable ZIP
         if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
         shell: bash
@@ -440,7 +349,6 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           bash project_ember/tools/assets/package_playable_release.sh "$PWD/dist/Project-Ember-${BUILD_TAG}.zip"
-          cp tiny-swords-recovery.txt dist/TINY-SWORDS-ASSET-RECOVERY.txt
 
       - name: Upload complete playable ZIP
         if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
@@ -449,7 +357,6 @@ jobs:
           name: Project-Ember-${{ steps.build-version.outputs.tag }}-playable
           path: |
             dist/Project-Ember-${{ steps.build-version.outputs.tag }}.zip
-            dist/TINY-SWORDS-ASSET-RECOVERY.txt
             dist/B2-HERO-ABILITY-REGRESSION.txt
             dist/B2-V043-FEATURE-OFF-PARITY.txt
             dist/B2-AUTO-VS-TACTICAL.txt
@@ -520,9 +427,6 @@ jobs:
               ))
               for name in reports:
                   archive.write(dist / name, Path("B2-REPORTS") / name)
-              recovery = dist / "TINY-SWORDS-ASSET-RECOVERY.txt"
-              if recovery.is_file():
-                  archive.write(recovery, "B2-REPORTS/TINY-SWORDS-ASSET-RECOVERY.txt")
               limitation = dist / "BUILD-LIMITATIONS.txt"
               if package_type == "source-only" and limitation.is_file():
                   archive.write(limitation, "BUILD-LIMITATIONS.txt")
