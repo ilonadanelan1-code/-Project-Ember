@@ -318,7 +318,9 @@ func _mirror_team_zero_auto_behaviors() -> void:
 
 		if int(unit.get("_order_mode")) == int(BattleUnitScript.OrderMode.AUTO) \
 				and float(unit.get("_retreat_cooldown_timer")) <= 0.0 \
+				and not bool(unit.get("_has_used_auto_retreat")) \
 				and unit.health <= unit.max_health * 0.22:
+			unit.set("_has_used_auto_retreat", true)
 			unit.order_retreat()
 			# order_retreat() deliberately treats team 0 as a human-issued retreat.
 			# The benchmark mirrors the computer-side AUTO retreat/re-engage policy.
