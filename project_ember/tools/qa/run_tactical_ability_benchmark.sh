@@ -43,6 +43,8 @@ fi
   echo "Mode: symmetric production auto rules with mirrored player-side ability policy."
   echo "Hero ability setting: ON. Enemy campaign turn: 31 (all four abilities unlocked)."
   echo "Eight compositions × two mirrored orientations."
+  echo "Base loss multiplier: $(grep -E '^const AUTO_BATTLE_LOSS_MULTIPLIER' "$PROJECT_ROOT/scripts/battle_balance_catalog.gd" | sed -E 's/.*: float = ([0-9.]+).*/\1/')"
+  echo "Spear-vs-cavalry relief: $(grep -E '^const AUTO_BATTLE_COUNTER_LOSS_RELIEF' "$PROJECT_ROOT/scripts/battle_balance_catalog.gd" | sed -E 's/.*: float = ([0-9.]+).*/\1/')"
   echo
   grep -E '^TACTICAL_SCENE_ABILITIES_ON_(START|CASE|SUMMARY)\|' "$LOG_FILE"
 } > "$REPORT_FILE"

@@ -39,8 +39,10 @@ static func resolve(
 	var player_damage := minf(enemy_effective_health, maxf(0.0, float(estimate.get("player_dps", 0.0)) * duration))
 	var enemy_damage := minf(player_effective_health, maxf(0.0, float(estimate.get("enemy_dps", 0.0)) * duration))
 
-	var player_survivor_limit := _get_calibrated_survivor_limit(player_units, player_ratio) if apply_loss_calibration else -1
-	var enemy_survivor_limit := _get_calibrated_survivor_limit(enemy_units, enemy_ratio) if apply_loss_calibration else -1
+	var player_loss_multiplier := _get_matchup_loss_multiplier(player_units, enemy_units) if apply_loss_calibration else 1.0
+	var enemy_loss_multiplier := _get_matchup_loss_multiplier(enemy_units, player_units) if apply_loss_calibration else 1.0
+	var player_survivor_limit := _get_calibrated_survivor_limit(player_units, player_ratio, player_loss_multiplier) if apply_loss_calibration else -1
+	var enemy_survivor_limit := _get_calibrated_survivor_limit(enemy_units, enemy_ratio, enemy_loss_multiplier) if apply_loss_calibration else -1
 	var resolved_player_units := _build_survivors(
 		player_units,
 		player_ratio,
@@ -100,6 +102,8 @@ static func resolve(
 	if apply_loss_calibration:
 		stats["loss_calibration_applied"] = true
 		stats["loss_multiplier"] = BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+		stats["player_loss_multiplier"] = player_loss_multiplier
+		stats["enemy_loss_multiplier"] = enemy_loss_multiplier
 	return {
 		"valid": true,
 		"victory": player_won,
@@ -112,13 +116,58 @@ static func resolve(
 
 
 
-static func _get_calibrated_survivor_limit(source_units: Array, remaining_ratio: float) -> int:
+static func _get_matchup_loss_multiplier(
+		source_units: Array,
+		opposing_units: Array,
+		base_multiplier: float = -1.0
+) -> float:
+	## A spear-heavy force that counters a cavalry-heavy opponent removes enemy
+	## damage sources earlier than the static-DPS forecast can represent. Apply a
+	## small composition-weighted relief only to that counter matchup.
+	var base := BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER if base_multiplier < 0.0 else maxf(0.0, base_multiplier)
+	var source_count := 0
+	var anti_cavalry_weight := 0.0
+	for value in source_units:
+		if not value is Dictionary:
+			continue
+		source_count += 1
+		if str(value.get("role", "")) != UnitCatalogScript.ROLE_SPEAR:
+			continue
+		var spear_data := UnitCatalogScript.get_data(UnitCatalogScript.ROLE_SPEAR)
+		var anti_cavalry_bonus := maxf(0.0, float(spear_data.get("anti_cavalry_multiplier", 1.0)) - 1.0)
+		anti_cavalry_weight += clampf(anti_cavalry_bonus / 0.65, 0.0, 1.0)
+	var opposing_count := 0
+	var cavalry_count := 0
+	for value in opposing_units:
+		if not value is Dictionary:
+			continue
+		opposing_count += 1
+		if str(value.get("role", "")) == UnitCatalogScript.ROLE_CAVALRY:
+			cavalry_count += 1
+	if source_count <= 0 or opposing_count <= 0:
+		return base
+	var counter_share := clampf(
+		(anti_cavalry_weight / float(source_count)) * (float(cavalry_count) / float(opposing_count)),
+		0.0,
+		1.0
+	)
+	return clampf(
+		base - BattleBalanceCatalogScript.AUTO_BATTLE_COUNTER_LOSS_RELIEF * counter_share,
+		0.0,
+		base
+	)
+
+
+static func _get_calibrated_survivor_limit(
+		source_units: Array,
+		remaining_ratio: float,
+		loss_multiplier: float
+) -> int:
 	var safe_ratio := clampf(remaining_ratio, 0.0, 1.0)
 	var base_survivors := _count_survivors(source_units, safe_ratio)
 	var base_losses := maxi(0, source_units.size() - base_survivors)
 	var scaled_losses := roundi(
-		(1.0 - safe_ratio) * float(source_units.size())
-		* BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+		(1.0 - safe_ratio) * float(source_units.size()) * maxf(0.0, loss_multiplier)
 	)
 	var target_losses := clampi(maxi(base_losses, scaled_losses), 0, source_units.size())
 	return source_units.size() - target_losses

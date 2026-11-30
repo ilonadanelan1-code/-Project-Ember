@@ -107,6 +107,56 @@ func _run() -> void:
 		and not bool(commander_only_resolution.get("stats", {}).get("mutual_destruction", true)),
 		"a surviving commander wins when both field rosters are eliminated"
 	)
+	# Spear-heavy armies counter cavalry. Their anti-cavalry bonus removes
+	# opposing damage sources earlier than the static-DPS estimate can express.
+	var spear_counter_army := _make_units(4, "spear")
+	spear_counter_army.append_array(_make_units(1, "melee"))
+	var cavalry_army := _make_units(4, "cavalry")
+	var counter_estimate := {
+		"valid": true,
+		"battle_duration": 10.0,
+		"player_remaining_ratio": 0.1434,
+		"enemy_remaining_ratio": 0.0,
+		"player_dps": 50.0,
+		"enemy_dps": 40.0,
+		"player_total_health": 1000.0,
+		"enemy_total_health": 1000.0,
+		"player_effective_total_health": 1000.0,
+		"enemy_effective_total_health": 1000.0,
+		"player_hero_included": false,
+		"enemy_hero_included": false,
+	}
+	var counter_calibrated := BattleAutoResolverScript.resolve(
+		spear_counter_army, cavalry_army, {}, {}, {}, {}, counter_estimate, true
+	)
+	var counter_survivors: Array = counter_calibrated.get("player_survivors", [])
+	_check(counter_survivors.size() == 3, "spear-heavy force receives the matchup-specific loss relief against cavalry")
+	_check(
+		is_equal_approx(float(counter_calibrated.get("stats", {}).get("player_loss_multiplier", 1.0)), 0.55),
+		"four spears and one melee unit against pure cavalry use the measured 0.55 effective loss multiplier"
+	)
+	_check(
+		is_equal_approx(
+			BattleAutoResolverScript._get_matchup_loss_multiplier(cavalry_army, spear_counter_army),
+			BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+		),
+		"cavalry does not receive spear counter relief when it is the losing force"
+	)
+	_check(
+		is_equal_approx(
+			BattleAutoResolverScript._get_matchup_loss_multiplier(_make_units(4, "spear"), _make_units(4, "melee")),
+			BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+		),
+		"anti-cavalry relief does not change matchups without cavalry"
+	)
+	var counter_uncalibrated := BattleAutoResolverScript.resolve(
+		spear_counter_army, cavalry_army, {}, {}, {}, {}, counter_estimate
+	)
+	var uncalibrated_counter_survivors: Array = counter_uncalibrated.get("player_survivors", [])
+	_check(
+		uncalibrated_counter_survivors.size() == spear_counter_army.size(),
+		"counter-matchup relief does not alter the legacy uncalibrated resolver path"
+	)
 	var repeated_resolution := BattleAutoResolverScript.resolve(
 		strong_player, weak_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), strong_estimate
 	)

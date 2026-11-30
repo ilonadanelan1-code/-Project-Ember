@@ -198,7 +198,8 @@ func _run() -> void:
 					calibration_pairs += 1
 					var raw_unit_losses := player_units.size() - raw_auto_player_units.size()
 					for candidate in CALIBRATION_SWEEP:
-						var scaled_unit_losses := roundi((1.0 - player_remaining_ratio) * float(player_units.size()) * candidate)
+						var candidate_loss_multiplier := AutoResolver._get_matchup_loss_multiplier(player_units, enemy_units, candidate)
+						var scaled_unit_losses := roundi((1.0 - player_remaining_ratio) * float(player_units.size()) * candidate_loss_multiplier)
 						var calibrated_unit_losses := clampi(maxi(raw_unit_losses, scaled_unit_losses), 0, player_units.size())
 						var calibrated_commander := 1 if float(auto_raw_result.get("player_commander_health", -1.0)) > 0.0 else 0
 						var candidate_survival := float(player_units.size() - calibrated_unit_losses + calibrated_commander) / float(player_units.size() + 1)
@@ -210,10 +211,12 @@ func _run() -> void:
 				scene_player_sum += scene_player_rate
 				auto_total_sum += auto_player_rate + auto_enemy_rate
 				scene_total_sum += scene_player_rate + scene_enemy_rate
-				print("TACTICAL_SCENE_VS_AUTO_CASE|mode=%s|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|raw_auto_player_survival=%.4f|player_delta=%+.4f|loss_multiplier=%.2f|player_remaining_ratio=%.4f|forecast_chance=%.2f|confidence_low=%.2f|confidence_high=%.2f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|scene_victory=%s|auto_victory=%s|frames=%d" % [
+				print("TACTICAL_SCENE_VS_AUTO_CASE|mode=%s|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|raw_auto_player_survival=%.4f|player_delta=%+.4f|loss_multiplier=%.2f|player_loss_multiplier=%.2f|enemy_loss_multiplier=%.2f|player_remaining_ratio=%.4f|forecast_chance=%.2f|confidence_low=%.2f|confidence_high=%.2f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|scene_victory=%s|auto_victory=%s|frames=%d" % [
 					mode_id, str(profile["id"]), orientation,
 					scene_player_rate, auto_player_rate, raw_auto_player_rate, player_delta,
 					float(auto_result.get("stats", {}).get("loss_multiplier", 1.0)),
+					float(auto_result.get("stats", {}).get("player_loss_multiplier", 1.0)),
+					float(auto_result.get("stats", {}).get("enemy_loss_multiplier", 1.0)),
 					player_remaining_ratio, forecast_chance, forecast_low, forecast_high,
 					scene_enemy_rate, auto_enemy_rate,
 					str(scene_player_won),
