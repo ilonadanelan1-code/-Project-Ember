@@ -513,10 +513,10 @@ jobs:
                       continue
                   archive.write(path, Path("project_ember") / relative)
               archive.writestr("PACKAGE-INFO.txt", (
-                  "Project Ember v0.44-rc1 — B2 final validation package\\n"
-                  f"package_type={package_type}\\n"
-                  f"version={version_line}\\n"
-                  "The archive includes the Godot project and all required B2 reports.\\n"
+                  "Project Ember v0.44-rc1 — B2 final validation package\n"
+                  f"package_type={package_type}\n"
+                  f"version={version_line}\n"
+                  "The archive includes the Godot project and all required B2 reports.\n"
               ))
               for name in reports:
                   archive.write(dist / name, Path("B2-REPORTS") / name)
