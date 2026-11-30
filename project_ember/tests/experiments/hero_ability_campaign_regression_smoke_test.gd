@@ -99,6 +99,7 @@ func _run() -> void:
 	var campaign_count := 0
 	var summaries: Dictionary = {}
 	var distinct_deltas: Dictionary = {}
+	var distinct_profile_deltas: Dictionary = {}
 	for loadout in LOADOUTS:
 		var profile_id := str(loadout["id"])
 		summaries[profile_id] = {
@@ -230,6 +231,7 @@ func _run() -> void:
 		var average_off := float(bucket["off_sum"]) / float(maxi(count, 1))
 		var average_on := float(bucket["on_sum"]) / float(maxi(count, 1))
 		var average_delta := average_on - average_off
+		distinct_profile_deltas["%.2f" % average_delta] = true
 		_check(count == SEEDS.size() * WORLD_PROFILES.size(),
 			"%s: all 48 map/seed pairs completed" % profile_id)
 		print("HERO_ABILITY_PROFILE|id=%s|pairs=%d|avg_off=%.2f|avg_on=%.2f|avg_delta=%+.2f|min_delta=%+.2f|max_delta=%+.2f|player_uses=%d|enemy_uses=%d" % [
@@ -241,6 +243,7 @@ func _run() -> void:
 	_check(campaign_count == 48, "16 seeds × 3 map sizes were generated on Standard")
 	_check(scenario_count == 288, "288 paired scenarios cover six distinct army/hero profiles")
 	_check(distinct_deltas.size() >= 3, "ability-on forecast produces at least three distinct per-pair deltas")
+	_check(distinct_profile_deltas.size() >= 3, "the six profile-average forecast deltas are not all identical")
 	state.queue_free()
 	await process_frame
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)
@@ -248,7 +251,7 @@ func _run() -> void:
 		scenario_count, scenario_count, scenario_count * 2, scenario_count * 2,
 		LOADOUTS.size(), campaign_count, _checks, _failures,
 	])
-	quit(0 if _failures == 0 and scenario_count == 288 and distinct_deltas.size() >= 3 else 1)
+	quit(0 if _failures == 0 and scenario_count == 288 and distinct_deltas.size() >= 3 and distinct_profile_deltas.size() >= 3 else 1)
 
 
 func _build_units(roles: Array, health_ratio: float, experience: int) -> Array[Dictionary]:
