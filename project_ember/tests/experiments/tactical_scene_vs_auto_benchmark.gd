@@ -66,7 +66,8 @@ func _run() -> void:
 		var scene_player_wins := 0
 		print("TACTICAL_SCENE_VS_AUTO_MODE_START|mode=%s|profiles=%d|orientations=2" % [mode_id, CASES.size()])
 
-		for profile in CASES:
+		for profile_index in range(CASES.size()):
+			var profile: Dictionary = CASES[profile_index]
 			for orientation in range(2):
 				var mirrored := orientation == 1
 				var player_roles: Array = profile["enemy"] if mirrored else profile["player"]
@@ -89,7 +90,7 @@ func _run() -> void:
 				CampaignState.battle_kingdom_id = 0
 				CampaignState.battle_territory_armor_bonus = 0.0
 				CampaignState.battlefield_biome_id = "grassland"
-				CampaignState.battlefield_seed = 841207 + scenario_count
+				CampaignState.battlefield_seed = 841207 + profile_index
 				CampaignState.army_upgrades = zero_upgrades.duplicate(true)
 				CampaignState._prevent_save_overwrite = true
 				CampaignState.battle_in_progress = true
@@ -143,6 +144,7 @@ func _run() -> void:
 					frames += 1
 				Engine.time_scale = 1.0
 				if not bool(_active_combat.get("_game_over")):
+					_log_timed_out_battle(str(profile["id"]), mode_id, orientation, frames)
 					_check(false, "%s/%s/%d: real tactical scene reaches a result within %d physics frames" % [
 						str(profile["id"]), mode_id, orientation, MAX_FRAMES_PER_BATTLE
 					])
@@ -296,6 +298,40 @@ func _run() -> void:
 	get_tree().paused = false
 	CampaignState.battle_in_progress = false
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _log_timed_out_battle(profile_id: String, mode_id: String, orientation: int, frames: int) -> void:
+	var live_units: Array = get_tree().get_nodes_in_group("battle_units")
+	var player_count := int(_active_combat.call("_count_team", 0))
+	var enemy_count := int(_active_combat.call("_count_team", 1))
+	print(
+		"TACTICAL_SCENE_TIMEOUT|mode=%s|profile=%s|orientation=%d|frames=%d|battle_time=%.2f|player_live=%d|enemy_live=%d|units=%d"
+		% [mode_id, profile_id, orientation, frames, float(_active_combat.get("_battle_time")), player_count, enemy_count, live_units.size()]
+	)
+	for node in live_units:
+		if not node is BattleUnit or node.is_queued_for_deletion():
+			continue
+		var unit := node as BattleUnit
+		var target_text := "none"
+		var target_distance := -1.0
+		var target_value: Variant = unit.get("_target")
+		if target_value is BattleUnit and is_instance_valid(target_value):
+			var target := target_value as BattleUnit
+			target_text = "team%d_%s_hp%.1f" % [target.team, str(target.call("_get_role_id")), target.health]
+			target_distance = unit.global_position.distance_to(target.global_position)
+		var destination: Vector3 = unit.get("_destination")
+		print(
+			"TACTICAL_SCENE_TIMEOUT_UNIT|team=%d|role=%s|hp=%.1f/%.1f|position=(%.2f,%.2f)|velocity=%.2f|target=%s|target_distance=%.2f|order=%s|detection=%.1f|attack_range=%.1f|preferred_range=%.1f|attack_timer=%.2f|animation_timer=%.2f|retreat_timer=%.2f|destination=(%.2f,%.2f)"
+			% [
+				unit.team, str(unit.call("_get_role_id")), unit.health, unit.max_health,
+				unit.global_position.x, unit.global_position.z, unit.velocity.length(),
+				target_text, target_distance, str(unit.get("_order_mode")),
+				unit.detection_range, unit.attack_range, unit.preferred_range,
+				float(unit.get("_attack_timer")), float(unit.get("_attack_animation_elapsed")),
+				float(unit.get("_retreat_cooldown_timer")),
+				destination.x, destination.z,
+			]
+		)
 
 
 # combat_test.gd intentionally has team-specific AI helpers for the computer side.
