@@ -91,6 +91,14 @@ jobs:
                   (target / name).write_bytes(data)
                   print(f"Restored {name} in CI workspace only; sha256={actual}")
           PY
+      - name: Restore commander animation strips from private release (CI workspace only)
+        env:
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash project_ember/tools/assets/restore_commander_art.sh
+
       - name: Check complete commander animation set
         id: commander-art
         shell: bash
