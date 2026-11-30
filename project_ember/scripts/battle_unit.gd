@@ -87,6 +87,7 @@ var _order_mode: OrderMode = OrderMode.AUTO
 var _target: BattleUnit
 var _retreat_cooldown_timer: float = 0.0
 var _retreat_reengage_after_arrival: bool = false
+var _has_used_auto_retreat: bool = false
 static var _active_corpse_count: int = 0
 const CORPSE_KEEP_SECONDS := 8.0
 const CORPSE_FADE_SECONDS := 2.0
@@ -1058,8 +1059,10 @@ func _physics_process(delta: float) -> void:
 		and role != UnitRole.COMMANDER
 		and _order_mode == OrderMode.AUTO
 		and _retreat_cooldown_timer <= 0.0
+		and not _has_used_auto_retreat
 		and health <= max_health * 0.22
 	):
+		_has_used_auto_retreat = true
 		order_retreat()
 
 	if _order_mode == OrderMode.RETREAT:
