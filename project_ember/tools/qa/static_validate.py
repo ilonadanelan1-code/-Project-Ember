@@ -1264,6 +1264,7 @@ check(leyline_retake_test_path.is_file()
         "existing war", "victory-race claim", "surviving enemy garrison",
         "transfers nexus ownership", "repeatable battle equipment",
         "battle_reward_counter", "SAVE_VERSION == 1",
+        "save/load round trip preserves player ownership", "round trip does not recreate the defeated AI garrison",
     ]),
     "v0.46 B smoke test covers assault gates, claim consumption, battle loss/win, reward suppression and save compatibility")
 
