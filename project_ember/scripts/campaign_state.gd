@@ -1792,9 +1792,9 @@ func get_leyline_nexus_assault_block_reason(location_id: String) -> String:
 		return "Подведи полевую армию на соседний гекс. Сейчас до узла %d гекс(а)." % distance
 	var capture_turn := maxi(0, int(location.get("cleared_turn", 0)))
 	var elapsed_turns := maxi(0, turn_number - capture_turn)
-	var protection_remaining := ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS - elapsed_turns
-	if capture_turn > 0 and protection_remaining > 0:
-		return "Узел защищён после недавнего захвата. Осталось ходов защиты: %d." % protection_remaining
+	var protection_remaining := ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS - maxi(0, elapsed_turns - 1)
+	if capture_turn > 0 and elapsed_turns <= ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS:
+		return "Узел защищён после недавнего захвата. Осталось полных ходов защиты: %d." % protection_remaining
 	var owner_kingdom: Dictionary = kingdoms[owner_id]
 	if bool(owner_kingdom.get("alive", true)):
 		var diplomatic_record := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, owner_id)
