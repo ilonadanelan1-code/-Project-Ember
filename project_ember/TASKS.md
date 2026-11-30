@@ -1,3 +1,16 @@
+## v0.46 — PR B: contest AI-controlled leyline nexuses
+
+- [x] Require an adjacent field army before a player can assault an AI-owned nexus.
+- [x] Require an active war with the owner or a valid victory-race casus belli; consuming that temporary claim declares a war with the correct reason.
+- [x] Protect a newly captured nexus for three full campaign turns using the existing cleared_turn field.
+- [x] Reuse the production tactical scene, stored nexus garrison and the owning kingdom's commander.
+- [x] On victory, transfer cleared_by to the player and clear the defeated garrison; do not grant the neutral-site reward or repeatable equipment loot.
+- [x] On defeat, keep the original owner and store the surviving defender records, health, experience and ruler health.
+- [x] Keep SAVE_VERSION = 1; do not introduce new required save fields.
+- [x] Add smoke coverage for adjacency, protection, peace rejection, war and claim entry, defender survivors, owner transfer and reward suppression.
+- [ ] Run Godot 4.7.2 import/parser and the full smoke suite on the stacked PR before merge.
+- [ ] Verify assault messaging, defender roster and battle-result presentation on the Android device.
+
 ## Current release status — v0.42-rc3 candidate (2026-11-29)
 
 - `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
