@@ -6,7 +6,7 @@
 - Keeps direct player activation on the existing ability dock. The device test setting remains disabled by default; enabling it during an active battle initializes both player and enemy ability systems.
 - Adds production-scene smoke tests for commander participation, sprite animation selection, live ability decisions and enemy activation.
 - Preserves B2 calibration (AUTO_BATTLE_LOSS_MULTIPLIER = 1.10), v0.43 feature-off parity, the asymmetric tactical benchmark, the Standard 180-turn campaign regression, and SAVE_VERSION = 1.
-- Dependency-free validation for the integration package: static QA 696/696 and visual asset validation 145/145. Godot 4.7.2 CI and Android acceptance are tracked separately for this candidate.
+- Dependency-free validation for the integration package: static QA 392/392 from `tools/qa/static_validate.py` and visual asset validation 145/145 from `tools/qa/validate_visual_assets.py`. Godot 4.7.2 CI and Android acceptance are tracked separately for this candidate.
 
 ## Unreleased — v0.43-rc1 Hero Abilities B1 (feature-gated)
 
