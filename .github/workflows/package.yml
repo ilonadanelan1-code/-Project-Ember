@@ -55,12 +55,24 @@ jobs:
           test -f project_ember/tests/diplomacy_smoke_test.gd
           test -f project_ember/tools/qa/run_smoke_tests.sh
           test -f project_ember/scripts/unit_catalog.gd
+      - name: Restore integrated Project Ember seed from private release (CI workspace only)
+        env:
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash project_ember/tools/assets/restore_private_project_seed.sh
+
       - name: Restore licensed Tiny Swords atlas from the audited release (CI workspace only)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -s project_ember/assets/combat/tiny_swords/combat_units_atlas.png && -s project_ember/assets/combat/tiny_swords/atlas_manifest.json ]]; then
+            echo "TINY_SWORDS_RESTORE|status=skipped|reason=integrated_private_project_seed_already_restored"
+            exit 0
+          fi
           mkdir -p "$RUNNER_TEMP/ember-release"
           gh release download v0.38.2 \
             --repo "$GITHUB_REPOSITORY" \
@@ -91,14 +103,6 @@ jobs:
                   (target / name).write_bytes(data)
                   print(f"Restored {name} in CI workspace only; sha256={actual}")
           PY
-      - name: Restore commander animation strips from private release (CI workspace only)
-        env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash project_ember/tools/assets/restore_commander_art.sh
-
       - name: Check complete commander animation set
         id: commander-art
         shell: bash

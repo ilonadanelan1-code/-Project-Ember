@@ -4,11 +4,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 PRIVATE_REPO="${EMBER_PRIVATE_ASSETS_REPO:-ilonadanelan1-code/ember-private-assets}"
-RELEASE_TAG="${EMBER_PRIVATE_ASSETS_TAG:-commander-art-v045}"
+RELEASE_TAG="${EMBER_PRIVATE_ASSETS_TAG:-ember-project-seed-v045}"
 ASSET_PATH="${1:-}"
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
-  echo "ERROR: EMBER_PRIVATE_ASSETS_WRITE_TOKEN is required to publish playable builds privately." >&2
+  echo "ERROR: EMBER_PRIVATE_ASSETS_TOKEN is required to publish playable builds privately." >&2
   exit 2
 fi
 if [[ -z "$ASSET_PATH" || ! -s "$ASSET_PATH" ]]; then
