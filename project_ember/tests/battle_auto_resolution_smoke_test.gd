@@ -90,24 +90,24 @@ func _run() -> void:
 	# A critically wounded force can have a slightly higher forecast ratio while
 	# every field unit still falls below the survivor-health threshold.
 	var critically_wounded_player := _make_units(1)
-	var healthy_enemy := _make_units(1)
+	var healthy_enemy := _make_units(2)
 	critically_wounded_player[0]["health"] = float(UnitCatalogScript.get_data("melee").get("max_health", 125.0)) * 0.10
 	var wounded_force_estimate := {
 		"valid": true,
 		"battle_duration": 1.0,
-		"player_remaining_ratio": 0.13,
-		"enemy_remaining_ratio": 0.12,
+		"player_remaining_ratio": 0.60,
+		"enemy_remaining_ratio": 0.50,
 		"player_dps": 10.0,
 		"enemy_dps": 10.0,
 		"player_total_health": 12.5,
-		"enemy_total_health": 125.0,
+		"enemy_total_health": 250.0,
 		"player_effective_total_health": 12.5,
-		"enemy_effective_total_health": 125.0,
+		"enemy_effective_total_health": 250.0,
 		"player_hero_included": false,
 		"enemy_hero_included": false,
 	}
 	var wounded_force_result := BattleAutoResolverScript.resolve(
-		critically_wounded_player, healthy_enemy, {}, {}, {}, {}, wounded_force_estimate
+		critically_wounded_player, healthy_enemy, {}, {}, {}, {}, wounded_force_estimate, true
 	)
 	_check(
 		bool(wounded_force_result.get("valid", false))
