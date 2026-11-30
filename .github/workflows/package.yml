@@ -91,6 +91,31 @@ jobs:
                   (target / name).write_bytes(data)
                   print(f"Restored {name} in CI workspace only; sha256={actual}")
           PY
+      - name: Check complete commander animation set
+        id: commander-art
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          root = Path("project_ember/assets/combat/commanders")
+          animations = ("idle", "run", "strike", "super_attack", "guard", "magic_cast")
+          required = [f"{team}_commander_{animation}.png" for team in ("blue", "red") for animation in animations]
+          missing = [name for name in required if not (root / name).is_file()]
+          manifest_missing = not (root / "commander_anim_manifest.json").is_file()
+          complete = not missing and not manifest_missing
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"complete={'true' if complete else 'false'}\\n")
+          if complete:
+              print("COMMANDER_ART_SET|complete=true|strips=12|manifest=present")
+          else:
+              print("COMMANDER_ART_SET|complete=false|missing=" + ",".join(missing))
+              if manifest_missing:
+                  print("COMMANDER_ART_MANIFEST|missing=true")
+          PY
+
       - name: Run static QA validation
         shell: bash
         run: |
@@ -285,25 +310,70 @@ jobs:
             exit 1
           fi
 
-      - name: Assemble source ZIP when licensed combat atlas is absent
-        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
+      - name: Assemble source-only ZIP when required runtime art is absent
+        if: ${{ steps.commander-art.outputs.complete != 'true' || hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          cat > dist/BUILD-LIMITATIONS.txt <<EOF
+          stage="$RUNNER_TEMP/ember-source-${BUILD_TAG}"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          # Archive only Git-tracked files. Assets restored into the CI workspace
+          # from private/licensed packages must never leak into a source-only ZIP.
+          git archive --format=tar HEAD project_ember README.md | tar -xf - -C "$stage"
+          cat > "$stage/BUILD-LIMITATIONS.txt" <<EOF
           Project Ember ${BUILD_TAG} — source-only archive
-          This package contains the Godot project code and tracked assets from GitHub.
-          It is not a complete playable release: the licensed Tiny Swords runtime atlas
-          and atlas_manifest.json are excluded from the public source repository.
-          Restore the owner-provided Tiny Swords (Free Pack) ZIP and run:
+          This archive contains the Git-tracked Godot project source and documentation.
+          It is not a complete playable release. The public source tree excludes the
+          owner-provided Tiny Swords runtime atlas and the twelve derived commander PNG strips.
+          CI may restore the Tiny Swords atlas temporarily for validation; this source
+          archive deliberately excludes all such untracked runtime art.
+          To create a complete playable ZIP, supply the licensed base atlas and all
+          twelve commander strips, then run:
           bash project_ember/tools/assets/package_playable_release.sh
           EOF
-          zip -qr "dist/Project-Ember-${BUILD_TAG}-source.zip" project_ember README.md dist/BUILD-LIMITATIONS.txt
-          unzip -tq "dist/Project-Ember-${BUILD_TAG}-source.zip"
+          mkdir -p "$stage/B2-REPORTS"
+          for name in B2-AUTO-VS-TACTICAL.txt B2-CAMPAIGN-180-OFF-ON.txt B2-HERO-ABILITY-REGRESSION.txt B2-V043-FEATURE-OFF-PARITY.txt; do
+            if [[ -f "dist/$name" ]]; then
+              cp "dist/$name" "$stage/B2-REPORTS/$name"
+            fi
+          done
+          if [[ -f tiny-swords-recovery.txt ]]; then
+            cp tiny-swords-recovery.txt "$stage/B2-REPORTS/TINY-SWORDS-ASSET-RECOVERY.txt"
+          fi
+          source_zip="$PWD/dist/Project-Ember-${BUILD_TAG}-source.zip"
+          (
+            cd "$stage"
+            zip -qr "$source_zip" .
+          )
+          unzip -tq "$source_zip"
+          python3 - "$source_zip" <<'PY'
+          from zipfile import ZipFile
+          import sys
+
+          with ZipFile(sys.argv[1]) as archive:
+              names = archive.namelist()
+              required = {"project_ember/project.godot", "project_ember/VERSION.txt", "BUILD-LIMITATIONS.txt"}
+              missing = sorted(required - set(names))
+              if missing:
+                  raise SystemExit("Source ZIP is missing required files: " + ", ".join(missing))
+              forbidden = [
+                  name for name in names
+                  if name.endswith(".png") and (
+                      "assets/combat/tiny_swords/" in name
+                      or "assets/combat/commanders/" in name
+                  )
+              ]
+              if forbidden:
+                  raise SystemExit("Source-only ZIP unexpectedly contains runtime art: " + ", ".join(forbidden))
+              if any("/.godot/" in name or "/__pycache__/" in name for name in names):
+                  raise SystemExit("Source-only ZIP contains editor/cache files")
+          print("SOURCE_ONLY_ZIP_COMPLETE|runtime_art=excluded|tracked_project=present")
+          PY
 
       - name: Upload source-only archive
-        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
+        if: ${{ steps.commander-art.outputs.complete != 'true' || hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: Project-Ember-${{ steps.build-version.outputs.tag }}-source
@@ -367,7 +437,7 @@ jobs:
           PY
 
       - name: Assemble complete playable ZIP
-        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -376,7 +446,7 @@ jobs:
           cp tiny-swords-recovery.txt dist/TINY-SWORDS-ASSET-RECOVERY.txt
 
       - name: Upload complete playable ZIP
-        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: Project-Ember-${{ steps.build-version.outputs.tag }}-playable
@@ -390,14 +460,14 @@ jobs:
           retention-days: 30
 
       - name: Explain why source-only checkout cannot produce a playable archive
-        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
+        if: ${{ steps.commander-art.outputs.complete != 'true' || hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
         run: |
-          echo "Playable pixel-art atlas is absent. Public source intentionally excludes licensed sprite binaries."
-          echo "No misleading low-poly fallback archive will be uploaded."
-          echo "Build the integrated game ZIP locally with project_ember/tools/assets/package_playable_release.sh."
+          echo "Required commander or Tiny Swords runtime art is absent from the source checkout."
+          echo "Source-only ZIP uploaded; complete playable ZIP and pixel-art project artifact are skipped."
+          echo "No misleading sprite-less game archive will be uploaded."
 
       - name: Upload playable pixel-art Godot project
-        if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: Project-Ember-${{ steps.build-version.outputs.tag }}
@@ -483,14 +553,14 @@ jobs:
           retention-days: 30
 
       - name: Assemble Commander Integration v0.45-rc1 ZIP with B2 reports
-        if: ${{ env.BUILD_TAG == 'v0.45-rc1' && hashFiles('project_ember/assets/combat/commanders/blue_commander_idle.png') != '' }}
+        if: ${{ env.BUILD_TAG == 'v0.45-rc1' && steps.commander-art.outputs.complete == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
           python3 project_ember/tools/qa/package_commander_integration.py "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
 
       - name: Upload Commander Integration v0.45-rc1 ZIP
-        if: ${{ env.BUILD_TAG == 'v0.45-rc1' && hashFiles('project_ember/assets/combat/commanders/blue_commander_idle.png') != '' }}
+        if: ${{ env.BUILD_TAG == 'v0.45-rc1' && steps.commander-art.outputs.complete == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: Project-Ember-v0.45-rc1-Commander-Stages-1-4
