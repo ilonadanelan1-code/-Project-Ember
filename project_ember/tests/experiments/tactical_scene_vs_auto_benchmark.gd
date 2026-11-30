@@ -218,7 +218,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	CampaignState.battle_in_progress = false
-	quit(0 if _failures == 0 else 1)
+	get_tree().quit(0 if _failures == 0 else 1)
 
 
 # combat_test.gd intentionally has team-specific AI helpers for the computer side.
