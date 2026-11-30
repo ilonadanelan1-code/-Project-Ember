@@ -143,6 +143,13 @@ jobs:
           EMBER_QA_REPORT: ${{ github.workspace }}/artifacts/qa/B2-AUTO-VS-TACTICAL.txt
         run: bash project_ember/tools/qa/run_tactical_scene_benchmark.sh project_ember
 
+      - name: Compare live ability-enabled tactical combat with auto-resolution
+        shell: bash
+        env:
+          EMBER_QA_ARTIFACTS: ${{ github.workspace }}/artifacts/qa
+          EMBER_QA_REPORT: ${{ github.workspace }}/artifacts/qa/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
+        run: bash project_ember/tools/qa/run_tactical_ability_benchmark.sh project_ember
+
       - name: Compare Standard 180-turn campaign, abilities OFF and ON
         shell: bash
         env:
