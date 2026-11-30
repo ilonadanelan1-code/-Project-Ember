@@ -28,7 +28,8 @@ STAGE 4 — QA AND PACKAGE
 - Added Stage 2 and Stage 3 smoke tests to automatic root-level smoke discovery.
 - Retained B2 calibration: AUTO_BATTLE_LOSS_MULTIPLIER = 1.10.
 - Retained B2 tactical benchmark, asymmetric comparison report, v0.43 feature-off parity, Standard 180-turn campaign report and original B2 test sources.
-- Static QA: 696/696 checks passed.
+- Static QA: 392/392 checks passed by `tools/qa/static_validate.py`.
+- Visual asset validation: 145/145 checks passed by `tools/qa/validate_visual_assets.py`.
 - Visual asset validation: 145/145 checks passed.
 - Python syntax compilation: passed for the QA validator and package builder.
 - ZIP CRC and required-entry checks: passed after packaging.
