@@ -234,7 +234,7 @@ func _run() -> void:
 				for saved_location in saved_locations:
 					if saved_location is Dictionary and str(saved_location.get("id", "")) == node_id:
 						saved_location.erase("garrison")
-							removed_garrison = true
+						removed_garrison = true
 			var rewrite := FileAccess.open(CampaignStateScript.SAVE_PATH, FileAccess.WRITE)
 			if rewrite != null:
 				rewrite.store_string(JSON.stringify(parsed))
