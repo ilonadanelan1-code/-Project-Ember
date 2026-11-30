@@ -39,7 +39,7 @@ if [[ $status -ne 0 ]] || [[ -n "$reported_errors" ]] \
 fi
 
 {
-  echo "Project Ember v0.46 — ability-enabled tactical scene vs automatic resolution"
+  echo "Project Ember v0.45-rc1 — ability-enabled tactical scene vs automatic resolution"
   echo "Mode: symmetric production auto rules with mirrored player-side ability policy."
   echo "Hero ability setting: ON. Enemy campaign turn: 31 (all four abilities unlocked)."
   echo "Eight compositions × two mirrored orientations."

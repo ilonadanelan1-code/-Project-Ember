@@ -26,19 +26,25 @@ STAGE 3 — LIVE COMMANDER AI
 
 STAGE 4 — QA AND PACKAGE
 - Added Stage 2 and Stage 3 smoke tests to automatic root-level smoke discovery.
-- Retained the B2 calibrated auto-resolver path from the integration baseline. Its original casualty multiplier was 1.10; subsequent scene-vs-auto calibration work is tracked separately from this historical Stage 4 record.
-- Retained B2 tactical benchmark, asymmetric comparison report, v0.43 feature-off parity, Standard 180-turn campaign report and original B2 test sources.
-- Static QA: 696/696 checks passed.
-- Visual asset validation: 145/145 checks passed.
-- Python syntax compilation: passed for the QA validator and package builder.
-- ZIP CRC and required-entry checks: passed after packaging.
+- Retained B2 auto-resolver, tactical benchmark, asymmetry comparison, v0.43 feature-OFF parity and Standard 180-turn campaign regression sources.
+- The original B2 casualty multiplier was 1.10 at the time of the v0.45-rc1 integration. Later scene-vs-auto calibration work is tracked separately and is not part of this historical Stage 4 baseline.
+- Static QA at integration: 696/696 checks passed.
+- Visual asset validation at integration: 145/145 checks passed.
+- Python syntax compilation of the QA validator and package builder passed.
+- ZIP CRC and required-entry checks passed for the available source-only package.
+
+VALIDATION EVIDENCE — V0.45-rc1 BASELINE
+- The v0.45-rc1 commander integration was merged to `main` at baseline commit `94f673d53719f38d0ac5b5570d75f019e7ab9579`.
+- Godot 4.7.2 QA run #424 on PR #27 head `3f85f928edcfa65f0b864ca07d252bcff5ab8bce`: **success**. It completed resource import, project-context GDScript parsing, 69/69 smoke tests, the B2 paired ability regression (288 scenarios / 2,122 checks), v0.43 feature-OFF parity (6 scenarios / 42 checks), actual tactical-scene vs auto comparison (32 pairs / 468 checks), Standard 180-turn abilities OFF/ON campaigns, matched Standard/Veteran 180-turn diagnostics and four visual captures.
+- Package CI run #1023 on the same PR head: **success**. It uploaded a source-only ZIP and skipped the complete playable archive because the public source checkout did not contain the owner-provided/derived runtime art. The source-only archive is not a playable release.
+- Those CI results validate the v0.45-rc1 baseline and the save-load correction in PR #27. They do not certify the later auto-battle changes under review in draft PR #28.
 
 VALIDATION LIMITS
-- Godot 4.7.2 is not installed in the current build environment. The combined project has not yet been imported or executed by Godot here.
-- Newly added Godot smoke tests are authored and wired into automatic discovery, but have not yet been executed. Do not interpret static checks as runtime test passes.
-- B2 main-branch CI is run against the merge commit. Commander integration CI must pass on the v0.45-rc1 PR before merge or release.
-- Android testing of the combined archive is still pending. The user had previously confirmed the unmodified B2 v0.44-rc1 tactical scene and ability HUD on the phone.
-- This is the v0.45-rc1 integration candidate for a dedicated GitHub PR. Do not merge or publish a Release until the PR CI gates pass.
+- Automated CI runs Godot 4.7.2 on Linux headless with software rendering. It does not validate Android GPU behavior, physical touch input, safe-area rendering or long-session stability.
+- The previous phone acceptance check applied to an earlier B2 build, not the combined v0.45-rc1 commander integration. The combined build still requires a physical Android acceptance pass before a public playable release.
+- The public repository intentionally omits the owner-provided Tiny Swords runtime atlas and twelve derived commander PNG strips. A source-only ZIP must not be presented as a complete playable archive.
+- Auto-battle calibration and live abilities-ON tactical comparisons are being expanded in a separate draft PR. Keep that candidate separate until its current CI gates pass.
+- No merge or GitHub Release is performed by this report.
 
 SAVE COMPATIBILITY
 - SAVE_VERSION remains 1.
