@@ -1662,7 +1662,8 @@ func resolve_battle_automatically(kingdom_id: int) -> Dictionary:
 		enemy_hero_copy,
 		player_stats,
 		enemy_stats,
-		estimate
+		estimate,
+		true
 	)
 	if not bool(resolution.get("valid", false)):
 		return {"success": false, "message": str(resolution.get("message", "Не удалось рассчитать автобой."))}

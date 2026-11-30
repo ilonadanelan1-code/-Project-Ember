@@ -299,6 +299,6 @@ func _resolve_pair(
 	)
 	var resolution := BattleAutoResolverScript.resolve(
 		player_units, enemy_units, player_hero, enemy_hero,
-		player_stats, enemy_stats, estimate
+		player_stats, enemy_stats, estimate, true
 	)
 	return {"estimate":estimate, "resolution":resolution}
