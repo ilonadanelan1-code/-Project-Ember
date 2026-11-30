@@ -4,6 +4,7 @@ const CombatScene = preload("res://scenes/combat_test.tscn")
 const Estimator = preload("res://scripts/battle_estimator.gd")
 const AutoResolver = preload("res://scripts/battle_auto_resolver.gd")
 const UnitCatalog = preload("res://scripts/unit_catalog.gd")
+const BattleUnitScript = preload("res://scripts/battle_unit.gd")
 
 const MAX_FRAMES_PER_BATTLE := 2400
 const SIMULATION_TIME_SCALE := 4.0
@@ -99,6 +100,7 @@ func _run() -> void:
 			CampaignState.battle_in_progress = false
 			await get_tree().process_frame
 			await get_tree().physics_frame
+			_configure_symmetric_test_ai()
 			var actual_initial_player := int(_active_combat.call("_count_team", 0))
 			var actual_initial_enemy := int(_active_combat.call("_count_team", 1))
 			_check(actual_initial_player == player_units.size() + 1 and actual_initial_enemy == enemy_units.size() + 1,
@@ -107,6 +109,7 @@ func _run() -> void:
 			Engine.time_scale = SIMULATION_TIME_SCALE
 			var frames := 0
 			while not bool(_active_combat.get("_game_over")) and frames < MAX_FRAMES_PER_BATTLE:
+				_mirror_team_zero_auto_behaviors()
 				await get_tree().physics_frame
 				frames += 1
 			Engine.time_scale = 1.0
@@ -186,6 +189,63 @@ func _run() -> void:
 	get_tree().quit(0 if _failures == 0 and scenario_count == CASES.size() * 2 and criterion_pass else 1)
 
 
+
+# combat_test.gd intentionally has team-specific AI helpers for the computer side.
+# This test-only adapter gives the player side the same engagement radius,
+# automatic retreat/re-engagement and legacy Rally trigger, so the benchmark
+# compares symmetric AI-vs-AI instead of human-player controls vs computer AI.
+# No production combat script is modified.
+func _configure_symmetric_test_ai() -> void:
+	var all_units := get_tree().get_nodes_in_group("battle_units")
+	for node in all_units:
+		if not node is BattleUnit or node.is_queued_for_deletion():
+			continue
+		var unit := node as BattleUnit
+		unit.detection_range = 32.0
+		_check(int(unit.get("_order_mode")) == int(BattleUnitScript.OrderMode.AUTO),
+			"team %d unit starts in the production AUTO order" % unit.team)
+
+
+func _mirror_team_zero_auto_behaviors() -> void:
+	var all_units := get_tree().get_nodes_in_group("battle_units")
+	for node in all_units:
+		if not node is BattleUnit or node.is_queued_for_deletion():
+			continue
+		var unit := node as BattleUnit
+		if unit.team != 0 or unit.health <= 0.0:
+			continue
+
+		if unit.role == BattleUnitScript.UnitRole.COMMANDER:
+			_mirror_legacy_auto_rally(unit, all_units)
+			continue
+
+		if int(unit.get("_order_mode")) == int(BattleUnitScript.OrderMode.AUTO) \
+				and float(unit.get("_retreat_cooldown_timer")) <= 0.0 \
+				and unit.health <= unit.max_health * 0.22:
+			unit.order_retreat()
+			# order_retreat() deliberately treats team 0 as a human-issued retreat.
+			# The benchmark mirrors the computer-side AUTO retreat/re-engage policy.
+			unit.set("_retreat_reengage_after_arrival", true)
+
+
+func _mirror_legacy_auto_rally(commander: BattleUnit, all_units: Array) -> void:
+	if float(commander.get("rally_cooldown_timer")) > 0.0:
+		return
+	var radius := 8.0 + float(commander.commander_leadership) * 0.85
+	var nearby_allies := 0
+	var wounded_allies := 0
+	for node in all_units:
+		if not node is BattleUnit or node.is_queued_for_deletion():
+			continue
+		var ally := node as BattleUnit
+		if ally.team != 0 or ally.health <= 0.0:
+			continue
+		if commander.global_position.distance_to(ally.global_position) <= radius:
+			nearby_allies += 1
+			if ally.health <= ally.max_health * 0.72:
+				wounded_allies += 1
+	if nearby_allies >= 3 and wounded_allies >= 2:
+		commander.activate_rally()
 func _build_units(roles: Array, health_ratio: float, experience: int) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for role_value in roles:
