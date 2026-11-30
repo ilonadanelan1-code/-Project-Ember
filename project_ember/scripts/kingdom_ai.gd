@@ -418,6 +418,13 @@ static func process_turns(
 				var garrison_role := str(garrison_unit.get("role", UnitCatalog.ROLE_MELEE))
 				var garrison_data := UnitCatalog.get_data(garrison_role)
 				upkeep_total += float(garrison_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(garrison_role, kingdom_faction) * ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER
+		for location in neutral_locations:
+			if str(location.get("type", "")) != "leyline_nexus" or not bool(location.get("cleared", false)) or int(location.get("cleared_by", -2)) != index:
+				continue
+			for garrison_unit in ConquestCatalog.normalize_leyline_garrison(location.get("garrison", [])):
+				var garrison_role := str(garrison_unit.get("role", UnitCatalog.ROLE_MELEE))
+				var garrison_data := UnitCatalog.get_data(garrison_role)
+				upkeep_total += float(garrison_data.get("upkeep", 0.0)) * FactionCatalog.get_upkeep_multiplier(garrison_role, kingdom_faction) * ConquestCatalog.LEYLINE_GARRISON_UPKEEP_MULTIPLIER
 		upkeep_total *= ai_upkeep_multiplier
 		var upkeep_due := ceili(upkeep_total)
 		var upkeep_remaining := upkeep_due
@@ -1004,10 +1011,17 @@ static func _move_army(
 				location["cleared_turn"] = turn_number
 				location["guards"] = []
 				location["guardian_health"] = 0.0
+				if str(location.get("type", "")) == "leyline_nexus":
+					var nexus_capture := capture_leyline_nexus_garrison(location, army)
+					if bool(nexus_capture.get("success", false)):
+						army = _copy_ai_force(nexus_capture.get("army", []))
+						kingdom["army"] = army
 				_grant_ai_location_reward(kingdom, location, army)
+				kingdom["army"] = army
 				kingdom["last_action"] = "Экспедиция очистила %s" % WorldLocationCatalog.get_display_name(str(location.get("type", "ancient_ruins")))
 				kingdom["neutral_target_id"] = ""
 				neutral_locations[location_index] = location
+				kingdoms[index] = kingdom
 				return str(kingdom["last_action"])
 			kingdom["neutral_target_id"] = ""
 			neutral_locations[location_index] = location
@@ -1325,9 +1339,34 @@ static func _estimate_location_strength(location: Dictionary) -> float:
 	var guards_value: Variant = location.get("guards", [])
 	var guards: Array = guards_value if guards_value is Array else []
 	var total := _estimate_force_strength(guards)
+	if str(location.get("type", "")) == "leyline_nexus":
+		total += ConquestCatalog.get_leyline_garrison_defense_strength(location.get("garrison", []))
 	var tier := clampi(int(location.get("guard_tier", 1)), 1, 3)
 	total += maxf(0.0, float(location.get("guardian_health", 95.0))) * 0.12 + float(16 + tier * 3)
 	return total
+
+
+static func capture_leyline_nexus_garrison(location: Dictionary, surviving_units: Array) -> Dictionary:
+	if str(location.get("type", "")) != "leyline_nexus":
+		return {
+			"success": false,
+			"army": surviving_units.duplicate(true),
+			"garrison": [],
+		}
+	var transfer := ConquestCatalog.assign_leyline_garrison_from_survivors(surviving_units)
+	if not bool(transfer.get("success", false)):
+		return {
+			"success": false,
+			"army": surviving_units.duplicate(true),
+			"garrison": ConquestCatalog.normalize_leyline_garrison(location.get("garrison", [])),
+		}
+	var garrison := ConquestCatalog.normalize_leyline_garrison(transfer.get("destination_units", []))
+	location["garrison"] = garrison
+	return {
+		"success": true,
+		"army": _copy_ai_force(transfer.get("source_units", [])),
+		"garrison": garrison,
+	}
 
 
 static func _resolve_ai_neutral_battle(army_source: Array, location: Dictionary, turn_number: int) -> Dictionary:
