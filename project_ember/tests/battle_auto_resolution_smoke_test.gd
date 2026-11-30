@@ -163,6 +163,44 @@ func _run() -> void:
 	)
 	_check(strong_resolution == repeated_resolution, "the same armies and forecast always produce the same automatic result")
 
+	# Regression for the near-threshold case from mixed_armies: all five
+	# field units project just above the 12% survival cutoff. Calibration must
+	# not round an additional synthetic casualty upward and remove three units.
+	var threshold_player := _make_units(5)
+	var threshold_enemy := _make_units(2)
+	var threshold_player_health := 0.0
+	var threshold_enemy_health := 0.0
+	for index in range(threshold_player.size()):
+		var unit: Dictionary = threshold_player[index]
+		var maximum := float(UnitCatalogScript.get_data(str(unit.get("role", "melee"))).get("max_health", 125.0))
+		unit["health"] = maximum * 0.90
+		threshold_player[index] = unit
+		threshold_player_health += float(unit["health"])
+	for unit in threshold_enemy:
+		threshold_enemy_health += float(unit.get("health", 0.0))
+	var threshold_estimate := {
+		"valid": true,
+		"battle_duration": 1.0,
+		"player_remaining_ratio": 0.1688,
+		"enemy_remaining_ratio": 0.0,
+		"player_dps": 10.0,
+		"enemy_dps": 10.0,
+		"player_total_health": threshold_player_health,
+		"enemy_total_health": threshold_enemy_health,
+		"player_effective_total_health": threshold_player_health,
+		"enemy_effective_total_health": threshold_enemy_health,
+		"player_hero_included": false,
+		"enemy_hero_included": false,
+	}
+	var threshold_resolution := BattleAutoResolverScript.resolve(
+		threshold_player, threshold_enemy, {}, {}, {}, {}, threshold_estimate, true
+	)
+	_check(
+		bool(threshold_resolution.get("valid", false))
+		and (threshold_resolution.get("player_survivors", []) as Array).size() == 3,
+		"near-threshold calibration rounds down instead of deleting an extra whole troop"
+	)
+
 	var weak_player := _make_units(1)
 	var reinforced_enemy := _make_units(6)
 	var weak_estimate := BattleEstimatorScript.estimate(
