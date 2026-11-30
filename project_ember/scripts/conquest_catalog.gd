@@ -10,6 +10,8 @@ const GARRISON_CAPACITY := 12
 const GARRISON_UPKEEP_MULTIPLIER := 1.0
 const LEYLINE_GARRISON_CAPACITY := 4
 const LEYLINE_GARRISON_UPKEEP_MULTIPLIER := 1.0
+## A newly captured nexus cannot be challenged again for this many full campaign turns.
+const LEYLINE_CAPTURE_PROTECTION_TURNS := 3
 
 ## Only Veteran receives a third starting capital defender. Story and Standard
 ## deliberately preserve the original melee + spear garrison.
