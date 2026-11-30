@@ -942,11 +942,13 @@ check(policy_test_path.is_file() and all(token in policy_test_text for token in 
     "mirrored sides receive identical policy decisions", "resource", "expected_healing",
     "Catalog.ABILITY_BREAKTHROUGH", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_RALLY",
 ]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
-check("choose_tactical_ability" not in ability_policy_text
-    and "BattleUnit" not in ability_policy_text
+check("static func build_expected_profile(" in ability_policy_text
+    and "static func choose_live_activation(" in ability_policy_text
+    and "BattleUnit" in ability_policy_text
+    and "choose_tactical_ability" not in ability_policy_text
     and "_headless_qa_mode" not in hero_combat_text
     and "headless_benchmark_mode" not in hero_battle_unit_text,
-    "B2 policy is forecast-only and leaves live tactical combat for B3")
+    "B2 forecast and B3 live tactical decisions share one policy without benchmark-only production branches")
 campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_smoke_test.gd"
 campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
 check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
