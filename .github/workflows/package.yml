@@ -188,34 +188,6 @@ jobs:
             exit 1
           fi
 
-      - name: Run v0.42 leyline diagnostics (16 seeds × 3 world sizes)
-        shell: bash
-        env:
-          GODOT_BIN: godot
-          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-leyline-diagnostic
-        run: |
-          set -euo pipefail
-          log_file="$(mktemp)"
-          bash project_ember/tools/qa/run_leyline_diagnostic.sh project_ember 2>&1 | tee "$log_file"
-          if ! grep -Fq 'BALANCE_DIAGNOSTIC_COMPLETE|' "$log_file"; then
-            echo "The 16-seed leyline diagnostic did not complete." >&2
-            exit 1
-          fi
-
-      - name: Run matched Standard / Veteran capital-garrison regression (16 seeds × 3 world sizes × 180 turns)
-        shell: bash
-        env:
-          GODOT_BIN: godot
-          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-garrison-diagnostic
-        run: |
-          set -euo pipefail
-          log_file="$(mktemp)"
-          bash project_ember/tools/qa/run_veteran_garrison_diagnostic.sh project_ember 2>&1 | tee "$log_file"
-          if ! grep -Fq 'GARRISON_BALANCE_COMPARISON_COMPLETE|' "$log_file"; then
-            echo "The Standard / Veteran garrison comparison did not complete." >&2
-            exit 1
-          fi
-
       - name: Run B2 paired hero-ability forecast and auto-resolution regression (288 scenarios)
         shell: bash
         env:
@@ -264,6 +236,34 @@ jobs:
             exit 1
           fi
           cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL.txt
+
+      - name: Run v0.42 leyline diagnostics (16 seeds × 3 world sizes)
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-leyline-diagnostic
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_leyline_diagnostic.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -Fq 'BALANCE_DIAGNOSTIC_COMPLETE|' "$log_file"; then
+            echo "The 16-seed leyline diagnostic did not complete." >&2
+            exit 1
+          fi
+
+      - name: Run matched Standard / Veteran capital-garrison regression (16 seeds × 3 world sizes × 180 turns)
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-garrison-diagnostic
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_veteran_garrison_diagnostic.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -Fq 'GARRISON_BALANCE_COMPARISON_COMPLETE|' "$log_file"; then
+            echo "The Standard / Veteran garrison comparison did not complete." >&2
+            exit 1
+          fi
 
       - name: Assemble source ZIP when licensed combat atlas is absent
         if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
