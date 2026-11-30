@@ -49,6 +49,11 @@ func _run() -> void:
 	_check(is_instance_valid(enemy_system), "enabling abilities during battle initializes an independent enemy resource/cooldown system")
 	_check(is_instance_valid(combat.get("_hero_ability_system")) and is_instance_valid(combat.get("_ability_dock")), "enabling abilities during battle also creates the player system and ability dock")
 	if is_instance_valid(enemy_system) and is_instance_valid(enemy_commander):
+		# Freeze only this scene's frame tick while arranging the deterministic test
+		# formation. Resource regeneration and autonomous AI must not race the
+		# explicit activation assertion below.
+		combat.set_process(false)
+		var resource_before_activation := float(enemy_system.resource)
 		var enemy_index := 0
 		for node in get_tree().get_nodes_in_group("battle_units"):
 			if not node is BattleUnit or node.is_queued_for_deletion():
@@ -67,7 +72,7 @@ func _run() -> void:
 		await get_tree().physics_frame
 		combat.call("_try_enemy_commander_ability")
 		_check(int(enemy_system.get_uses(Catalog.ABILITY_RALLY)) == 1, "enemy AI spends a real Rally activation through HeroAbilitySystem")
-		_check(is_equal_approx(float(enemy_system.resource), Catalog.RESOURCE_INITIAL - float(Catalog.RALLY_COST)), "enemy AI pays the same shared resource cost as the player")
+		_check(is_equal_approx(float(enemy_system.resource), resource_before_activation - float(Catalog.RALLY_COST)), "enemy AI pays the same shared resource cost as the player")
 		_check(float(enemy_commander.get("rally_cooldown_timer")) <= 0.001, "feature-enabled enemy no longer double-fires the legacy auto-Rally path")
 		var sprite := enemy_commander.get_node_or_null("VisualRoot/CombatSprite") as AnimatedSprite3D
 		if is_instance_valid(sprite) and sprite.sprite_frames.has_animation(&"magic_cast"):
