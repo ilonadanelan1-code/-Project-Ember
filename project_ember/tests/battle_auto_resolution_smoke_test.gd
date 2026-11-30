@@ -87,6 +87,36 @@ func _run() -> void:
 	_check(weak_player_survivors.is_empty() and not weak_enemy_survivors.is_empty(), "a defeated force is removed while the winning force survives")
 	_check(is_zero_approx(float(weak_resolution.get("player_commander_health", -1.0))) and float(weak_resolution.get("enemy_commander_health", 0.0)) > 0.0, "the losing commander receives zero battle health")
 
+	# A critically wounded force can have a slightly higher forecast ratio while
+	# every field unit still falls below the survivor-health threshold.
+	var critically_wounded_player := _make_units(1)
+	var healthy_enemy := _make_units(1)
+	critically_wounded_player[0]["health"] = float(UnitCatalogScript.get_data("melee").get("max_health", 125.0)) * 0.10
+	var wounded_force_estimate := {
+		"valid": true,
+		"battle_duration": 1.0,
+		"player_remaining_ratio": 0.13,
+		"enemy_remaining_ratio": 0.12,
+		"player_dps": 10.0,
+		"enemy_dps": 10.0,
+		"player_total_health": 12.5,
+		"enemy_total_health": 125.0,
+		"player_effective_total_health": 12.5,
+		"enemy_effective_total_health": 125.0,
+		"player_hero_included": false,
+		"enemy_hero_included": false,
+	}
+	var wounded_force_result := BattleAutoResolverScript.resolve(
+		critically_wounded_player, healthy_enemy, {}, {}, {}, {}, wounded_force_estimate
+	)
+	_check(
+		bool(wounded_force_result.get("valid", false))
+		and not bool(wounded_force_result.get("victory", true))
+		and (wounded_force_result.get("player_survivors", []) as Array).is_empty()
+		and not (wounded_force_result.get("enemy_survivors", []) as Array).is_empty(),
+		"an eliminated army cannot win solely because its forecast ratio is slightly higher"
+	)
+
 	var balanced_player := _make_units(3)
 	var balanced_enemy := _make_units(3)
 	var balanced_player_copy := balanced_player.duplicate(true)
