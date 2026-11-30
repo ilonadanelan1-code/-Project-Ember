@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 
 const ArcaneVictoryScript = preload("res://scripts/arcane_victory_catalog.gd")
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
@@ -12,7 +12,7 @@ var _checks := 0
 var _failures := 0
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 
@@ -151,7 +151,7 @@ func _run() -> void:
 	_check(int(ai_location.get("cleared_by", -2)) == 2 and str(ai_location.get("id", "")) == "ai_nexus_test", "AI garrison remains attached to the same kingdom-owned node")
 
 	var state: Variant = CampaignStateScript.new()
-	root.add_child(state)
+	get_tree().root.add_child(state)
 	state.new_campaign(false, seed)
 	state._prevent_save_overwrite = false
 	var state_nexus_index := _find_nexus_index(state.neutral_locations)
@@ -234,4 +234,4 @@ func _run() -> void:
 		print("All %d leyline nexus garrison checks passed." % _checks)
 	else:
 		push_error("%d of %d leyline nexus garrison checks failed." % [_failures, _checks])
-	quit(0 if _failures == 0 else 1)
+	get_tree().quit(0 if _failures == 0 else 1)
