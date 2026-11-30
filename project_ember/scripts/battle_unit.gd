@@ -566,6 +566,22 @@ func _cancel_pending_combat() -> void:
 		_combat_sprite.play("idle")
 
 
+# Attack timing is gameplay state, not presentation state. It must advance in
+# headless/source-only builds where neither the licensed sprite atlas nor a
+# procedural mesh is available.
+func _tick_attack_animation(delta: float) -> void:
+	if _attack_animation_elapsed < 0.0:
+		return
+	_attack_animation_elapsed += delta
+	if _attack_animation_elapsed < _attack_animation_duration:
+		return
+	_attack_animation_elapsed = -1.0
+	_attack_animation_is_charge = false
+	_active_attack_animation = &""
+	if is_instance_valid(_combat_sprite):
+		_combat_sprite.speed_scale = 1.0
+
+
 func _tick_pending_combat(delta: float) -> void:
 	if _pending_hit_timer >= 0.0:
 		_pending_hit_timer -= delta
@@ -957,13 +973,8 @@ func _update_combat_sprite_animation(delta: float, moving: bool) -> void:
 		return
 	_rally_animation_timer = maxf(0.0, _rally_animation_timer - delta)
 	if _attack_animation_elapsed >= 0.0:
-		_attack_animation_elapsed += delta
-		if _attack_animation_elapsed < _attack_animation_duration and _combat_sprite.is_playing():
+		if _attack_animation_elapsed < _attack_animation_duration:
 			return
-		_attack_animation_elapsed = -1.0
-		_attack_animation_is_charge = false
-		_active_attack_animation = &""
-		_combat_sprite.speed_scale = 1.0
 	if _rally_animation_timer > 0.0 and role == UnitRole.COMMANDER and _combat_sprite.sprite_frames.has_animation("guard"):
 		_set_combat_sprite_animation(&"guard")
 	elif role == UnitRole.COMMANDER and _order_mode == OrderMode.HOLD and _combat_sprite.sprite_frames.has_animation("guard"):
@@ -992,7 +1003,6 @@ func _update_action_animation(delta: float, moving: bool, low_lod: bool) -> void
 		action_rotation = sin(_animation_clock) * (0.075 if role != UnitRole.CAVALRY else 0.12)
 
 	if _attack_animation_elapsed >= 0.0:
-		_attack_animation_elapsed += delta
 		var progress := clampf(_attack_animation_elapsed / maxf(_attack_animation_duration, 0.01), 0.0, 1.0)
 		var pulse := sin(progress * PI)
 		if not low_lod:
@@ -1008,9 +1018,7 @@ func _update_action_animation(delta: float, moving: bool, low_lod: bool) -> void
 					action_rotation += -1.0 * pulse * (1.25 if _attack_animation_is_charge else 0.8)
 				UnitRole.COMMANDER:
 					action_rotation += -0.62 * pulse
-		if progress >= 1.0:
-			_attack_animation_elapsed = -1.0
-			_attack_animation_is_charge = false
+
 
 	if _rally_animation_timer > 0.0:
 		_rally_animation_timer = maxf(0.0, _rally_animation_timer - delta)
@@ -1027,6 +1035,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_tick_pending_combat(delta)
+	_tick_attack_animation(delta)
 	if exposed_timer > 0.0:
 		exposed_timer = maxf(0.0, exposed_timer - delta)
 		if exposed_timer <= 0.0 and is_instance_valid(_status_marker):
