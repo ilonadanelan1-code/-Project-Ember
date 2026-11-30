@@ -212,6 +212,10 @@ func _spawn_armies() -> void:
 			var location_type := str(neutral_location.get("type", "ancient_ruins"))
 			enemy_visual_ids = WorldLocationCatalogScript.get_guard_visual_ids(location_type)
 			location_guardian_visual = WorldLocationCatalogScript.get_guardian_visual_id(location_type)
+		elif CampaignState.battle_target_type == "leyline_nexus":
+			# Contested AI nexuses use the owner's stored troop garrison and ruler
+			# commander. Do not substitute neutral-site monster visuals.
+			enemy_visual_ids = []
 		_spawn_army_from_records(ENEMY_TEAM, CampaignState.enemy_units, enemy_visual_ids)
 	else:
 		# Fallback keeps CombatTest usable as an isolated development scene.
