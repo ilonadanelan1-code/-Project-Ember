@@ -16,6 +16,7 @@ const BattlefieldRulesScript = preload("res://scripts/battlefield_rules.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const HeroAbilitySystemScript = preload("res://scripts/hero_ability_system.gd")
+const HeroAbilityBattlePolicyScript = preload("res://scripts/hero_ability_battle_policy.gd")
 const HeroAbilityLayoutScript = preload("res://scripts/hero_ability_layout.gd")
 
 const FIELD_SIZE := Vector2(38.0, 26.0)
@@ -24,6 +25,7 @@ const ENEMY_TEAM := 1
 const FALLBACK_UNITS_PER_TEAM := 5
 const SPEED_VALUES = [1.0, 1.5, 2.0]
 const SPEED_LABELS = ["1x", "1.5x", "2x"]
+const ENEMY_ABILITY_DECISION_INTERVAL := 0.35
 
 enum FormationMode {
 	LINE,
@@ -80,6 +82,8 @@ var _group_store_button: Button
 var _rally_button: Button
 var _commands_actions_grid: GridContainer
 var _hero_ability_system: HeroAbilitySystem
+var _enemy_hero_ability_system: HeroAbilitySystem
+var _enemy_ability_ai_timer: float = 0.0
 var _ability_root: Control
 var _ability_dock: Panel
 var _ability_resource_label: Label
@@ -108,6 +112,8 @@ func _ready() -> void:
 	if HeroAbilityCatalogScript.is_feature_enabled():
 		_hero_ability_system = HeroAbilitySystemScript.new()
 		_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
+		_enemy_hero_ability_system = HeroAbilitySystemScript.new()
+		_enemy_hero_ability_system.begin_battle(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {})
 	call_deferred("_fit_camera_to_armies")
 	_create_ui()
 	add_child(PerfOverlayScript.new())
@@ -120,6 +126,12 @@ func _process(delta: float) -> void:
 	_battle_time += delta
 	if is_instance_valid(_hero_ability_system):
 		_hero_ability_system.tick(delta, _get_commander(PLAYER_TEAM))
+	if is_instance_valid(_enemy_hero_ability_system):
+		_enemy_hero_ability_system.tick(delta, _get_commander(ENEMY_TEAM))
+		_enemy_ability_ai_timer += delta
+		if _enemy_ability_ai_timer >= ENEMY_ABILITY_DECISION_INTERVAL:
+			_enemy_ability_ai_timer = 0.0
+			_try_enemy_commander_ability()
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.5:
 		_ui_refresh_timer = 0.0
@@ -345,6 +357,49 @@ func _get_commander(team: int) -> BattleUnit:
 	return null
 
 
+func _try_enemy_commander_ability() -> void:
+	if not HeroAbilityCatalogScript.is_feature_enabled() or not is_instance_valid(_enemy_hero_ability_system):
+		return
+	var commander := _get_commander(ENEMY_TEAM)
+	if not is_instance_valid(commander) or commander.health <= 0.0:
+		return
+	var own_units: Array = []
+	var enemy_units: Array = []
+	for node in get_tree().get_nodes_in_group("battle_units"):
+		if not node is BattleUnit or node.is_queued_for_deletion():
+			continue
+		var unit := node as BattleUnit
+		if unit.health <= 0.0:
+			continue
+		if unit.team == ENEMY_TEAM:
+			own_units.append(unit)
+		elif unit.team == PLAYER_TEAM:
+			enemy_units.append(unit)
+	var ability_id := HeroAbilityBattlePolicyScript.choose_live_activation(
+		commander,
+		_enemy_hero_ability_system,
+		own_units,
+		enemy_units
+	)
+	if ability_id.is_empty():
+		return
+	var all_units: Array = own_units.duplicate()
+	all_units.append_array(enemy_units)
+	if not _enemy_hero_ability_system.activate(ability_id, commander, all_units):
+		return
+	commander.play_commander_ability_animation(ability_id)
+	var data := HeroAbilityCatalogScript.get_data(ability_id)
+	var ability_name := str(data.get("name", "Способность"))
+	var effect_id := "rally"
+	match ability_id:
+		HeroAbilityCatalogScript.ABILITY_BREAKTHROUGH:
+			effect_id = "charge"
+		HeroAbilityCatalogScript.ABILITY_FEAR:
+			effect_id = "dust"
+	commander._play_battle_feedback(effect_id, "", commander.global_position + Vector3(0.0, 0.9, 0.0), ENEMY_TEAM)
+	_help_label.text = "Командир противника применил: %s." % ability_name
+
+
 func _activate_hero_ability(ability_id: String) -> void:
 	if not HeroAbilityCatalogScript.is_feature_enabled() or not is_instance_valid(_hero_ability_system):
 		return
@@ -364,6 +419,8 @@ func _activate_hero_ability(ability_id: String) -> void:
 		_refresh_ui()
 		return
 	var data := HeroAbilityCatalogScript.get_data(ability_id)
+	if is_instance_valid(commander):
+		commander.play_commander_ability_animation(ability_id)
 	Haptics.confirm(40)
 	_help_label.text = "%s активирована." % str(data.get("name", "Способность"))
 	_refresh_ui()
@@ -1186,6 +1243,9 @@ func _on_game_settings_changed() -> void:
 		if not is_instance_valid(_hero_ability_system):
 			_hero_ability_system = HeroAbilitySystemScript.new()
 			_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
+		if not is_instance_valid(_enemy_hero_ability_system):
+			_enemy_hero_ability_system = HeroAbilitySystemScript.new()
+			_enemy_hero_ability_system.begin_battle(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {})
 		if is_instance_valid(_rally_button):
 			_combat_buttons.erase(_rally_button)
 			_rally_button.queue_free()

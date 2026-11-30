@@ -6,7 +6,8 @@ Playable combat units and the battlefield presentation remain pixel art. This is
 
 - Melee infantry, archers, spearmen, commanders and mounted cavalry use the established animated pixel-art sprites.
 - Blue and red faction variants, animation strips, frame timing and sprite proportions remain intact.
-- Sprite rendering uses nearest-neighbour texture filtering, unshaded fixed-Y billboards and alpha-cut transparency.
+- Player and enemy commanders use the dedicated 96x96 commander strips in `assets/combat/commanders/`: idle, run, strike, super_attack, guard and magic_cast. Standard infantry, archers, spearmen and cavalry keep their established sprite sources.
+- Commander `AnimatedSprite3D` uses the same nearest-neighbour texture filtering, unshaded fixed-Y billboards and alpha-cut transparency as the rest of the tactical army.
 - Tactical ground remains the pixel-isometric terrain atlas. Units, terrain, props and effects must not be replaced with smooth low-poly substitutes.
 - New unit roles require matching pixel-art frames before appearing in a playable release.
 

@@ -195,6 +195,91 @@ static func build_expected_profile(
 	}
 
 
+## Chooses one live ability for an AI-controlled commander. This deliberately
+## reuses the B2 priority, unlock, resource, cooldown, target and use-limit rules.
+## The tactical adapter adds contact-aware conditions so the AI does not spend
+## resources before armies actually engage.
+static func choose_live_activation(
+		commander: BattleUnit,
+		ability_system: HeroAbilitySystem,
+		own_units: Array,
+		enemy_units: Array
+) -> String:
+	if not is_instance_valid(commander) or commander.health <= 0.0 or not is_instance_valid(ability_system):
+		return ""
+	var all_units: Array = []
+	var living_own: Array[BattleUnit] = []
+	var living_enemies: Array[BattleUnit] = []
+	for value in own_units:
+		var ally := value as BattleUnit
+		if is_instance_valid(ally) and not ally.is_queued_for_deletion() and ally.health > 0.0:
+			living_own.append(ally)
+			all_units.append(ally)
+	for value in enemy_units:
+		var enemy := value as BattleUnit
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion() and enemy.health > 0.0:
+			living_enemies.append(enemy)
+			all_units.append(enemy)
+	if living_own.is_empty() or living_enemies.is_empty():
+		return ""
+
+	var leadership_radius := 8.0 + float(commander.commander_leadership) * 0.85
+	var nearby_allies := 0
+	var engaged_allies := 0
+	var wounded_targets := 0
+	var total_max_health := 0.0
+	var total_missing_health := 0.0
+	for ally in living_own:
+		if ally.role == BattleUnit.UnitRole.COMMANDER:
+			# Healing may target the commander, but commander presence does not
+			# count toward the required number of line units for Rally/Proryv.
+			if ally.health < ally.max_health * 0.78:
+				wounded_targets += 1
+				total_max_health += ally.max_health
+				total_missing_health += ally.max_health - ally.health
+			continue
+		if commander.global_position.distance_to(ally.global_position) <= leadership_radius:
+			nearby_allies += 1
+		var has_contact := false
+		for enemy in living_enemies:
+			var distance := ally.global_position.distance_to(enemy.global_position)
+			if distance <= 4.5:
+				has_contact = true
+				break
+		if has_contact:
+			engaged_allies += 1
+		if ally.health < ally.max_health * 0.78:
+			wounded_targets += 1
+			total_missing_health += ally.max_health - ally.health
+		total_max_health += ally.max_health
+
+	var threatening_enemies := 0
+	for enemy in living_enemies:
+		for ally in living_own:
+			if ally.role != BattleUnit.UnitRole.COMMANDER and enemy.global_position.distance_to(ally.global_position) <= 10.0:
+				threatening_enemies += 1
+				break
+
+	for ability_id in PRIORITY:
+		if not ability_system.can_activate(ability_id, commander, all_units):
+			continue
+		match ability_id:
+			Catalog.ABILITY_RALLY:
+				if nearby_allies >= MIN_RALLY_ALLIES and engaged_allies >= 2:
+					return ability_id
+			Catalog.ABILITY_FEAR:
+				if threatening_enemies >= MIN_FEAR_ENEMIES:
+					return ability_id
+			Catalog.ABILITY_BREAKTHROUGH:
+				if engaged_allies >= MIN_BREAKTHROUGH_UNITS:
+					return ability_id
+			Catalog.ABILITY_HEAL:
+				if wounded_targets >= MIN_HEAL_TARGETS and total_max_health > 0.0 \
+						and total_missing_health >= total_max_health * MIN_HEAL_TOTAL_HEALTH_RATIO:
+					return ability_id
+	return ""
+
+
 static func _neutral_profile(duration: float, feature_active: bool) -> Dictionary:
 	return {
 		"enabled": false,

@@ -3,11 +3,13 @@ extends CharacterBody3D
 
 const BattleUnitVisualsScript = preload("res://scripts/battle_unit_visuals.gd")
 const CombatSpriteLibraryScript = preload("res://scripts/combat_sprite_library.gd")
+const CommanderSpriteLibraryScript = preload("res://scripts/commander_sprite_library.gd")
 const VisualCacheScript = preload("res://scripts/visual_cache.gd")
 const Palette = preload("res://scripts/art_palette.gd")
 const BattlefieldRulesScript = preload("res://scripts/battlefield_rules.gd")
 const BattleFlankingScript = preload("res://scripts/battle_flanking.gd")
 const CombatStatusCatalogScript = preload("res://scripts/combat_status_catalog.gd")
+const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const BattleAITacticsScript = preload("res://scripts/battle_ai_tactics.gd")
 const CommanderStatsScript = preload("res://scripts/commander_stats.gd")
 const VisualAssetCatalogScript = preload("res://scripts/visual_asset_catalog.gd")
@@ -233,6 +235,11 @@ func _build_visuals() -> void:
 		sprite_frames = VisualAssetCatalogScript.get_red_knight_frames()
 	elif not visual_override_id.is_empty():
 		sprite_frames = VisualAssetCatalogScript.get_monster_frames(visual_override_id)
+	elif role == UnitRole.COMMANDER:
+		sprite_frames = CommanderSpriteLibraryScript.get_frames(team)
+		if not is_instance_valid(sprite_frames):
+			# Keep the established commander visual if a local checkout lacks the new pack.
+			sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
 	else:
 		sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
 	if is_instance_valid(sprite_frames):
@@ -461,6 +468,10 @@ func _refresh_selection_visuals() -> void:
 func play_attack_animation(is_charge_attack: bool = false) -> void:
 	if health <= 0.0:
 		return
+	if is_instance_valid(_combat_sprite) and role == UnitRole.COMMANDER and _combat_sprite.sprite_frames.has_animation(&"strike"):
+		_play_sprite_one_shot(&"strike", 1.0)
+		_attack_variant = not _attack_variant
+		return
 	_attack_animation_elapsed = 0.0
 	_attack_animation_is_charge = is_charge_attack
 	if is_instance_valid(_combat_sprite):
@@ -477,8 +488,34 @@ func play_attack_animation(is_charge_attack: bool = false) -> void:
 		_attack_animation_duration = 0.48 if is_charge_attack else (0.42 if role == UnitRole.SPEAR else 0.36)
 
 
+func play_commander_ability_animation(ability_id: String) -> bool:
+	if role != UnitRole.COMMANDER or health <= 0.0 or not is_instance_valid(_combat_sprite):
+		return false
+	var animation_name := CommanderSpriteLibraryScript.get_ability_animation(ability_id)
+	if animation_name.is_empty():
+		return false
+	return _play_sprite_one_shot(animation_name, 1.0)
+
+
+func _play_sprite_one_shot(animation_name: StringName, playback_speed: float = 1.0) -> bool:
+	if not is_instance_valid(_combat_sprite) or not _combat_sprite.sprite_frames.has_animation(animation_name):
+		return false
+	var duration := CommanderSpriteLibraryScript.get_animation_duration(_combat_sprite.sprite_frames, animation_name)
+	if duration <= 0.0:
+		return false
+	_attack_animation_elapsed = 0.0
+	_attack_animation_is_charge = false
+	_active_attack_animation = animation_name
+	_combat_sprite.speed_scale = maxf(0.1, playback_speed)
+	_attack_animation_duration = duration / maxf(0.1, playback_speed)
+	_combat_sprite.play(animation_name)
+	return true
+
+
 func _trigger_rally_animation() -> void:
 	_rally_animation_timer = 0.95
+	if role == UnitRole.COMMANDER and is_instance_valid(_combat_sprite) and _combat_sprite.sprite_frames.has_animation(&"magic_cast"):
+		_play_sprite_one_shot(&"magic_cast", 1.0)
 
 
 func _trigger_hit_flash(attacker: BattleUnit = null) -> void:
@@ -929,6 +966,8 @@ func _update_combat_sprite_animation(delta: float, moving: bool) -> void:
 		_combat_sprite.speed_scale = 1.0
 	if _rally_animation_timer > 0.0 and role == UnitRole.COMMANDER and _combat_sprite.sprite_frames.has_animation("guard"):
 		_set_combat_sprite_animation(&"guard")
+	elif role == UnitRole.COMMANDER and _order_mode == OrderMode.HOLD and _combat_sprite.sprite_frames.has_animation("guard"):
+		_set_combat_sprite_animation(&"guard")
 	elif moving:
 		_set_combat_sprite_animation(&"run")
 	elif _attack_timer > 0.28:
@@ -1009,7 +1048,7 @@ func _physics_process(delta: float) -> void:
 	_moving_fast = false
 	if role == UnitRole.COMMANDER:
 		_refresh_commander_aura()
-		if team == 1:
+		if team == 1 and not HeroAbilityCatalogScript.is_feature_enabled():
 			_try_auto_rally()
 
 	# Ordinary enemy units can disengage once, then return to AUTO and rejoin the
