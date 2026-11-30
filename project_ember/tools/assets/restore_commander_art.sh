@@ -67,17 +67,16 @@ expected_names = {
     for team in ("blue", "red")
     for animation in animations
 }
-if set(entries) != {Path(str(entries[key].get("file", ""))).stem for key in entries}:
-    # Validate canonical manifest keys/paths without trusting archive paths.
-    for key in entries:
-        if key not in {f"{team}_commander_{animation}" for team in ("blue", "red") for animation in animations}:
-            raise SystemExit(f"ERROR: unexpected commander manifest entry: {key}")
 if set(entries) != {
     f"{team}_commander_{animation}"
     for team in ("blue", "red")
     for animation in animations
 }:
     raise SystemExit("ERROR: canonical commander manifest does not describe exactly 12 strips.")
+for key, entry in entries.items():
+    expected_file = f"assets/combat/commanders/{key}.png"
+    if entry.get("file") != expected_file:
+        raise SystemExit(f"ERROR: non-canonical commander manifest path for {key}")
 
 validated: dict[str, bytes] = {}
 with zipfile.ZipFile(archive_path) as archive:
