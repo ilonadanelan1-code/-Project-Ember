@@ -409,6 +409,7 @@ jobs:
           retention-days: 30
 
       - name: Assemble and verify final v0.44-rc1 B2 ZIP with all reports
+        if: ${{ env.BUILD_TAG == 'v0.44-rc1' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -445,10 +446,10 @@ jobs:
                       continue
                   archive.write(path, Path("project_ember") / relative)
               archive.writestr("PACKAGE-INFO.txt", (
-                  "Project Ember v0.44-rc1 — B2 final validation package\n"
-                  f"package_type={package_type}\n"
-                  f"version={version_line}\n"
-                  "The archive includes the Godot project and all required B2 reports.\n"
+                  "Project Ember v0.44-rc1 — B2 final validation package\\n"
+                  f"package_type={package_type}\\n"
+                  f"version={version_line}\\n"
+                  "The archive includes the Godot project and all required B2 reports.\\n"
               ))
               for name in reports:
                   archive.write(dist / name, Path("B2-REPORTS") / name)
@@ -473,9 +474,26 @@ jobs:
           PY
 
       - name: Upload final v0.44-rc1 B2 ZIP
+        if: ${{ env.BUILD_TAG == 'v0.44-rc1' }}
         uses: actions/upload-artifact@v4
         with:
           name: Project-Ember-v0.44-rc1-B2-final
           path: dist/Project-Ember-v0.44-rc1-B2-final.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Assemble Commander Integration v0.45-rc1 ZIP with B2 reports
+        if: ${{ env.BUILD_TAG == 'v0.45-rc1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 project_ember/tools/qa/package_commander_integration.py "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
+
+      - name: Upload Commander Integration v0.45-rc1 ZIP
+        if: ${{ env.BUILD_TAG == 'v0.45-rc1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-v0.45-rc1-Commander-Stages-1-4
+          path: dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip
           if-no-files-found: error
           retention-days: 30
