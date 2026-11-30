@@ -27,6 +27,10 @@ func _run() -> void:
 
     # Deterministic, isolated campaign: never read or overwrite a developer's save.
     CampaignState.new_campaign(false)
+    # The real app shows its first-run menu once per process. Consume that token
+    # before instantiating the map so the QA capture shows the playable map, not
+    # a menu overlay covering it.
+    AppSession.consume_initial_start_menu()
     GameSettings.show_fps_overlay = false
     var packed_scene := load(STRATEGY_SCENE) as PackedScene
     if packed_scene == null:
@@ -38,6 +42,19 @@ func _run() -> void:
     get_tree().root.add_child(_map)
     for _frame in range(8):
         await get_tree().process_frame
+
+    var start_menu_overlay := _map.get("_start_menu_overlay") as Control
+    var main_menu_overlay := _map.get("_main_menu_overlay") as Control
+    if not is_instance_valid(start_menu_overlay) or not is_instance_valid(main_menu_overlay):
+        _failures += 1
+        push_error("Strategic map menu overlays were not initialized; visual capture is invalid.")
+        get_tree().quit(1)
+        return
+    var start_menu_visible := start_menu_overlay.visible
+    var main_menu_visible := main_menu_overlay.visible
+    if start_menu_visible or main_menu_visible:
+        _failures += 1
+        push_error("A menu overlay is covering the strategic map during visual capture.")
 
     var center: Vector2 = _map.call("_hex_world_position", CampaignState.player_cell)
     var zoom_reports: Array[Dictionary] = []
@@ -89,6 +106,8 @@ func _run() -> void:
             "width": image.get_width(),
             "height": image.get_height(),
             "sampled_unique_colors": unique_samples,
+            "start_menu_visible": start_menu_visible,
+            "main_menu_visible": main_menu_visible,
             "visible_cells": visible_cells.size(),
             "terrain_instances": terrain_instances,
             "detail_instances": detail_instances,
@@ -115,6 +134,8 @@ func _run() -> void:
         "capture_backend": "Xvfb + Mesa software OpenGL",
         "campaign_seed": CampaignState.world_seed,
         "world_generation_version": CampaignState.world_generation_version,
+        "start_menu_visible": start_menu_visible,
+        "main_menu_visible": main_menu_visible,
         "zoom_reports": zoom_reports,
         "failures": _failures,
     }
