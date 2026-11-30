@@ -55,24 +55,12 @@ jobs:
           test -f project_ember/tests/diplomacy_smoke_test.gd
           test -f project_ember/tools/qa/run_smoke_tests.sh
           test -f project_ember/scripts/unit_catalog.gd
-      - name: Restore integrated Project Ember seed from private release (CI workspace only)
-        env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash project_ember/tools/assets/restore_private_project_seed.sh
-
       - name: Restore licensed Tiny Swords atlas from the audited release (CI workspace only)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -s project_ember/assets/combat/tiny_swords/combat_units_atlas.png && -s project_ember/assets/combat/tiny_swords/atlas_manifest.json ]]; then
-            echo "TINY_SWORDS_RESTORE|status=skipped|reason=integrated_private_project_seed_already_restored"
-            exit 0
-          fi
           mkdir -p "$RUNNER_TEMP/ember-release"
           gh release download v0.38.2 \
             --repo "$GITHUB_REPOSITORY" \
@@ -454,15 +442,19 @@ jobs:
           bash project_ember/tools/assets/package_playable_release.sh "$PWD/dist/Project-Ember-${BUILD_TAG}.zip"
           cp tiny-swords-recovery.txt dist/TINY-SWORDS-ASSET-RECOVERY.txt
 
-      - name: Upload complete playable ZIP to private asset release
+      - name: Upload complete playable ZIP
         if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
-        env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash project_ember/tools/assets/upload_private_release_asset.sh \
-            "dist/Project-Ember-${BUILD_TAG}.zip"
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-${{ steps.build-version.outputs.tag }}-playable
+          path: |
+            dist/Project-Ember-${{ steps.build-version.outputs.tag }}.zip
+            dist/TINY-SWORDS-ASSET-RECOVERY.txt
+            dist/B2-HERO-ABILITY-REGRESSION.txt
+            dist/B2-V043-FEATURE-OFF-PARITY.txt
+            dist/B2-AUTO-VS-TACTICAL.txt
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Explain why source-only checkout cannot produce a playable archive
         if: ${{ steps.commander-art.outputs.complete != 'true' || hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
@@ -471,8 +463,17 @@ jobs:
           echo "Source-only ZIP uploaded; complete playable ZIP and pixel-art project artifact are skipped."
           echo "No misleading sprite-less game archive will be uploaded."
 
-      # The private Release ZIP above is the distributable project; do not upload
-      # a second project folder artifact to this public repository.
+      - name: Upload playable pixel-art Godot project
+        if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-${{ steps.build-version.outputs.tag }}
+          path: |
+            project_ember/**
+            !project_ember/.godot/**
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
 
       - name: Assemble and verify final v0.44-rc1 B2 ZIP with all reports
         if: ${{ env.BUILD_TAG == 'v0.44-rc1' }}
@@ -555,12 +556,11 @@ jobs:
           set -euo pipefail
           python3 project_ember/tools/qa/package_commander_integration.py "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
 
-      - name: Upload Commander Integration v0.45-rc1 ZIP to private asset release
+      - name: Upload Commander Integration v0.45-rc1 ZIP
         if: ${{ env.BUILD_TAG == 'v0.45-rc1' && steps.commander-art.outputs.complete == 'true' }}
-        env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash project_ember/tools/assets/upload_private_release_asset.sh \
-            "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-v0.45-rc1-Commander-Stages-1-4
+          path: dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip
+          if-no-files-found: error
+          retention-days: 30
