@@ -107,7 +107,7 @@ jobs:
           manifest_missing = not (root / "commander_anim_manifest.json").is_file()
           complete = not missing and not manifest_missing
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"complete={'true' if complete else 'false'}\\n")
+              output.write(f"complete={'true' if complete else 'false'}\n")
           if complete:
               print("COMMANDER_ART_SET|complete=true|strips=12|manifest=present")
           else:
@@ -339,9 +339,6 @@ jobs:
               cp "dist/$name" "$stage/B2-REPORTS/$name"
             fi
           done
-          if [[ -f tiny-swords-recovery.txt ]]; then
-            cp tiny-swords-recovery.txt "$stage/B2-REPORTS/TINY-SWORDS-ASSET-RECOVERY.txt"
-          fi
           source_zip="$PWD/dist/Project-Ember-${BUILD_TAG}-source.zip"
           (
             cd "$stage"
