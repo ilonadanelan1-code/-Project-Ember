@@ -994,6 +994,31 @@ check(parity_runner_path.is_file() and "BATTLE_V043_PARITY_COMPLETE|scenarios=6"
     and "B2-V043-FEATURE-OFF-PARITY.txt" in parity_runner_text,
     "CI has a separate command and report for strict v0.43-rc1 parity")
 
+battle_balance_catalog_path = ROOT / "scripts" / "battle_balance_catalog.gd"
+battle_balance_catalog_text = battle_balance_catalog_path.read_text(encoding="utf-8") if battle_balance_catalog_path.is_file() else ""
+battle_auto_resolver_text = (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8")
+check(battle_balance_catalog_path.is_file()
+    and "const AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in battle_balance_catalog_text
+    and battle_balance_catalog_text.count("const ") == 1
+    and "apply_loss_calibration: bool = false" in battle_auto_resolver_text
+    and "BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER" in battle_auto_resolver_text
+    and "loss_calibration_applied" in battle_auto_resolver_text,
+    "campaign autobattle uses one catalog loss multiplier while the default resolver path stays uncalibrated for v0.43 parity")
+check("estimate,\n\t\ttrue\n\t)" in campaign_state_text
+    and "player_stats, enemy_stats, estimate, true" in campaign_regression_text,
+    "campaign autobattle and B2 paired regression explicitly opt into the catalog casualty calibration")
+
+campaign_180_path = experiment_dir / "hero_ability_campaign_180_smoke_test.gd"
+campaign_180_text = campaign_180_path.read_text(encoding="utf-8") if campaign_180_path.is_file() else ""
+campaign_180_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_campaign_180.sh"
+campaign_180_runner_text = campaign_180_runner_path.read_text(encoding="utf-8") if campaign_180_runner_path.is_file() else ""
+check(campaign_180_path.is_file() and all(token in campaign_180_text for token in [
+    'Runner.run(', '"standard"', 'REQUESTED_TURNS := 180',
+    'GameSettings.set_hero_abilities_enabled(false)', 'GameSettings.set_hero_abilities_enabled(true)',
+    'HERO_ABILITY_CAMPAIGN_180_WORLD|', 'HERO_ABILITY_CAMPAIGN_180_COMPLETE',
+]) and campaign_180_runner_path.is_file() and "B2-CAMPAIGN-180-OFF-ON.txt" in campaign_180_runner_text,
+    "B2 runs matched Standard 180-turn campaigns on 16 seeds with abilities OFF and ON")
+
 tactical_benchmark_path = experiment_dir / "tactical_scene_vs_auto_benchmark.gd"
 tactical_benchmark_scene_path = experiment_dir / "tactical_scene_vs_auto_benchmark.tscn"
 tactical_benchmark_runner_path = ROOT / "tools" / "qa" / "run_tactical_scene_benchmark.sh"
@@ -1003,15 +1028,18 @@ check(tactical_benchmark_path.is_file() and tactical_benchmark_scene_path.is_fil
     'preload("res://scenes/combat_test.tscn")', "CombatScene.instantiate()",
     "_count_team", "_collect_survivors", "_game_over", "CampaignState.battle_in_progress = false",
     "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE", "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE",
+    "TACTICAL_SCENE_FORECAST_CORRIDOR", "TACTICAL_SCENE_CALIBRATION_CANDIDATE",
+    "avg_raw_auto_player_survival", "BalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER",
     "criterion_pass", "EMBER_REQUIRE_ASYMMETRIC_PASS", "seed(CampaignState.battlefield_seed)",
     "_configure_symmetric_test_ai", "_mirror_team_zero_auto_behaviors",
     "_mirror_legacy_auto_rally", "detection_range = 32.0",
     "_retreat_reengage_after_arrival",
-]), "headless comparison measures symmetric and ordinary asymmetric production AUTO combat on matched RNG seeds")
+]), "headless comparison reports raw and calibrated symmetric/asymmetric production AUTO outcomes and the forecast corridor")
 check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16" in tactical_benchmark_runner_text
     and "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16" in tactical_benchmark_runner_text
-    and "B2-AUTO-VS-TACTICAL.txt" in tactical_benchmark_runner_text,
-    "CI records both comparisons and can enforce the asymmetric autobattle calibration criterion")
+    and "B2-AUTO-VS-TACTICAL.txt" in tactical_benchmark_runner_text
+    and "EMBER_REQUIRE_ASYMMETRIC_PASS" in tactical_benchmark_runner_text,
+    "CI enforces the calibrated asymmetric survival gate and saves raw/calibrated results")
 check("_headless_qa_mode" not in tactical_benchmark_text and "order_attack(" not in tactical_benchmark_text
     and "order_move(" not in tactical_benchmark_text,
     "tactical benchmark leaves production combat AI and unit orders untouched")

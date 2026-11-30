@@ -225,6 +225,7 @@ jobs:
         shell: bash
         env:
           GODOT_BIN: godot
+          EMBER_REQUIRE_ASYMMETRIC_PASS: "1"
           EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-b2-regression
           EMBER_QA_REPORT: ${{ runner.temp }}/ember-b2-regression/B2-AUTO-VS-TACTICAL.txt
         run: |
@@ -232,11 +233,29 @@ jobs:
           log_file="$(mktemp)"
           bash project_ember/tools/qa/run_tactical_scene_benchmark.sh project_ember 2>&1 | tee "$log_file"
           if ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16' "$log_file" \
-            || ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16' "$log_file"; then
-            echo "Headless symmetric/asymmetric real-scene comparisons did not complete." >&2
+            || ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16|profiles=8|orientations=2|criterion=pass' "$log_file" \
+            || ! grep -Fq 'TACTICAL_SCENE_FORECAST_CORRIDOR|mode=asymmetric' "$log_file" \
+            || ! grep -Fq 'corridor=pass' "$log_file"; then
+            echo "Calibrated asymmetric scene comparison or forecast corridor did not pass." >&2
             exit 1
           fi
           cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL.txt
+
+      - name: Compare Standard 180-turn campaign, abilities OFF and ON
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-b2-regression
+          EMBER_QA_REPORT: ${{ runner.temp }}/ember-b2-regression/B2-CAMPAIGN-180-OFF-ON.txt
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_hero_ability_campaign_180.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -Fq 'HERO_ABILITY_CAMPAIGN_180_COMPLETE|difficulty=standard|world_profiles=3|seeds=16|requested_turns=180|scenarios_per_mode=48' "$log_file"; then
+            echo "B2 abilities OFF/ON 180-turn campaign regression did not complete." >&2
+            exit 1
+          fi
+          cp "$EMBER_QA_REPORT" dist/B2-CAMPAIGN-180-OFF-ON.txt
 
       - name: Run v0.42 leyline diagnostics (16 seeds × 3 world sizes)
         shell: bash
@@ -387,4 +406,76 @@ jobs:
             !project_ember/.godot/**
           if-no-files-found: error
           include-hidden-files: true
+          retention-days: 30
+
+      - name: Assemble and verify final v0.44-rc1 B2 ZIP with all reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          root = Path("project_ember")
+          dist = Path("dist")
+          reports = [
+              "B2-HERO-ABILITY-REGRESSION.txt",
+              "B2-V043-FEATURE-OFF-PARITY.txt",
+              "B2-AUTO-VS-TACTICAL.txt",
+              "B2-CAMPAIGN-180-OFF-ON.txt",
+          ]
+          version_file = root / "VERSION.txt"
+          version_line = version_file.read_text(encoding="utf-8").splitlines()[0]
+          if "v0.44-rc1" not in version_line:
+              raise SystemExit(f"Unexpected project version: {version_line}")
+          missing = [name for name in reports if not (dist / name).is_file()]
+          if missing:
+              raise SystemExit("Missing required B2 reports: " + ", ".join(missing))
+
+          atlas = root / "assets/combat/tiny_swords/combat_units_atlas.png"
+          manifest = root / "assets/combat/tiny_swords/atlas_manifest.json"
+          package_type = "playable" if atlas.is_file() and manifest.is_file() else "source-only"
+          output = dist / "Project-Ember-v0.44-rc1-B2-final.zip"
+          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=8) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(root)
+                  if any(part in {".godot", ".git", "__pycache__"} for part in relative.parts):
+                      continue
+                  archive.write(path, Path("project_ember") / relative)
+              archive.writestr("PACKAGE-INFO.txt", (
+                  "Project Ember v0.44-rc1 — B2 final validation package\n"
+                  f"package_type={package_type}\n"
+                  f"version={version_line}\n"
+                  "The archive includes the Godot project and all required B2 reports.\n"
+              ))
+              for name in reports:
+                  archive.write(dist / name, Path("B2-REPORTS") / name)
+              recovery = dist / "TINY-SWORDS-ASSET-RECOVERY.txt"
+              if recovery.is_file():
+                  archive.write(recovery, "B2-REPORTS/TINY-SWORDS-ASSET-RECOVERY.txt")
+              limitation = dist / "BUILD-LIMITATIONS.txt"
+              if package_type == "source-only" and limitation.is_file():
+                  archive.write(limitation, "BUILD-LIMITATIONS.txt")
+
+          with zipfile.ZipFile(output, "r") as archive:
+              damaged = archive.testzip()
+              if damaged:
+                  raise SystemExit(f"ZIP CRC check failed at {damaged}")
+              names = set(archive.namelist())
+              required = {"project_ember/VERSION.txt", "PACKAGE-INFO.txt"} | {f"B2-REPORTS/{name}" for name in reports}
+              missing_entries = sorted(required - names)
+              if missing_entries:
+                  raise SystemExit("Final ZIP is missing entries: " + ", ".join(missing_entries))
+          print(f"B2_FINAL_ZIP_COMPLETE|version=v0.44-rc1|reports={len(reports)}|package_type={package_type}|filename={output}")
+          print(f"Final ZIP size: {output.stat().st_size} bytes")
+          PY
+
+      - name: Upload final v0.44-rc1 B2 ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-v0.44-rc1-B2-final
+          path: dist/Project-Ember-v0.44-rc1-B2-final.zip
+          if-no-files-found: error
           retention-days: 30

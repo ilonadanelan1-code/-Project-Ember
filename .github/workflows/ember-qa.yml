@@ -137,7 +137,18 @@ jobs:
 
       - name: Compare auto-resolution with the actual tactical scene (headless)
         shell: bash
+        env:
+          EMBER_REQUIRE_ASYMMETRIC_PASS: "1"
+          EMBER_QA_ARTIFACTS: ${{ github.workspace }}/artifacts/qa
+          EMBER_QA_REPORT: ${{ github.workspace }}/artifacts/qa/B2-AUTO-VS-TACTICAL.txt
         run: bash project_ember/tools/qa/run_tactical_scene_benchmark.sh project_ember
+
+      - name: Compare Standard 180-turn campaign, abilities OFF and ON
+        shell: bash
+        env:
+          EMBER_QA_ARTIFACTS: ${{ github.workspace }}/artifacts/qa
+          EMBER_QA_REPORT: ${{ github.workspace }}/artifacts/qa/B2-CAMPAIGN-180-OFF-ON.txt
+        run: bash project_ember/tools/qa/run_hero_ability_campaign_180.sh project_ember
 
       - name: Compare Standard and Veteran over matched 180-turn campaigns
         run: bash project_ember/tools/qa/run_veteran_garrison_diagnostic.sh project_ember
