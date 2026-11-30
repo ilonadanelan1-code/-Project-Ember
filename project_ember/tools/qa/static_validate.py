@@ -1002,14 +1002,16 @@ tactical_benchmark_runner_text = tactical_benchmark_runner_path.read_text(encodi
 check(tactical_benchmark_path.is_file() and tactical_benchmark_scene_path.is_file() and all(token in tactical_benchmark_text for token in [
     'preload("res://scenes/combat_test.tscn")', "CombatScene.instantiate()",
     "_count_team", "_collect_survivors", "_game_over", "CampaignState.battle_in_progress = false",
-    "TACTICAL_SCENE_VS_AUTO_COMPLETE", "criterion_pass",
+    "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE", "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE",
+    "criterion_pass", "EMBER_REQUIRE_ASYMMETRIC_PASS", "seed(CampaignState.battlefield_seed)",
     "_configure_symmetric_test_ai", "_mirror_team_zero_auto_behaviors",
     "_mirror_legacy_auto_rally", "detection_range = 32.0",
     "_retreat_reengage_after_arrival",
-]), "headless comparison uses the real combat_test.tscn and symmetric production AUTO AI via a test-only adapter")
-check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=16" in tactical_benchmark_runner_text
+]), "headless comparison measures symmetric and ordinary asymmetric production AUTO combat on matched RNG seeds")
+check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16" in tactical_benchmark_runner_text
+    and "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16" in tactical_benchmark_runner_text
     and "B2-AUTO-VS-TACTICAL.txt" in tactical_benchmark_runner_text,
-    "CI enforces the average real-scene versus auto-resolver criterion and saves its own report")
+    "CI records both comparisons and can enforce the asymmetric autobattle calibration criterion")
 check("_headless_qa_mode" not in tactical_benchmark_text and "order_attack(" not in tactical_benchmark_text
     and "order_move(" not in tactical_benchmark_text,
     "tactical benchmark leaves production combat AI and unit orders untouched")

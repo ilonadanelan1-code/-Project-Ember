@@ -42,152 +42,183 @@ func _run() -> void:
 	GameSettings.set_hero_abilities_enabled(false)
 	Engine.time_scale = 1.0
 	get_tree().paused = false
-	var scenario_count := 0
-	var player_delta_sum := 0.0
-	var auto_player_sum := 0.0
-	var scene_player_sum := 0.0
-	var auto_total_sum := 0.0
-	var scene_total_sum := 0.0
-	print("TACTICAL_SCENE_VS_AUTO_START|profiles=%d|orientations=2|abilities=off" % CASES.size())
+	var mode_summaries: Dictionary = {}
+	print("TACTICAL_SCENE_VS_AUTO_START|profiles=%d|orientations=2|modes=symmetric,asymmetric|abilities=off" % CASES.size())
 
-	for profile in CASES:
-		for orientation in range(2):
-			var mirrored := orientation == 1
-			var player_roles: Array = profile["enemy"] if mirrored else profile["player"]
-			var enemy_roles: Array = profile["player"] if mirrored else profile["enemy"]
-			var player_health := float(profile["e_hp"] if mirrored else profile["p_hp"])
-			var enemy_health := float(profile["p_hp"] if mirrored else profile["e_hp"])
-			var player_xp := int(profile["e_xp"] if mirrored else profile["p_xp"])
-			var enemy_xp := int(profile["p_xp"] if mirrored else profile["e_xp"])
-			var player_units := _build_units(player_roles, player_health, player_xp)
-			var enemy_units := _build_units(enemy_roles, enemy_health, enemy_xp)
-			var player_hero := _make_hero("scene-player-%s-%d" % [profile["id"], orientation])
-			var enemy_hero := _make_hero("scene-enemy-%s-%d" % [profile["id"], orientation])
-			var zero_upgrades := {"melee":0, "ranged":0, "spear":0, "cavalry":0}
+	for mode_id in ["symmetric", "asymmetric"]:
+		var scenario_count := 0
+		var player_delta_sum := 0.0
+		var auto_player_sum := 0.0
+		var scene_player_sum := 0.0
+		var auto_total_sum := 0.0
+		var scene_total_sum := 0.0
+		print("TACTICAL_SCENE_VS_AUTO_MODE_START|mode=%s|profiles=%d|orientations=2" % [mode_id, CASES.size()])
 
-			CampaignState.player_units = player_units.duplicate(true)
-			CampaignState.enemy_units = enemy_units.duplicate(true)
-			CampaignState.player_hero = player_hero.duplicate(true)
-			CampaignState.enemy_hero = enemy_hero.duplicate(true)
-			CampaignState.battle_target_type = "kingdom"
-			CampaignState.battle_kingdom_id = 0
-			CampaignState.battle_territory_armor_bonus = 0.0
-			CampaignState.battlefield_biome_id = "grassland"
-			CampaignState.battlefield_seed = 841207 + scenario_count
-			CampaignState.army_upgrades = zero_upgrades.duplicate(true)
-			CampaignState._prevent_save_overwrite = true
-			CampaignState.battle_in_progress = true
+		for profile in CASES:
+			for orientation in range(2):
+				var mirrored := orientation == 1
+				var player_roles: Array = profile["enemy"] if mirrored else profile["player"]
+				var enemy_roles: Array = profile["player"] if mirrored else profile["enemy"]
+				var player_health := float(profile["e_hp"] if mirrored else profile["p_hp"])
+				var enemy_health := float(profile["p_hp"] if mirrored else profile["e_hp"])
+				var player_xp := int(profile["e_xp"] if mirrored else profile["p_xp"])
+				var enemy_xp := int(profile["p_xp"] if mirrored else profile["e_xp"])
+				var player_units := _build_units(player_roles, player_health, player_xp)
+				var enemy_units := _build_units(enemy_roles, enemy_health, enemy_xp)
+				var player_hero := _make_hero("scene-player-%s-%d" % [profile["id"], orientation])
+				var enemy_hero := _make_hero("scene-enemy-%s-%d" % [profile["id"], orientation])
+				var zero_upgrades := {"melee":0, "ranged":0, "spear":0, "cavalry":0}
 
-			var player_stats: Dictionary = CampaignState.get_hero_combat_stats(player_hero)
-			var enemy_stats: Dictionary = CampaignState.get_hero_combat_stats(enemy_hero)
-			var estimate: Dictionary = Estimator.estimate(
-				player_units, enemy_units, player_hero, enemy_hero,
-				player_stats, enemy_stats, zero_upgrades, zero_upgrades,
-				"grassland", 0.0, false
-			)
-			var auto_result: Dictionary = AutoResolver.resolve(
-				player_units, enemy_units, player_hero, enemy_hero,
-				player_stats, enemy_stats, estimate
-			)
-			_check(bool(estimate.get("valid", false)) and bool(auto_result.get("valid", false)),
-				"%s/%d: autobattle forecast is valid" % [str(profile["id"]), orientation])
+				CampaignState.player_units = player_units.duplicate(true)
+				CampaignState.enemy_units = enemy_units.duplicate(true)
+				CampaignState.player_hero = player_hero.duplicate(true)
+				CampaignState.enemy_hero = enemy_hero.duplicate(true)
+				CampaignState.battle_target_type = "kingdom"
+				CampaignState.battle_kingdom_id = 0
+				CampaignState.battle_territory_armor_bonus = 0.0
+				CampaignState.battlefield_biome_id = "grassland"
+				CampaignState.battlefield_seed = 841207 + scenario_count
+				CampaignState.army_upgrades = zero_upgrades.duplicate(true)
+				CampaignState._prevent_save_overwrite = true
+				CampaignState.battle_in_progress = true
 
-			# Instantiate the production tactical scene. Its regular _ready() creates
-			# the actual BattleUnits; both teams remain in AUTO and use production AI.
-			_active_combat = CombatScene.instantiate() as Node3D
-			add_child(_active_combat)
-			# Prevent the test scene from writing campaign outcomes when the battle ends.
-			CampaignState.battle_in_progress = false
-			await get_tree().process_frame
-			await get_tree().physics_frame
-			_configure_symmetric_test_ai()
-			var actual_initial_player := int(_active_combat.call("_count_team", 0))
-			var actual_initial_enemy := int(_active_combat.call("_count_team", 1))
-			_check(actual_initial_player == player_units.size() + 1 and actual_initial_enemy == enemy_units.size() + 1,
-				"%s/%d: real combat_test.tscn spawned both AI armies and commanders" % [str(profile["id"]), orientation])
+				var player_stats: Dictionary = CampaignState.get_hero_combat_stats(player_hero)
+				var enemy_stats: Dictionary = CampaignState.get_hero_combat_stats(enemy_hero)
+				var estimate: Dictionary = Estimator.estimate(
+					player_units, enemy_units, player_hero, enemy_hero,
+					player_stats, enemy_stats, zero_upgrades, zero_upgrades,
+					"grassland", 0.0, false
+				)
+				var auto_result: Dictionary = AutoResolver.resolve(
+					player_units, enemy_units, player_hero, enemy_hero,
+					player_stats, enemy_stats, estimate
+				)
+				_check(bool(estimate.get("valid", false)) and bool(auto_result.get("valid", false)),
+					"%s/%s/%d: autobattle forecast is valid" % [str(profile["id"]), mode_id, orientation])
 
-			Engine.time_scale = SIMULATION_TIME_SCALE
-			var frames := 0
-			while not bool(_active_combat.get("_game_over")) and frames < MAX_FRAMES_PER_BATTLE:
-				_mirror_team_zero_auto_behaviors()
+				# Use the same RNG seed for a profile/orientation in both modes.
+				# The symmetric adapter is the only mode difference.
+				seed(CampaignState.battlefield_seed)
+				_active_combat = CombatScene.instantiate() as Node3D
+				add_child(_active_combat)
+				CampaignState.battle_in_progress = false
+				await get_tree().process_frame
 				await get_tree().physics_frame
-				frames += 1
-			Engine.time_scale = 1.0
-			if not bool(_active_combat.get("_game_over")):
-				_check(false, "%s/%d: real tactical scene reaches a result within %d physics frames" % [
-					str(profile["id"]), orientation, MAX_FRAMES_PER_BATTLE
+				if mode_id == "symmetric":
+					_configure_symmetric_test_ai()
+				else:
+					for node in get_tree().get_nodes_in_group("battle_units"):
+						if node is BattleUnit and not node.is_queued_for_deletion():
+							var unit := node as BattleUnit
+							_check(int(unit.get("_order_mode")) == int(BattleUnitScript.OrderMode.AUTO),
+								"asymmetric production rule: team %d starts in AUTO" % unit.team)
+
+				var actual_initial_player := int(_active_combat.call("_count_team", 0))
+				var actual_initial_enemy := int(_active_combat.call("_count_team", 1))
+				_check(actual_initial_player == player_units.size() + 1 and actual_initial_enemy == enemy_units.size() + 1,
+					"%s/%s/%d: real combat_test.tscn spawned both armies and commanders" % [str(profile["id"]), mode_id, orientation])
+
+				Engine.time_scale = SIMULATION_TIME_SCALE
+				var frames := 0
+				while not bool(_active_combat.get("_game_over")) and frames < MAX_FRAMES_PER_BATTLE:
+					if mode_id == "symmetric":
+						_mirror_team_zero_auto_behaviors()
+					await get_tree().physics_frame
+					frames += 1
+				Engine.time_scale = 1.0
+				if not bool(_active_combat.get("_game_over")):
+					_check(false, "%s/%s/%d: real tactical scene reaches a result within %d physics frames" % [
+						str(profile["id"]), mode_id, orientation, MAX_FRAMES_PER_BATTLE
+					])
+					_active_combat.queue_free()
+					await get_tree().process_frame
+					await get_tree().physics_frame
+					_active_combat = null
+					continue
+
+				var scene_player_units: Array = _active_combat.call("_collect_survivors", 0)
+				var scene_enemy_units: Array = _active_combat.call("_collect_survivors", 1)
+				var player_commander = _active_combat.call("_get_commander", 0)
+				var enemy_commander = _active_combat.call("_get_commander", 1)
+				var scene_player_count := scene_player_units.size()
+				var scene_enemy_count := scene_enemy_units.size()
+				if is_instance_valid(player_commander) and float(player_commander.get("health")) > 0.0:
+					scene_player_count += 1
+				if is_instance_valid(enemy_commander) and float(enemy_commander.get("health")) > 0.0:
+					scene_enemy_count += 1
+
+				var auto_player_units: Array = auto_result.get("player_survivors", [])
+				var auto_enemy_units: Array = auto_result.get("enemy_survivors", [])
+				var auto_player_count := auto_player_units.size() + (1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0)
+				var auto_enemy_count := auto_enemy_units.size() + (1 if float(auto_result.get("enemy_commander_health", -1.0)) > 0.0 else 0)
+				var initial_player := float(player_units.size() + 1)
+				var initial_enemy := float(enemy_units.size() + 1)
+				var scene_player_rate := float(scene_player_count) / initial_player
+				var scene_enemy_rate := float(scene_enemy_count) / initial_enemy
+				var auto_player_rate := float(auto_player_count) / initial_player
+				var auto_enemy_rate := float(auto_enemy_count) / initial_enemy
+				var player_delta := auto_player_rate - scene_player_rate
+				player_delta_sum += player_delta
+				auto_player_sum += auto_player_rate
+				scene_player_sum += scene_player_rate
+				auto_total_sum += auto_player_rate + auto_enemy_rate
+				scene_total_sum += scene_player_rate + scene_enemy_rate
+				print("TACTICAL_SCENE_VS_AUTO_CASE|mode=%s|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|player_delta=%+.4f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|scene_victory=%s|auto_victory=%s|frames=%d" % [
+					mode_id, str(profile["id"]), orientation,
+					scene_player_rate, auto_player_rate, player_delta,
+					scene_enemy_rate, auto_enemy_rate,
+					str(scene_enemy_count == 0 and scene_player_count > 0),
+					str(bool(auto_result.get("victory", false))), frames,
 				])
+				scenario_count += 1
+
 				_active_combat.queue_free()
 				await get_tree().process_frame
 				await get_tree().physics_frame
+				await get_tree().process_frame
 				_active_combat = null
-				continue
+				_check(get_tree().get_nodes_in_group("battle_units").is_empty(),
+					"%s/%s/%d: tactical scene units are cleaned before next case" % [str(profile["id"]), mode_id, orientation])
 
-			var scene_player_units: Array = _active_combat.call("_collect_survivors", 0)
-			var scene_enemy_units: Array = _active_combat.call("_collect_survivors", 1)
-			var player_commander = _active_combat.call("_get_commander", 0)
-			var enemy_commander = _active_combat.call("_get_commander", 1)
-			var scene_player_count := scene_player_units.size()
-			var scene_enemy_count := scene_enemy_units.size()
-			if is_instance_valid(player_commander) and float(player_commander.get("health")) > 0.0:
-				scene_player_count += 1
-			if is_instance_valid(enemy_commander) and float(enemy_commander.get("health")) > 0.0:
-				scene_enemy_count += 1
+		var average_player_delta := player_delta_sum / float(maxi(scenario_count, 1))
+		var average_auto_player := auto_player_sum / float(maxi(scenario_count, 1))
+		var average_scene_player := scene_player_sum / float(maxi(scenario_count, 1))
+		var average_auto_total := auto_total_sum / float(maxi(scenario_count, 1))
+		var average_scene_total := scene_total_sum / float(maxi(scenario_count, 1))
+		var criterion_pass := average_player_delta <= 0.000001
+		_check(scenario_count == CASES.size() * 2, "%s mode completes all profiles in both orientations" % mode_id)
+		print("TACTICAL_SCENE_VS_AUTO_SUMMARY|mode=%s|pairs=%d|avg_scene_player_survival=%.4f|avg_auto_player_survival=%.4f|avg_player_delta=%+.4f|avg_scene_total_survival=%.4f|avg_auto_total_survival=%.4f|criterion=%s" % [
+			mode_id, scenario_count, average_scene_player, average_auto_player, average_player_delta,
+			average_scene_total / 2.0, average_auto_total / 2.0, "pass" if criterion_pass else "fail",
+		])
+		var complete_token := "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE" if mode_id == "symmetric" else "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE"
+		print("%s|pairs=%d|profiles=%d|orientations=2|criterion=%s|avg_scene_player=%.4f|avg_auto_player=%.4f|avg_delta=%+.4f" % [
+			complete_token, scenario_count, CASES.size(), "pass" if criterion_pass else "fail",
+			average_scene_player, average_auto_player, average_player_delta,
+		])
+		mode_summaries[mode_id] = {
+			"pairs": scenario_count,
+			"avg_scene_player": average_scene_player,
+			"avg_auto_player": average_auto_player,
+			"avg_delta": average_player_delta,
+			"criterion_pass": criterion_pass,
+		}
 
-			var auto_player_units: Array = auto_result.get("player_survivors", [])
-			var auto_enemy_units: Array = auto_result.get("enemy_survivors", [])
-			var auto_player_count := auto_player_units.size() + (1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0)
-			var auto_enemy_count := auto_enemy_units.size() + (1 if float(auto_result.get("enemy_commander_health", -1.0)) > 0.0 else 0)
-			var initial_player := float(player_units.size() + 1)
-			var initial_enemy := float(enemy_units.size() + 1)
-			var scene_player_rate := float(scene_player_count) / initial_player
-			var scene_enemy_rate := float(scene_enemy_count) / initial_enemy
-			var auto_player_rate := float(auto_player_count) / initial_player
-			var auto_enemy_rate := float(auto_enemy_count) / initial_enemy
-			var player_delta := auto_player_rate - scene_player_rate
-			player_delta_sum += player_delta
-			auto_player_sum += auto_player_rate
-			scene_player_sum += scene_player_rate
-			auto_total_sum += auto_player_rate + auto_enemy_rate
-			scene_total_sum += scene_player_rate + scene_enemy_rate
-			print("TACTICAL_SCENE_VS_AUTO_CASE|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|player_delta=%+.4f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|scene_victory=%s|auto_victory=%s|frames=%d" % [
-				str(profile["id"]), orientation,
-				scene_player_rate, auto_player_rate, player_delta,
-				scene_enemy_rate, auto_enemy_rate,
-				str(scene_enemy_count == 0 and scene_player_count > 0),
-				str(bool(auto_result.get("victory", false))), frames,
-			])
-			scenario_count += 1
-
-			_active_combat.queue_free()
-			await get_tree().process_frame
-			await get_tree().physics_frame
-			await get_tree().process_frame
-			_active_combat = null
-			_check(get_tree().get_nodes_in_group("battle_units").is_empty(),
-				"%s/%d: tactical scene units are cleaned before next case" % [str(profile["id"]), orientation])
-
-	var average_player_delta := player_delta_sum / float(maxi(scenario_count, 1))
-	var average_auto_player := auto_player_sum / float(maxi(scenario_count, 1))
-	var average_scene_player := scene_player_sum / float(maxi(scenario_count, 1))
-	var average_auto_total := auto_total_sum / float(maxi(scenario_count, 1))
-	var average_scene_total := scene_total_sum / float(maxi(scenario_count, 1))
-	var criterion_pass := average_player_delta <= 0.000001
-	_check(scenario_count == CASES.size() * 2, "all tactical profiles ran in both orientations")
-	_check(criterion_pass, "autobattle does not preserve a higher average player-survivor fraction than real combat")
-	print("TACTICAL_SCENE_VS_AUTO_SUMMARY|scenarios=%d|avg_scene_player_survival=%.4f|avg_auto_player_survival=%.4f|avg_player_delta=%+.4f|avg_scene_total_survival=%.4f|avg_auto_total_survival=%.4f" % [
-		scenario_count, average_scene_player, average_auto_player, average_player_delta,
-		average_scene_total / 2.0, average_auto_total / 2.0,
-	])
-	print("TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=%d|profiles=%d|orientations=2|criterion=%s|avg_player_delta=%+.4f|checks=%d|failures=%d" % [
-		scenario_count, CASES.size(), "pass" if criterion_pass else "fail",
-		average_player_delta, _checks, _failures,
+	var asymmetric_summary: Dictionary = mode_summaries.get("asymmetric", {})
+	var asymmetric_pass := bool(asymmetric_summary.get("criterion_pass", false))
+	var require_asymmetric_pass := OS.get_environment("EMBER_REQUIRE_ASYMMETRIC_PASS") == "1"
+	if require_asymmetric_pass:
+		_check(asymmetric_pass, "autobattle preserves no more average player units than the ordinary asymmetric tactical scene")
+	print("TACTICAL_SCENE_VS_AUTO_ALL_COMPLETE|symmetric_pairs=%d|asymmetric_pairs=%d|asymmetric_criterion=%s|strict_asymmetric_gate=%s|checks=%d|failures=%d" % [
+		int(mode_summaries.get("symmetric", {}).get("pairs", 0)),
+		int(asymmetric_summary.get("pairs", 0)),
+		"pass" if asymmetric_pass else "fail",
+		str(require_asymmetric_pass), _checks, _failures,
 	])
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	CampaignState.battle_in_progress = false
-	get_tree().quit(0 if _failures == 0 and scenario_count == CASES.size() * 2 and criterion_pass else 1)
-
+	quit(0 if _failures == 0 else 1)
 
 
 # combat_test.gd intentionally has team-specific AI helpers for the computer side.

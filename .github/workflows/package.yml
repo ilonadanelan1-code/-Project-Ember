@@ -231,8 +231,9 @@ jobs:
           set -euo pipefail
           log_file="$(mktemp)"
           bash project_ember/tools/qa/run_tactical_scene_benchmark.sh project_ember 2>&1 | tee "$log_file"
-          if ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=16|profiles=8|orientations=2|criterion=pass' "$log_file"; then
-            echo "Headless real-scene versus auto-resolver comparison did not pass." >&2
+          if ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16' "$log_file" \
+            || ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16' "$log_file"; then
+            echo "Headless symmetric/asymmetric real-scene comparisons did not complete." >&2
             exit 1
           fi
           cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL.txt

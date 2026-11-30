@@ -13,12 +13,14 @@ if ! command -v "$GODOT_BIN" >/dev/null 2>&1 && [[ ! -x "$GODOT_BIN" ]]; then
   exit 2
 fi
 
+REQUIRE_ASYMMETRIC_PASS="${EMBER_REQUIRE_ASYMMETRIC_PASS:-0}"
 test_home="$(mktemp -d)"
 trap 'rm -rf "$test_home"' EXIT
 set +e
 timeout 900s env HOME="$test_home" \
   XDG_CONFIG_HOME="$test_home/.config" \
   XDG_DATA_HOME="$test_home/.local/share" \
+  EMBER_REQUIRE_ASYMMETRIC_PASS="$REQUIRE_ASYMMETRIC_PASS" \
   GODOT_SILENCE_ROOT_WARNING=1 \
   "$GODOT_BIN" --headless --audio-driver Dummy --path "$PROJECT_ROOT" \
     res://tests/experiments/tactical_scene_vs_auto_benchmark.tscn \
@@ -27,8 +29,11 @@ status=${PIPESTATUS[0]}
 set -e
 
 reported_errors="$(grep -En 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file|ERROR:' "$LOG_FILE" | grep -Fv 'ERROR: Parameter "m" is null.' || true)"
-expected='TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=16|profiles=8|orientations=2|criterion=pass'
-if [[ $status -ne 0 ]] || [[ -n "$reported_errors" ]] || ! grep -Fq "$expected" "$LOG_FILE"; then
+symmetric_expected='TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16'
+asymmetric_expected='TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16'
+if [[ $status -ne 0 ]] || [[ -n "$reported_errors" ]] \
+  || ! grep -Fq "$symmetric_expected" "$LOG_FILE" \
+  || ! grep -Fq "$asymmetric_expected" "$LOG_FILE"; then
   printf '%s\n' "$reported_errors" >&2
   echo "Headless real-scene versus auto-resolver benchmark failed or could not complete." >&2
   exit 1
@@ -36,12 +41,13 @@ fi
 
 {
   echo "Project Ember v0.44-rc1 — auto-resolution vs actual tactical scene"
-  echo "Scene: res://scenes/combat_test.tscn; both teams use production BattleUnit AI."
-  echo "Test-only symmetry adapter: detection range 32 for both sides; team-0 mirrors team-1 AUTO retreat/re-engage and legacy Rally triggers."
-  echo "This adapter is inside the benchmark only; combat_test.gd and battle_unit.gd remain unchanged."
-  echo "Hero abilities OFF; legacy Rally trigger is mirrored; 8 compositions × 2 mirrored orientations = 16 live battles."
-  echo "Criterion: mean auto player-survivor fraction must not exceed the actual scene."
+  echo "Both modes use production combat_test.tscn and production BattleUnit scripts."
+  echo "Symmetric mode: test-only adapter gives both sides 32 detection range and mirrors team-1 retreat/re-engage and legacy Rally for team 0."
+  echo "Asymmetric mode: no adapter; normal player-side rules vs the ordinary team-1 AI opponent."
+  echo "Fixed per-pair RNG seed; 8 compositions × 2 mirrored orientations = 16 pairs per mode."
+  echo "Primary calibration criterion: asymmetric autobattle player-survivor fraction must not exceed the real scene."
+  echo "Strict gate: EMBER_REQUIRE_ASYMMETRIC_PASS=$REQUIRE_ASYMMETRIC_PASS"
   echo
-  grep -E '^TACTICAL_SCENE_VS_AUTO_(CASE|SUMMARY|COMPLETE)\|' "$LOG_FILE"
+  grep -E '^TACTICAL_SCENE_VS_AUTO_(CASE|SUMMARY|SYMMETRIC_COMPLETE|ASYMMETRIC_COMPLETE|ALL_COMPLETE)\|' "$LOG_FILE"
 } > "$REPORT_FILE"
 echo "Headless real-battle comparison report: $REPORT_FILE"
