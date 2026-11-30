@@ -57,7 +57,8 @@ func _run() -> void:
 		and int(enemy_unit.get("_order_mode")) == int(BattleUnitScript.OrderMode.RETREAT),
 		"critically wounded AI unit performs its one automatic retreat"
 	)
-	enemy_unit.global_position = enemy_unit.get("_destination")
+	var retreat_destination: Vector3 = enemy_unit.get("_destination")
+	enemy_unit.global_position = retreat_destination
 	enemy_unit.call("_move_to_destination")
 	_check(
 		int(enemy_unit.get("_order_mode")) == int(BattleUnitScript.OrderMode.AUTO)
