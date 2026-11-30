@@ -5,6 +5,7 @@ const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const KingdomAIScript = preload("res://scripts/kingdom_ai.gd")
 const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
+const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 
@@ -151,7 +152,7 @@ func _run() -> void:
 	_check(int(ai_location.get("cleared_by", -2)) == 2 and str(ai_location.get("id", "")) == "ai_nexus_test", "AI garrison remains attached to the same kingdom-owned node")
 
 	var state: Variant = CampaignStateScript.new()
-	get_tree().root.add_child(state)
+	get_tree().get_tree().root.add_child(state)
 	state.new_campaign(false, seed)
 	state._prevent_save_overwrite = false
 	var state_nexus_index := _find_nexus_index(state.neutral_locations)
@@ -190,11 +191,15 @@ func _run() -> void:
 		_check(not state.transfer_unit_from_leyline_garrison(node_id, 0), "player cannot withdraw troops from an AI-owned nexus")
 		protected_node["cleared_by"] = -1
 		state.neutral_locations[state_nexus_index] = protected_node
-		_check(is_equal_approx(state.get_leyline_garrison_upkeep_for_location(protected_node), ConquestCatalogScript.get_leyline_garrison_upkeep_fractional(protected_node.get("garrison", [])) * 1.0), "campaign applies the node upkeep coefficient without discounting the garrison")
+		var expected_campaign_upkeep := 0.0
+		for unit in protected_node.get("garrison", []):
+			var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
+			expected_campaign_upkeep += float(UnitCatalogScript.get_data(role_id).get("upkeep", 0.0)) * FactionCatalogScript.get_upkeep_multiplier(role_id, state.player_faction) * ConquestCatalogScript.LEYLINE_GARRISON_UPKEEP_MULTIPLIER
+		_check(is_equal_approx(state.get_leyline_garrison_upkeep_for_location(protected_node), expected_campaign_upkeep), "campaign charges player nexus garrison with faction modifiers and coefficient 1.0")
 		_check(state.save_campaign(), "campaign saves a populated leyline garrison")
 		var saved_version := CampaignStateScript.SAVE_VERSION
 		var loaded_state: Variant = CampaignStateScript.new()
-		root.add_child(loaded_state)
+		get_tree().root.add_child(loaded_state)
 		loaded_state.load_campaign()
 		var loaded_index := _find_location_index(loaded_state.neutral_locations, node_id)
 		_check(loaded_index >= 0 and loaded_state.neutral_locations[loaded_index].get("garrison", []).size() == 1, "save/load round trip preserves the leyline garrison")
@@ -219,7 +224,7 @@ func _run() -> void:
 				rewrite.close()
 		_check(removed_garrison, "legacy fixture removes the new garrison field from a saved campaign")
 		var legacy_state: Variant = CampaignStateScript.new()
-		root.add_child(legacy_state)
+		get_tree().root.add_child(legacy_state)
 		legacy_state.load_campaign()
 		var migrated_index := _find_location_index(legacy_state.neutral_locations, node_id)
 		_check(migrated_index >= 0 and legacy_state.neutral_locations[migrated_index].get("garrison", []).is_empty(), "loading an old-format save supplies an empty leyline garrison")
