@@ -1,0 +1,11 @@
+Project Ember v0.44-rc1 — abilities-OFF parity vs v0.43-rc1
+Frozen oracle: PR #23, commit bdbc6b11343b205ec06fe402516e6e918819cf9a.
+Common forecast and auto-resolution fields must match within numeric tolerance 1e-6.
+
+BATTLE_V043_PARITY_CASE|id=small_infantry|chance=52|duration=8.79|player_survivors=0|enemy_survivors=0
+BATTLE_V043_PARITY_CASE|id=infantry_swarm|chance=83|duration=4.68|player_survivors=9|enemy_survivors=0
+BATTLE_V043_PARITY_CASE|id=archer_line|chance=50|duration=8.37|player_survivors=0|enemy_survivors=0
+BATTLE_V043_PARITY_CASE|id=cavalry_vs_spear|chance=43|duration=7.17|player_survivors=0|enemy_survivors=7
+BATTLE_V043_PARITY_CASE|id=all_roles|chance=49|duration=8.56|player_survivors=0|enemy_survivors=0
+BATTLE_V043_PARITY_CASE|id=weak_vs_strong|chance=8|duration=1.87|player_survivors=0|enemy_survivors=10
+BATTLE_V043_PARITY_COMPLETE|scenarios=6|checks=42|failures=0

@@ -6,7 +6,10 @@ PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 VERSION_FILE="$PROJECT_ROOT/VERSION.txt"
 ATLAS="$PROJECT_ROOT/assets/combat/tiny_swords/combat_units_atlas.png"
 MANIFEST="$PROJECT_ROOT/assets/combat/tiny_swords/atlas_manifest.json"
+COMMANDER_ROOT="$PROJECT_ROOT/assets/combat/commanders"
+COMMANDER_MANIFEST="$COMMANDER_ROOT/commander_anim_manifest.json"
 BATTLE_UNIT="$PROJECT_ROOT/scripts/battle_unit.gd"
+COMBAT_TEST="$PROJECT_ROOT/scripts/combat_test.gd"
 
 if [[ ! -s "$ATLAS" || ! -s "$MANIFEST" ]]; then
   if [[ -v TINY_SWORDS_SOURCE_ZIP && -s "$TINY_SWORDS_SOURCE_ZIP" ]]; then
@@ -28,12 +31,12 @@ if [[ -z "$VERSION_ID" ]]; then
   exit 4
 fi
 
-python3 - "$ATLAS" "$MANIFEST" "$BATTLE_UNIT" <<'PY'
+python3 - "$ATLAS" "$MANIFEST" "$BATTLE_UNIT" "$COMMANDER_ROOT" "$COMMANDER_MANIFEST" "$COMBAT_TEST" <<'PY'
 import json
 import struct
 import sys
 from pathlib import Path
-atlas_path, manifest_path, battle_unit_path = map(Path, sys.argv[1:])
+atlas_path, manifest_path, battle_unit_path, commander_root, commander_manifest_path, combat_test_path = map(Path, sys.argv[1:])
 raw = atlas_path.read_bytes()
 if len(raw) < 26 or raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR":
     raise SystemExit("ERROR: combat pixel atlas is not a valid PNG.")
@@ -53,7 +56,34 @@ if "BattleUnitVisualsScript.build(" in unit_script:
     raise SystemExit("ERROR: procedural low-poly fallback is forbidden for combat units.")
 if "CombatSpriteLibraryScript.get_frames(team, role)" not in unit_script:
     raise SystemExit("ERROR: BattleUnit does not use the primary pixel-art sprite library.")
-print("Pixel-art release assets OK: %dx%d, %d animations." % (width, height, len(animations)))
+if not commander_manifest_path.is_file():
+    raise SystemExit("ERROR: commander animation manifest is missing.")
+unit_script = battle_unit_path.read_text(encoding="utf-8")
+if "CommanderSpriteLibraryScript.get_frames(team)" not in unit_script:
+    raise SystemExit("ERROR: BattleUnit is not wired to the commander sprite library.")
+if "play_commander_ability_animation(ability_id)" not in combat_test_path.read_text(encoding="utf-8"):
+    raise SystemExit("ERROR: tactical abilities do not trigger commander animations.")
+commander_manifest = json.loads(commander_manifest_path.read_text(encoding="utf-8"))
+expected = {"idle": (8, 8.0, True), "run": (6, 8.0, True), "strike": (4, 12.0, False), "super_attack": (8, 12.0, False), "guard": (6, 8.0, True), "magic_cast": (8, 10.0, False)}
+entries = commander_manifest.get("animations", {})
+if len(entries) != 12:
+    raise SystemExit("ERROR: commander manifest must contain twelve faction/animation entries.")
+for team in ("blue", "red"):
+    for animation, (frame_count, fps, loop) in expected.items():
+        key = f"{team}_commander_{animation}"
+        image_path = commander_root / f"{key}.png"
+        entry = entries.get(key)
+        if not image_path.is_file() or not isinstance(entry, dict):
+            raise SystemExit(f"ERROR: missing commander strip or manifest row: {key}")
+        raw_image = image_path.read_bytes()
+        if len(raw_image) < 26 or raw_image[:8] != b"\x89PNG\r\n\x1a\n" or raw_image[12:16] != b"IHDR":
+            raise SystemExit(f"ERROR: invalid commander PNG: {key}")
+        image_width, image_height = struct.unpack(">II", raw_image[16:24])
+        if (image_width, image_height, raw_image[25]) != (frame_count * 96, 96, 6):
+            raise SystemExit(f"ERROR: incorrect dimensions or channel format: {key}")
+        if (entry.get("frames"), float(entry.get("fps", 0)), bool(entry.get("loop"))) != (frame_count, fps, loop):
+            raise SystemExit(f"ERROR: commander metadata mismatch: {key}")
+print("Pixel-art release assets OK: %dx%d base atlas, %d base animations and 12 commander strips." % (width, height, len(animations)))
 PY
 
 if ! command -v zip >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
@@ -80,6 +110,12 @@ unzip -tq "$TEMP_OUTPUT"
 ZIP_LIST="$(unzip -Z1 "$TEMP_OUTPUT")"
 grep -Fqx "assets/combat/tiny_swords/combat_units_atlas.png" <<<"$ZIP_LIST"
 grep -Fqx "assets/combat/tiny_swords/atlas_manifest.json" <<<"$ZIP_LIST"
+grep -Fqx "assets/combat/commanders/commander_anim_manifest.json" <<<"$ZIP_LIST"
+for team in blue red; do
+  for animation in idle run strike super_attack guard magic_cast; do
+    grep -Fqx "assets/combat/commanders/${team}_commander_${animation}.png" <<<"$ZIP_LIST"
+  done
+done
 grep -Fqx "project.godot" <<<"$ZIP_LIST"
 mv -f "$TEMP_OUTPUT" "$OUTPUT"
 trap - EXIT

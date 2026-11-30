@@ -1,0 +1,105 @@
+{
+  "format": "Project Ember Commander Sprite Pack",
+  "version": "1.1-improved",
+  "cell": {
+    "width": 96,
+    "height": 96
+  },
+  "filter": "nearest",
+  "teams": [
+    "blue",
+    "red"
+  ],
+  "animations": {
+    "blue_commander_idle": {
+      "file": "assets/combat/commanders/blue_commander_idle.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": true,
+      "cell": 96
+    },
+    "blue_commander_run": {
+      "file": "assets/combat/commanders/blue_commander_run.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "cell": 96
+    },
+    "blue_commander_strike": {
+      "file": "assets/combat/commanders/blue_commander_strike.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false,
+      "cell": 96
+    },
+    "blue_commander_super_attack": {
+      "file": "assets/combat/commanders/blue_commander_super_attack.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "cell": 96
+    },
+    "blue_commander_guard": {
+      "file": "assets/combat/commanders/blue_commander_guard.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "cell": 96
+    },
+    "blue_commander_magic_cast": {
+      "file": "assets/combat/commanders/blue_commander_magic_cast.png",
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "cell": 96
+    },
+    "red_commander_idle": {
+      "file": "assets/combat/commanders/red_commander_idle.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": true,
+      "cell": 96
+    },
+    "red_commander_run": {
+      "file": "assets/combat/commanders/red_commander_run.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "cell": 96
+    },
+    "red_commander_strike": {
+      "file": "assets/combat/commanders/red_commander_strike.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false,
+      "cell": 96
+    },
+    "red_commander_super_attack": {
+      "file": "assets/combat/commanders/red_commander_super_attack.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "cell": 96
+    },
+    "red_commander_guard": {
+      "file": "assets/combat/commanders/red_commander_guard.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "cell": 96
+    },
+    "red_commander_magic_cast": {
+      "file": "assets/combat/commanders/red_commander_magic_cast.png",
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "cell": 96
+    }
+  },
+  "notes": [
+    "All sprite strips use transparent RGBA backgrounds.",
+    "Each frame is a 96x96 cell, in left-to-right playback order.",
+    "Blue run/guard/magic_cast are palette-mapped from the red source strips; gold and cyan effects are preserved.",
+    "Idle is an 8-frame one-pixel breathing loop derived from the neutral strike stance."
+  ]
+}

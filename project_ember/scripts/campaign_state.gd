@@ -23,6 +23,7 @@ const SettlementCatalogScript = preload("res://scripts/settlement_catalog.gd")
 const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog.gd")
 const BattleEstimatorScript = preload("res://scripts/battle_estimator.gd")
 const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
+const HeroAbilityBattlePolicyScript = preload("res://scripts/hero_ability_battle_policy.gd")
 const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
@@ -1603,6 +1604,9 @@ func get_battle_estimate(kingdom_id: int) -> Dictionary:
 	)
 	var enemy_hero_copy := _read_hero_record(target_kingdom.get("hero", default_enemy_hero), default_enemy_hero)
 	_ensure_hero_ready_for_battle(enemy_hero_copy)
+	# Preserve actual commander combat stats; only the ability policy receives
+	# the enemy AI's turn-based battle-only unlock profile.
+	var enemy_ability_hero_copy := HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(enemy_hero_copy, turn_number)
 	var territory_bonus := TerritoryCatalogScript.get_defensive_armor_bonus(player_cell, cities, kingdoms, outposts)
 	var player_stats := get_hero_combat_stats(player_hero_copy, territory_bonus)
 	var enemy_stats := get_hero_combat_stats(enemy_hero_copy)
@@ -1615,7 +1619,7 @@ func get_battle_estimate(kingdom_id: int) -> Dictionary:
 		player_units,
 		target_army,
 		player_hero_copy,
-		enemy_hero_copy,
+		enemy_ability_hero_copy,
 		player_stats,
 		enemy_stats,
 		army_upgrades,
@@ -1652,6 +1656,9 @@ func resolve_battle_automatically(kingdom_id: int) -> Dictionary:
 	)
 	var enemy_hero_copy := _read_hero_record(target_kingdom.get("hero", default_enemy_hero), default_enemy_hero)
 	_ensure_hero_ready_for_battle(enemy_hero_copy)
+	# Use the same ability unlocks as the tactical battle, but keep the
+	# original hero record for stat calculation and persistent campaign state.
+	var enemy_ability_hero_copy := HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(enemy_hero_copy, turn_number)
 	var territory_bonus := TerritoryCatalogScript.get_defensive_armor_bonus(player_cell, cities, kingdoms, outposts)
 	var player_stats := get_hero_combat_stats(player_hero_copy, territory_bonus)
 	var enemy_stats := get_hero_combat_stats(enemy_hero_copy)
@@ -1659,7 +1666,7 @@ func resolve_battle_automatically(kingdom_id: int) -> Dictionary:
 		player_units,
 		enemy_units_copy,
 		player_hero_copy,
-		enemy_hero_copy,
+		enemy_ability_hero_copy,
 		player_stats,
 		enemy_stats,
 		estimate,

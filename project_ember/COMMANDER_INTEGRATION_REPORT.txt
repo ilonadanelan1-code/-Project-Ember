@@ -1,0 +1,45 @@
+PROJECT EMBER v0.45-rc1 — COMMANDER INTEGRATION STAGES 1–4
+
+BASELINE
+- Source base: B2 merged to main at commit 2ab7bb504806a5d6faf96b43ac619b6024769ea0; integration candidate is v0.45-rc1.
+- Commander input: Project-Ember-v0.44-rc1-Commander-Integration-Stage1.zip.
+- Integration strategy: B2 remains the base. Stage 1 files were selectively integrated; the Stage 1 archive was not overlaid wholesale because it removed B2 regression files and reverted the calibrated auto-resolver.
+
+STAGE 1 — VISUAL COMMANDER
+- Added six blue and six red 96x96-frame animation strips: Idle, Run, Strike, Super Attack, Guard and Magic Cast.
+- Added CommanderSpriteLibrary and connected it to BattleUnit commander rendering.
+- Ability animation map: Rally -> Magic Cast; Heal -> Magic Cast; Breakthrough -> Super Attack; Fear -> Super Attack.
+- Player and enemy commander visuals use faction-specific strips. Non-commander units retain their existing sprite library.
+
+STAGE 2 — GAMEPLAY PARTICIPANT
+- Added a production-scene gameplay smoke test.
+- Coverage checks commander spawn, UnitRole.COMMANDER, shared CommanderStats calculations, selection/target highlighting, movement, Hold, attack order, damage and kill statistics, result health, survivor-record separation, and ordinary death/corpse handling.
+- Commanders remain separate from ordinary troop survivor arrays, matching the existing campaign/result data contract.
+
+STAGE 3 — LIVE COMMANDER AI
+- Added choose_live_activation to HeroAbilityBattlePolicy.
+- Uses the shared ability system to enforce hero skill unlocks, available targets, resource cost, cooldown and use limit.
+- Adds combat-contact conditions for Rally, Fear, Breakthrough and Heal.
+- Enemy commander uses a distinct HeroAbilitySystem. It evaluates on a 0.35 second decision interval, applies the real ability effect and plays the matching commander animation.
+- Legacy automatic Rally remains enabled only when the hero-ability test feature is disabled.
+- Runtime setting changes now create the enemy ability system as well as the player system and HUD. The integration smoke test starts a feature-off production battle, enables the checkbox in-place, then verifies a real enemy Rally activation and resource spend.
+
+STAGE 4 — QA AND PACKAGE
+- Added Stage 2 and Stage 3 smoke tests to automatic root-level smoke discovery.
+- Retained B2 calibration: AUTO_BATTLE_LOSS_MULTIPLIER = 1.10.
+- Retained B2 tactical benchmark, asymmetric comparison report, v0.43 feature-off parity, Standard 180-turn campaign report and original B2 test sources.
+- Static QA: 696/696 checks passed.
+- Visual asset validation: 145/145 checks passed.
+- Python syntax compilation: passed for the QA validator and package builder.
+- ZIP CRC and required-entry checks: passed after packaging.
+
+VALIDATION LIMITS
+- Godot 4.7.2 is not installed in the current build environment. The combined project has not yet been imported or executed by Godot here.
+- Newly added Godot smoke tests are authored and wired into automatic discovery, but have not yet been executed. Do not interpret static checks as runtime test passes.
+- B2 main-branch CI is run against the merge commit. Commander integration CI must pass on the v0.45-rc1 PR before merge or release.
+- Android testing of the combined archive is still pending. The user had previously confirmed the unmodified B2 v0.44-rc1 tactical scene and ability HUD on the phone.
+- This is the v0.45-rc1 integration candidate for a dedicated GitHub PR. Do not merge or publish a Release until the PR CI gates pass.
+
+SAVE COMPATIBILITY
+- SAVE_VERSION remains 1.
+- No new required save data or unit role IDs were added.

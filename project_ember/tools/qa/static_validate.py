@@ -901,8 +901,9 @@ check(hero_settings_test_path.is_file() and all(token in hero_settings_test_text
 ]), "hero ability settings smoke test covers the checkbox and both saved states")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
     and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
-    and "_enemy_hero_ability_system" not in hero_combat_text,
-    "B1 player ability controls stay feature-gated; B2 does not add enemy AI commander systems")
+    and "_enemy_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
+    and "HeroAbilityBattlePolicyScript.choose_live_activation(" in hero_combat_text,
+    "B1 player HUD remains feature-gated and B3 initializes a separate live enemy commander ability system")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
     and "unit.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
     "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
@@ -941,11 +942,13 @@ check(policy_test_path.is_file() and all(token in policy_test_text for token in 
     "mirrored sides receive identical policy decisions", "resource", "expected_healing",
     "Catalog.ABILITY_BREAKTHROUGH", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_RALLY",
 ]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
-check("choose_tactical_ability" not in ability_policy_text
-    and "BattleUnit" not in ability_policy_text
+check("static func build_expected_profile(" in ability_policy_text
+    and "static func choose_live_activation(" in ability_policy_text
+    and "BattleUnit" in ability_policy_text
+    and "choose_tactical_ability" not in ability_policy_text
     and "_headless_qa_mode" not in hero_combat_text
     and "headless_benchmark_mode" not in hero_battle_unit_text,
-    "B2 policy is forecast-only and leaves live tactical combat for B3")
+    "B2 forecast and B3 live tactical decisions share one policy without benchmark-only production branches")
 campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_smoke_test.gd"
 campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
 check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
@@ -1047,6 +1050,135 @@ check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_SYMME
 check("_headless_qa_mode" not in tactical_benchmark_text and "order_attack(" not in tactical_benchmark_text
     and "order_move(" not in tactical_benchmark_text,
     "tactical benchmark leaves production combat AI and unit orders untouched")
+
+
+# Commander Integration Stages 1–4: dedicated art, production unit wiring,
+# live enemy abilities, battle-only progression and B2 regression retention.
+commander_root = ROOT / "assets/combat/commanders"
+commander_library_path = ROOT / "scripts/commander_sprite_library.gd"
+commander_library_text = commander_library_path.read_text(encoding="utf-8") if commander_library_path.is_file() else ""
+commander_manifest_path = commander_root / "commander_anim_manifest.json"
+commander_manifest = {}
+try:
+    commander_manifest = json.loads(commander_manifest_path.read_text(encoding="utf-8")) if commander_manifest_path.is_file() else {}
+    check(bool(commander_manifest), "commander animation manifest parses")
+except Exception as exc:
+    check(False, f"commander animation manifest parses ({exc})")
+commander_expected = {
+    "idle": (8, 8.0, True), "run": (6, 8.0, True), "strike": (4, 12.0, False),
+    "super_attack": (8, 12.0, False), "guard": (6, 8.0, True), "magic_cast": (8, 10.0, False),
+}
+commander_files = [f"{team}_commander_{name}.png" for team in ("blue", "red") for name in commander_expected]
+commander_present = [name for name in commander_files if (commander_root / name).is_file()]
+check(len(commander_present) in (0, 12), "commander strips are either all present in playable art or all omitted from a source-only checkout")
+commander_entries = commander_manifest.get("animations", {}) if isinstance(commander_manifest, dict) else {}
+check(isinstance(commander_entries, dict) and len(commander_entries) == 12, "commander manifest lists all twelve faction animations")
+for team in ("blue", "red"):
+    for animation, (frame_count, fps, loop) in commander_expected.items():
+        key = f"{team}_commander_{animation}"
+        entry = commander_entries.get(key, {}) if isinstance(commander_entries, dict) else {}
+        check((entry.get("frames"), float(entry.get("fps", 0)), bool(entry.get("loop"))) == (frame_count, fps, loop), f"{key} manifest timing matches runtime")
+        image_path = commander_root / f"{key}.png"
+        if image_path.is_file():
+            raw = image_path.read_bytes()
+            dimensions = struct.unpack(">II", raw[16:24]) if len(raw) >= 26 and raw[:8] == b"\x89PNG\r\n\x1a\n" and raw[12:16] == b"IHDR" else None
+            check(dimensions == (frame_count * 96, 96) and raw[25] == 6, f"{key} is a correctly sized RGBA strip")
+check(commander_library_path.is_file() and all(token in commander_library_text for token in ["CELL_SIZE := Vector2i(96, 96)", "AtlasTexture.new()", "get_ability_animation", "magic_cast", "super_attack"]), "commander runtime builds six 96x96 SpriteFrames animations")
+check("CommanderSpriteLibraryScript.get_frames(team)" in battle_unit_text and "role == UnitRole.COMMANDER" in battle_unit_text, "BattleUnit selects the blue/red commander pack only for commanders")
+check("func play_commander_ability_animation(" in battle_unit_text and "commander.play_commander_ability_animation(ability_id)" in hero_combat_text, "hero ability activation is wired to commander animation states")
+commander_test_path = ROOT / "tests/commander_sprite_library_smoke_test.gd"
+commander_test_text = commander_test_path.read_text(encoding="utf-8") if commander_test_path.is_file() else ""
+check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "source-only"]), "commander integration smoke test covers both playable art and source-only mode")
+check("assets/combat/commanders/*.png" in sprite_gitignore and (commander_root / "ASSET_CREDITS.txt").is_file(), "derived commander binaries are kept out of the public source repository with attribution")
+check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast"]), "playable release packager requires all commander sprite strips")
+check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast"]), "combat art policy documents the dedicated commander runtime")
+check(all(token in sprite_integration_text for token in ["commander_sprite_library.gd", "hero_breakthrough", "hero_fear"]), "commander integration guide documents the ability animation mapping")
+check(all((ROOT / name).is_file() for name in [
+    "COMMANDER_ANDROID_ACCEPTANCE.md", "COMMANDER_INTEGRATION_REPORT.txt",
+    "COMMANDER_INTEGRATION_STAGE_1.md", "COMMANDER_INTEGRATION_STAGE_2.md",
+    "COMMANDER_INTEGRATION_STAGE_3.md", "COMMANDER_INTEGRATION_STAGE_4.md",
+]), "commander Android acceptance, integration report and all four stage records are included")
+
+campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_smoke_test.gd"
+campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
+check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
+    "WORLD_PROFILES", "SEEDS", "BattleEstimatorScript.estimate(", "BattleAutoResolverScript.resolve(",
+    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 288", "LOADOUTS",
+]), "B2 regression runs 288 paired Standard campaign-derived estimator and auto-resolver scenarios")
+ability_regression_runner_path = ROOT / "tools/qa/run_hero_ability_regression.sh"
+ability_regression_runner_text = ability_regression_runner_path.read_text(encoding="utf-8") if ability_regression_runner_path.is_file() else ""
+check(ability_regression_runner_path.is_file() and all(token in ability_regression_runner_text for token in [
+    "hero_ability_campaign_regression_smoke_test.gd", "HERO_ABILITY_REGRESSION_COMPLETE", "REPORT_FILE",
+]), "B2 CI runner fails unless all 288 paired scenarios finish and writes a compact report")
+
+commander_gameplay_test_path = ROOT / "tests/commander_gameplay_smoke_test.gd"
+commander_gameplay_test_text = commander_gameplay_test_path.read_text(encoding="utf-8") if commander_gameplay_test_path.is_file() else ""
+check(commander_gameplay_test_path.is_file() and all(token in commander_gameplay_test_text for token in [
+    "_get_commander", "CommanderStatsScript.calculate", "set_selected(true)",
+    "OrderMode.MOVE", "OrderMode.HOLD", "OrderMode.ATTACK", "take_damage(",
+    "_get_commander_health", "_collect_survivors", "_is_corpse",
+]), "Stage 2 commander gameplay smoke test covers production spawn, stats, selection, orders, damage, death and result accounting")
+check("func set_selected(value: bool) -> void:" in battle_unit_text
+    and "func take_damage(amount: float" in battle_unit_text
+    and "func _begin_death() -> void:" in battle_unit_text
+    and "unit.role == BattleUnit.UnitRole.COMMANDER" in hero_combat_text,
+    "Stage 2 retains commanders as full BattleUnit participants in the production battle scene")
+
+live_ai_test_path = ROOT / "tests/hero_ability_live_ai_smoke_test.gd"
+live_ai_test_text = live_ai_test_path.read_text(encoding="utf-8") if live_ai_test_path.is_file() else ""
+check(live_ai_test_path.is_file() and all(token in live_ai_test_text for token in [
+    "Catalog.ABILITY_RALLY", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_BREAKTHROUGH",
+    "Catalog.ABILITY_HEAL", "skill unlock requirements", "meaningfully wounded",
+]) and "All %d live commander ability AI checks passed." in live_ai_test_text,
+    "Stage 3 tests live Rally, Fear, Breakthrough, Heal and skill-gated commander AI decisions")
+check(all(token in ability_policy_text for token in [
+    "static func choose_live_activation(", "static func build_enemy_battle_hero_record(",
+    "ENEMY_SKILL_PROGRESS_INTERVAL", "MIN_RALLY_ALLIES", "MIN_FEAR_ENEMIES",
+    "MIN_BREAKTHROUGH_UNITS", "MIN_HEAL_TARGETS", "ability_system.can_activate(",
+]) and "_enemy_hero_ability_system.tick(" in hero_combat_text
+    and "_enemy_hero_ability_system.activate(" in hero_combat_text
+    and hero_combat_text.count("HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(") == 2
+    and "CampaignState.turn_number" in hero_combat_text,
+    "Stage 3 enemy commander uses the shared live policy, progressive battle-only unlocks, resource system and cooldowns")
+check(campaign_state_text.count("HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(enemy_hero_copy, turn_number)") == 2
+    and campaign_state_text.count("var enemy_stats := get_hero_combat_stats(enemy_hero_copy)") == 2
+    and campaign_state_text.count("enemy_ability_hero_copy,") == 2,
+    "campaign forecast and auto-resolution use the same enemy ability profile without changing base commander stats")
+check("if team == 1 and not HeroAbilityCatalogScript.is_feature_enabled():" in hero_battle_unit_text
+    and "_try_auto_rally()" in hero_battle_unit_text,
+    "legacy enemy Rally remains active only when the hero-ability test feature is disabled")
+
+live_integration_test_path = ROOT / "tests/commander_live_ability_integration_smoke_test.gd"
+live_integration_test_text = live_integration_test_path.read_text(encoding="utf-8") if live_integration_test_path.is_file() else ""
+check(live_integration_test_path.is_file() and (ROOT / "tests/commander_live_ability_integration_smoke_test.tscn").is_file() and all(token in live_integration_test_text for token in [
+    "_enemy_hero_ability_system", "_try_enemy_commander_ability", "Catalog.ABILITY_RALLY",
+    "get_uses(Catalog.ABILITY_RALLY)", "RALLY_COST", "magic_cast",
+    "feature-off battle starts without either live ability system",
+    "enabling abilities during battle initializes an independent enemy resource/cooldown system",
+]) and "GameSettings.set_hero_abilities_enabled(true)" in live_integration_test_text,
+    "Stage 3 integration test covers live setting enablement and enemy ability activation in the production tactical scene")
+
+balance_catalog_path = ROOT / "scripts/battle_balance_catalog.gd"
+balance_catalog_text = balance_catalog_path.read_text(encoding="utf-8") if balance_catalog_path.is_file() else ""
+resolver_source = (ROOT / "scripts/battle_auto_resolver.gd").read_text(encoding="utf-8")
+check("AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in balance_catalog_text
+    and "_get_calibrated_survivor_limit" in resolver_source
+    and "apply_loss_calibration" in resolver_source,
+    "Stage 4 preserves the B2 autobattle loss calibration at 1.10")
+check(all((ROOT / "tests" / "experiments" / name).is_file() for name in [
+    "tactical_scene_vs_auto_benchmark.gd", "tactical_scene_vs_auto_benchmark.tscn",
+    "hero_ability_campaign_180_smoke_test.gd", "hero_ability_campaign_180_smoke_test.tscn",
+]) and (ROOT / "tools/qa/run_tactical_scene_benchmark.sh").is_file(),
+    "Stage 4 retains the original B2 asymmetric battle and 180-turn campaign regression sources")
+check((ROOT / "B2-REPORTS/B2-AUTO-VS-TACTICAL.txt").is_file()
+    and (ROOT / "B2-REPORTS/B2-CAMPAIGN-180-OFF-ON.txt").is_file(),
+    "Stage 4 package includes the original B2 tactical and campaign reports")
+package_script_path = ROOT / "tools/qa/package_commander_integration.py"
+package_script_text = package_script_path.read_text(encoding="utf-8") if package_script_path.is_file() else ""
+check(package_script_path.is_file() and all(token in package_script_text for token in [
+    "REQUIRED_REPORTS", "commander_anim_manifest.json", "AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10",
+    "archive.testzip()", "COMMANDER_INTEGRATION_ZIP_COMPLETE",
+]), "Stage 4 package builder verifies B2 retention, all commander strips and ZIP integrity")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:

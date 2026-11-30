@@ -1,0 +1,10 @@
+Project Ember v0.44-rc1 — Standard 180-turn campaign, abilities OFF vs ON
+Matched seeds: 16; world profiles: small, standard, large; requested turns: 180 per campaign.
+Both cohorts use the production CampaignBalanceExperimentRunner with the same map-placement coefficient.
+The report compares AI magic victories, AI gold, gold per living realm, cleared nexuses and cleared POIs.
+
+HERO_ABILITY_CAMPAIGN_180_WORLD|world=small|off_magic_wins=6/16|on_magic_wins=6/16|delta_wins=+0|off_avg_ai_gold=1961.12|on_avg_ai_gold=1961.12|delta_gold=0.00|off_avg_gold_per_living_realm=217.90|on_avg_gold_per_living_realm=217.90|off_avg_nexus_clears=0.56|on_avg_nexus_clears=0.56|off_avg_poi_clears=11.06|on_avg_poi_clears=11.06
+HERO_ABILITY_CAMPAIGN_180_WORLD|world=standard|off_magic_wins=3/16|on_magic_wins=3/16|delta_wins=+0|off_avg_ai_gold=2078.12|on_avg_ai_gold=2078.12|delta_gold=0.00|off_avg_gold_per_living_realm=230.90|on_avg_gold_per_living_realm=230.90|off_avg_nexus_clears=0.31|on_avg_nexus_clears=0.31|off_avg_poi_clears=10.56|on_avg_poi_clears=10.56
+HERO_ABILITY_CAMPAIGN_180_WORLD|world=large|off_magic_wins=1/16|on_magic_wins=1/16|delta_wins=+0|off_avg_ai_gold=2106.81|on_avg_ai_gold=2106.81|delta_gold=0.00|off_avg_gold_per_living_realm=234.09|on_avg_gold_per_living_realm=234.09|off_avg_nexus_clears=0.06|on_avg_nexus_clears=0.06|off_avg_poi_clears=8.69|on_avg_poi_clears=8.69
+HERO_ABILITY_CAMPAIGN_180_SUMMARY|difficulty=standard|off_scenarios=48|on_scenarios=48|off_actual_turns=8356|on_actual_turns=8356|same_seeds=16|world_profiles=3|requested_turns=180
+HERO_ABILITY_CAMPAIGN_180_COMPLETE|difficulty=standard|world_profiles=3|seeds=16|requested_turns=180|scenarios_per_mode=48|checks=6|failures=0

@@ -1,0 +1,5 @@
+Commander sprite strips for Project Ember
+
+The source knight art is derived from the Tiny Swords Free Pack by Pixel Frog, supplied by the project owner. The animation strips were assembled for Project Ember from owner-supplied source frames and custom procedural effects. Attribution to Pixel Frog is appreciated.
+
+These modified commander strips are bundled only inside the complete Project Ember game project. Do not distribute or sell them as a standalone asset pack. The original source pack and its licence remain separate; see assets/combat/tiny_swords/ASSET_CREDITS.txt.

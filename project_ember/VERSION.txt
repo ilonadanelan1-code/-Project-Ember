@@ -1,1 +1,1 @@
-Project Ember v0.44-rc1 — Hero Abilities B2 (shared expected-use policy)
+Project Ember v0.45-rc1 — Commander Integration Stages 1–4

@@ -1,0 +1,14 @@
+Project Ember v0.44-rc1 — B2 expanded paired regression
+Coverage: 6 army/hero profiles × 16 seeds × 3 world sizes = 288 pairs.
+Per pair: estimator + auto-resolution with abilities OFF, then ON.
+
+|Profile|Pairs|OFF win chance|ON win chance|Delta|Delta range|Uses (player/enemy)|
+|---|---:|---:|---:|---:|---:|---:|
+|small_infantry_no_skills|48|50.00%|50.00%|+0.00 pp|+0.00…+0.00 pp|0 / 0|
+|infantry_swarm_rally_only|48|86.00%|89.00%|+3.00 pp|+3.00…+3.00 pp|48 / 0|
+|archer_line_all_vs_none|48|56.00%|72.00%|+16.00 pp|+16.00…+16.00 pp|96 / 0|
+|cavalry_vs_spears_all_vs_rally|48|59.00%|67.00%|+8.00 pp|+8.00…+8.00 pp|96 / 48|
+|mixed_no_skills_vs_full|48|26.00%|17.00%|-9.00 pp|-9.00…-9.00 pp|0 / 96|
+|weak_small_vs_strong_full|48|6.00%|6.00%|+0.00 pp|+0.00…+0.00 pp|48 / 96|
+
+HERO_ABILITY_REGRESSION_COMPLETE|scenarios=288|paired=288|estimators=576|auto_resolutions=576|loadouts=6|campaigns=48|difficulty=standard|abilities=off,on|checks=2122|failures=0
