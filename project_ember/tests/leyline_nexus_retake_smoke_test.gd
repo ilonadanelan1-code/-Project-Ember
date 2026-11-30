@@ -106,9 +106,13 @@ func _run() -> void:
 	var after_loss: Dictionary = state.neutral_locations[nexus_index]
 	_check(int(after_loss.get("cleared_by", -2)) == 2, "attacker defeat leaves the original AI owner unchanged")
 	_check(after_loss.get("garrison", []).size() == 1, "attacker defeat persists the surviving enemy garrison")
-	_check(is_equal_approx(float(after_loss.get("garrison", [])[0].get("health", 0.0)), 55.0), "surviving defender health is preserved after a lost assault")
+	var retained_garrison: Array = after_loss.get("garrison", [])
+	var retained_defender: Dictionary = retained_garrison[0] if not retained_garrison.is_empty() else {}
+	_check(not retained_defender.is_empty() and is_equal_approx(float(retained_defender.get("health", 0.0)), 55.0), "surviving defender health is preserved after a lost assault")
 	_check(int(after_loss.get("cleared_turn", 0)) == int(node.get("cleared_turn", 0)), "failed assault does not restart the ownership protection timer")
-	var owner_hero: Dictionary = state.kingdoms[2].get("hero", {})
+	var owner_kingdom: Dictionary = state.kingdoms[2]
+	var owner_hero_value: Variant = owner_kingdom.get("hero", {})
+	var owner_hero: Dictionary = owner_hero_value if owner_hero_value is Dictionary else {}
 	_check(is_equal_approx(float(owner_hero.get("health", 0.0)), 130.0), "the defending kingdom ruler's remaining health is persisted")
 
 	var gold_before := state.city_gold
