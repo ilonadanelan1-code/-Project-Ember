@@ -3706,15 +3706,22 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 			if str(location.get("type", "")) == "leyline_nexus":
 				var node_garrison := ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", []))
 				var node_defense := ConquestCatalogScript.get_leyline_garrison_defense_strength(node_garrison)
+				_message_text += " Гарнизон %d/%d · оборона %.1f." % [node_garrison.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY, node_defense]
 				if owner_id == -1:
 					var node_distance := _hex_distance(CampaignState.player_cell, cell)
-					_message_text += " Гарнизон %d/%d · оборона %.1f." % [node_garrison.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY, node_defense]
 					if node_distance <= 1:
 						_open_leyline_garrison(location_id)
 					else:
 						_message_text += " Подойди на соседний гекс, чтобы управлять гарнизоном."
-				else:
-					_message_text += " Гарнизон %d/%d · оборона %.1f." % [node_garrison.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY, node_defense]
+				elif owner_id >= 0 and owner_id < CampaignState.kingdoms.size():
+					var assault_block_reason := CampaignState.get_leyline_nexus_assault_block_reason(location_id)
+					if assault_block_reason.is_empty():
+						if CampaignState.begin_leyline_nexus_battle(location_id):
+							get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
+							return
+						_message_text += " Не удалось начать бой за узел. Проверь состояние армии и дипломатии."
+					else:
+						_message_text += " " + assault_block_reason
 		else:
 			var distance := _hex_distance(CampaignState.player_cell, cell)
 			if distance <= 1:
