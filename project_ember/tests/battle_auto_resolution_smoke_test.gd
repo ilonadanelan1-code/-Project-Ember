@@ -74,7 +74,9 @@ func _run() -> void:
 	var commander_only_estimate := {
 		"valid": true,
 		"battle_duration": 10.0,
-		"player_remaining_ratio": 0.13,
+		# Below the 12% field-unit survival threshold, but above zero so
+		# the player commander still survives the calibrated battle result.
+		"player_remaining_ratio": 0.11,
 		"enemy_remaining_ratio": 0.0,
 		"player_dps": 50.0,
 		"enemy_dps": 40.0,
