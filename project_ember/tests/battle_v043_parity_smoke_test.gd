@@ -76,7 +76,7 @@ func _run() -> void:
 		)
 		_check(bool(old_resolution.get("valid", false)) and bool(new_resolution.get("valid", false)),
 			"%s: both baseline and current auto-resolutions are valid" % str(profile["id"]))
-		_check(_compare_common_dictionary(old_resolution, new_resolution, []),
+		_check(_compare_common_dictionary(old_resolution, new_resolution, ["stats"]),
 			"%s: v0.43-rc1 auto-resolver outputs match" % str(profile["id"]))
 		_check(_compare_common_dictionary(old_resolution.get("stats", {}), new_resolution.get("stats", {}), ["resolution_model"]),
 			"%s: every shared auto-resolution statistic matches" % str(profile["id"]))
