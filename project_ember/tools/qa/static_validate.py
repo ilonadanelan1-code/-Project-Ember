@@ -1222,6 +1222,24 @@ check(leyline_test_path.is_file()
     ]),
     "v0.46 A smoke suite covers capacity, atomic transfers, AI garrison, save migration and ownership-aware arcane victory")
 
+
+# CI must remain source-only: never fetch, restore or recover excluded runtime atlases.
+workflow_root = ROOT.parent / ".github" / "workflows"
+package_workflow_path = workflow_root / "package.yml"
+godot_qa_workflow_path = workflow_root / "ember-qa.yml"
+package_workflow_text = package_workflow_path.read_text(encoding="utf-8") if package_workflow_path.is_file() else ""
+godot_qa_workflow_text = godot_qa_workflow_path.read_text(encoding="utf-8") if godot_qa_workflow_path.is_file() else ""
+check(package_workflow_path.is_file()
+    and "branches: [main, 'release/**']" in package_workflow_text
+    and "gh release download v0.38.2" not in package_workflow_text
+    and "Restore licensed Tiny Swords atlas" not in package_workflow_text
+    and "Recover the original Tiny Swords atlas" not in package_workflow_text,
+    "package workflow runs on main/release only and never restores or recovers excluded runtime art")
+check(godot_qa_workflow_path.is_file()
+    and "gh release download v0.38.2" not in godot_qa_workflow_text
+    and "Restore licensed Tiny Swords atlas" not in godot_qa_workflow_text,
+    "Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
