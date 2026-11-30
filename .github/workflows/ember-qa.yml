@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - feature/v046-plan-a-leyline-garrison
-      - feature/v046-plan-b-leyline-recapture
       - 'release/**'
   pull_request:
     branches:
