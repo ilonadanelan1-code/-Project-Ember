@@ -89,6 +89,8 @@ func _run() -> void:
 		case_index += 1
 
 	print("BATTLE_V043_PARITY_COMPLETE|scenarios=%d|checks=%d|failures=%d" % [case_index, _checks, _failures])
+	if _failures == 0 and case_index == CASES.size():
+		print("All v0.43-rc1 parity checks passed.")
 	quit(0 if _failures == 0 and case_index == CASES.size() else 1)
 
 
