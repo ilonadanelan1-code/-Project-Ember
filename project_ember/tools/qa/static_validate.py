@@ -1984,12 +1984,14 @@ check(live_ai_test_path.is_file() and all(token in live_ai_test_text for token i
 ]) and "All %d live commander ability AI checks passed." in live_ai_test_text,
     "Stage 3 tests live Rally, Fear, Breakthrough, Heal and skill-gated commander AI decisions")
 check(all(token in ability_policy_text for token in [
-    "static func choose_live_activation(", "MIN_RALLY_ALLIES", "MIN_FEAR_ENEMIES",
+    "static func choose_live_activation(", "static func build_enemy_battle_hero_record(",
+    "ENEMY_SKILL_PROGRESS_INTERVAL", "MIN_RALLY_ALLIES", "MIN_FEAR_ENEMIES",
     "MIN_BREAKTHROUGH_UNITS", "MIN_HEAL_TARGETS", "ability_system.can_activate(",
 ]) and "_enemy_hero_ability_system.tick(" in hero_combat_text
     and "_enemy_hero_ability_system.activate(" in hero_combat_text
-    and "_enemy_hero_ability_system.begin_battle(CampaignState.enemy_hero" in hero_combat_text,
-    "Stage 3 enemy commander uses the shared live policy, resource system, cooldowns and unlock checks")
+    and hero_combat_text.count("HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(") == 2
+    and "CampaignState.turn_number" in hero_combat_text,
+    "Stage 3 enemy commander uses the shared live policy, progressive battle-only unlocks, resource system and cooldowns")
 check("if team == 1 and not HeroAbilityCatalogScript.is_feature_enabled():" in hero_battle_unit_text
     and "_try_auto_rally()" in hero_battle_unit_text,
     "legacy enemy Rally remains active only when the hero-ability test feature is disabled")
