@@ -195,6 +195,31 @@ static func build_expected_profile(
 	}
 
 
+## Creates the enemy commander's battle-only skill profile. Kingdom AI rulers
+## do not receive campaign skill points, so this gives them a deterministic
+## unlock progression without mutating persistent hero data or combat stats:
+## Rally from turn 1, Breakthrough/Fear from turn 16, and Heal from turn 31.
+const ENEMY_SKILL_PROGRESS_INTERVAL: int = 15
+
+
+static func build_enemy_battle_hero_record(hero_record: Dictionary, campaign_turn: int) -> Dictionary:
+	var result := hero_record.duplicate(true)
+	var raw_skills: Variant = result.get("skills", {})
+	var skills: Dictionary = raw_skills.duplicate(true) if raw_skills is Dictionary else {}
+	var elapsed_turns := maxi(0, maxi(1, campaign_turn) - 1)
+	var progression_rank := clampi(
+		1 + floori(float(elapsed_turns) / float(ENEMY_SKILL_PROGRESS_INTERVAL)),
+		1,
+		3
+	)
+	var branch_rank := mini(2, progression_rank)
+	skills["leadership"] = maxi(clampi(int(skills.get("leadership", 0)), 0, 5), progression_rank)
+	skills["tactics"] = maxi(clampi(int(skills.get("tactics", 0)), 0, 5), branch_rank)
+	skills["might"] = maxi(clampi(int(skills.get("might", 0)), 0, 5), branch_rank)
+	result["skills"] = skills
+	return result
+
+
 ## Chooses one live ability for an AI-controlled commander. This deliberately
 ## reuses the B2 priority, unlock, resource, cooldown, target and use-limit rules.
 ## The tactical adapter adds contact-aware conditions so the AI does not spend
