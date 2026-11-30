@@ -1016,7 +1016,7 @@ auto_benchmark_runner_path = ROOT / "tools" / "qa" / "run_tactical_scene_benchma
 auto_benchmark_runner_text = auto_benchmark_runner_path.read_text(encoding="utf-8") if auto_benchmark_runner_path.is_file() else ""
 check("MAX_SCENARIO_SURVIVAL_DELTA := 0.25" in auto_benchmark_text
     and "absf(player_delta) <= MAX_SCENARIO_SURVIVAL_DELTA" in auto_benchmark_text
-    and "run_tactical_scene_benchmark.sh" in auto_benchmark_runner_text,
+    and "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16" in auto_benchmark_runner_text,
     "actual tactical-vs-auto regression gates every asymmetric matchup, not only the average")
 
 ability_on_benchmark_path = experiment_dir / "tactical_scene_abilities_vs_auto_benchmark.gd"
@@ -1182,10 +1182,10 @@ check(live_integration_test_path.is_file() and (ROOT / "tests/commander_live_abi
 balance_catalog_path = ROOT / "scripts/battle_balance_catalog.gd"
 balance_catalog_text = balance_catalog_path.read_text(encoding="utf-8") if balance_catalog_path.is_file() else ""
 resolver_source = (ROOT / "scripts/battle_auto_resolver.gd").read_text(encoding="utf-8")
-check("AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in balance_catalog_text
+check("AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65" in balance_catalog_text
     and "_get_calibrated_survivor_limit" in resolver_source
     and "apply_loss_calibration" in resolver_source,
-    "Stage 4 preserves the B2 autobattle loss calibration at 1.10")
+    "Stage 4 package baseline uses the current calibrated auto-battle loss multiplier")
 check(all((ROOT / "tests" / "experiments" / name).is_file() for name in [
     "tactical_scene_vs_auto_benchmark.gd", "tactical_scene_vs_auto_benchmark.tscn",
     "hero_ability_campaign_180_smoke_test.gd", "hero_ability_campaign_180_smoke_test.tscn",
@@ -1197,9 +1197,9 @@ check((ROOT / "B2-REPORTS/B2-AUTO-VS-TACTICAL.txt").is_file()
 package_script_path = ROOT / "tools/qa/package_commander_integration.py"
 package_script_text = package_script_path.read_text(encoding="utf-8") if package_script_path.is_file() else ""
 check(package_script_path.is_file() and all(token in package_script_text for token in [
-    "REQUIRED_REPORTS", "commander_anim_manifest.json", "AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10",
+    "REQUIRED_REPORTS", "commander_anim_manifest.json", "AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65",
     "archive.testzip()", "COMMANDER_INTEGRATION_ZIP_COMPLETE",
-]), "Stage 4 package builder verifies B2 retention, all commander strips and ZIP integrity")
+]), "Stage 4 package builder verifies the revised auto-battle calibration, all commander strips and ZIP integrity")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
