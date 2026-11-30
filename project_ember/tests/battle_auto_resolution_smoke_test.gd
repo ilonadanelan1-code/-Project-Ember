@@ -68,6 +68,43 @@ func _run() -> void:
 		_check(float(survivor.get("health", 125.0)) < 125.0, "survivors retain projected battle damage")
 		_check(int(survivor.get("battle_xp_gained", 0)) >= 6 and int(survivor.get("experience", 0)) > 0, "survivors receive battle experience in the same format as tactical combat")
 	_check(float(strong_resolution.get("player_commander_health", 0.0)) > 0.0 and is_zero_approx(float(strong_resolution.get("enemy_commander_health", -1.0))), "commander health follows the winning and defeated force ratios")
+
+	# The calibration may eliminate every field unit while leaving a commander
+	# alive. The commander is a real tactical combatant and must decide the result.
+	var commander_only_estimate := {
+		"valid": true,
+		"battle_duration": 10.0,
+		"player_remaining_ratio": 0.13,
+		"enemy_remaining_ratio": 0.0,
+		"player_dps": 50.0,
+		"enemy_dps": 40.0,
+		"player_total_health": 1000.0,
+		"enemy_total_health": 1000.0,
+		"player_effective_total_health": 1000.0,
+		"enemy_effective_total_health": 1000.0,
+		"player_hero_included": true,
+		"enemy_hero_included": true,
+	}
+	var commander_only_resolution := BattleAutoResolverScript.resolve(
+		_make_units(5), _make_units(5), _hero(), _hero(), _hero_stats(), _hero_stats(),
+		commander_only_estimate, true
+	)
+	var commander_only_player_survivors: Array = commander_only_resolution.get("player_survivors", [])
+	var commander_only_enemy_survivors: Array = commander_only_resolution.get("enemy_survivors", [])
+	_check(
+		commander_only_player_survivors.is_empty() and commander_only_enemy_survivors.is_empty(),
+		"calibrated commander-only fixture has no surviving field units"
+	)
+	_check(
+		float(commander_only_resolution.get("player_commander_health", 0.0)) > 0.0
+		and is_zero_approx(float(commander_only_resolution.get("enemy_commander_health", -1.0))),
+		"commander-only fixture leaves only the player's commander alive"
+	)
+	_check(
+		bool(commander_only_resolution.get("victory", false))
+		and not bool(commander_only_resolution.get("stats", {}).get("mutual_destruction", true)),
+		"a surviving commander wins when both field rosters are eliminated"
+	)
 	var repeated_resolution := BattleAutoResolverScript.resolve(
 		strong_player, weak_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), strong_estimate
 	)
