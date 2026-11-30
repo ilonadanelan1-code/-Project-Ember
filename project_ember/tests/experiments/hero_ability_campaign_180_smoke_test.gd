@@ -34,12 +34,12 @@ func _run() -> void:
 	ProjectSettings.set_setting("ember_features/hero_abilities_enabled", false)
 	GameSettings.set_hero_abilities_enabled(false)
 	var off_summary: Dictionary = Runner.run(
-		self, "b2-hero-ability-180-off", MAP_COEFFICIENT, SEEDS, "standard", false
+		get_tree(), "b2-hero-ability-180-off", MAP_COEFFICIENT, SEEDS, "standard", false
 	)
 	ProjectSettings.set_setting("ember_features/hero_abilities_enabled", true)
 	GameSettings.set_hero_abilities_enabled(true)
 	var on_summary: Dictionary = Runner.run(
-		self, "b2-hero-ability-180-on", MAP_COEFFICIENT, SEEDS, "standard", false
+		get_tree(), "b2-hero-ability-180-on", MAP_COEFFICIENT, SEEDS, "standard", false
 	)
 	ProjectSettings.set_setting("ember_features/hero_abilities_enabled", false)
 	GameSettings.set_hero_abilities_enabled(false)
