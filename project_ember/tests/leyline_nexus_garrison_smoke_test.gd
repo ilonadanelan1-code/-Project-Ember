@@ -165,7 +165,7 @@ func _run() -> void:
 	_check(KingdomAIScript._estimate_location_strength(guarded_defense_location) > KingdomAIScript._estimate_location_strength(empty_defense_location), "AI target-defense estimate includes stored nexus garrison strength")
 
 	var state: Variant = CampaignStateScript.new()
-	get_tree().get_tree().root.add_child(state)
+	get_tree().root.add_child(state)
 	state.new_campaign(false, seed)
 	state._prevent_save_overwrite = false
 	var state_nexus_index := _find_nexus_index(state.neutral_locations)
