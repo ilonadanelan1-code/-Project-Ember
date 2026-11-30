@@ -3,6 +3,7 @@ extends SceneTree
 const BattlefieldVisualsScript = preload("res://scripts/battlefield_visuals.gd")
 const BattleUnitScript = preload("res://scripts/battle_unit.gd")
 const CombatSpriteLibraryScript = preload("res://scripts/combat_sprite_library.gd")
+const CommanderSpriteLibraryScript = preload("res://scripts/commander_sprite_library.gd")
 const VisualCacheScript = preload("res://scripts/visual_cache.gd")
 
 var _failures := 0
@@ -63,7 +64,14 @@ func _run() -> void:
 			sprite_renderer_ok = false
 			continue
 		var sprite := visual_root.get_node_or_null("CombatSprite") as AnimatedSprite3D
-		var expected_frames: SpriteFrames = CombatSpriteLibraryScript.get_frames(unit.team, unit.role)
+		# Commanders use their dedicated commander atlas. The public source CI
+		# intentionally excludes those derived binaries, so they must not fall
+		# back to the ordinary warrior row in the Tiny Swords atlas.
+		var expected_frames: SpriteFrames
+		if unit.role == BattleUnitScript.UnitRole.COMMANDER:
+			expected_frames = CommanderSpriteLibraryScript.get_frames(unit.team)
+		else:
+			expected_frames = CombatSpriteLibraryScript.get_frames(unit.team, unit.role)
 		if is_instance_valid(expected_frames):
 			if not is_instance_valid(sprite) or sprite.sprite_frames != expected_frames:
 				sprite_renderer_ok = false
