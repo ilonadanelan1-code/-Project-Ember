@@ -950,8 +950,8 @@ campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_sm
 campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
 check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
     "WORLD_PROFILES", "SEEDS", "BattleEstimatorScript.estimate(", "BattleAutoResolverScript.resolve(",
-    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 48",
-]), "B2 regression runs 48 paired Standard campaign-derived estimator and auto-resolver scenarios")
+    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 288", "HERO_ABILITY_PROFILE|", "LOADOUTS", "weak_small_vs_strong_full",
+]), "B2 regression runs 288 paired Standard cases across six army compositions and hero unlock profiles")
 ability_regression_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_regression.sh"
 ability_regression_runner_text = ability_regression_runner_path.read_text(encoding="utf-8") if ability_regression_runner_path.is_file() else ""
 check(ability_regression_runner_path.is_file() and all(token in ability_regression_runner_text for token in [
@@ -969,6 +969,47 @@ check(hero_flag_scene_path.is_file() and "hero_ability_feature_flag_smoke_test.g
     "feature-off parity test runs as a project scene with CampaignState autoload available")
 check('if [[ -f "$PROJECT_ROOT/tests/$test_name.tscn" ]]' in smoke_runner_text,
     "smoke runner launches scene-based tests with the project autoload context")
+
+
+# B2 follow-up: frozen v0.43-rc1 parity and real-scene headless evidence.
+baseline_estimator_path = ROOT / "tests" / "fixtures" / "v043" / "battle_estimator_baseline.gd"
+baseline_resolver_path = ROOT / "tests" / "fixtures" / "v043" / "battle_auto_resolver_baseline.gd"
+parity_test_path = ROOT / "tests" / "battle_v043_parity_smoke_test.gd"
+parity_runner_path = ROOT / "tools" / "qa" / "run_v043_parity.sh"
+baseline_commit = "bdbc6b11343b205ec06fe402516e6e918819cf9a"
+baseline_estimator_text = baseline_estimator_path.read_text(encoding="utf-8") if baseline_estimator_path.is_file() else ""
+baseline_resolver_text = baseline_resolver_path.read_text(encoding="utf-8") if baseline_resolver_path.is_file() else ""
+parity_test_text = parity_test_path.read_text(encoding="utf-8") if parity_test_path.is_file() else ""
+parity_runner_text = parity_runner_path.read_text(encoding="utf-8") if parity_runner_path.is_file() else ""
+check(baseline_estimator_path.is_file() and baseline_resolver_path.is_file()
+    and baseline_commit in baseline_estimator_text and baseline_commit in baseline_resolver_text
+    and "class_name BattleEstimator" not in baseline_estimator_text
+    and "class_name BattleAutoResolver" not in baseline_resolver_text,
+    "v0.43-rc1 estimator and auto-resolver are frozen as test-only oracle fixtures")
+check(parity_test_path.is_file() and all(token in parity_test_text for token in [
+    "BaselineEstimator", "BaselineResolver", "CurrentEstimator", "CurrentResolver",
+    "BATTLE_V043_PARITY_COMPLETE", "abilities_enabled", "_compare_common_dictionary",
+]), "B2 feature-off parity compares forecasts and auto-resolution against frozen v0.43-rc1 outputs")
+check(parity_runner_path.is_file() and "BATTLE_V043_PARITY_COMPLETE|scenarios=6" in parity_runner_text
+    and "B2-V043-FEATURE-OFF-PARITY.txt" in parity_runner_text,
+    "CI has a separate command and report for strict v0.43-rc1 parity")
+
+tactical_benchmark_path = experiment_dir / "tactical_scene_vs_auto_benchmark.gd"
+tactical_benchmark_scene_path = experiment_dir / "tactical_scene_vs_auto_benchmark.tscn"
+tactical_benchmark_runner_path = ROOT / "tools" / "qa" / "run_tactical_scene_benchmark.sh"
+tactical_benchmark_text = tactical_benchmark_path.read_text(encoding="utf-8") if tactical_benchmark_path.is_file() else ""
+tactical_benchmark_runner_text = tactical_benchmark_runner_path.read_text(encoding="utf-8") if tactical_benchmark_runner_path.is_file() else ""
+check(tactical_benchmark_path.is_file() and tactical_benchmark_scene_path.is_file() and all(token in tactical_benchmark_text for token in [
+    'preload("res://scenes/combat_test.tscn")', "CombatScene.instantiate()",
+    "_count_team", "_collect_survivors", "_game_over", "CampaignState.battle_in_progress = false",
+    "TACTICAL_SCENE_VS_AUTO_COMPLETE", "criterion_pass",
+]), "headless comparison instantiates the real combat_test.tscn and measures production BattleUnit AI survivors")
+check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=16" in tactical_benchmark_runner_text
+    and "B2-AUTO-VS-TACTICAL.txt" in tactical_benchmark_runner_text,
+    "CI enforces the average real-scene versus auto-resolver criterion and saves its own report")
+check("_headless_qa_mode" not in tactical_benchmark_text and "order_attack(" not in tactical_benchmark_text
+    and "order_move(" not in tactical_benchmark_text,
+    "tactical benchmark leaves production combat AI and unit orders untouched")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
