@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="$(cd "\${1:-$(dirname "$0")/../..}" && pwd)"
-GODOT_BIN="\${GODOT_BIN:-godot}"
-ARTIFACT_ROOT="\${EMBER_QA_ARTIFACTS:-$PROJECT_ROOT/artifacts/qa}"
+PROJECT_ROOT="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
+GODOT_BIN="${GODOT_BIN:-godot}"
+ARTIFACT_ROOT="${EMBER_QA_ARTIFACTS:-$PROJECT_ROOT/artifacts/qa}"
 LOG_ROOT="$ARTIFACT_ROOT/logs"
-REPORT_FILE="\${EMBER_QA_REPORT:-$ARTIFACT_ROOT/B2-HERO-ABILITY-REGRESSION.txt}"
+REPORT_FILE="${EMBER_QA_REPORT:-$ARTIFACT_ROOT/B2-HERO-ABILITY-REGRESSION.txt}"
 mkdir -p "$LOG_ROOT" "$(dirname "$REPORT_FILE")"
 LOG_FILE="$LOG_ROOT/hero-ability-regression.log"
 
@@ -24,7 +24,7 @@ timeout 600s env HOME="$test_home" \
   "$GODOT_BIN" --headless --audio-driver Dummy --path "$PROJECT_ROOT" \
     --script res://tests/experiments/hero_ability_campaign_regression_smoke_test.gd \
     2>&1 | tee "$LOG_FILE"
-status=\${PIPESTATUS[0]}
+status=${PIPESTATUS[0]}
 set -e
 
 expected='HERO_ABILITY_REGRESSION_COMPLETE|scenarios=288|paired=288|estimators=576|auto_resolutions=576|loadouts=6|campaigns=48'
