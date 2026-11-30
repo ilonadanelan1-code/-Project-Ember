@@ -17,7 +17,7 @@ func _check(condition: bool, description: String) -> void:
 
 
 func _run() -> void:
-	var atlas_exists := ResourceLoader.exists("res://assets/combat/tiny_swords/combat_units_atlas.png")
+	var atlas_exists := FileAccess.file_exists("res://assets/combat/tiny_swords/combat_units_atlas.png")
 	_check(Library.has_assets() == atlas_exists, "sprite library availability matches the actual integrated pixel-art atlas")
 	if not Library.has_assets():
 		_check(Library.get_frames(0, 0) == null, "source-only checkout reports the intentionally omitted licensed pixel-art atlas")
