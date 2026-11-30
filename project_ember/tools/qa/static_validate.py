@@ -1232,6 +1232,7 @@ leyline_retake_test_path = ROOT / "tests/leyline_nexus_retake_smoke_test.gd"
 leyline_retake_test_text = leyline_retake_test_path.read_text(encoding="utf-8") if leyline_retake_test_path.is_file() else ""
 check("LEYLINE_CAPTURE_PROTECTION_TURNS := 3" in leyline_retake_catalog_text
     and "get_leyline_nexus_assault_block_reason" in leyline_retake_state_text
+    and "_sync_selected_player_army_from_legacy()" in leyline_retake_state_text
     and "get_active_casus_belli" in leyline_retake_state_text
     and "victory_race" in leyline_retake_state_text
     and "hex_distance(player_cell, location_cell)" in leyline_retake_state_text,
