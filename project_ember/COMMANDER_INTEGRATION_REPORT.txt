@@ -30,16 +30,17 @@ STAGE 4 — QA AND PACKAGE
 - Retained B2 tactical benchmark, asymmetric comparison report, v0.43 feature-off parity, Standard 180-turn campaign report and original B2 test sources.
 - Static QA: 392/392 checks passed by `tools/qa/static_validate.py`.
 - Visual asset validation: 145/145 checks passed by `tools/qa/validate_visual_assets.py`.
-- Visual asset validation: 145/145 checks passed.
 - Python syntax compilation: passed for the QA validator and package builder.
 - ZIP CRC and required-entry checks: passed after packaging.
 
 VALIDATION LIMITS
-- Godot 4.7.2 is not installed in the current build environment. The combined project has not yet been imported or executed by Godot here.
-- Newly added Godot smoke tests are authored and wired into automatic discovery, but have not yet been executed. Do not interpret static checks as runtime test passes.
-- B2 main-branch CI is run against the merge commit. Commander integration CI must pass on the v0.45-rc1 PR before merge or release.
-- Android testing of the combined archive is still pending. The user had previously confirmed the unmodified B2 v0.44-rc1 tactical scene and ability HUD on the phone.
-- This is the v0.45-rc1 integration candidate for a dedicated GitHub PR. Do not merge or publish a Release until the PR CI gates pass.
+- The integrated v0.45-rc1 gameplay baseline on main commit 94f673d passed both GitHub workflows: Godot 4.7.2 QA run 46364022389 and package validation run 46364022362.
+- The exact integration branch source commit 712c693 also passed both workflows: Godot QA run 46360178155 and package validation run 46360178128.
+- The included source validators report 392/392 static checks and 145/145 visual-asset checks. These are separate counters; they are not a combined 696-check result.
+- The user confirmed that the supplied playable v0.45-rc1 ZIP launches and runs on the target phone. This confirms launch/runtime at a basic level, not measured FPS, long-session stability or a complete feature-by-feature Android acceptance pass.
+- The commander/gameplay integration is already present on main. PR #32 is a documentation-only follow-up and must not be described as the pending gameplay integration merge.
+- GitHub CI uses Linux headless/software rendering. It does not replace the remaining detailed Android acceptance checks.
+
 
 SAVE COMPATIBILITY
 - SAVE_VERSION remains 1.

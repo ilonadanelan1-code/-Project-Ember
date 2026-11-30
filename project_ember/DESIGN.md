@@ -2,7 +2,7 @@
 
 ## Current release constraints — v0.45-rc1
 
-- Current integration candidate: v0.45-rc1, Commander Integration Stages 1–4. The candidate is maintained on `feature/commander-integration-v045-rc1`; it is not part of `main` until its pull request is approved and merged.
+- Current gameplay baseline: v0.45-rc1, Commander Integration Stages 1–4, is already present on `main` at commit `94f673d53719f38d0ac5b5570d75f019e7ab9579`. PR #32 is a documentation-only follow-up; it does not carry the gameplay integration.
 - Engine target: Godot 4.7.2 stable, GL Compatibility, Android landscape. The user has confirmed that this v0.45-rc1 package launches and runs on the target phone; detailed device-specific performance measurements are not implied by that confirmation.
 - Campaign saves remain at `SAVE_VERSION = 1`. New persistent fields must remain optional and legacy records must receive safe defaults. Stable unit, building, resource, faction and hero IDs must not be changed casually.
 - Pixel art is the production visual direction. Strategic terrain uses authored hex-tile atlases; tactical terrain, troops, cavalry and commanders use pixel-art textures and animated sprite strips with nearest-neighbour filtering. Polygon/primitive soldiers are not an acceptable fallback. See `ART_BIBLE.md`, `SPRITE_ART_POLICY.md` and `TINY_SWORDS_INTEGRATION.md`.
@@ -90,7 +90,7 @@ The campaign supports magical ascension and conquest victory. Conquest victory i
 - **Commander stages 1–4:** faction-colored animated pixel-art commanders, full gameplay participation, enemy live ability AI, production-scene smoke tests and packaging/QA coverage.
 - **Compatibility:** campaign save schema remains version 1; old saves use optional-field defaults and migrations.
 - **Device confirmation:** the user has tested the v0.45-rc1 playable ZIP on a phone and confirmed that it launches and runs. This does not replace separate measurements for FPS, long-session stability or individual feature acceptance.
-- **Candidate status:** v0.45-rc1 is an integration candidate on a feature branch. It is not merged into `main` and is not a published GitHub Release.
+- **Repository status:** the v0.45-rc1 gameplay integration is already on `main` at `94f673d`. The supplied playable ZIP is an RC test archive; PR #32 contains documentation corrections only.
 
 ## Current development priorities
 
