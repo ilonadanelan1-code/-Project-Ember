@@ -127,6 +127,32 @@ jobs:
       - name: Parse every GDScript and run all smoke tests
         run: bash project_ember/tools/qa/run_smoke_tests.sh project_ember
 
+      - name: Run B2 paired hero-ability forecast and auto-resolution regression (288 scenarios)
+        shell: bash
+        run: bash project_ember/tools/qa/run_hero_ability_regression.sh project_ember
+
+      - name: Verify abilities-OFF parity against v0.43-rc1
+        shell: bash
+        run: bash project_ember/tools/qa/run_v043_parity.sh project_ember
+
+      - name: Compare auto-resolution with the actual tactical scene (headless)
+        shell: bash
+        env:
+          EMBER_REQUIRE_ASYMMETRIC_PASS: "1"
+          EMBER_QA_ARTIFACTS: ${{ github.workspace }}/artifacts/qa
+          EMBER_QA_REPORT: ${{ github.workspace }}/artifacts/qa/B2-AUTO-VS-TACTICAL.txt
+        run: bash project_ember/tools/qa/run_tactical_scene_benchmark.sh project_ember
+
+      - name: Compare Standard 180-turn campaign, abilities OFF and ON
+        shell: bash
+        env:
+          EMBER_QA_ARTIFACTS: ${{ github.workspace }}/artifacts/qa
+          EMBER_QA_REPORT: ${{ github.workspace }}/artifacts/qa/B2-CAMPAIGN-180-OFF-ON.txt
+        run: bash project_ember/tools/qa/run_hero_ability_campaign_180.sh project_ember
+
+      - name: Compare Standard and Veteran over matched 180-turn campaigns
+        run: bash project_ember/tools/qa/run_veteran_garrison_diagnostic.sh project_ember
+
       - name: Capture strategic map at four zoom levels
         shell: bash
         run: |

@@ -8,6 +8,7 @@ class_name BattleEstimator
 const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
 const ArmyUpgradeCatalogScript = preload("res://scripts/army_upgrade_catalog.gd")
 const BattleAITacticsScript = preload("res://scripts/battle_ai_tactics.gd")
+const AbilityPolicyScript = preload("res://scripts/hero_ability_battle_policy.gd")
 
 const ROLE_MELEE := 0
 const ROLE_RANGED := 1
@@ -29,7 +30,8 @@ static func estimate(
 		player_upgrades: Dictionary = {},
 		enemy_upgrades: Dictionary = {},
 		biome_id: String = "grassland",
-		player_territory_armor_bonus: float = 0.0
+		player_territory_armor_bonus: float = 0.0,
+		abilities_enabled: bool = false
 ) -> Dictionary:
 	var player_force := _build_force(player_units, player_hero, player_hero_stats, player_upgrades, player_territory_armor_bonus)
 	var enemy_force := _build_force(enemy_units, enemy_hero, enemy_hero_stats, enemy_upgrades, 0.0)
@@ -42,22 +44,58 @@ static func estimate(
 			"player_units": player_count,
 			"enemy_units": enemy_count,
 		}
-	var player_dps := _calculate_force_dps(
+	# Preserve the original DPS model as the baseline. B2 adds only a time-weighted
+	# expected multiplier computed by the shared ability policy.
+	var player_base_dps := _calculate_force_dps(
 		player_force.get("combatants", []),
 		enemy_force.get("combatants", []),
 		biome_id,
 		int(player_force.get("leadership", 0)),
 		int(player_force.get("tactics", 0))
 	)
-	var enemy_dps := _calculate_force_dps(
+	var enemy_base_dps := _calculate_force_dps(
 		enemy_force.get("combatants", []),
 		player_force.get("combatants", []),
 		biome_id,
 		int(enemy_force.get("leadership", 0)),
 		int(enemy_force.get("tactics", 0))
 	)
-	var player_health := maxf(1.0, float(player_force.get("total_health", 0.0)))
-	var enemy_health := maxf(1.0, float(enemy_force.get("total_health", 0.0)))
+	var player_base_health := maxf(1.0, float(player_force.get("total_health", 0.0)))
+	var enemy_base_health := maxf(1.0, float(enemy_force.get("total_health", 0.0)))
+	var baseline_duration := minf(
+		enemy_base_health / maxf(0.1, player_base_dps),
+		player_base_health / maxf(0.1, enemy_base_dps)
+	)
+	var player_ability_profile := AbilityPolicyScript.build_expected_profile(
+		player_force.get("combatants", []),
+		enemy_force.get("combatants", []),
+		player_hero,
+		bool(player_force.get("hero_included", false)),
+		enemy_base_dps,
+		baseline_duration,
+		abilities_enabled
+	)
+	var enemy_ability_profile := AbilityPolicyScript.build_expected_profile(
+		enemy_force.get("combatants", []),
+		player_force.get("combatants", []),
+		enemy_hero,
+		bool(enemy_force.get("hero_included", false)),
+		player_base_dps,
+		baseline_duration,
+		abilities_enabled
+	)
+	var player_dps := (
+		player_base_dps
+		* float(player_ability_profile.get("outgoing_dps_multiplier", 1.0))
+		* float(enemy_ability_profile.get("incoming_dps_multiplier", 1.0))
+	)
+	var enemy_dps := (
+		enemy_base_dps
+		* float(enemy_ability_profile.get("outgoing_dps_multiplier", 1.0))
+		* float(player_ability_profile.get("incoming_dps_multiplier", 1.0))
+	)
+	var player_health := maxf(1.0, player_base_health + float(player_ability_profile.get("expected_healing", 0.0)))
+	var enemy_health := maxf(1.0, enemy_base_health + float(enemy_ability_profile.get("expected_healing", 0.0)))
 	var time_to_defeat_enemy := enemy_health / maxf(0.1, player_dps)
 	var time_to_defeat_player := player_health / maxf(0.1, enemy_dps)
 	var longest_time := maxf(1.0, maxf(time_to_defeat_enemy, time_to_defeat_player))
@@ -65,12 +103,12 @@ static func estimate(
 	var player_win_chance := clampi(roundi(50.0 + relative_advantage * 45.0), 5, 95)
 	var battle_duration := minf(time_to_defeat_enemy, time_to_defeat_player)
 	var player_remaining_ratio := clampf(
-		(player_health - enemy_dps * battle_duration) / player_health,
+		(player_health - enemy_dps * battle_duration) / player_base_health,
 		0.0,
 		1.0
 	)
 	var enemy_remaining_ratio := clampf(
-		(enemy_health - player_dps * battle_duration) / enemy_health,
+		(enemy_health - player_dps * battle_duration) / enemy_base_health,
 		0.0,
 		1.0
 	)
@@ -101,16 +139,23 @@ static func estimate(
 		"battle_duration": snappedf(battle_duration, 0.01),
 		"player_remaining_ratio": snappedf(player_remaining_ratio, 0.0001),
 		"enemy_remaining_ratio": snappedf(enemy_remaining_ratio, 0.0001),
-		"player_total_health": snappedf(player_health, 0.1),
-		"enemy_total_health": snappedf(enemy_health, 0.1),
+		"player_total_health": snappedf(player_base_health, 0.1),
+		"enemy_total_health": snappedf(enemy_base_health, 0.1),
+		"player_effective_total_health": snappedf(player_health, 0.1),
+		"enemy_effective_total_health": snappedf(enemy_health, 0.1),
+		"player_base_dps": snappedf(player_base_dps, 0.01),
+		"enemy_base_dps": snappedf(enemy_base_dps, 0.01),
 		"player_dps": snappedf(player_dps, 0.01),
 		"enemy_dps": snappedf(enemy_dps, 0.01),
+		"player_ability_profile": player_ability_profile.duplicate(true),
+		"enemy_ability_profile": enemy_ability_profile.duplicate(true),
+		"abilities_enabled": abilities_enabled,
 		"player_strength": snappedf(_get_strength_score(player_force, player_dps), 0.1),
 		"enemy_strength": snappedf(_get_strength_score(enemy_force, enemy_dps), 0.1),
 		"player_hero_included": bool(player_force.get("hero_included", false)),
 		"enemy_hero_included": bool(enemy_force.get("hero_included", false)),
 		"biome_id": biome_id,
-		"estimate_note": "Оценка учитывает каталог войск, здоровье, опыт, улучшения, броню, классовые взаимодействия, командиров и биом. Расстановка, ручное управление, фланги и решения в бою могут изменить исход.",
+		"estimate_note": "Сохранена базовая формула давления сил. Способности добавляют ожидаемый временной множитель с учётом навыков, ресурса, откатов и длительности; это не пошаговая симуляция. Расстановка, ручные приказы и фланги по-прежнему могут изменить исход.",
 	}
 
 

@@ -10,6 +10,8 @@ const UnitCatalog = preload("res://scripts/unit_catalog.gd")
 const MAX_LOCATIONS := 72
 const MIN_LOCATION_DISTANCE := 5
 const PLAYER_START_CITY := Vector2i(-3, 1)
+const LEYLINE_CLEARANCE_CANDIDATES: Array[float] = [0.15, 0.20, 0.25]
+const LEYLINE_CAPITAL_CLEARANCE_COEFFICIENT := 0.20
 
 const LOCATION_TYPES := {
 	"ancient_ruins": {
@@ -63,11 +65,17 @@ const LOCATION_TYPES := {
 }
 
 
-static func generate_locations(world_seed: int, generation_version: int) -> Array[Dictionary]:
+static func generate_locations(
+		world_seed: int,
+		generation_version: int,
+		clearance_coefficient: float = -1.0
+) -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
 	var local_candidates: Array[Dictionary] = []
 	var capitals := World.kingdom_capital_cells()
 	var active_radius := World.get_active_world_radius()
+	var size_aware_clearance := generation_version >= 4
+	var required_capital_distance := get_minimum_leyline_capital_distance(active_radius, clearance_coefficient) if size_aware_clearance else 0
 	for q in range(-active_radius, active_radius + 1):
 		for r in range(-active_radius, active_radius + 1):
 			var cell := Vector2i(q, r)
@@ -139,7 +147,10 @@ static func generate_locations(world_seed: int, generation_version: int) -> Arra
 		var type_id := _choose_type(terrain, score)
 		# Leyline nexuses are rare, deterministic strategic objectives rather than
 		# ordinary loot sites. Their ownership drives the magical victory race.
-		if posmod(score, 23) == 0:
+		if posmod(score, 23) == 0 and (
+				not size_aware_clearance
+				or get_nearest_capital_distance(cell) >= required_capital_distance
+		):
 			type_id = "leyline_nexus"
 		var start_distance := World.hex_distance(cell, Vector2i(-2, 0))
 		var guard_tier := 1 if start_distance <= 13 else (2 if start_distance <= 34 else 3)
@@ -169,12 +180,124 @@ static func generate_locations(world_seed: int, generation_version: int) -> Arra
 			var location: Dictionary = result[index]
 			if str(location.get("type", "")) == "leyline_nexus":
 				continue
+			if size_aware_clearance:
+				var location_cell := World.array_to_cell(location.get("cell", []))
+				if get_nearest_capital_distance(location_cell) < required_capital_distance:
+					continue
 			var guard_tier := clampi(int(location.get("guard_tier", 1)), 1, 3)
 			location["type"] = "leyline_nexus"
 			location["reward"] = get_reward("leyline_nexus", guard_tier)
 			result[index] = location
 			nexus_count += 1
+	if size_aware_clearance:
+		result = _ensure_minimum_clearance_nexuses(
+			result,
+			world_seed,
+			generation_version,
+			required_capital_distance
+		)
 	return result
+
+
+static func get_minimum_leyline_capital_distance(radius: int, coefficient: float = -1.0) -> int:
+	var effective_coefficient := LEYLINE_CAPITAL_CLEARANCE_COEFFICIENT if coefficient < 0.0 else coefficient
+	return maxi(1, ceili(float(radius) * effective_coefficient))
+
+
+static func get_nearest_capital_distance(cell: Vector2i) -> int:
+	var nearest_distance := World.hex_distance(cell, PLAYER_START_CITY)
+	for capital in World.kingdom_capital_cells():
+		nearest_distance = mini(nearest_distance, World.hex_distance(cell, capital))
+	return nearest_distance
+
+
+static func _ensure_minimum_clearance_nexuses(
+		locations: Array[Dictionary],
+		world_seed: int,
+		generation_version: int,
+		required_capital_distance: int
+) -> Array[Dictionary]:
+	var result: Array[Dictionary] = locations.duplicate(true)
+	var nexus_count := 0
+	for location in result:
+		if str(location.get("type", "")) == "leyline_nexus":
+			nexus_count += 1
+	if nexus_count >= 2:
+		return result
+
+	# Reserve fallback: scan all valid land hexes deterministically, outside the
+	# same ten-capital clearance. Replace the last remote non-nexus POIs first;
+	# never relax the selected minimum distance or the five-hex POI spacing.
+	var fallback_candidates: Array[Dictionary] = []
+	var active_radius := World.get_active_world_radius()
+	for q in range(-active_radius, active_radius + 1):
+		for r in range(-active_radius, active_radius + 1):
+			var cell := Vector2i(q, r)
+			if not World.is_inside_world(cell):
+				continue
+			if World.hex_distance(cell, Vector2i(-2, 0)) <= 13:
+				continue
+			if get_nearest_capital_distance(cell) < required_capital_distance:
+				continue
+			var terrain := World.terrain_at(cell, world_seed, generation_version)
+			if terrain == "water" or terrain == "void":
+				continue
+			fallback_candidates.append({
+				"cell": cell,
+				"terrain": terrain,
+				"score": _cell_hash(cell, world_seed),
+			})
+	fallback_candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("score", 0)) < int(b.get("score", 0))
+	)
+
+	for candidate in fallback_candidates:
+		if nexus_count >= 2:
+			break
+		var cell: Vector2i = candidate.get("cell", Vector2i.ZERO)
+		var replace_index := -1
+		for index in range(result.size() - 1, 3, -1):
+			if str(result[index].get("type", "")) != "leyline_nexus":
+				replace_index = index
+				break
+		if replace_index < 0 and result.size() >= MAX_LOCATIONS:
+			break
+
+		var too_close := false
+		for index in range(result.size()):
+			if index == replace_index:
+				continue
+			var existing_cell := World.array_to_cell(result[index].get("cell", []))
+			if World.hex_distance(cell, existing_cell) < MIN_LOCATION_DISTANCE:
+				too_close = true
+				break
+		if too_close:
+			continue
+
+		var nexus_record := _make_location_record(cell, "leyline_nexus")
+		if replace_index >= 0:
+			result[replace_index] = nexus_record
+		else:
+			result.append(nexus_record)
+		nexus_count += 1
+	return result
+
+
+static func _make_location_record(cell: Vector2i, type_id: String) -> Dictionary:
+	var start_distance := World.hex_distance(cell, Vector2i(-2, 0))
+	var guard_tier := 1 if start_distance <= 13 else (2 if start_distance <= 34 else 3)
+	return {
+		"id": "loc_%d" % World.encode_cell(cell),
+		"type": type_id,
+		"cell": World.cell_to_array(cell),
+		"guard_tier": guard_tier,
+		"guards": _make_guard_roster(guard_tier, type_id),
+		"guardian_health": 95.0 + float(guard_tier - 1) * 30.0,
+		"cleared": false,
+		"cleared_by": -2,
+		"cleared_turn": 0,
+		"reward": get_reward(type_id, guard_tier),
+	}
 
 
 static func normalize_locations(raw: Variant, world_seed: int, generation_version: int) -> Array[Dictionary]:

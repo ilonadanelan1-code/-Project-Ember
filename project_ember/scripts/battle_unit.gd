@@ -68,6 +68,7 @@ var rally_damage_bonus: float = 0.0
 var rally_speed_bonus: float = 0.0
 var rally_timer: float = 0.0
 var rally_cooldown_timer: float = 0.0
+var hero_ability_effects: Dictionary = {}
 
 var health: float
 var starting_health: float = -1.0
@@ -672,6 +673,39 @@ func order_retreat() -> void:
 	_order_mode = OrderMode.RETREAT
 
 
+func apply_hero_ability_effect(ability_id: String, duration: float, effect_data: Dictionary) -> void:
+	if health <= 0.0 or _is_corpse or ability_id.is_empty() or duration <= 0.0:
+		return
+	var effect := effect_data.duplicate(true)
+	var previous: Dictionary = hero_ability_effects.get(ability_id, {})
+	effect["remaining"] = maxf(duration, float(previous.get("remaining", 0.0)))
+	hero_ability_effects[ability_id] = effect
+
+
+func tick_hero_ability_effects(delta: float) -> void:
+	if delta <= 0.0 or hero_ability_effects.is_empty():
+		return
+	for ability_id in hero_ability_effects.keys():
+		var effect: Dictionary = hero_ability_effects[ability_id].duplicate(true)
+		var remaining := maxf(0.0, float(effect.get("remaining", 0.0)) - delta)
+		if remaining <= 0.0:
+			hero_ability_effects.erase(ability_id)
+		else:
+			effect["remaining"] = remaining
+			hero_ability_effects[ability_id] = effect
+
+
+func get_hero_ability_multiplier(stat_key: String) -> float:
+	var result := 1.0
+	for effect_value in hero_ability_effects.values():
+		if not effect_value is Dictionary:
+			continue
+		var effect: Dictionary = effect_value
+		if float(effect.get("remaining", 0.0)) > 0.0:
+			result *= float(effect.get(stat_key, 1.0))
+	return result
+
+
 func apply_rally(duration: float, damage_bonus: float, speed_bonus: float) -> void:
 	rally_timer = maxf(rally_timer, duration)
 	rally_damage_bonus = maxf(rally_damage_bonus, damage_bonus)
@@ -959,7 +993,8 @@ func _physics_process(delta: float) -> void:
 		if exposed_timer <= 0.0 and is_instance_valid(_status_marker):
 			_status_marker.queue_free()
 			_status_marker = null
-	_attack_timer = maxf(0.0, _attack_timer - delta * (1.0 + command_speed_bonus + rally_speed_bonus))
+	tick_hero_ability_effects(delta)
+	_attack_timer = maxf(0.0, _attack_timer - delta * (1.0 + command_speed_bonus + rally_speed_bonus) * get_hero_ability_multiplier("attack_speed_multiplier"))
 	_retreat_cooldown_timer = maxf(0.0, _retreat_cooldown_timer - delta)
 	_charge_timer = maxf(0.0, _charge_timer - delta)
 	rally_cooldown_timer = maxf(0.0, rally_cooldown_timer - delta)
@@ -1060,7 +1095,7 @@ func _attack_or_chase() -> void:
 		velocity = Vector3.ZERO
 		if _attack_timer <= 0.0:
 			var attack_arc := BattleFlankingScript.classify_attack(self, _target)
-			var strike_damage := get_strike_damage_against(_target, attack_arc) * (1.0 + command_damage_bonus + rally_damage_bonus)
+			var strike_damage := get_strike_damage_against(_target, attack_arc) * (1.0 + command_damage_bonus + rally_damage_bonus) * get_hero_ability_multiplier("damage_multiplier")
 			var terrain_effects := get_terrain_effects()
 			var charge_attack := role == UnitRole.CAVALRY and _charge_armed and _charge_timer <= 0.0 and bool(terrain_effects.get("charge_allowed", true))
 			var exposes_target := role != UnitRole.RANGED and BattleFlankingScript.exposes_target(attack_arc)
@@ -1116,7 +1151,7 @@ func _fire_projectile(enemy: BattleUnit) -> void:
 	projectile.target = enemy
 	projectile.source = self
 	var terrain_effects := get_terrain_effects()
-	projectile.damage = attack_damage * (1.0 + command_damage_bonus + rally_damage_bonus) * float(terrain_effects.get("ranged_damage_dealt_multiplier", 1.0))
+	projectile.damage = attack_damage * (1.0 + command_damage_bonus + rally_damage_bonus) * get_hero_ability_multiplier("damage_multiplier") * float(terrain_effects.get("ranged_damage_dealt_multiplier", 1.0))
 	projectile.speed = projectile_speed
 	get_parent().add_child(projectile)
 	var launch_position := global_position + Vector3(0.0, 1.05, 0.0)
@@ -1134,7 +1169,7 @@ func _steer(direction: Vector3) -> void:
 		desired_direction = (desired_direction + separation * 0.42).normalized()
 	var terrain_effects := get_terrain_effects()
 	var terrain_speed_multiplier := float(terrain_effects.get("movement_multiplier", 1.0))
-	velocity = desired_direction * move_speed * (1.0 + command_speed_bonus + rally_speed_bonus) * terrain_speed_multiplier
+	velocity = desired_direction * move_speed * (1.0 + command_speed_bonus + rally_speed_bonus) * get_hero_ability_multiplier("move_speed_multiplier") * terrain_speed_multiplier
 	var charge_allowed := bool(terrain_effects.get("charge_allowed", true))
 	_moving_fast = role == UnitRole.CAVALRY and charge_allowed and velocity.length() >= move_speed * 0.75
 	if not charge_allowed:

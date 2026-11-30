@@ -3,7 +3,7 @@ class_name VisualAssetCatalog
 
 ## Runtime atlas catalog for the additional licensed Project Ember visual packs.
 ## The lossless WebP is a native Godot resource. Frame regions are cached for mobile use.
-const ATLAS_TEXTURE: Texture2D = preload("res://assets/visuals/project_ember_visual_atlas.webp")
+const ATLAS_PATH := "res://assets/visuals/project_ember_visual_atlas.webp"
 const DATA_PATH := "res://assets/visuals/visual_assets_runtime.json"
 
 static var _loaded: bool = false
@@ -33,7 +33,7 @@ static func _get_data() -> Dictionary:
 
 
 static func has_assets() -> bool:
-	return is_instance_valid(ATLAS_TEXTURE)
+	return is_instance_valid(_get_texture())
 
 
 static func _get_meta() -> Dictionary:
@@ -43,10 +43,21 @@ static func _get_meta() -> Dictionary:
 static func _get_texture() -> Texture2D:
 	if is_instance_valid(_atlas_texture):
 		return _atlas_texture
-	if not is_instance_valid(ATLAS_TEXTURE):
-		push_warning("VisualAssetCatalog: native Godot visual atlas resource failed to load.")
+	# Decode WebP from the source bytes instead of preloading it as a Resource.
+	# This keeps script parsing independent from the editor's WebP import cache.
+	if not FileAccess.file_exists(ATLAS_PATH):
+		push_warning("VisualAssetCatalog: runtime visual atlas file is missing.")
 		return null
-	_atlas_texture = ATLAS_TEXTURE
+	var file := FileAccess.open(ATLAS_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("VisualAssetCatalog: unable to open the runtime visual atlas.")
+		return null
+	var image := Image.new()
+	var decode_error := image.load_webp_from_buffer(file.get_buffer(file.get_length()))
+	if decode_error != OK or image.is_empty():
+		push_warning("VisualAssetCatalog: WebP atlas decode failed: %s." % error_string(decode_error))
+		return null
+	_atlas_texture = ImageTexture.create_from_image(image)
 	return _atlas_texture
 
 

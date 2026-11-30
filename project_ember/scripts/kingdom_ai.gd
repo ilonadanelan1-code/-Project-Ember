@@ -57,7 +57,10 @@ const BUILDING_COSTS := {
 }
 
 
-static func create_initial_kingdoms(_seed: int = World.DEFAULT_SEED) -> Array[Dictionary]:
+static func create_initial_kingdoms(
+		_seed: int = World.DEFAULT_SEED,
+		difficulty_id: String = "standard"
+) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var capitals := World.kingdom_capital_cells()
 	var army_offsets: Array[Vector2i] = [
@@ -69,6 +72,7 @@ static func create_initial_kingdoms(_seed: int = World.DEFAULT_SEED) -> Array[Di
 		var capital := capitals[index]
 		var army_cell := capital + army_offsets[index]
 		var city := _make_city_record(0, CAPITAL_NAMES[index], capital, 5 + (index % 2), 8 + (index % 3), 95 + index * 5)
+		city["garrison"] = ConquestCatalog.get_starting_capital_garrison(difficulty_id)
 		var kingdom_faction := FactionCatalog.make_ai_selection(index, KINGDOM_NAMES[index])
 		var starting_army := _make_starting_army(index)
 		var starting_resources := FactionCatalog.apply_starting_bonus(

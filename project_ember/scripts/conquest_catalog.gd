@@ -9,10 +9,30 @@ const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
 const GARRISON_CAPACITY := 12
 const GARRISON_UPKEEP_MULTIPLIER := 1.0
 
+## Only Veteran receives a third starting capital defender. Story and Standard
+## deliberately preserve the original melee + spear garrison.
+const CAPITAL_GARRISON_BASE_ROLES := [UnitCatalogScript.ROLE_MELEE, UnitCatalogScript.ROLE_SPEAR]
+const CAPITAL_GARRISON_VETERAN_EXTRA_ROLES := [UnitCatalogScript.ROLE_RANGED]
+
 ## Conquest victory is reached by holding every AI capital or at least this
 ## share of all currently existing world cities.
 const CONQUEST_VICTORY_CITY_SHARE_PERCENT := 75.0
 const CONQUEST_VICTORY_MIN_WORLD_CITIES := 1
+
+
+static func get_starting_capital_garrison(difficulty_id: String = "standard") -> Array[Dictionary]:
+	var roles: Array = CAPITAL_GARRISON_BASE_ROLES.duplicate()
+	if difficulty_id == "veteran":
+		roles.append_array(CAPITAL_GARRISON_VETERAN_EXTRA_ROLES)
+	var result: Array[Dictionary] = []
+	for role_value in roles:
+		var role_id := str(role_value)
+		result.append({
+			"role": role_id,
+			"health": UnitCatalogScript.get_max_health(role_id),
+			"experience": 0,
+		})
+	return result
 
 
 static func is_city_share_victory(owned_cities: int, total_world_cities: int) -> bool:

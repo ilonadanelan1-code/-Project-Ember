@@ -1,1 +1,1 @@
-Project Ember v0.39.2 — Capital Defeat & Campaign End State
+Project Ember v0.44-rc1 — Hero Abilities B2 (shared expected-use policy)

@@ -12,6 +12,7 @@ const ConfirmDialogScript = preload("res://scripts/confirm_dialog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
+const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
@@ -123,8 +124,11 @@ var _settler_button: Button
 var _found_city_button: Button
 var _settler_selected: bool = false
 var _city_income_label: Label
+var _city_food_hint_label: Label
 var _city_queue_label: Label
 var _hero_overview_label: Label
+var _hero_ability_summary_container: VBoxContainer
+var _hero_ability_summary_label: Label
 var _hero_roster_label: Label
 var _hero_selector: OptionButton
 var _hero_switch_button: Button
@@ -210,6 +214,13 @@ func _ready() -> void:
 	queue_redraw()
 	if CampaignState.is_campaign_finished():
 		call_deferred("_show_campaign_end_screen")
+
+
+func _restore_selection_after_scene_return() -> void:
+	# CampaignState keeps the selected army and active city across scene changes.
+	# Re-enable map movement after a tactical scene recreates this Node2D.
+	var selected_army: Dictionary = CampaignState.get_player_army_at(CampaignState.player_cell)
+	_army_selected = not selected_army.is_empty() and not CampaignState.player_units.is_empty()
 
 
 func _resume_pending_city_defense_if_needed() -> void:
@@ -1148,7 +1159,10 @@ func _create_ui() -> void:
 	_exit_confirm_dialog.confirmed.connect(func() -> void: get_tree().quit())
 	root.add_child(_exit_confirm_dialog)
 	_refresh_ui()
-	_show_start_menu()
+	if AppSession.consume_initial_start_menu():
+		_show_start_menu()
+	else:
+		_restore_selection_after_scene_return()
 
 
 
@@ -2227,6 +2241,13 @@ func _create_city_panel(root: Control) -> void:
 	_city_income_label.add_theme_color_override("font_color", Palette.UI_TEXT_INCOME)
 	details.add_child(_city_income_label)
 
+	_city_food_hint_label = Label.new()
+	_city_food_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_city_food_hint_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_city_food_hint_label.add_theme_color_override("font_color", Palette.UI_TEXT_HINT)
+	_city_food_hint_label.visible = false
+	details.add_child(_city_food_hint_label)
+
 	_city_queue_label = Label.new()
 	_city_queue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_city_queue_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
@@ -2234,7 +2255,7 @@ func _create_city_panel(root: Control) -> void:
 	details.add_child(_city_queue_label)
 
 	var hero_title := Label.new()
-	hero_title.text = "ПРАВИТЕЛЬ И КОМАНДИР"
+	hero_title.text = "КОМАНДИР ВЫБРАННОЙ АРМИИ"
 	hero_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(17))
 	hero_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
 	details.add_child(hero_title)
@@ -2244,6 +2265,22 @@ func _create_city_panel(root: Control) -> void:
 	_hero_overview_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
 	_hero_overview_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
 	details.add_child(_hero_overview_label)
+
+	_hero_ability_summary_container = VBoxContainer.new()
+	_hero_ability_summary_container.name = "HeroAbilityOverview"
+	_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()
+	_hero_ability_summary_container.add_theme_constant_override("separation", int(UiMetrics.dp(3.0)))
+	details.add_child(_hero_ability_summary_container)
+	var ability_title := Label.new()
+	ability_title.text = "СПОСОБНОСТИ КОМАНДИРА"
+	ability_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	ability_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	_hero_ability_summary_container.add_child(ability_title)
+	_hero_ability_summary_label = Label.new()
+	_hero_ability_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hero_ability_summary_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_hero_ability_summary_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	_hero_ability_summary_container.add_child(_hero_ability_summary_label)
 
 	var hero_skill_grid := GridContainer.new()
 	hero_skill_grid.columns = 3
@@ -3051,6 +3088,14 @@ func _transfer_from_garrison(unit_index: int) -> void:
 	_refresh_ui()
 
 
+func _get_city_food_growth_hint(food: int, population: int, food_income: int) -> String:
+	if population >= 20 or food >= 12:
+		return ""
+	if food_income > 0:
+		return "Еды недостаточно для роста населения: %d/12. Прирост: +%d/ход." % [food, food_income]
+	return "Еды недостаточно для роста населения: %d/12. Прироста еды сейчас нет." % food
+
+
 func _refresh_city_panel() -> void:
 	if not is_instance_valid(_city_overview_label):
 		return
@@ -3085,11 +3130,14 @@ func _refresh_city_panel() -> void:
 	var economy := CampaignState.get_economy_snapshot()
 	var net_gold := int(economy.get("net_gold_per_turn", 0))
 	var net_text := "+%d" % net_gold if net_gold >= 0 else "−%d" % absi(net_gold)
+	var food_income := int(income.get("food", 0))
 	_city_income_label.text = "Доход города за ход: +%d еды · +%d золота · +%d производства\nДержава: баланс %s зол./ход · армия −%d · поселения −%d · всего %d" % [
-		int(income["food"]), int(income["gold"]), int(income["production"]), net_text,
+		food_income, int(income["gold"]), int(income["production"]), net_text,
 		int(economy.get("army_upkeep", 0)), int(economy.get("settlement_upkeep", 0)),
 		int(economy.get("settlement_count", 0)),
 	]
+	_city_food_hint_label.text = _get_city_food_growth_hint(CampaignState.city_food, CampaignState.city_population, food_income)
+	_city_food_hint_label.visible = not _city_food_hint_label.text.is_empty()
 	if is_instance_valid(_city_development_label):
 		var spec_name := "Не выбрана"
 		if CityDevelopmentCatalogScript.SPECIALIZATIONS.has(CampaignState.city_specialization):
@@ -3137,9 +3185,11 @@ func _refresh_city_panel() -> void:
 	var hero_skills: Dictionary = hero_skills_value if hero_skills_value is Dictionary else {}
 	var hero_health := float(hero.get("health", CampaignState.get_hero_max_health(hero)))
 	var hero_max_health := CampaignState.get_hero_max_health(hero)
-	_hero_overview_label.text = "%s · %s\nУровень %d · Опыт %d/%d · Очки навыков: %d\nЗдоровье: %.0f/%.0f · Раны: %d" % [
+	var selected_army_record := CampaignState.get_player_army_at(CampaignState.player_cell)
+	var selected_army_name := str(selected_army_record.get("name", "Выбранная армия"))
+	_hero_overview_label.text = "Армия: %s\n%s · Командир\nУровень %d · Опыт %d/%d · Очки навыков: %d\nЗдоровье: %.0f/%.0f · Раны: %d" % [
+		selected_army_name,
 		str(hero.get("name", "Правитель")),
-		str(hero.get("title", "Командир")),
 		int(hero.get("level", 1)),
 		int(hero.get("experience", 0)),
 		CampaignState.get_hero_xp_to_next_level(),
@@ -3155,12 +3205,27 @@ func _refresh_city_panel() -> void:
 		skill_button.text = "%s\nРАНГ %d/5" % [str(skill_names.get(skill_id, skill_id)).to_upper(), skill_rank]
 		skill_button.disabled = int(hero.get("skill_points", 0)) <= 0 or skill_rank >= 5
 
+	if is_instance_valid(_hero_ability_summary_container) and is_instance_valid(_hero_ability_summary_label):
+		_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()
+		if _hero_ability_summary_container.visible:
+			var current_hero: Dictionary = CampaignState.player_hero if CampaignState.player_hero is Dictionary else {}
+			if current_hero.is_empty():
+				_hero_ability_summary_label.text = "У этой армии нет назначенного героя. Способности недоступны."
+			else:
+				var ability_lines: Array[String] = []
+				for ability_id in HeroAbilityCatalogScript.get_ability_ids():
+					var ability_data := HeroAbilityCatalogScript.get_data(ability_id)
+					var is_unlocked := HeroAbilityCatalogScript.is_unlocked(hero_skills, ability_id)
+					var ability_state := "ОТКРЫТА" if is_unlocked else "ЗАКРЫТА · нужно %s" % HeroAbilityCatalogScript.get_requirement_text(ability_id)
+					ability_lines.append("%s %s — %s · %d ресурса · откат %d с\n%s" % [str(ability_data.get("icon", "•")), str(ability_data.get("name", "Способность")), ability_state, int(ability_data.get("cost", 0)), int(ability_data.get("cooldown", 0)), str(ability_data.get("description", ""))])
+				_hero_ability_summary_label.text = "\n".join(ability_lines)
+
 	if is_instance_valid(_hero_roster_label):
 		var roster_lines: Array[String] = []
 		for roster_hero in CampaignState.hero_roster:
 			var roster_id := str(roster_hero.get("id", ""))
 			var assigned_mark := "▶ " if roster_id == CampaignState.active_hero_id else "• "
-			roster_lines.append("%s%s — %s · ур. %d" % [assigned_mark, str(roster_hero.get("name", "Командир")), str(roster_hero.get("title", "")), int(roster_hero.get("level", 1))])
+			roster_lines.append("%s%s · ур. %d" % [assigned_mark, str(roster_hero.get("name", "Командир")), int(roster_hero.get("level", 1))])
 		_hero_roster_label.text = "Героев: %d/%d\n%s\nСейчас командует: %s" % [
 			CampaignState.hero_roster.size(),
 			LordCatalogScript.MAX_HERO_ROSTER_SIZE,

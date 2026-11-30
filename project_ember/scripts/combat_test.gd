@@ -14,6 +14,9 @@ const ToastManagerScript = preload("res://scripts/toast_manager.gd")
 const BattlefieldVisualsScript = preload("res://scripts/battlefield_visuals.gd")
 const BattlefieldRulesScript = preload("res://scripts/battlefield_rules.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
+const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
+const HeroAbilitySystemScript = preload("res://scripts/hero_ability_system.gd")
+const HeroAbilityLayoutScript = preload("res://scripts/hero_ability_layout.gd")
 
 const FIELD_SIZE := Vector2(38.0, 26.0)
 const PLAYER_TEAM := 0
@@ -29,6 +32,8 @@ enum FormationMode {
 }
 
 var _camera: Camera3D
+var _camera_fit_base_size: float = 27.0
+var _camera_manual_zoom_factor: float = 1.0
 var _ground_body: StaticBody3D
 var _battlefield_biome_name: String = "Равнина"
 var _battlefield_biome_id: String = "grassland"
@@ -51,7 +56,11 @@ var _speed_button: Button
 var _result_panel: PanelContainer
 var _settings_panel: SettingsPanel
 var _result_title: Label
+var _result_summary: Label
+var _result_details_scroll: ScrollContainer
+var _result_details_toggle: Button
 var _result_details: Label
+var _result_details_expanded: bool = false
 var _formation_mode: FormationMode = FormationMode.LINE
 var _focused_target: BattleUnit
 var _eliminated_kills: Array[int] = [0, 0]
@@ -69,6 +78,14 @@ var _control_group_buttons: Dictionary = {}
 var _group_store_mode: bool = false
 var _group_store_button: Button
 var _rally_button: Button
+var _commands_actions_grid: GridContainer
+var _hero_ability_system: HeroAbilitySystem
+var _ability_root: Control
+var _ability_dock: Panel
+var _ability_resource_label: Label
+var _ability_buttons: Dictionary = {}
+var _ability_overlays: Dictionary = {}
+var _ability_overlay_labels: Dictionary = {}
 var _safe_area: SafeAreaContainer
 var _gesture_router: TouchGestureRouter
 var _toast_manager: ToastManager
@@ -77,6 +94,9 @@ var _commands_button: Button
 
 
 func _ready() -> void:
+	var viewport := get_viewport()
+	if not viewport.size_changed.is_connected(_on_camera_viewport_size_changed):
+		viewport.size_changed.connect(_on_camera_viewport_size_changed)
 	get_tree().set_auto_accept_quit(false)
 	get_tree().paused = false
 	Engine.time_scale = 1.0
@@ -85,6 +105,10 @@ func _ready() -> void:
 	combat_effects.name = "CombatEffects"
 	add_child(combat_effects)
 	_spawn_armies()
+	if HeroAbilityCatalogScript.is_feature_enabled():
+		_hero_ability_system = HeroAbilitySystemScript.new()
+		_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
+	call_deferred("_fit_camera_to_armies")
 	_create_ui()
 	add_child(PerfOverlayScript.new())
 	_refresh_ui()
@@ -94,6 +118,8 @@ func _process(delta: float) -> void:
 	if _game_over or _paused:
 		return
 	_battle_time += delta
+	if is_instance_valid(_hero_ability_system):
+		_hero_ability_system.tick(delta, _get_commander(PLAYER_TEAM))
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.5:
 		_ui_refresh_timer = 0.0
@@ -116,6 +142,52 @@ func _create_environment() -> void:
 	_battlefield_biome_id = biome_id
 	_battlefield_seed = biome_seed
 
+
+
+func _fit_camera_to_armies() -> void:
+	if not is_instance_valid(_camera):
+		return
+	var units := get_tree().get_nodes_in_group("battle_units")
+	if units.is_empty():
+		return
+	var minimum_x := INF
+	var maximum_x := -INF
+	var minimum_z := INF
+	var maximum_z := -INF
+	for node in units:
+		if not node is Node3D or node.is_queued_for_deletion():
+			continue
+		var unit_position := (node as Node3D).global_position
+		minimum_x = minf(minimum_x, unit_position.x)
+		maximum_x = maxf(maximum_x, unit_position.x)
+		minimum_z = minf(minimum_z, unit_position.z)
+		maximum_z = maxf(maximum_z, unit_position.z)
+	if not is_finite(minimum_x) or not is_finite(minimum_z):
+		return
+	var focus := Vector3((minimum_x + maximum_x) * 0.5, 0.0, (minimum_z + maximum_z) * 0.5)
+	var camera_offset := Vector3(0.0, 23.0, 16.0)
+	_camera.global_position = focus + camera_offset
+	_camera.look_at(focus, Vector3.UP)
+	var projected_min := Vector2(INF, INF)
+	var projected_max := Vector2(-INF, -INF)
+	for node in units:
+		if not node is Node3D or node.is_queued_for_deletion():
+			continue
+		var projected := _camera.to_local((node as Node3D).global_position)
+		projected_min.x = minf(projected_min.x, projected.x)
+		projected_min.y = minf(projected_min.y, projected.y)
+		projected_max.x = maxf(projected_max.x, projected.x)
+		projected_max.y = maxf(projected_max.y, projected.y)
+	var projected_bounds := Rect2(projected_min, projected_max - projected_min)
+	var viewport_size := get_viewport().get_visible_rect().size
+	var aspect_ratio := viewport_size.x / maxf(viewport_size.y, 1.0)
+	_camera_fit_base_size = BattlefieldVisualsScript.calculate_camera_size_for_bounds(projected_bounds, aspect_ratio)
+	_camera.size = BattlefieldVisualsScript.apply_camera_zoom_factor(_camera_fit_base_size, _camera_manual_zoom_factor)
+
+
+func _on_camera_viewport_size_changed() -> void:
+	# Refit on orientation changes while retaining the player's zoom multiplier.
+	call_deferred("_fit_camera_to_armies")
 
 
 func _spawn_armies() -> void:
@@ -244,6 +316,10 @@ func _get_commander_health(team: int) -> float:
 
 
 func _activate_commander_rally() -> void:
+	if HeroAbilityCatalogScript.is_feature_enabled():
+		_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)
+		return
+	# Feature-off mode keeps the exact pre-B1 v0.42-rc3 Rally route.
 	for node in get_tree().get_nodes_in_group("battle_units"):
 		if node is BattleUnit:
 			var unit := node as BattleUnit
@@ -257,6 +333,40 @@ func _activate_commander_rally() -> void:
 					_help_label.text = "Боевой клич пока недоступен или рядом нет союзных отрядов."
 				return
 	_help_label.text = "Командир не участвует в этом сражении."
+
+
+func _get_commander(team: int) -> BattleUnit:
+	for node in get_tree().get_nodes_in_group("battle_units"):
+		if not node is BattleUnit or node.is_queued_for_deletion():
+			continue
+		var unit := node as BattleUnit
+		if unit.team == team and unit.role == BattleUnit.UnitRole.COMMANDER:
+			return unit
+	return null
+
+
+func _activate_hero_ability(ability_id: String) -> void:
+	if not HeroAbilityCatalogScript.is_feature_enabled() or not is_instance_valid(_hero_ability_system):
+		return
+	var commander := _get_commander(PLAYER_TEAM)
+	var battle_units := get_tree().get_nodes_in_group("battle_units")
+	if not _hero_ability_system.activate(ability_id, commander, battle_units):
+		if not _hero_ability_system.has_hero():
+			_help_label.text = "У этой армии нет героя. Способности недоступны."
+		elif not is_instance_valid(commander):
+			_help_label.text = "Командир не участвует в сражении."
+		elif commander.health <= 0.0:
+			_help_label.text = "Командир пал. Способности недоступны."
+		elif not _hero_ability_system.is_unlocked(ability_id):
+			_help_label.text = "Способность ещё не открыта."
+		else:
+			_help_label.text = "Способность недоступна: проверь ресурс, откат и цель."
+		_refresh_ui()
+		return
+	var data := HeroAbilityCatalogScript.get_data(ability_id)
+	Haptics.confirm(40)
+	_help_label.text = "%s активирована." % str(data.get("name", "Способность"))
+	_refresh_ui()
 
 
 func _spawn_unit(
@@ -293,6 +403,7 @@ func _create_ui() -> void:
 	_safe_area = SafeAreaContainerScript.new()
 	layer.add_child(_safe_area)
 	var root := _safe_area.get_content_root()
+	_ability_root = root
 	root.theme = UiThemeScript.create_theme(GameSettings.ui_scale)
 	_gesture_router = TouchGestureRouterScript.new()
 	_gesture_router.name = "TouchGestureRouter"
@@ -365,6 +476,7 @@ func _create_ui() -> void:
 	drawer_scroll.add_child(drawer_content)
 
 	var buttons := GridContainer.new()
+	_commands_actions_grid = buttons
 	buttons.columns = 4
 	buttons.add_theme_constant_override("h_separation", int(UiMetrics.dp(5.0)))
 	buttons.add_theme_constant_override("v_separation", int(UiMetrics.dp(4.0)))
@@ -380,7 +492,8 @@ func _create_ui() -> void:
 	_speed_button = _add_action_button(buttons, "СКОРОСТЬ: 1x", _cycle_speed)
 	_add_action_button(buttons, "ЗУМ +", _zoom_in)
 	_add_action_button(buttons, "ЗУМ -", _zoom_out)
-	_rally_button = _add_action_button(buttons, "БОЕВОЙ КЛИЧ", _activate_commander_rally)
+	if not HeroAbilityCatalogScript.is_feature_enabled():
+		_rally_button = _add_action_button(buttons, "БОЕВОЙ КЛИЧ", _activate_commander_rally)
 	for child in buttons.get_children():
 		if child is Button:
 			_combat_buttons.append(child as Button)
@@ -419,35 +532,38 @@ func _create_ui() -> void:
 	_pause_button = _add_action_button(quick_row, "ПАУЗА", _toggle_pause)
 	_combat_buttons.append(_pause_button)
 	_commands_button = _add_action_button(quick_row, "КОМАНДЫ", _toggle_commands_panel)
+	if HeroAbilityCatalogScript.is_feature_enabled():
+		_create_ability_dock(root)
 	_create_result_panel(root)
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = true
 	root.add_child(_settings_panel)
+	if not GameSettings.settings_changed.is_connected(_on_game_settings_changed):
+		GameSettings.settings_changed.connect(_on_game_settings_changed)
 
 
 func _create_result_panel(parent: Control) -> void:
 	_result_panel = PanelContainer.new()
-	_result_panel.anchor_left = 0.5
-	_result_panel.anchor_top = 0.5
-	_result_panel.anchor_right = 0.5
-	_result_panel.anchor_bottom = 0.5
-	_result_panel.offset_left = -UiMetrics.dp(270.0)
-	_result_panel.offset_top = -UiMetrics.dp(158.0)
-	_result_panel.offset_right = UiMetrics.dp(270.0)
-	_result_panel.offset_bottom = UiMetrics.dp(158.0)
-	_result_panel.custom_minimum_size = Vector2(UiMetrics.dp(540.0), UiMetrics.dp(316.0))
+	_result_panel.anchor_left = 0.05
+	_result_panel.anchor_top = 0.25
+	_result_panel.anchor_right = 0.95
+	_result_panel.anchor_bottom = 0.75
+	_result_panel.offset_left = 0.0
+	_result_panel.offset_top = 0.0
+	_result_panel.offset_right = 0.0
+	_result_panel.offset_bottom = 0.0
 	_result_panel.visible = false
 	parent.add_child(_result_panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_bottom", 14)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	_result_panel.add_child(margin)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", int(UiMetrics.dp(8)))
+	content.add_theme_constant_override("separation", int(UiMetrics.dp(7)))
 	margin.add_child(content)
 
 	_result_title = Label.new()
@@ -456,15 +572,215 @@ func _create_result_panel(parent: Control) -> void:
 	_result_title.add_theme_color_override("font_color", Palette.UI_RESULT_GOLD)
 	content.add_child(_result_title)
 
+	_result_summary = Label.new()
+	_result_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_summary.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	_result_summary.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	content.add_child(_result_summary)
+
+	_result_details_toggle = _add_action_button(content, "ПОДРОБНАЯ СТАТИСТИКА ▾", _toggle_result_details)
+	_result_details_toggle.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(44.0))
+	_result_details_toggle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	_result_details_scroll = ScrollContainer.new()
+	_result_details_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_details_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_result_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_result_details_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_result_details_scroll.visible = false
+	content.add_child(_result_details_scroll)
+
 	_result_details = Label.new()
+	_result_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_result_details.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	_result_details.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
 	_result_details.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
-	content.add_child(_result_details)
+	_result_details_scroll.add_child(_result_details)
 
-	var return_button := _add_action_button(content, "НА СТРАТЕГИЧЕСКУЮ КАРТУ", _return_to_strategy_map)
-	return_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(56.0))
+	var return_button := _add_action_button(content, "НА КАРТУ", _return_to_strategy_map)
+	return_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
+	return_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
+
+func _build_battle_result_summary(
+		player_losses: int,
+		player_initial: int,
+		enemy_losses: int,
+		enemy_initial: int,
+		player_survivors: int,
+		enemy_survivors: int,
+		elapsed: String
+) -> String:
+	return "Твои потери: %d из %d\nПотери врага: %d из %d\nВыжившие: ты — %d · враг — %d · время: %s" % [
+		player_losses, player_initial, enemy_losses, enemy_initial,
+		player_survivors, enemy_survivors, elapsed,
+	]
+
+
+func _toggle_result_details() -> void:
+	if not is_instance_valid(_result_details_scroll) or not is_instance_valid(_result_details_toggle):
+		return
+	_result_details_expanded = not _result_details_expanded
+	_result_details_scroll.visible = _result_details_expanded
+	_result_details_toggle.text = "СКРЫТЬ СТАТИСТИКУ ▴" if _result_details_expanded else "ПОДРОБНАЯ СТАТИСТИКА ▾"
+	_result_panel.anchor_top = 0.08 if _result_details_expanded else 0.25
+	_result_panel.anchor_bottom = 0.92 if _result_details_expanded else 0.75
+
+
+func _create_ability_dock(parent: Control) -> void:
+	_ability_root = parent
+	_ability_dock = Panel.new()
+	_ability_dock.name = "HeroAbilityDock"
+	_ability_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dock_style := StyleBoxFlat.new()
+	dock_style.bg_color = Color(0.035, 0.045, 0.055, 0.66)
+	dock_style.border_color = Color(0.62, 0.55, 0.36, 0.68)
+	dock_style.set_border_width_all(1)
+	dock_style.set_corner_radius_all(7)
+	_ability_dock.add_theme_stylebox_override("panel", dock_style)
+	parent.add_child(_ability_dock)
+
+	_ability_resource_label = Label.new()
+	_ability_resource_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ability_resource_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_ability_resource_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(10))
+	_ability_resource_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
+	_ability_dock.add_child(_ability_resource_label)
+
+	for ability_id in HeroAbilityCatalogScript.get_ability_ids():
+		var data := HeroAbilityCatalogScript.get_data(ability_id)
+		var button := Button.new()
+		button.name = "Ability_%s" % ability_id
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.custom_minimum_size = UiMetrics.dp_vector(Vector2(48.0, 48.0))
+		button.add_theme_font_size_override("font_size", UiThemeScript.font_size(10))
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.10, 0.12, 0.14, 0.78)
+		style.border_color = Color(0.63, 0.56, 0.39, 0.82)
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(5)
+		button.add_theme_stylebox_override("normal", style)
+		var disabled_style := style.duplicate() as StyleBoxFlat
+		disabled_style.bg_color = Color(0.05, 0.06, 0.07, 0.60)
+		button.add_theme_stylebox_override("disabled", disabled_style)
+		button.tooltip_text = "%s · %s · %d ресурса" % [str(data.get("name", "")), str(data.get("description", "")), int(data.get("cost", 0))]
+		button.pressed.connect(_activate_hero_ability.bind(ability_id))
+		_ability_dock.add_child(button)
+
+		var stack := VBoxContainer.new()
+		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_theme_constant_override("separation", int(UiMetrics.dp(1.0)))
+		button.add_child(stack)
+		var icon_label := Label.new()
+		icon_label.text = str(data.get("icon", "•"))
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(icon_label)
+		var caption := Label.new()
+		caption.text = str(data.get("short_name", "УМЕНИЕ"))
+		caption.clip_text = true
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_size_override("font_size", UiThemeScript.font_size(9))
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(caption)
+
+		var overlay := Panel.new()
+		overlay.name = "CooldownOverlay"
+		overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var overlay_style := StyleBoxFlat.new()
+		overlay_style.bg_color = Color(0.015, 0.02, 0.025, 0.76)
+		overlay_style.set_corner_radius_all(4)
+		overlay.add_theme_stylebox_override("panel", overlay_style)
+		button.add_child(overlay)
+		var overlay_label := Label.new()
+		overlay_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		overlay_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		overlay_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		overlay_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(9))
+		overlay_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
+		overlay_label.clip_text = true
+		overlay_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		overlay_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(overlay_label)
+		overlay.visible = false
+		_ability_buttons[ability_id] = button
+		_ability_overlays[ability_id] = overlay
+		_ability_overlay_labels[ability_id] = overlay_label
+
+	if not parent.resized.is_connected(_layout_ability_dock):
+		parent.resized.connect(_layout_ability_dock)
+	call_deferred("_layout_ability_dock")
+	call_deferred("_refresh_ability_dock")
+
+
+func _layout_ability_dock() -> void:
+	if not is_instance_valid(_ability_root) or not is_instance_valid(_ability_dock):
+		return
+	var layout: Dictionary = HeroAbilityLayoutScript.calculate(_ability_root.size, GameSettings.ui_scale)
+	var dock_rect: Rect2 = layout.get("dock_rect", Rect2())
+	var resource_rect: Rect2 = layout.get("resource_rect", Rect2())
+	_ability_dock.position = dock_rect.position
+	_ability_dock.size = dock_rect.size
+	_ability_resource_label.position = resource_rect.position - dock_rect.position
+	_ability_resource_label.size = resource_rect.size
+	var button_rects: Array = layout.get("button_rects", [])
+	var ability_ids := HeroAbilityCatalogScript.get_ability_ids()
+	for index in range(mini(ability_ids.size(), button_rects.size())):
+		var ability_id: String = ability_ids[index]
+		var button: Button = _ability_buttons.get(ability_id) as Button
+		if not is_instance_valid(button):
+			continue
+		var rect: Rect2 = button_rects[index]
+		button.position = rect.position - dock_rect.position
+		button.size = rect.size
+		button.custom_minimum_size = UiMetrics.dp_vector(Vector2(48.0, 48.0))
+
+
+func _refresh_ability_dock() -> void:
+	if not is_instance_valid(_ability_dock) or not is_instance_valid(_hero_ability_system):
+		return
+	if not HeroAbilityCatalogScript.is_feature_enabled():
+		_ability_dock.visible = false
+		return
+	_ability_dock.visible = not _game_over and (not is_instance_valid(_commands_panel) or not _commands_panel.visible)
+	var commander := _get_commander(PLAYER_TEAM)
+	var units := get_tree().get_nodes_in_group("battle_units")
+	_ability_resource_label.text = "⚡ %d/100" % roundi(_hero_ability_system.resource)
+	for ability_id in HeroAbilityCatalogScript.get_ability_ids():
+		var button: Button = _ability_buttons.get(ability_id) as Button
+		var overlay: Panel = _ability_overlays.get(ability_id) as Panel
+		var overlay_label: Label = _ability_overlay_labels.get(ability_id) as Label
+		if not is_instance_valid(button) or not is_instance_valid(overlay) or not is_instance_valid(overlay_label):
+			continue
+		var data := HeroAbilityCatalogScript.get_data(ability_id)
+		var cooldown := _hero_ability_system.get_cooldown(ability_id)
+		var unlocked := _hero_ability_system.is_unlocked(ability_id)
+		button.disabled = not _hero_ability_system.can_activate(ability_id, commander, units)
+		var overlay_text := ""
+		if not _hero_ability_system.has_hero():
+			overlay_text = "БЕЗ ГЕРОЯ"
+		elif not is_instance_valid(commander):
+			overlay_text = "НЕТ КОМ."
+		elif commander.health <= 0.0:
+			overlay_text = "КОМ. ПАЛ"
+		elif not unlocked:
+			overlay_text = "ЗАКРЫТО"
+		elif cooldown > 0.0:
+			overlay_text = "%dс" % ceili(cooldown)
+		elif _hero_ability_system.resource < float(data.get("cost", 0)):
+			overlay_text = "МАЛО"
+		elif button.disabled:
+			overlay_text = "НЕТ ЦЕЛИ"
+		overlay.visible = not overlay_text.is_empty()
+		overlay_label.text = overlay_text
 
 
 func _add_action_button(parent: Container, title: String, callback: Callable) -> Button:
@@ -614,7 +930,10 @@ func _pan_camera(screen_delta: Vector2) -> void:
 
 
 func _set_camera_zoom(new_size: float) -> void:
-	_camera.size = clampf(new_size, 16.0, 42.0)
+	if not is_instance_valid(_camera):
+		return
+	_camera.size = clampf(new_size, 16.0, 96.0)
+	_camera_manual_zoom_factor = _camera.size / maxf(_camera_fit_base_size, 0.01)
 	_refresh_ui()
 
 
@@ -858,6 +1177,33 @@ func _toggle_commands_panel() -> void:
 		return
 	_commands_panel.visible = not _commands_panel.visible
 	_commands_button.text = "ЗАКРЫТЬ" if _commands_panel.visible else "КОМАНДЫ"
+	_refresh_ability_dock()
+
+
+func _on_game_settings_changed() -> void:
+	var enabled := HeroAbilityCatalogScript.is_feature_enabled()
+	if enabled:
+		if not is_instance_valid(_hero_ability_system):
+			_hero_ability_system = HeroAbilitySystemScript.new()
+			_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
+		if is_instance_valid(_rally_button):
+			_combat_buttons.erase(_rally_button)
+			_rally_button.queue_free()
+			_rally_button = null
+		if not is_instance_valid(_ability_dock) and is_instance_valid(_ability_root):
+			_create_ability_dock(_ability_root)
+	else:
+		if is_instance_valid(_ability_dock):
+			_ability_dock.queue_free()
+		_ability_dock = null
+		_ability_resource_label = null
+		_ability_buttons.clear()
+		_ability_overlays.clear()
+		_ability_overlay_labels.clear()
+		if not is_instance_valid(_rally_button) and is_instance_valid(_commands_actions_grid):
+			_rally_button = _add_action_button(_commands_actions_grid, "БОЕВОЙ КЛИЧ", _activate_commander_rally)
+			_combat_buttons.append(_rally_button)
+	_refresh_ui()
 
 
 func _open_settings() -> void:
@@ -1071,7 +1417,16 @@ func _check_battle_result() -> void:
 		var player_survivors := _collect_survivors(PLAYER_TEAM)
 		var enemy_survivors := _collect_survivors(ENEMY_TEAM)
 		var progression_summary := _get_progression_summary(player_survivors)
-		_result_details.text = "Время боя: %s\nТвои потери: %d из %d\nПотери врага: %d из %d\nУничтожено врагов: %d\nОсталось у тебя: %s\nОсталось у врага: %s\nУрон: твои %.0f · враг %.0f" % [
+		_result_summary.text = _build_battle_result_summary(
+			player_losses,
+			_initial_team_counts[PLAYER_TEAM],
+			enemy_losses,
+			_initial_team_counts[ENEMY_TEAM],
+			player_count,
+			enemy_count,
+			elapsed,
+		)
+		_result_details.text = "Время боя: %s\nПотери игрока: %d из %d\nПотери врага: %d из %d\nУничтожено врагов: %d\nСостав выживших — игрок: %s; враг: %s\nУрон нанесён — игрок: %.0f; враг: %.0f" % [
 			elapsed,
 			player_losses,
 			_initial_team_counts[PLAYER_TEAM],
@@ -1082,7 +1437,7 @@ func _check_battle_result() -> void:
 			enemy_composition,
 			player_damage,
 			enemy_damage,
-		] + "\nФланговые удары: твои %d · враг %d" % [player_flanks, enemy_flanks]
+		] + "\nФланговые удары — игрок: %d; враг: %d" % [player_flanks, enemy_flanks]
 		_result_details.text += "\nОпыт выживших: +%d · повышений ранга: %d" % [
 			int(progression_summary.get("xp_awarded", 0)),
 			int(progression_summary.get("promotions", 0)),
@@ -1108,6 +1463,11 @@ func _check_battle_result() -> void:
 				_get_commander_health(PLAYER_TEAM),
 				_get_commander_health(ENEMY_TEAM)
 			)
+		_result_details_expanded = false
+		_result_details_scroll.visible = false
+		_result_details_toggle.text = "ПОДРОБНАЯ СТАТИСТИКА ▾"
+		_result_panel.anchor_top = 0.25
+		_result_panel.anchor_bottom = 0.75
 		_result_panel.visible = true
 		for button in _combat_buttons:
 			button.disabled = true
@@ -1230,6 +1590,7 @@ func _count_role(team: int, unit_role: int) -> int:
 func _refresh_ui() -> void:
 	if not is_instance_valid(_status_label):
 		return
+	_refresh_ability_dock()
 	if _game_over:
 		_status_label.text = _result_title.text
 		_help_label.text = "Сражение завершено · выбери новое сражение"

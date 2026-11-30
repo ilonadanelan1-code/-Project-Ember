@@ -5,6 +5,7 @@ class_name BattleAutoResolver
 ## This does not replace manual tactical combat and does not mutate source records.
 
 const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
+const BattleBalanceCatalogScript = preload("res://scripts/battle_balance_catalog.gd")
 const MIN_SURVIVOR_HEALTH_RATIO := 0.12
 
 
@@ -15,7 +16,8 @@ static func resolve(
 		enemy_hero: Dictionary,
 		player_hero_stats: Dictionary,
 		enemy_hero_stats: Dictionary,
-		estimate: Dictionary
+		estimate: Dictionary,
+		apply_loss_calibration: bool = false
 ) -> Dictionary:
 	if not bool(estimate.get("valid", false)):
 		return {"valid": false, "message": "Для автобоя нужен действительный прогноз сражения."}
@@ -32,20 +34,26 @@ static func resolve(
 
 	var enemy_total_health := maxf(0.0, float(estimate.get("enemy_total_health", 0.0)))
 	var player_total_health := maxf(0.0, float(estimate.get("player_total_health", 0.0)))
-	var player_damage := minf(enemy_total_health, maxf(0.0, float(estimate.get("player_dps", 0.0)) * duration))
-	var enemy_damage := minf(player_total_health, maxf(0.0, float(estimate.get("enemy_dps", 0.0)) * duration))
+	var enemy_effective_health := maxf(enemy_total_health, float(estimate.get("enemy_effective_total_health", enemy_total_health)))
+	var player_effective_health := maxf(player_total_health, float(estimate.get("player_effective_total_health", player_total_health)))
+	var player_damage := minf(enemy_effective_health, maxf(0.0, float(estimate.get("player_dps", 0.0)) * duration))
+	var enemy_damage := minf(player_effective_health, maxf(0.0, float(estimate.get("enemy_dps", 0.0)) * duration))
 
+	var player_survivor_limit := _get_calibrated_survivor_limit(player_units, player_ratio) if apply_loss_calibration else -1
+	var enemy_survivor_limit := _get_calibrated_survivor_limit(enemy_units, enemy_ratio) if apply_loss_calibration else -1
 	var resolved_player_units := _build_survivors(
 		player_units,
 		player_ratio,
 		enemy_units.size() - _count_survivors(enemy_units, enemy_ratio),
-		player_damage
+		player_damage,
+		player_survivor_limit
 	)
 	var resolved_enemy_units := _build_survivors(
 		enemy_units,
 		enemy_ratio,
 		player_units.size() - _count_survivors(player_units, player_ratio),
-		enemy_damage
+		enemy_damage,
+		enemy_survivor_limit
 	)
 	var mutual_destruction := resolved_player_units.is_empty() and resolved_enemy_units.is_empty()
 	var player_won := player_ratio > enemy_ratio and not mutual_destruction
@@ -67,8 +75,16 @@ static func resolve(
 		"terrain_rules_version": 1,
 		"auto_resolved": true,
 		"mutual_destruction": mutual_destruction,
-		"resolution_model": "battle_estimator_v1",
+		"resolution_model": "battle_estimator_v2_expected_hero_abilities",
+		"abilities_enabled": bool(estimate.get("abilities_enabled", false)),
+		"player_ability_profile": estimate.get("player_ability_profile", {}).duplicate(true),
+		"enemy_ability_profile": estimate.get("enemy_ability_profile", {}).duplicate(true),
+		"player_expected_healing": float(estimate.get("player_ability_profile", {}).get("expected_healing", 0.0)),
+		"enemy_expected_healing": float(estimate.get("enemy_ability_profile", {}).get("expected_healing", 0.0)),
 	}
+	if apply_loss_calibration:
+		stats["loss_calibration_applied"] = true
+		stats["loss_multiplier"] = BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
 	return {
 		"valid": true,
 		"victory": player_won,
@@ -79,6 +95,39 @@ static func resolve(
 		"stats": stats,
 	}
 
+
+
+static func _get_calibrated_survivor_limit(source_units: Array, remaining_ratio: float) -> int:
+	var safe_ratio := clampf(remaining_ratio, 0.0, 1.0)
+	var base_survivors := _count_survivors(source_units, safe_ratio)
+	var base_losses := maxi(0, source_units.size() - base_survivors)
+	var scaled_losses := roundi(
+		(1.0 - safe_ratio) * float(source_units.size())
+		* BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+	)
+	var target_losses := clampi(maxi(base_losses, scaled_losses), 0, source_units.size())
+	return source_units.size() - target_losses
+
+
+static func _get_weakest_survivor_index(survivors: Array[Dictionary]) -> int:
+	if survivors.is_empty():
+		return -1
+	var weakest_index := 0
+	var weakest_health_ratio := INF
+	var weakest_experience := 2147483647
+	for index in range(survivors.size()):
+		var unit: Dictionary = survivors[index]
+		var data := UnitCatalogScript.get_data(str(unit.get("role", UnitCatalogScript.ROLE_MELEE)))
+		var maximum := maxf(1.0, float(data.get("max_health", 1.0)))
+		var health_ratio := clampf(float(unit.get("health", maximum)) / maximum, 0.0, 1.0)
+		var experience := clampi(int(unit.get("experience", 0)), 0, 999999)
+		if health_ratio < weakest_health_ratio or (
+			is_equal_approx(health_ratio, weakest_health_ratio) and experience < weakest_experience
+		):
+			weakest_index = index
+			weakest_health_ratio = health_ratio
+			weakest_experience = experience
+	return weakest_index
 
 static func _count_survivors(source_units: Array, remaining_ratio: float) -> int:
 	var survivors := 0
@@ -100,7 +149,8 @@ static func _build_survivors(
 		source_units: Array,
 		remaining_ratio: float,
 		enemy_losses: int,
-		total_damage: float
+		total_damage: float,
+		survivor_limit: int = -1
 ) -> Array[Dictionary]:
 	var survivors: Array[Dictionary] = []
 	for unit_value in source_units:
@@ -117,6 +167,14 @@ static func _build_survivors(
 			continue
 		unit["health"] = snappedf(resolved_health, 0.01)
 		survivors.append(unit)
+
+	if survivor_limit >= 0:
+		var safe_limit := clampi(survivor_limit, 0, survivors.size())
+		while survivors.size() > safe_limit:
+			var weakest_index := _get_weakest_survivor_index(survivors)
+			if weakest_index < 0:
+				break
+			survivors.remove_at(weakest_index)
 
 	if survivors.is_empty():
 		return survivors

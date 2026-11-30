@@ -32,6 +32,8 @@ func _run() -> void:
 		if str(location.get("type", "")) == ArcaneVictoryScript.NEXUS_LOCATION_ID:
 			nexus_count += 1
 	_check(first_world == repeated_world, "leyline nexus placement is deterministic for the same world seed")
+	_check(WorldGeneratorScript.WORLD_GENERATION_VERSION == 4, "new campaigns use world-generation v4")
+	_check(ArcaneVictoryScript.VICTORY_THRESHOLD == 120 and ArcaneVictoryScript.NEXUS_POWER_PER_TURN == 4 and ArcaneVictoryScript.CONDUIT_POWER_PER_TURN == 2, "magic victory and per-source power constants remain unchanged")
 	_check(nexus_count >= 2, "every generated world has at least two magical nexus objectives")
 	var nexus_data := WorldLocationScript.get_type_data(ArcaneVictoryScript.NEXUS_LOCATION_ID)
 	_check(not nexus_data.is_empty() and str(nexus_data.get("marker", "")) == "М", "leyline nexus has a distinct strategic map identity")

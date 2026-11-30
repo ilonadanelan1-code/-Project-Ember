@@ -785,6 +785,269 @@ check(auto_battle_test_path.is_file() and all(token in auto_battle_test_text for
     "campaign save schema version",
 ]), "automatic battle smoke tests cover deterministic outcomes, no source mutation and campaign integration")
 
+
+# V4 placement is deterministic and save-compatible; long balance matrices are not ordinary smoke tests.
+world_generator_path = ROOT / "scripts" / "world_generator.gd"
+world_generator_text = world_generator_path.read_text(encoding="utf-8") if world_generator_path.is_file() else ""
+world_location_catalog_path = ROOT / "scripts" / "world_location_catalog.gd"
+world_location_catalog_text = world_location_catalog_path.read_text(encoding="utf-8") if world_location_catalog_path.is_file() else ""
+check("WORLD_GENERATION_VERSION := 4" in world_generator_text,
+    "new campaigns use world generation v4 while legacy save versions remain selectable")
+check(all(token in world_location_catalog_text for token in [
+    "LEYLINE_CAPITAL_CLEARANCE_COEFFICIENT := 0.20",
+    "var size_aware_clearance := generation_version >= 4",
+    "get_nearest_capital_distance",
+    "_ensure_minimum_clearance_nexuses",
+]), "v4 leyline placement uses the tested 0.20 clearance, all ten capitals and deterministic fallback")
+
+# Fast placement capacity test remains in ordinary smoke; it permits any POI count up to 72.
+leyline_candidate_test_path = ROOT / "tests" / "leyline_clearance_candidates_smoke_test.gd"
+leyline_candidate_test_text = leyline_candidate_test_path.read_text(encoding="utf-8") if leyline_candidate_test_path.is_file() else ""
+check(leyline_candidate_test_path.is_file() and all(token in leyline_candidate_test_text for token in [
+    "0.15, 0.20, 0.25", "get_nearest_capital_distance", "generate_locations(seed_value, 3)",
+    "minimum_candidate_counts", "eligible >= 2", "locations.size() <= WorldLocationCatalogScript.MAX_LOCATIONS",
+]), "candidate-capacity smoke test covers all three coefficients, sixteen seeds and the <=72 POI cap")
+
+# Campaign simulation fixtures live under tests/experiments and are deliberately skipped by run_smoke_tests.sh.
+experiment_dir = ROOT / "tests" / "experiments"
+leyline_validation_test_path = experiment_dir / "campaign_balance_validation_seed_smoke_test.gd"
+leyline_validation_test_text = leyline_validation_test_path.read_text(encoding="utf-8") if leyline_validation_test_path.is_file() else ""
+check(leyline_validation_test_path.is_file() and all(token in leyline_validation_test_text for token in [
+    "validation_before_v3", "20261129", "8675309", "123456789", "987654321",
+    "42424242", "31415926", "2718281", "654321", "REQUESTED_TURNS := 180",
+]), "held-out v0.41 baseline fixture is retained separately from ordinary smoke tests")
+
+balance_experiment_runner_path = experiment_dir / "campaign_balance_experiment_runner.gd"
+balance_experiment_runner_text = balance_experiment_runner_path.read_text(encoding="utf-8") if balance_experiment_runner_path.is_file() else ""
+check(balance_experiment_runner_path.is_file() and all(token in balance_experiment_runner_text for token in [
+    "generate_locations(seed_value, 4, coefficient)", "REQUESTED_TURNS := 180",
+    "get_nearest_capital_distance", "all_nexuses_clear", "ARCANE_VICTORY_DETAIL",
+    "_find_nearest_nexus_land_path", "AI_MOVE_INTERVAL_BASE", "seeds.size() * WORLD_PROFILES.size()",
+]), "separate 180-turn runner records arcane source types and land-path campaign-turn estimates")
+balance_experiment_files = [
+    "campaign_balance_after_0_15_legacy8_smoke_test.gd",
+    "campaign_balance_after_0_15_heldout8_smoke_test.gd",
+    "campaign_balance_after_0_20_legacy8_smoke_test.gd",
+    "campaign_balance_after_0_20_heldout8_smoke_test.gd",
+    "campaign_balance_after_0_25_legacy8_smoke_test.gd",
+    "campaign_balance_after_0_25_heldout8_smoke_test.gd",
+    "campaign_balance_v042_diagnostic_smoke_test.gd",
+]
+check(all((experiment_dir / name).is_file() for name in balance_experiment_files),
+    "coefficient experiments and combined sixteen-seed v0.42 diagnostic are retained outside normal smoke")
+diagnostic_script_path = ROOT / "tools" / "qa" / "run_leyline_diagnostic.sh"
+check(diagnostic_script_path.is_file(),
+    "a separate command exists to run the selected sixteen-seed leyline diagnostic")
+
+
+# Hero abilities B1: catalog, transient state, HUD geometry, feature gate and regression coverage.
+hero_catalog_path = ROOT / "scripts" / "hero_ability_catalog.gd"
+hero_catalog_text = hero_catalog_path.read_text(encoding="utf-8") if hero_catalog_path.is_file() else ""
+hero_system_path = ROOT / "scripts" / "hero_ability_system.gd"
+hero_system_text = hero_system_path.read_text(encoding="utf-8") if hero_system_path.is_file() else ""
+hero_layout_path = ROOT / "scripts" / "hero_ability_layout.gd"
+hero_layout_text = hero_layout_path.read_text(encoding="utf-8") if hero_layout_path.is_file() else ""
+hero_combat_text = (ROOT / "scripts" / "combat_test.gd").read_text(encoding="utf-8")
+hero_battle_unit_text = (ROOT / "scripts" / "battle_unit.gd").read_text(encoding="utf-8")
+hero_strategy_text = (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+project_settings_text = (ROOT / "project.godot").read_text(encoding="utf-8")
+hero_flag_test_path = ROOT / "tests" / "hero_ability_feature_flag_smoke_test.gd"
+hero_flag_test_text = hero_flag_test_path.read_text(encoding="utf-8") if hero_flag_test_path.is_file() else ""
+
+check(hero_catalog_path.is_file() and all(token in hero_catalog_text for token in [
+    "class_name HeroAbilityCatalog", "RESOURCE_INITIAL: float = 80.0", "RESOURCE_MAX: float = 100.0",
+    "RESOURCE_REGEN_PER_SECOND: float = 3.0", "RALLY_COST: int = 30", "BREAKTHROUGH_COST: int = 35",
+    "FEAR_COST: int = 40", "HEAL_COST: int = 50", "func get_data(ability_id: String)",
+]), "hero ability catalog exists and owns the stable ability IDs, costs and resource constants")
+check(hero_system_path.is_file() and all(token in hero_system_text for token in [
+    "class_name HeroAbilitySystem", "func begin_battle(", "func can_activate(", "func activate(",
+    "func tick(", "not Catalog.is_feature_enabled()", "commander.health <= 0.0",
+    "_uses[ability_id] = get_uses(ability_id) + 1",
+]), "hero ability system gates activation, handles commander death, cooldowns and per-battle use limits")
+check(hero_layout_path.is_file() and all(token in hero_layout_text for token in [
+    "class_name HeroAbilityLayout", "LANDSCAPE_BUTTON_WIDTH_DP", "BUTTON_HEIGHT_DP",
+    "QUICK_DOCK_TOP_OFFSET_DP", "button_rects", "quick_dock_rect",
+]), "hero ability layout calculates landscape and portrait HUD geometry independently from the battlefield")
+check("[ember_features]\nhero_abilities_enabled=false" in project_settings_text,
+    "v0.44 project ability feature flag defaults to disabled")
+hero_settings_path = ROOT / "scripts" / "game_settings.gd"
+hero_settings_text = hero_settings_path.read_text(encoding="utf-8") if hero_settings_path.is_file() else ""
+hero_settings_panel_path = ROOT / "scripts" / "settings_panel.gd"
+hero_settings_panel_text = hero_settings_panel_path.read_text(encoding="utf-8") if hero_settings_panel_path.is_file() else ""
+hero_settings_test_path = ROOT / "tests" / "hero_ability_settings_smoke_test.gd"
+hero_settings_test_text = hero_settings_test_path.read_text(encoding="utf-8") if hero_settings_test_path.is_file() else ""
+check(hero_settings_path.is_file() and all(token in hero_settings_text for token in [
+    "hero_abilities_enabled: bool = false",
+    'config.get_value("gameplay", "hero_abilities_enabled_v2", false)',
+    'config.set_value("gameplay", "hero_abilities_enabled_v2", hero_abilities_enabled)',
+    "func set_hero_abilities_enabled(value: bool) -> void:",
+]), "hero ability test preference defaults off and persists separately from campaign saves")
+check("Engine.get_main_loop()" in hero_catalog_text
+    and 'get_node_or_null("GameSettings")' in hero_catalog_text
+    and 'config.load("user://settings.cfg")' in hero_catalog_text,
+    "hero ability feature gate supports both the runtime Autoload and isolated script tests")
+check(hero_settings_panel_path.is_file() and all(token in hero_settings_panel_text for token in [
+    "HeroAbilitiesTestToggle", "Способности героев (тест)",
+    "GameSettings.hero_abilities_enabled", "GameSettings.set_hero_abilities_enabled",
+]), "gear settings expose the saved hero ability test checkbox")
+check("func _on_game_settings_changed() -> void:" in hero_combat_text
+    and "GameSettings.settings_changed.connect(_on_game_settings_changed)" in hero_combat_text
+    and "_create_ability_dock(_ability_root)" in hero_combat_text,
+    "hero ability test setting updates the tactical HUD live without restarting the battle")
+check(hero_settings_test_path.is_file() and all(token in hero_settings_test_text for token in [
+    "HeroAbilitiesTestToggle", "Способности героев (тест)",
+    'saved_disabled.get_value("gameplay", "hero_abilities_enabled_v2", true)',
+    'saved_enabled.get_value("gameplay", "hero_abilities_enabled_v2", false)',
+]), "hero ability settings smoke test covers the checkbox and both saved states")
+check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
+    and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
+    and "_enemy_hero_ability_system" not in hero_combat_text,
+    "B1 player ability controls stay feature-gated; B2 does not add enemy AI commander systems")
+check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
+    and "unit.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
+    "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
+check("_hero_ability_summary_container.visible = HeroAbilityCatalogScript.is_feature_enabled()" in hero_strategy_text,
+    "strategic hero ability overview remains hidden when the project feature flag is false")
+check(all((ROOT / "tests" / name).is_file() for name in [
+    "hero_ability_catalog_smoke_test.gd", "hero_ability_system_smoke_test.gd",
+    "hero_ability_combat_smoke_test.gd", "hero_ability_layout_smoke_test.gd",
+    "hero_ability_save_compatibility_smoke_test.gd", "hero_ability_feature_flag_smoke_test.gd",
+]), "all five B1 ability tests plus the separate feature-off parity test are present")
+check(hero_flag_test_path.is_file() and all(token in hero_flag_test_text for token in [
+    "FEATURE_SETTING, false", "_ability_dock", "_activate_commander_rally",
+    "rally_cooldown_timer", "resource_before", "hero_ability_effects.is_empty()",
+]), "feature-off smoke test checks hidden HUD, no resource use and legacy Rally parity")
+# B2 shared expected-use policy and paired forecast / auto-resolver regression.
+ability_policy_path = ROOT / "scripts" / "hero_ability_battle_policy.gd"
+ability_policy_text = ability_policy_path.read_text(encoding="utf-8") if ability_policy_path.is_file() else ""
+check(ability_policy_path.is_file() and all(token in ability_policy_text for token in [
+    "class_name HeroAbilityBattlePolicy", "RALLY_TRIGGER_FRACTION", "FEAR_TRIGGER_FRACTION",
+    "BREAKTHROUGH_TRIGGER_FRACTION", "HEAL_TRIGGER_FRACTION", "RESOURCE_REGEN_PER_SECOND",
+    "cooldown_until", "uses_per_battle", "_integrate_effect_intervals",
+]), "B2 keeps thresholds, resource, cooldown, uses and effect timing in one shared policy")
+check("AbilityPolicyScript.build_expected_profile(" in battle_estimator_text
+    and '"player_ability_profile": player_ability_profile.duplicate(true)' in battle_estimator_text
+    and '"enemy_ability_profile": enemy_ability_profile.duplicate(true)' in battle_estimator_text,
+    "battle forecast uses the same policy for player and enemy without replacing its base DPS model")
+check('"resolution_model": "battle_estimator_v2_expected_hero_abilities"' in (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8"),
+    "auto resolver consumes B2 forecast results without a separate battle simulation")
+check("HeroAbilityCatalogScript.is_feature_enabled()" in campaign_state_text
+    and "FEATURE_SETTING" in hero_catalog_text
+    and "hero_abilities_enabled_v2" in hero_catalog_text,
+    "campaign battle forecast reads the device-level abilities feature switch")
+policy_test_path = ROOT / "tests" / "hero_ability_battle_policy_smoke_test.gd"
+policy_test_text = policy_test_path.read_text(encoding="utf-8") if policy_test_path.is_file() else ""
+check(policy_test_path.is_file() and all(token in policy_test_text for token in [
+    "mirrored sides receive identical policy decisions", "resource", "expected_healing",
+    "Catalog.ABILITY_BREAKTHROUGH", "Catalog.ABILITY_FEAR", "Catalog.ABILITY_RALLY",
+]), "B2 policy regression checks symmetry, effects, healing and resource accounting")
+check("choose_tactical_ability" not in ability_policy_text
+    and "BattleUnit" not in ability_policy_text
+    and "_headless_qa_mode" not in hero_combat_text
+    and "headless_benchmark_mode" not in hero_battle_unit_text,
+    "B2 policy is forecast-only and leaves live tactical combat for B3")
+campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_smoke_test.gd"
+campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
+check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
+    "WORLD_PROFILES", "SEEDS", "BattleEstimatorScript.estimate(", "BattleAutoResolverScript.resolve(",
+    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 288", "HERO_ABILITY_PROFILE|", "distinct_profile_deltas", "LOADOUTS", "weak_small_vs_strong_full",
+]), "B2 regression runs 288 paired Standard cases across six army compositions and hero unlock profiles")
+ability_regression_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_regression.sh"
+ability_regression_runner_text = ability_regression_runner_path.read_text(encoding="utf-8") if ability_regression_runner_path.is_file() else ""
+check(ability_regression_runner_path.is_file() and all(token in ability_regression_runner_text for token in [
+    "hero_ability_campaign_regression_smoke_test.gd", "HERO_ABILITY_REGRESSION_COMPLETE", "scenarios=288", "REPORT_FILE",
+]), "B2 CI runner fails unless 288 pairs finish and profile-average deltas are distinct")
+smoke_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
+smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runner_path.is_file() else ""
+check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd'" in smoke_runner_text,
+    "smoke runner automatically includes all new root-level ability regression tests")
+
+hero_flag_scene_path = ROOT / "tests" / "hero_ability_feature_flag_smoke_test.tscn"
+hero_flag_scene_text = hero_flag_scene_path.read_text(encoding="utf-8") if hero_flag_scene_path.is_file() else ""
+check(hero_flag_scene_path.is_file() and "hero_ability_feature_flag_smoke_test.gd" in hero_flag_scene_text
+    and 'extends Node' in hero_flag_test_text,
+    "feature-off parity test runs as a project scene with CampaignState autoload available")
+check('if [[ -f "$PROJECT_ROOT/tests/$test_name.tscn" ]]' in smoke_runner_text,
+    "smoke runner launches scene-based tests with the project autoload context")
+
+
+# B2 follow-up: frozen v0.43-rc1 parity and real-scene headless evidence.
+baseline_estimator_path = ROOT / "tests" / "fixtures" / "v043" / "battle_estimator_baseline.gd"
+baseline_resolver_path = ROOT / "tests" / "fixtures" / "v043" / "battle_auto_resolver_baseline.gd"
+parity_test_path = ROOT / "tests" / "battle_v043_parity_smoke_test.gd"
+parity_runner_path = ROOT / "tools" / "qa" / "run_v043_parity.sh"
+baseline_commit = "bdbc6b11343b205ec06fe402516e6e918819cf9a"
+baseline_estimator_text = baseline_estimator_path.read_text(encoding="utf-8") if baseline_estimator_path.is_file() else ""
+baseline_resolver_text = baseline_resolver_path.read_text(encoding="utf-8") if baseline_resolver_path.is_file() else ""
+parity_test_text = parity_test_path.read_text(encoding="utf-8") if parity_test_path.is_file() else ""
+parity_runner_text = parity_runner_path.read_text(encoding="utf-8") if parity_runner_path.is_file() else ""
+check(baseline_estimator_path.is_file() and baseline_resolver_path.is_file()
+    and baseline_commit in baseline_estimator_text and baseline_commit in baseline_resolver_text
+    and "class_name BattleEstimator" not in baseline_estimator_text
+    and "class_name BattleAutoResolver" not in baseline_resolver_text,
+    "v0.43-rc1 estimator and auto-resolver are frozen as test-only oracle fixtures")
+check(parity_test_path.is_file() and all(token in parity_test_text for token in [
+    "BaselineEstimator", "BaselineResolver", "CurrentEstimator", "CurrentResolver",
+    "BATTLE_V043_PARITY_COMPLETE", "abilities_enabled", "_compare_common_dictionary",
+]), "B2 feature-off parity compares forecasts and auto-resolution against frozen v0.43-rc1 outputs")
+check(parity_runner_path.is_file() and "BATTLE_V043_PARITY_COMPLETE|scenarios=6" in parity_runner_text
+    and "B2-V043-FEATURE-OFF-PARITY.txt" in parity_runner_text,
+    "CI has a separate command and report for strict v0.43-rc1 parity")
+
+battle_balance_catalog_path = ROOT / "scripts" / "battle_balance_catalog.gd"
+battle_balance_catalog_text = battle_balance_catalog_path.read_text(encoding="utf-8") if battle_balance_catalog_path.is_file() else ""
+battle_auto_resolver_text = (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8")
+check(battle_balance_catalog_path.is_file()
+    and "const AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in battle_balance_catalog_text
+    and battle_balance_catalog_text.count("const ") == 1
+    and "apply_loss_calibration: bool = false" in battle_auto_resolver_text
+    and "BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER" in battle_auto_resolver_text
+    and "loss_calibration_applied" in battle_auto_resolver_text,
+    "campaign autobattle uses one catalog loss multiplier while the default resolver path stays uncalibrated for v0.43 parity")
+check("estimate,\n\t\ttrue\n\t)" in campaign_state_text
+    and "player_stats, enemy_stats, estimate, true" in campaign_regression_text,
+    "campaign autobattle and B2 paired regression explicitly opt into the catalog casualty calibration")
+
+campaign_180_path = experiment_dir / "hero_ability_campaign_180_smoke_test.gd"
+campaign_180_text = campaign_180_path.read_text(encoding="utf-8") if campaign_180_path.is_file() else ""
+campaign_180_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_campaign_180.sh"
+campaign_180_runner_text = campaign_180_runner_path.read_text(encoding="utf-8") if campaign_180_runner_path.is_file() else ""
+campaign_180_scene_path = experiment_dir / "hero_ability_campaign_180_smoke_test.tscn"
+campaign_180_scene_text = campaign_180_scene_path.read_text(encoding="utf-8") if campaign_180_scene_path.is_file() else ""
+check(campaign_180_path.is_file() and all(token in campaign_180_text for token in [
+    'Runner.run(', '"standard"', 'REQUESTED_TURNS := 180',
+    'GameSettings.set_hero_abilities_enabled(false)', 'GameSettings.set_hero_abilities_enabled(true)',
+    'HERO_ABILITY_CAMPAIGN_180_WORLD|', 'HERO_ABILITY_CAMPAIGN_180_COMPLETE',
+]) and campaign_180_scene_path.is_file() and "hero_ability_campaign_180_smoke_test.gd" in campaign_180_scene_text
+    and campaign_180_runner_path.is_file() and "hero_ability_campaign_180_smoke_test.tscn" in campaign_180_runner_text
+    and "B2-CAMPAIGN-180-OFF-ON.txt" in campaign_180_runner_text,
+    "B2 runs matched Standard 180-turn campaigns in project autoload context with abilities OFF and ON")
+
+tactical_benchmark_path = experiment_dir / "tactical_scene_vs_auto_benchmark.gd"
+tactical_benchmark_scene_path = experiment_dir / "tactical_scene_vs_auto_benchmark.tscn"
+tactical_benchmark_runner_path = ROOT / "tools" / "qa" / "run_tactical_scene_benchmark.sh"
+tactical_benchmark_text = tactical_benchmark_path.read_text(encoding="utf-8") if tactical_benchmark_path.is_file() else ""
+tactical_benchmark_runner_text = tactical_benchmark_runner_path.read_text(encoding="utf-8") if tactical_benchmark_runner_path.is_file() else ""
+check(tactical_benchmark_path.is_file() and tactical_benchmark_scene_path.is_file() and all(token in tactical_benchmark_text for token in [
+    'preload("res://scenes/combat_test.tscn")', "CombatScene.instantiate()",
+    "_count_team", "_collect_survivors", "_game_over", "CampaignState.battle_in_progress = false",
+    "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE", "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE",
+    "TACTICAL_SCENE_FORECAST_CORRIDOR", "TACTICAL_SCENE_CALIBRATION_CANDIDATE",
+    "avg_raw_auto_player_survival", "BalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER",
+    "criterion_pass", "EMBER_REQUIRE_ASYMMETRIC_PASS", "seed(CampaignState.battlefield_seed)",
+    "_configure_symmetric_test_ai", "_mirror_team_zero_auto_behaviors",
+    "_mirror_legacy_auto_rally", "detection_range = 32.0",
+    "_retreat_reengage_after_arrival",
+]), "headless comparison reports raw and calibrated symmetric/asymmetric production AUTO outcomes and the forecast corridor")
+check(tactical_benchmark_runner_path.is_file() and "TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16" in tactical_benchmark_runner_text
+    and "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16" in tactical_benchmark_runner_text
+    and "B2-AUTO-VS-TACTICAL.txt" in tactical_benchmark_runner_text
+    and "EMBER_REQUIRE_ASYMMETRIC_PASS" in tactical_benchmark_runner_text,
+    "CI enforces the calibrated asymmetric survival gate and saves raw/calibrated results")
+check("_headless_qa_mode" not in tactical_benchmark_text and "order_attack(" not in tactical_benchmark_text
+    and "order_move(" not in tactical_benchmark_text,
+    "tactical benchmark leaves production combat AI and unit orders untouched")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

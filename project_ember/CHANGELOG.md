@@ -1,3 +1,45 @@
+## Unreleased — v0.43-rc1 Hero Abilities B1 (feature-gated)
+
+- Adds a shared catalog for Battle Cry, Army Heal, Breakthrough and Fear. Costs are 30 / 50 / 35 / 40 respectively; battle resource starts at 80, caps at 100 and regenerates by 3 per second.
+- Battle Cry grants all living allies +25% damage and +20% attack speed for 5 seconds. Breakthrough grants eligible foot units and cavalry +25% movement and damage for 4 seconds. Fear applies -25% movement and -20% attack speed to living enemies for 5 seconds. Army Heal restores up to 25% maximum health to living allies, never revives and can be used once per battle.
+- Adds adaptive tactical ability controls: a right-edge vertical column in landscape and a 2×2 grid in portrait, both above the original four-button lower dock. Buttons are translucent, at least 48 dp, use icon + one-line caption and show cooldown / unavailable overlays.
+- Adds a strategic hero ability overview. Unlocks derive from existing Leadership / Tactics / Might ranks; battle resource and cooldowns remain transient. Campaign SAVE_VERSION stays 1.
+- Adds five B1 ability smoke tests plus a separate feature-off regression test. The ember_features/hero_abilities_enabled flag defaults to false. With the flag off, the ability HUD and system remain absent and the v0.42-rc3 Rally route stays active.
+- B2 battle forecast / auto-battle and B3 AI commander decisions are not included.
+
+## Unreleased — v0.42-rc3 Veteran capital garrison, battle UX and tactical framing
+
+- Adds a catalog-owned starting capital garrison profile: Veteran AI capitals receive a swordsman, spearman and archer; Story and Standard retain the original swordsman + spearman. Field armies remain separate and AI field movement does not draw from city garrisons.
+- Adds smoke tests for the three difficulty profiles, full-health Veteran defenders, garrison persistence during ordinary AI turns and a four-stage test-only diagnostic trace (new campaign, before field battle, before siege and after capture).
+- Runs a paired 180-turn regression on the same sixteen seeds and all three world sizes for Standard and Veteran at coefficient 0.20. Reports AI magical victories, aggregate AI treasury, average treasury per living AI realm and AI-cleared leyline nexuses / POIs.
+- Renames the city-panel commander section to “КОМАНДИР ВЫБРАННОЙ АРМИИ” and explicitly identifies the selected field army, so the commander is not presented as the ruler of the open city.
+- Replaces the long battle-result wall with a three-line summary, exact player/enemy casualty wording, expandable detailed statistics and the “НА КАРТУ” action.
+- Adds a contextual food-growth hint below the 12-food threshold. It reports the current food balance and actual income without introducing starvation, resource penalties or changes to the economy rules.
+- Fits the tactical orthographic camera to the projected bounds of both deployed armies after spawn, respecting the viewport aspect ratio and retaining manual zoom controls.
+- Leaves early-rush balance, leyline placement, magic-victory constants, Story and Standard garrison counts and SAVE_VERSION = 1 unchanged. The early-rush telemetry remains a proposal only.
+
+## Unreleased — v0.42-rc2 Process-session start menu and battle return
+
+- Adds the `AppSession` autoload with an in-memory, process-only flag for the initial start menu; no campaign save fields are added and `SAVE_VERSION = 1` is unchanged.
+- Shows the New Campaign / Continue / Exit menu on the first strategic scene only. Tactical battle return and later strategy-scene recreation skip it.
+- Preserves the forced `_show_start_menu(true)` path for an explicitly confirmed New Campaign action.
+- Restores the selected player-army interaction state when the strategy scene is recreated after battle. The selected army ID and active city ID remain in the existing `CampaignState` autoload.
+- Adds AppSession smoke coverage for cold launch, battle return, independent test-state resets, tutorial non-reopening, and selected army / active city retention.
+- Leaves battle-result layout, tactical camera auto-fit and the low-food hint unchanged; these remain separate follow-up tasks.
+
+## Unreleased — v0.42-rc1 Size-aware leyline placement and arcane diagnostics
+
+- Adds world-generation v4, applying a 0.20 radius-based minimum distance for new leyline nexus placement from all nine AI capitals and the player capital. The thresholds are 15 / 17 / 18 hexes on compact / standard / large worlds.
+- Keeps terrain generation identical to v3, preserves v3 neutral locations for old campaigns, leaves stable location ID encoding unchanged and keeps SAVE_VERSION = 1.
+- Adds a deterministic full-map fallback that maintains at least two nexuses, the 72-POI cap and five-hex POI spacing without relaxing capital clearance.
+- Tests three candidate coefficients (0.15 / 0.20 / 0.25) against sixteen seeds and all three map sizes; the minimum eligible POI counts are 49 / 34 / 29.
+- Separates 180-turn coefficient experiments from the ordinary smoke runner and adds a selected 16-seed v4 diagnostic.
+- Records arcane source types, number of nodes owned at victory, and the shortest land-path estimate from each winning realm city to any and to the nearest uncleared nexus.
+- Combined sixteen-seed magical victories with coefficient 0.20: compact 6/16, standard 3/16, large 1/16, compared with v0.41's 9/16, 9/16 and 5/16. The compact result remains one victory above the requested 5/16 ceiling; the simulation has a passive player.
+- Keeps the magic threshold (120), nexus power (+4/turn), conduit power (+2/turn) and maximum turn power (18) unchanged.
+- Final CI on the v0.42-rc1 branch: static QA 309/309, GDScript parser 121/121, smoke tests 51/51, leyline diagnostics 48/48; full playable pixel-art Godot package assembled and uploaded as a workflow artifact.
+- PR #22 remains a draft; Android device validation and selection of any further balance lever are still pending.
+
 ## Unreleased — Campaign balance and leyline placement QA
 
 - Adds a deterministic 33-scenario campaign balance matrix: all three world sizes × all three difficulty presets at 80 turns, plus eight matched Standard-difficulty seeds × all three world sizes at up to 180 turns.
