@@ -5174,7 +5174,7 @@ func load_campaign() -> bool:
 	city_build_queue = _read_city_queue(data.get("city_build_queue", []))
 	city_last_event = ""
 	cities.clear()
-	var loaded_cities: Variant = data.get("cities", [])
+	var loaded_cities: Variant = data.get("cities", null)
 	if loaded_cities is Array:
 		for raw in loaded_cities:
 			if not raw is Dictionary:

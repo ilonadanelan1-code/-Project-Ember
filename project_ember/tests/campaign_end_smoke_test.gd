@@ -56,6 +56,31 @@ func _run() -> void:
 		and restored_garrison_state.city_garrison.size() == 1,
 		"save/load preserves the city and its garrison without inventing a field army"
 	)
+	# Pre-city-system saves omit the cities field. The loader's legacy fallback
+	# must recreate the original capital even when the saved field army is empty.
+	var legacy_save_file := FileAccess.open("user://project_ember_campaign.json", FileAccess.READ)
+	var legacy_data: Variant = JSON.parse_string(legacy_save_file.get_as_text()) if legacy_save_file != null else null
+	if legacy_save_file != null:
+		legacy_save_file.close()
+	var legacy_save_rewritten := false
+	if legacy_data is Dictionary:
+		legacy_data.erase("cities")
+		var legacy_write_file := FileAccess.open("user://project_ember_campaign.json", FileAccess.WRITE)
+		if legacy_write_file != null:
+			legacy_write_file.store_string(JSON.stringify(legacy_data))
+			legacy_write_file.flush()
+			legacy_save_rewritten = legacy_write_file.get_error() == OK
+			legacy_write_file.close()
+	_check(legacy_save_rewritten, "legacy fixture without the cities field is prepared")
+	var legacy_city_state := CampaignStateScript.new()
+	root.add_child(legacy_city_state)
+	_check(legacy_city_state.load_campaign(), "legacy save without cities or field-army units remains loadable")
+	_check(
+		legacy_city_state.cities.size() == 1
+		and legacy_city_state.get_player_army_total_units() == 0
+		and not legacy_city_state.campaign_lost,
+		"legacy city fallback recreates a surviving capital before defeat evaluation"
+	)
 	garrison_state.campaign_winner_id = DiplomacyCatalogScript.PLAYER_ID
 	_check(not garrison_state.move_selected_player_army(garrison_state.player_cell + Vector2i(1, 0)), "army movement is blocked after a campaign result")
 	_check(not garrison_state.queue_settler(), "settler recruitment is blocked after a campaign result")
