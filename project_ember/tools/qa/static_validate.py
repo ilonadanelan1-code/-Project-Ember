@@ -1992,6 +1992,10 @@ check(all(token in ability_policy_text for token in [
     and hero_combat_text.count("HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(") == 2
     and "CampaignState.turn_number" in hero_combat_text,
     "Stage 3 enemy commander uses the shared live policy, progressive battle-only unlocks, resource system and cooldowns")
+check(campaign_state_text.count("HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(enemy_hero_copy, turn_number)") == 2
+    and campaign_state_text.count("var enemy_stats := get_hero_combat_stats(enemy_hero_copy)") == 2
+    and "player_hero_copy,\\n\\t\\tenemy_ability_hero_copy,\\n\\t\\tplayer_stats,\\n\\t\\tenemy_stats," in campaign_state_text,
+    "campaign forecast and auto-resolution use the same enemy ability profile without changing base commander stats")
 check("if team == 1 and not HeroAbilityCatalogScript.is_feature_enabled():" in hero_battle_unit_text
     and "_try_auto_rally()" in hero_battle_unit_text,
     "legacy enemy Rally remains active only when the hero-ability test feature is disabled")
