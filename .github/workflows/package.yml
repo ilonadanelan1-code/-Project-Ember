@@ -93,7 +93,7 @@ jobs:
           PY
       - name: Restore commander animation strips from private release (CI workspace only)
         env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_READ_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -450,19 +450,15 @@ jobs:
           bash project_ember/tools/assets/package_playable_release.sh "$PWD/dist/Project-Ember-${BUILD_TAG}.zip"
           cp tiny-swords-recovery.txt dist/TINY-SWORDS-ASSET-RECOVERY.txt
 
-      - name: Upload complete playable ZIP
+      - name: Upload complete playable ZIP to private asset release
         if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: Project-Ember-${{ steps.build-version.outputs.tag }}-playable
-          path: |
-            dist/Project-Ember-${{ steps.build-version.outputs.tag }}.zip
-            dist/TINY-SWORDS-ASSET-RECOVERY.txt
-            dist/B2-HERO-ABILITY-REGRESSION.txt
-            dist/B2-V043-FEATURE-OFF-PARITY.txt
-            dist/B2-AUTO-VS-TACTICAL.txt
-          if-no-files-found: error
-          retention-days: 30
+        env:
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_WRITE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash project_ember/tools/assets/upload_private_release_asset.sh \
+            "dist/Project-Ember-${BUILD_TAG}.zip"
 
       - name: Explain why source-only checkout cannot produce a playable archive
         if: ${{ steps.commander-art.outputs.complete != 'true' || hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
@@ -471,17 +467,8 @@ jobs:
           echo "Source-only ZIP uploaded; complete playable ZIP and pixel-art project artifact are skipped."
           echo "No misleading sprite-less game archive will be uploaded."
 
-      - name: Upload playable pixel-art Godot project
-        if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: Project-Ember-${{ steps.build-version.outputs.tag }}
-          path: |
-            project_ember/**
-            !project_ember/.godot/**
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 30
+      # The private Release ZIP above is the distributable project; do not upload
+      # a second project folder artifact to this public repository.
 
       - name: Assemble and verify final v0.44-rc1 B2 ZIP with all reports
         if: ${{ env.BUILD_TAG == 'v0.44-rc1' }}
@@ -564,11 +551,12 @@ jobs:
           set -euo pipefail
           python3 project_ember/tools/qa/package_commander_integration.py "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
 
-      - name: Upload Commander Integration v0.45-rc1 ZIP
+      - name: Upload Commander Integration v0.45-rc1 ZIP to private asset release
         if: ${{ env.BUILD_TAG == 'v0.45-rc1' && steps.commander-art.outputs.complete == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: Project-Ember-v0.45-rc1-Commander-Stages-1-4
-          path: dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip
-          if-no-files-found: error
-          retention-days: 30
+        env:
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_WRITE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash project_ember/tools/assets/upload_private_release_asset.sh \
+            "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
