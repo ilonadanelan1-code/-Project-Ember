@@ -19,6 +19,7 @@ func _run() -> void:
 		push_error("Garrison comparison did not complete successfully for both difficulty profiles.")
 		quit(1)
 		return
+	var difficulty_gate_failures: Array[String] = []
 	for world_id in ["small", "standard", "large"]:
 		var standard_wins := int(standard_summary["wins_by_world"][world_id])
 		var veteran_wins := int(veteran_summary["wins_by_world"][world_id])
@@ -26,6 +27,8 @@ func _run() -> void:
 		var veteran_gold := float(veteran_summary["gold_total_by_world"][world_id]) / float(SEEDS.size())
 		var standard_gold_per_realm := float(standard_summary["gold_per_living_realm_by_world"][world_id]) / float(SEEDS.size())
 		var veteran_gold_per_realm := float(veteran_summary["gold_per_living_realm_by_world"][world_id]) / float(SEEDS.size())
+		if veteran_gold_per_realm <= standard_gold_per_realm:
+			difficulty_gate_failures.append("%s: Veteran AI gold per living realm (%.2f) did not exceed Standard (%.2f)" % [world_id, veteran_gold_per_realm, standard_gold_per_realm])
 		var standard_nexuses := float(standard_summary["nexus_clears_by_world"][world_id]) / float(SEEDS.size())
 		var veteran_nexuses := float(veteran_summary["nexus_clears_by_world"][world_id]) / float(SEEDS.size())
 		var standard_pois := float(standard_summary["poi_clears_by_world"][world_id]) / float(SEEDS.size())
@@ -36,5 +39,10 @@ func _run() -> void:
 			standard_gold_per_realm, veteran_gold_per_realm,
 			standard_nexuses, veteran_nexuses, standard_pois, veteran_pois,
 		])
-	print("GARRISON_BALANCE_COMPARISON_COMPLETE|coefficient=%s|same_seeds=%d|world_profiles=3|difficulty_pairs=%d" % [str(COEFFICIENT), SEEDS.size(), SEEDS.size() * 3])
+	if not difficulty_gate_failures.is_empty():
+		for failure in difficulty_gate_failures:
+			push_error("DIFFICULTY_ADVANTAGE_GATE_FAILED|%s" % failure)
+		quit(1)
+		return
+	print("GARRISON_BALANCE_COMPARISON_COMPLETE|coefficient=%s|same_seeds=%d|world_profiles=3|difficulty_pairs=%d|veteran_economy_advantage=PASS" % [str(COEFFICIENT), SEEDS.size(), SEEDS.size() * 3])
 	quit(0)
