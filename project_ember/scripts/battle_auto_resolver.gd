@@ -60,8 +60,8 @@ static func resolve(
 	# A side is alive if at least one field unit or its included commander survives.
 	# Comparing forecast ratios alone can award a victory to a completely eliminated
 	# army when its units entered the battle already critically wounded.
-	var player_has_survivors := not resolved_player_units.is_empty() or player_commander_health > 0.0
-	var enemy_has_survivors := not resolved_enemy_units.is_empty() or enemy_commander_health > 0.0
+	var player_has_survivors := not resolved_player_units.is_empty() or (apply_loss_calibration and player_commander_health > 0.0)
+	var enemy_has_survivors := not resolved_enemy_units.is_empty() or (apply_loss_calibration and enemy_commander_health > 0.0)
 	var mutual_destruction := not player_has_survivors and not enemy_has_survivors
 	var player_won := player_has_survivors and (not enemy_has_survivors or player_ratio > enemy_ratio)
 	var player_losses := maxi(0, player_units.size() - resolved_player_units.size())
