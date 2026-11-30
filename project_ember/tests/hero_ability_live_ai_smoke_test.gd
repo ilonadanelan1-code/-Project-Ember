@@ -68,6 +68,51 @@ func _run() -> void:
 	if is_instance_valid(settings_node):
 		settings_node.call("set_hero_abilities_enabled", true)
 	ProjectSettings.set_setting(Catalog.FEATURE_SETTING, true)
+
+	# Fresh kingdom rulers are stored with zero skill ranks. The live AI gets a
+	# battle-only unlock curve, while persistent campaign data stays untouched.
+	var fresh_enemy_record := {"skills":{"leadership":0,"tactics":0,"might":0}}
+	var opening_profile := Policy.build_enemy_battle_hero_record(fresh_enemy_record, 1)
+	var middle_profile := Policy.build_enemy_battle_hero_record(fresh_enemy_record, 16)
+	var late_profile := Policy.build_enemy_battle_hero_record(fresh_enemy_record, 31)
+	var opening_skills: Dictionary = opening_profile.get("skills", {})
+	var middle_skills: Dictionary = middle_profile.get("skills", {})
+	var late_skills: Dictionary = late_profile.get("skills", {})
+	_check(
+		Catalog.is_unlocked(opening_skills, Catalog.ABILITY_RALLY)
+		and not Catalog.is_unlocked(opening_skills, Catalog.ABILITY_BREAKTHROUGH)
+		and not Catalog.is_unlocked(opening_skills, Catalog.ABILITY_FEAR)
+		and not Catalog.is_unlocked(opening_skills, Catalog.ABILITY_HEAL),
+		"fresh enemy commander unlocks Rally from the first campaign turn"
+	)
+	_check(
+		Catalog.is_unlocked(middle_skills, Catalog.ABILITY_RALLY)
+		and Catalog.is_unlocked(middle_skills, Catalog.ABILITY_BREAKTHROUGH)
+		and Catalog.is_unlocked(middle_skills, Catalog.ABILITY_FEAR)
+		and not Catalog.is_unlocked(middle_skills, Catalog.ABILITY_HEAL),
+		"enemy commander unlocks Breakthrough and Fear after turn 15"
+	)
+	_check(
+		Catalog.get_unlocked_ids(late_profile).size() == Catalog.get_ability_ids().size(),
+		"enemy commander unlocks all four abilities after turn 30"
+	)
+	_check(
+		int(fresh_enemy_record["skills"]["leadership"]) == 0
+		and int(fresh_enemy_record["skills"]["tactics"]) == 0
+		and int(fresh_enemy_record["skills"]["might"]) == 0,
+		"battle-only enemy skill progression does not mutate the campaign hero record"
+	)
+	var trained_profile := Policy.build_enemy_battle_hero_record(
+		{"skills":{"leadership":4,"tactics":3,"might":2}},
+		1
+	)
+	_check(
+		int(trained_profile["skills"]["leadership"]) == 4
+		and int(trained_profile["skills"]["tactics"]) == 3
+		and int(trained_profile["skills"]["might"]) == 2,
+		"existing enemy skill ranks are preserved by the battle-only profile"
+	)
+
 	_arena = Node3D.new()
 	_arena.name = "LiveCommanderAbilityAITestArena"
 	root.add_child(_arena)
@@ -81,7 +126,7 @@ func _run() -> void:
 	_make_unit(0, BattleUnitScript.UnitRole.MELEE, Vector3(3.0, 0.0, 0.0))
 	_make_unit(0, BattleUnitScript.UnitRole.MELEE, Vector3(4.0, 0.0, 1.0))
 	await process_frame
-	var rally_system := _make_system({"leadership":3})
+	var rally_system := _make_system(opening_skills)
 	_check(_choose(rally_commander, rally_system) == Catalog.ABILITY_RALLY, "live AI selects Rally only after its allied front engages")
 	var rally_units: Array = _arena.get_children()
 	_check(rally_system.activate(Catalog.ABILITY_RALLY, rally_commander, rally_units), "selected Rally is accepted by the same live ability system")
