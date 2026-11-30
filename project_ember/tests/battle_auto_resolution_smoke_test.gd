@@ -107,7 +107,7 @@ func _run() -> void:
 		"enemy_hero_included": false,
 	}
 	var wounded_force_result := BattleAutoResolverScript.resolve(
-		critically_wounded_player, healthy_enemy, {}, {}, {}, {}, wounded_force_estimate, true
+		critically_wounded_player, healthy_enemy, {}, {}, {}, {}, wounded_force_estimate
 	)
 	_check(
 		bool(wounded_force_result.get("valid", false))
