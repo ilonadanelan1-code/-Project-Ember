@@ -339,7 +339,9 @@ static func normalize_locations(raw: Variant, world_seed: int, generation_versio
 				location["guardian_health"] = 0.0
 		var location_type := str(location.get("type", ""))
 		if location_type == "leyline_nexus":
-			location["garrison"] = ConquestCatalog.normalize_leyline_garrison(saved_by_id.get(location_id, {}).get("garrison", location.get("garrison", [])))
+			var has_owner := bool(location.get("cleared", false)) and int(location.get("cleared_by", -2)) >= -1
+			var saved_location: Dictionary = saved_by_id.get(location_id, {})
+			location["garrison"] = ConquestCatalog.normalize_leyline_garrison(saved_location.get("garrison", location.get("garrison", []))) if has_owner else []
 		else:
 			location.erase("garrison")
 		result.append(location)
