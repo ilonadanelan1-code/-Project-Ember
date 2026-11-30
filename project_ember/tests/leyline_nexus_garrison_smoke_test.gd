@@ -184,11 +184,12 @@ func _run() -> void:
 		_check(not state.can_manage_leyline_garrison(str(node.get("id", ""))), "node garrison cannot be managed from more than one hex away")
 		state.player_cell = node_cell + neighbors[0]
 		_check(state.can_manage_leyline_garrison(str(node.get("id", ""))), "owned adjacent nexus allows its garrison to be managed")
-		state.player_units = [
+		var test_player_units: Array[Dictionary] = [
 			{"role": UnitCatalogScript.ROLE_MELEE, "health": UnitCatalogScript.get_max_health(UnitCatalogScript.ROLE_MELEE), "experience": 0},
 			{"role": UnitCatalogScript.ROLE_RANGED, "health": UnitCatalogScript.get_max_health(UnitCatalogScript.ROLE_RANGED), "experience": 25},
 			{"role": UnitCatalogScript.ROLE_SPEAR, "health": UnitCatalogScript.get_max_health(UnitCatalogScript.ROLE_SPEAR), "experience": 10},
 		]
+		state.player_units = test_player_units
 		state._sync_selected_player_army_from_legacy()
 		var upkeep_before: int = state.get_army_upkeep_per_turn()
 		var first_transfer: bool = state.transfer_unit_to_leyline_garrison(node_id, 0)
