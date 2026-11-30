@@ -5,6 +5,7 @@ const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd"
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
+const BattleBalanceCatalogScript = preload("res://scripts/battle_balance_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 var _checks: int = 0
@@ -68,10 +69,137 @@ func _run() -> void:
 		_check(float(survivor.get("health", 125.0)) < 125.0, "survivors retain projected battle damage")
 		_check(int(survivor.get("battle_xp_gained", 0)) >= 6 and int(survivor.get("experience", 0)) > 0, "survivors receive battle experience in the same format as tactical combat")
 	_check(float(strong_resolution.get("player_commander_health", 0.0)) > 0.0 and is_zero_approx(float(strong_resolution.get("enemy_commander_health", -1.0))), "commander health follows the winning and defeated force ratios")
+
+	# The calibration may eliminate every field unit while leaving a commander
+	# alive. The commander is a real tactical combatant and must decide the result.
+	var commander_only_estimate := {
+		"valid": true,
+		"battle_duration": 10.0,
+		# Below the 12% field-unit survival threshold, but above zero so
+		# the player commander still survives the calibrated battle result.
+		"player_remaining_ratio": 0.11,
+		"enemy_remaining_ratio": 0.0,
+		"player_dps": 50.0,
+		"enemy_dps": 40.0,
+		"player_total_health": 1000.0,
+		"enemy_total_health": 1000.0,
+		"player_effective_total_health": 1000.0,
+		"enemy_effective_total_health": 1000.0,
+		"player_hero_included": true,
+		"enemy_hero_included": true,
+	}
+	var commander_only_resolution := BattleAutoResolverScript.resolve(
+		_make_units(5), _make_units(5), _hero(), _hero(), _hero_stats(), _hero_stats(),
+		commander_only_estimate, true
+	)
+	var commander_only_player_survivors: Array = commander_only_resolution.get("player_survivors", [])
+	var commander_only_enemy_survivors: Array = commander_only_resolution.get("enemy_survivors", [])
+	_check(
+		commander_only_player_survivors.is_empty() and commander_only_enemy_survivors.is_empty(),
+		"calibrated commander-only fixture has no surviving field units"
+	)
+	_check(
+		float(commander_only_resolution.get("player_commander_health", 0.0)) > 0.0
+		and is_zero_approx(float(commander_only_resolution.get("enemy_commander_health", -1.0))),
+		"commander-only fixture leaves only the player's commander alive"
+	)
+	_check(
+		bool(commander_only_resolution.get("victory", false))
+		and not bool(commander_only_resolution.get("stats", {}).get("mutual_destruction", true)),
+		"a surviving commander wins when both field rosters are eliminated"
+	)
+	# Spear-heavy armies counter cavalry. Their anti-cavalry bonus removes
+	# opposing damage sources earlier than the static-DPS estimate can express.
+	var spear_counter_army := _make_units(4, "spear")
+	spear_counter_army.append_array(_make_units(1, "melee"))
+	var cavalry_army := _make_units(4, "cavalry")
+	var counter_estimate := {
+		"valid": true,
+		"battle_duration": 10.0,
+		"player_remaining_ratio": 0.1434,
+		"enemy_remaining_ratio": 0.0,
+		"player_dps": 50.0,
+		"enemy_dps": 40.0,
+		"player_total_health": 1000.0,
+		"enemy_total_health": 1000.0,
+		"player_effective_total_health": 1000.0,
+		"enemy_effective_total_health": 1000.0,
+		"player_hero_included": false,
+		"enemy_hero_included": false,
+	}
+	var counter_calibrated := BattleAutoResolverScript.resolve(
+		spear_counter_army, cavalry_army, {}, {}, {}, {}, counter_estimate, true
+	)
+	var counter_survivors: Array = counter_calibrated.get("player_survivors", [])
+	_check(counter_survivors.size() == 3, "spear-heavy force receives the matchup-specific loss relief against cavalry")
+	_check(
+		is_equal_approx(float(counter_calibrated.get("stats", {}).get("player_loss_multiplier", 1.0)), 0.55),
+		"four spears and one melee unit against pure cavalry use the measured 0.55 effective loss multiplier"
+	)
+	_check(
+		is_equal_approx(
+			BattleAutoResolverScript._get_matchup_loss_multiplier(cavalry_army, spear_counter_army),
+			BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+		),
+		"cavalry does not receive spear counter relief when it is the losing force"
+	)
+	_check(
+		is_equal_approx(
+			BattleAutoResolverScript._get_matchup_loss_multiplier(_make_units(4, "spear"), _make_units(4, "melee")),
+			BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER
+		),
+		"anti-cavalry relief does not change matchups without cavalry"
+	)
+	var counter_uncalibrated := BattleAutoResolverScript.resolve(
+		spear_counter_army, cavalry_army, {}, {}, {}, {}, counter_estimate
+	)
+	var uncalibrated_counter_survivors: Array = counter_uncalibrated.get("player_survivors", [])
+	_check(
+		uncalibrated_counter_survivors.size() == spear_counter_army.size(),
+		"counter-matchup relief does not alter the legacy uncalibrated resolver path"
+	)
 	var repeated_resolution := BattleAutoResolverScript.resolve(
 		strong_player, weak_enemy, _hero(), _hero(), _hero_stats(), _hero_stats(), strong_estimate
 	)
 	_check(strong_resolution == repeated_resolution, "the same armies and forecast always produce the same automatic result")
+
+	# Regression for the near-threshold case from mixed_armies: all five
+	# field units project just above the 12% survival cutoff. Calibration must
+	# not round an additional synthetic casualty upward and remove three units.
+	var threshold_player := _make_units(5)
+	var threshold_enemy := _make_units(2)
+	var threshold_player_health := 0.0
+	var threshold_enemy_health := 0.0
+	for index in range(threshold_player.size()):
+		var unit: Dictionary = threshold_player[index]
+		var maximum := float(UnitCatalogScript.get_data(str(unit.get("role", "melee"))).get("max_health", 125.0))
+		unit["health"] = maximum * 0.90
+		threshold_player[index] = unit
+		threshold_player_health += float(unit["health"])
+	for unit in threshold_enemy:
+		threshold_enemy_health += float(unit.get("health", 0.0))
+	var threshold_estimate := {
+		"valid": true,
+		"battle_duration": 1.0,
+		"player_remaining_ratio": 0.1688,
+		"enemy_remaining_ratio": 0.0,
+		"player_dps": 10.0,
+		"enemy_dps": 10.0,
+		"player_total_health": threshold_player_health,
+		"enemy_total_health": threshold_enemy_health,
+		"player_effective_total_health": threshold_player_health,
+		"enemy_effective_total_health": threshold_enemy_health,
+		"player_hero_included": false,
+		"enemy_hero_included": false,
+	}
+	var threshold_resolution := BattleAutoResolverScript.resolve(
+		threshold_player, threshold_enemy, {}, {}, {}, {}, threshold_estimate, true
+	)
+	_check(
+		bool(threshold_resolution.get("valid", false))
+		and (threshold_resolution.get("player_survivors", []) as Array).size() == 3,
+		"near-threshold calibration rounds down instead of deleting an extra whole troop"
+	)
 
 	var weak_player := _make_units(1)
 	var reinforced_enemy := _make_units(6)

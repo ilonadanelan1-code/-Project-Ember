@@ -780,6 +780,8 @@ check(all(token in end_state_text for token in [
 check(all(token in strategy_map_text for token in [
     "АВТОРАЗРЕШИТЬ БОЙ", "_resolve_battle_automatically(", "_battle_estimate_auto_button",
 ]), "the battle forecast provides a dedicated mobile auto-resolution action alongside manual combat")
+check('preload("res://scripts/battle_balance_catalog.gd")' in auto_battle_test_text,
+    "auto-resolution regression test imports the shared balance catalog")
 check(auto_battle_test_path.is_file() and all(token in auto_battle_test_text for token in [
     "mutual destruction", "source army records", "CampaignState starts and completes an automatic field battle",
     "campaign save schema version",
@@ -1001,15 +1003,42 @@ battle_balance_catalog_path = ROOT / "scripts" / "battle_balance_catalog.gd"
 battle_balance_catalog_text = battle_balance_catalog_path.read_text(encoding="utf-8") if battle_balance_catalog_path.is_file() else ""
 battle_auto_resolver_text = (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8")
 check(battle_balance_catalog_path.is_file()
-    and "const AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in battle_balance_catalog_text
-    and battle_balance_catalog_text.count("const ") == 1
+    and "const AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65" in battle_balance_catalog_text
+    and "const AUTO_BATTLE_COUNTER_LOSS_RELIEF: float = 0.125" in battle_balance_catalog_text
+    and battle_balance_catalog_text.count("const ") == 2
     and "apply_loss_calibration: bool = false" in battle_auto_resolver_text
     and "BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER" in battle_auto_resolver_text
+    and "BattleBalanceCatalogScript.AUTO_BATTLE_COUNTER_LOSS_RELIEF" in battle_auto_resolver_text
+    and "_get_matchup_loss_multiplier" in battle_auto_resolver_text
+    and "anti_cavalry_weight" in battle_auto_resolver_text
+    and "player_loss_multiplier" in battle_auto_resolver_text
+    and "enemy_loss_multiplier" in battle_auto_resolver_text
     and "loss_calibration_applied" in battle_auto_resolver_text,
-    "campaign autobattle uses one catalog loss multiplier while the default resolver path stays uncalibrated for v0.43 parity")
+    "campaign autobattle uses base and composition-weighted loss calibration while the default resolver path stays uncalibrated for v0.43 parity")
 check("estimate,\n\t\ttrue\n\t)" in campaign_state_text
     and "player_stats, enemy_stats, estimate, true" in campaign_regression_text,
     "campaign autobattle and B2 paired regression explicitly opt into the catalog casualty calibration")
+
+auto_benchmark_text = (experiment_dir / "tactical_scene_vs_auto_benchmark.gd").read_text(encoding="utf-8")
+auto_benchmark_runner_path = ROOT / "tools" / "qa" / "run_tactical_scene_benchmark.sh"
+auto_benchmark_runner_text = auto_benchmark_runner_path.read_text(encoding="utf-8") if auto_benchmark_runner_path.is_file() else ""
+check("MAX_SCENARIO_SURVIVAL_DELTA := 0.25" in auto_benchmark_text
+    and "absf(player_delta) <= MAX_SCENARIO_SURVIVAL_DELTA" in auto_benchmark_text
+    and "TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16" in auto_benchmark_runner_text,
+    "actual tactical-vs-auto regression gates every asymmetric matchup, not only the average")
+
+ability_on_benchmark_path = experiment_dir / "tactical_scene_abilities_vs_auto_benchmark.gd"
+ability_on_benchmark_text = ability_on_benchmark_path.read_text(encoding="utf-8") if ability_on_benchmark_path.is_file() else ""
+ability_on_runner_path = ROOT / "tools" / "qa" / "run_tactical_ability_benchmark.sh"
+ability_on_runner_text = ability_on_runner_path.read_text(encoding="utf-8") if ability_on_runner_path.is_file() else ""
+check(ability_on_benchmark_path.is_file()
+    and ability_on_runner_path.is_file()
+    and all(token in ability_on_benchmark_text for token in [
+        "HeroAbilityPolicy.choose_live_activation(", "ability_system.activate(",
+        "player_live_uses=", "enemy_live_uses=", "TACTICAL_SCENE_ABILITIES_ON_SUMMARY",
+    ])
+    and "tactical_scene_abilities_vs_auto_benchmark.tscn" in ability_on_runner_text,
+    "abilities-ON regression compares real live commander activation with calibrated auto-resolution")
 
 campaign_180_path = experiment_dir / "hero_ability_campaign_180_smoke_test.gd"
 campaign_180_text = campaign_180_path.read_text(encoding="utf-8") if campaign_180_path.is_file() else ""
@@ -1038,6 +1067,7 @@ check(tactical_benchmark_path.is_file() and tactical_benchmark_scene_path.is_fil
     "TACTICAL_SCENE_FORECAST_CORRIDOR", "TACTICAL_SCENE_CALIBRATION_CANDIDATE",
     "avg_raw_auto_player_survival", "BalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER",
     "criterion_pass", "EMBER_REQUIRE_ASYMMETRIC_PASS", "seed(CampaignState.battlefield_seed)",
+    "_get_matchup_loss_multiplier", "player_loss_multiplier", "enemy_loss_multiplier",
     "_configure_symmetric_test_ai", "_mirror_team_zero_auto_behaviors",
     "_mirror_legacy_auto_rally", "detection_range = 32.0",
     "_retreat_reengage_after_arrival",
@@ -1161,10 +1191,20 @@ check(live_integration_test_path.is_file() and (ROOT / "tests/commander_live_abi
 balance_catalog_path = ROOT / "scripts/battle_balance_catalog.gd"
 balance_catalog_text = balance_catalog_path.read_text(encoding="utf-8") if balance_catalog_path.is_file() else ""
 resolver_source = (ROOT / "scripts/battle_auto_resolver.gd").read_text(encoding="utf-8")
-check("AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in balance_catalog_text
+check("AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65" in balance_catalog_text
+    and "AUTO_BATTLE_COUNTER_LOSS_RELIEF: float = 0.125" in balance_catalog_text
+    and "_get_matchup_loss_multiplier" in resolver_source
     and "_get_calibrated_survivor_limit" in resolver_source
+    and "player_loss_multiplier" in resolver_source
+    and "enemy_loss_multiplier" in resolver_source
     and "apply_loss_calibration" in resolver_source,
-    "Stage 4 preserves the B2 autobattle loss calibration at 1.10")
+    "Stage 4 package baseline uses the current base and matchup-adjusted auto-battle loss calibration")
+auto_battle_test_path = ROOT / "tests/battle_auto_resolution_smoke_test.gd"
+auto_battle_test_text = auto_battle_test_path.read_text(encoding="utf-8") if auto_battle_test_path.is_file() else ""
+check(auto_battle_test_path.is_file() and all(token in auto_battle_test_text for token in [
+    "spear_counter_army", "cavalry_army", "player_loss_multiplier",
+    "counter-matchup relief", "legacy uncalibrated resolver path",
+]), "auto-resolution smoke coverage verifies anti-cavalry casualty relief and frozen legacy compatibility")
 check(all((ROOT / "tests" / "experiments" / name).is_file() for name in [
     "tactical_scene_vs_auto_benchmark.gd", "tactical_scene_vs_auto_benchmark.tscn",
     "hero_ability_campaign_180_smoke_test.gd", "hero_ability_campaign_180_smoke_test.tscn",
@@ -1176,9 +1216,9 @@ check((ROOT / "B2-REPORTS/B2-AUTO-VS-TACTICAL.txt").is_file()
 package_script_path = ROOT / "tools/qa/package_commander_integration.py"
 package_script_text = package_script_path.read_text(encoding="utf-8") if package_script_path.is_file() else ""
 check(package_script_path.is_file() and all(token in package_script_text for token in [
-    "REQUIRED_REPORTS", "commander_anim_manifest.json", "AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10",
+    "REQUIRED_REPORTS", "commander_anim_manifest.json", "AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65",
     "archive.testzip()", "COMMANDER_INTEGRATION_ZIP_COMPLETE",
-]), "Stage 4 package builder verifies B2 retention, all commander strips and ZIP integrity")
+]), "Stage 4 package builder verifies the revised auto-battle calibration, all commander strips and ZIP integrity")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:

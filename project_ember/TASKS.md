@@ -1,13 +1,27 @@
-## Current release status — v0.42-rc3 candidate (2026-11-29)
+## Current release and QA status — main v0.45-rc1 (2026-11-30)
 
-- `main` contains Conquest Stages 0–1c. The original-capital defeat flow is implemented and published.
-- The current core includes nine AI kingdoms, diplomacy, city development, garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events and pixel-art tactical combat.
-- SAVE_VERSION remains 1. Old campaign records must continue to load through optional-field defaults and migrations.
-- Priority 1 campaign end-state work (PR #14) and normal field-battle auto-resolution (PR #17) are implemented and await Android device validation. This branch adds the new-campaign menu, world-size/difficulty selection and first-run tutorial while preserving the original save schema.
-- Feature implementation is ahead of physical device QA. Map readability, touch feel, safe areas, long-session stability, animation scale and Android FPS still require testing on the target phone.
-- CI is the technical gate for Godot import/parser, smoke tests, static validation, visual captures and playable packaging. Android testing remains a separate release gate.
-- The v0.41 baseline is preserved in `BALANCE_BASELINE_v0.41.md`; the v0.42 placement experiment and 16-seed victory diagnostics are recorded in `BALANCE_BASELINE_v0.42.md`.
-- PR #22 remains a draft. The v0.42 branch is not merged or published; Android device validation is still required. No release publication is authorized.
+- `main` is the v0.45-rc1 Commander Integration Stages 1–4 baseline. This is the current development baseline, not a published GitHub Release.
+- The core includes nine AI kingdoms, diplomacy, cities and garrisons, AI sieges, multiple player armies, recruitable lords, hero equipment, loot, neutral sites, world events, tactical pixel-art combat, campaign victory/defeat, world-size selection and Standard/Veteran difficulty.
+- Campaign save schema remains `SAVE_VERSION = 1`. Backward compatibility is mandatory; optional fields and migration defaults must preserve existing campaigns.
+- PR #27 (`fix/save-load-surviving-city-no-field-army`) contains the save-load correction and two regression scenarios: surviving city/garrison with no field army, and a legacy save without the `cities` field. Its Godot 4.7.2 and package CI passed on head `3f85f928`; it remains a separate draft PR and is not merged.
+- PR #28 (`fix/autobattle-commander-victory-and-loss-gates`) is a separate draft candidate. It includes commander-aware calibrated auto-battle results, a base loss multiplier of 0.65, and a composition-weighted spear-vs-cavalry relief capped at 0.125. The real-scene benchmark checks every matchup and live abilities-ON tactical combat. Its final CI validation is in progress; these changes are not in `main`.
+- The abilities-OFF path must remain byte-for-byte compatible with the frozen v0.43-rc1 resolver fixture. Do not change the default uncalibrated resolver behavior to implement the production calibrated path.
+- Public source checkouts intentionally omit the licensed Tiny Swords runtime atlas and twelve derived commander animation strips. A source-only CI ZIP is not a playable release. Do not claim a playable archive unless the exact runtime art is present and the package job uploads the complete playable artifact.
+- Automated Godot 4.7.2 CI is the technical gate for import/parser, smoke tests, tactical/campaign regressions, static validation and visual captures. The combined commander build still needs physical Android acceptance for GPU performance, touch controls, safe areas and long-session stability.
+- The previous audit found `main` without required status checks. The available GitHub connection cannot update or read branch-protection rulesets; the repository owner must configure required PR reviews and both CI checks on `main` manually.
+- No PR merge, force-push, or GitHub Release publication is authorized by this task.
+
+### Current follow-up checklist
+
+- [x] Correct save loading when a player city survives without field-army units; preserve the old missing-`cities` fallback.
+- [x] Add an isolated commander-only victory regression without changing the historical uncalibrated resolver path.
+- [x] Add a real tactical-scene vs auto comparison with abilities ON and live resource/cooldown use for both commanders.
+- [x] Add per-matchup survival and winner checks to the abilities-ON comparison.
+- [ ] Complete fresh Godot 4.7.2 QA and package CI for PR #28.
+- [ ] Review the final measured multiplier and per-matchup deltas from CI before changing the production coefficient again.
+- [ ] Run the combined candidate on the target Android phone.
+- [ ] Enable required branch protection/status checks for `main` in GitHub Settings.
+- [ ] Merge either draft PR only after review and explicit release authorization.
 
 ## v0.42-rc2 — Process-session menu lifecycle and battle return
 

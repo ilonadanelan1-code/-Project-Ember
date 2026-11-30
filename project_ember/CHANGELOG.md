@@ -1,3 +1,11 @@
+## Unreleased — PR #28 Auto-Battle and Tactical Parity (draft; not in main)
+
+- Corrects calibrated auto-battle result evaluation so a surviving commander counts as a surviving combatant after the field rosters are eliminated; the uncalibrated v0.43-rc1 compatibility path remains unchanged.
+- Introduces a measured base auto-loss multiplier of 0.65, replacing the integration baseline's 1.10 candidate. A composition-weighted relief (up to 0.125) applies only to spear-heavy armies fighting cavalry-heavy opponents, matching the actual anti-cavalry mechanic. The updated OFF benchmark applies a 0.25 survival-fraction tolerance to each asymmetric matchup instead of checking only the overall average.
+- Adds explicit calibrated casualty regressions for a spear-heavy force against cavalry and verifies that the uncalibrated v0.43 path remains unchanged. Adds a 16-pair live tactical-scene vs auto-resolution regression with hero abilities ON. It checks both commanders' real ability activation, player/enemy survivor deltas, battle winner agreement and forecast confidence.
+- Updates static QA, CI workflows, source/playable package report lists and the Commander Integration validation report.
+- This is a draft PR candidate. The coefficient is not a final balance declaration until the fresh Godot 4.7.2 benchmark and long-campaign checks pass; physical Android acceptance remains separate.
+
 ## Unreleased — v0.45-rc1 Commander Integration (Stages 1–4)
 
 - Integrates twelve faction-specific commander animation strips (blue and red): Idle, Run, Strike, Super Attack, Guard and Magic Cast, using the shared 96×96 frame layout and runtime SpriteFrames library.

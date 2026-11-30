@@ -266,6 +266,20 @@ jobs:
           fi
           cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL.txt
 
+      - name: Compare live ability-enabled tactical combat with auto-resolution
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-b2-regression
+          EMBER_QA_REPORT: ${{ runner.temp }}/ember-b2-regression/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_tactical_ability_benchmark.sh project_ember 2>&1 | tee "$log_file"
+          cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
+          mkdir -p project_ember/B2-REPORTS
+          cp "$EMBER_QA_REPORT" project_ember/B2-REPORTS/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
+
       - name: Compare Standard 180-turn campaign, abilities OFF and ON
         shell: bash
         env:
@@ -334,7 +348,7 @@ jobs:
           bash project_ember/tools/assets/package_playable_release.sh
           EOF
           mkdir -p "$stage/B2-REPORTS"
-          for name in B2-AUTO-VS-TACTICAL.txt B2-CAMPAIGN-180-OFF-ON.txt B2-HERO-ABILITY-REGRESSION.txt B2-V043-FEATURE-OFF-PARITY.txt; do
+          for name in B2-AUTO-VS-TACTICAL.txt B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt B2-CAMPAIGN-180-OFF-ON.txt B2-HERO-ABILITY-REGRESSION.txt B2-V043-FEATURE-OFF-PARITY.txt; do
             if [[ -f "dist/$name" ]]; then
               cp "dist/$name" "$stage/B2-REPORTS/$name"
             fi
@@ -453,6 +467,7 @@ jobs:
             dist/B2-HERO-ABILITY-REGRESSION.txt
             dist/B2-V043-FEATURE-OFF-PARITY.txt
             dist/B2-AUTO-VS-TACTICAL.txt
+            dist/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
           if-no-files-found: error
           retention-days: 30
 
