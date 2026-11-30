@@ -2319,6 +2319,88 @@ func can_manage_active_city_garrison() -> bool:
 	return WorldGeneratorScript.hex_distance(player_cell, city_cell_value) <= 1
 
 
+func _find_leyline_location_index(location_id: String) -> int:
+	if location_id.is_empty():
+		return -1
+	for index in range(neutral_locations.size()):
+		if str(neutral_locations[index].get("id", "")) == location_id:
+			return index
+	return -1
+
+
+func can_manage_leyline_garrison(location_id: String) -> bool:
+	if is_campaign_finished() or battle_in_progress:
+		return false
+	var location_index := _find_leyline_location_index(location_id)
+	if location_index < 0:
+		return false
+	var location: Dictionary = neutral_locations[location_index]
+	if str(location.get("type", "")) != "leyline_nexus":
+		return false
+	if not bool(location.get("cleared", false)) or int(location.get("cleared_by", -2)) != -1:
+		return false
+	var node_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []), Vector2i(9999, 9999))
+	return WorldGeneratorScript.hex_distance(player_cell, node_cell) <= 1
+
+
+func get_leyline_garrison_upkeep_for_location(location: Dictionary) -> float:
+	if str(location.get("type", "")) != "leyline_nexus" or not bool(location.get("cleared", false)) or int(location.get("cleared_by", -2)) != -1:
+		return 0.0
+	var total_upkeep := 0.0
+	for unit in ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", [])):
+		var role_id := str(unit.get("role", ROLE_MELEE))
+		var unit_data := UNIT_CATALOG_SCRIPT.get_data(role_id)
+		total_upkeep += float(unit_data.get("upkeep", 0.0)) * FactionCatalogScript.get_upkeep_multiplier(role_id, player_faction)
+	return total_upkeep * ConquestCatalogScript.LEYLINE_GARRISON_UPKEEP_MULTIPLIER
+
+
+func get_leyline_garrison_upkeep_per_turn() -> int:
+	var total_upkeep := 0.0
+	for location in neutral_locations:
+		total_upkeep += get_leyline_garrison_upkeep_for_location(location)
+	return ceili(total_upkeep)
+
+
+func transfer_unit_to_leyline_garrison(location_id: String, unit_index: int) -> bool:
+	_sync_selected_player_army_from_legacy()
+	if not can_manage_leyline_garrison(location_id) or player_units.size() <= 1:
+		return false
+	var location_index := _find_leyline_location_index(location_id)
+	if location_index < 0:
+		return false
+	var location: Dictionary = neutral_locations[location_index]
+	var transfer := ConquestCatalogScript.transfer_to_leyline_garrison(
+		player_units, location.get("garrison", []), [unit_index]
+	)
+	if not bool(transfer.get("success", false)):
+		return false
+	player_units = _read_unit_records(transfer.get("source_units", []))
+	location["garrison"] = ConquestCatalogScript.normalize_leyline_garrison(transfer.get("destination_units", []))
+	neutral_locations[location_index] = location
+	_sync_selected_player_army_from_legacy()
+	return save_campaign()
+
+
+func transfer_unit_from_leyline_garrison(location_id: String, unit_index: int) -> bool:
+	_sync_selected_player_army_from_legacy()
+	if not can_manage_leyline_garrison(location_id) or player_units.size() >= ARMY_CAPACITY:
+		return false
+	var location_index := _find_leyline_location_index(location_id)
+	if location_index < 0:
+		return false
+	var location: Dictionary = neutral_locations[location_index]
+	var transfer := ConquestCatalogScript.transfer_from_leyline_garrison(
+		location.get("garrison", []), player_units, [unit_index], ARMY_CAPACITY
+	)
+	if not bool(transfer.get("success", false)):
+		return false
+	location["garrison"] = ConquestCatalogScript.normalize_leyline_garrison(transfer.get("source_units", []))
+	player_units = _read_unit_records(transfer.get("destination_units", []))
+	neutral_locations[location_index] = location
+	_sync_selected_player_army_from_legacy()
+	return save_campaign()
+
+
 func transfer_unit_to_active_city_garrison(unit_index: int) -> bool:
 	# Keep at least one field squad so the player cannot accidentally strand
 	# the campaign by moving the entire army into a city.
@@ -3023,6 +3105,8 @@ func _get_garrison_upkeep_fractional() -> float:
 			var role_id := str(unit_value.get("role", ROLE_MELEE))
 			var unit_data := UNIT_CATALOG_SCRIPT.get_data(role_id)
 			total_upkeep += float(unit_data.get("upkeep", 0.0)) * FactionCatalogScript.get_upkeep_multiplier(role_id, player_faction) * ConquestCatalogScript.GARRISON_UPKEEP_MULTIPLIER
+	for location in neutral_locations:
+		total_upkeep += get_leyline_garrison_upkeep_for_location(location)
 	return total_upkeep
 
 
