@@ -236,10 +236,9 @@ func _build_visuals() -> void:
 	elif not visual_override_id.is_empty():
 		sprite_frames = VisualAssetCatalogScript.get_monster_frames(visual_override_id)
 	elif role == UnitRole.COMMANDER:
+		# Commander art is a dedicated, separately licensed pack. In a source-only
+		# checkout do not substitute a generic infantry sprite for a commander.
 		sprite_frames = CommanderSpriteLibraryScript.get_frames(team)
-		if not is_instance_valid(sprite_frames):
-			# Keep the established commander visual if a local checkout lacks the new pack.
-			sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
 	else:
 		sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
 	if is_instance_valid(sprite_frames):
