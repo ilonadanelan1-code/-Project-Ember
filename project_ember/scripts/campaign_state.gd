@@ -1772,6 +1772,7 @@ func get_leyline_nexus_assault_block_reason(location_id: String) -> String:
 		return "Сейчас уже идёт сражение."
 	if is_campaign_finished():
 		return "Кампания завершена."
+	_sync_selected_player_army_from_legacy()
 	if player_units.is_empty():
 		return "В выбранной армии нет боеспособных отрядов."
 	var location_index := _find_leyline_location_index(location_id)
