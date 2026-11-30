@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - qa/godot-4.7.2-hex-terrain-v0.18.1
+      - feature/v046-plan-a-leyline-garrison
       - 'release/**'
   workflow_dispatch:
 
