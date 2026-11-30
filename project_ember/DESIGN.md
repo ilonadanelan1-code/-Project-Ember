@@ -1,126 +1,118 @@
 # Project Ember — Design Document
 
-## Current release constraints — v0.39.2
+## Current release constraints — v0.45-rc1
 
-- Published mainline baseline: Conquest Stages 0–1c are merged into `main`.
-- Engine target: Godot 4.7.2 stable, GL Compatibility, Android landscape.
-- Campaign saves remain at `SAVE_VERSION = 1`; new persistent fields must be optional and legacy records must receive safe defaults. Legacy campaigns without setup fields load as the original 89-hex large world at standard difficulty.
-- Stable unit, building and resource IDs must not change.
-- Tactical soldiers, commanders, cavalry, battlefield terrain and combat effects use nearest-filtered animated pixel art. `SPRITE_ART_POLICY.md` is authoritative; procedural low-poly soldiers must not return.
-- Mobile controls must respect safe areas, use at least 48 dp touch targets and remain practical for one-handed play. The start menu exposes Continue/New Campaign, three world sizes and three difficulty presets; the first campaign includes a dismissible five-step tutorial.
-- Performance is a release constraint: avoid per-hex nodes and expensive per-frame scans.
-- The v0.41 33-scenario, 4,780-turn deterministic balance matrix passed all world-boundary and force-capacity invariants. Eight matched seeds showed AI magical victories in 4/8 compact, 2/8 standard and 1/8 large worlds. A 24-case generator diagnostic found similar nexus counts but shorter nexus-to-capital distances on compact maps. No gameplay coefficients or the 120-point threshold were changed.
-- CI import/parser, smoke tests, static QA and playable ZIP packaging are required. FPS, touch response, safe-area rendering and long-session stability still need physical Android testing.
+- Current integration candidate: v0.45-rc1, Commander Integration Stages 1–4. The candidate is maintained on `feature/commander-integration-v045-rc1`; it is not part of `main` until its pull request is approved and merged.
+- Engine target: Godot 4.7.2 stable, GL Compatibility, Android landscape. The user has confirmed that this v0.45-rc1 package launches and runs on the target phone; detailed device-specific performance measurements are not implied by that confirmation.
+- Campaign saves remain at `SAVE_VERSION = 1`. New persistent fields must remain optional and legacy records must receive safe defaults. Stable unit, building, resource, faction and hero IDs must not be changed casually.
+- Pixel art is the production visual direction. Strategic terrain uses authored hex-tile atlases; tactical terrain, troops, cavalry and commanders use pixel-art textures and animated sprite strips with nearest-neighbour filtering. Polygon/primitive soldiers are not an acceptable fallback. See `ART_BIBLE.md`, `SPRITE_ART_POLICY.md` and `TINY_SWORDS_INTEGRATION.md`.
+- Mobile controls must respect safe areas, remain readable at phone aspect ratios and use touch targets of at least 48 dp. The start flow supports Continue/New Campaign, world-size and difficulty selection, faction founding and the first-run tutorial.
+- Performance remains a release constraint: avoid per-hex nodes, per-frame full-world scans, unnecessary scene nodes and expensive rendering features.
+- City capture, garrisons, sieges, realm elimination, campaign victory/defeat, manual tactical battles and deterministic field auto-battles are implemented. Their regression paths must remain intact when combat or campaign changes are made.
+- Hero abilities are feature-gated and remain disabled by default. When enabled, player and enemy commanders use the shared ability rules; the default-off path and legacy Rally behavior must remain compatible.
+- Godot 4.7.2 import/parser, smoke tests, B2 regression runners, tactical-vs-auto comparison, campaign simulations, static/visual validation and package checks are technical gates. Android testing remains a separate acceptance layer.
 
 ## High concept
 
-Fantasy 4X strategy with real-time tactical battles, built in Godot 4. The player rules a growing kingdom in a procedurally generated world, develops cities, recruits armies, commands heroes and decides between expansion, diplomacy and war.
+Project Ember is a fantasy 4X strategy game with a persistent hex-map campaign and real-time tactical battles. The player develops a kingdom, manages cities and armies, explores a procedural world, commands heroes, negotiates with rival realms and captures territory. The art direction is illustrated pixel-art fantasy rather than low-poly or primitive 3D character art.
 
-The intended feel combines the strategic scope and hero progression of Age of Wonders, the personal army presence of Mount & Blade, and the readable group commands of classic RTS games such as Warcraft III. These are design references, not requirements to copy their exact systems.
+The intended feel combines strategic expansion and hero progression with direct control over battlefield groups. References are for broad design direction only; the project keeps its own rules, interfaces and visual identity.
 
 ## Core pillars
 
-1. Player freedom: economy, warfare, exploration and diplomacy must all become viable paths.
-2. Tactical readability: orders and unit intent must be understandable at a glance.
-3. Meaningful heroes: rulers and lords influence both the campaign and combat.
-4. A living procedural world: terrain, locations, settlements and events should feel authored even when generated.
-5. Campaign continuity: losses, recruitment, construction and progression in one scene persist in the wider campaign.
+1. **Campaign consequence:** cities, armies, heroes, losses, loot, diplomacy and battle outcomes persist in the wider campaign.
+2. **Readable pixel-art presentation:** terrain, unit roles, faction identity, status effects and commander actions are legible at phone scale.
+3. **Tactical control:** orders, formations, target selection, terrain effects and ability use communicate clearly during real-time combat.
+4. **Meaningful commanders and heroes:** commanders are full combat participants; their progression and active abilities affect both campaign and battle.
+5. **A living procedural world:** rival kingdoms expand, develop economies, form treaties, wage wars, defend cities and contest neutral locations.
+6. **Mobile-first stability:** controls, safe areas, performance and save compatibility are treated as core system constraints.
 
 ## Core loop
 
-Character and world setup → explore the hex map → found and develop cities → recruit and improve units → develop the ruler → fight tactical battles → apply survivors, losses and experience to the campaign → expand, negotiate or conquer.
+Choose a faction and world settings → explore the hex map → found and develop cities → recruit and improve armies → assign heroes and commanders → expand through diplomacy or war → fight manually or resolve eligible field battles automatically → capture cities and apply survivors, losses, rewards and progression → pursue a campaign victory condition or face defeat.
 
 ## Major systems
 
-### Strategic map
+### Strategic map and kingdoms
 
-Hex-based overworld with terrain movement rules, cities, territorial influence, multiple player armies, neutral locations and nine AI kingdoms. Generation settings should affect map dimensions, land/water distribution, islands, underground regions, neutral sites and difficulty.
+The campaign uses a hex-based overworld with terrain movement, fog of war, settlements, territorial influence, roads, neutral locations, world events and nine AI kingdoms. World size and difficulty affect map bounds, starting conditions and AI economy. Kingdom AI manages cities, armies, recruitment, expansion, garrisons, diplomacy, war targets and sieges.
 
-### Cities and economy
+### Cities, economy and conquest
 
-Cities have independent population, food, gold, production, buildings and queues. Buildings unlock recruitment and provide economic bonuses. Current playable resources are food, gold and production; additional resources should wait until the core city/army loop is stable.
+Cities maintain independent population, food, gold, production, buildings, province improvements, recruitment queues and garrisons. The player can defeat an opposing field army, assault its separate city garrison and capture the city. Garrisons remain distinct from field armies; sieges can be resolved automatically or through a tactical defense battle. Defeated AI realms are eliminated through the conquest system.
 
 ### Armies and units
 
-An army is a campaign-level group of unit records plus heroes. Unit role identifiers are persistent save data and must remain stable. The current recruitable roster contains swordsmen, archers, spearmen and cavalry. Role data lives in `scripts/unit_catalog.gd` so recruitment, save validation and tactical combat use the same health, cost and combat profile values. Commanders are stored separately from the 24-troop recruitment capacity.
+Player armies have independent unit rosters and strategic positions. The recruitable battlefield roles are melee/swordsmen, ranged/archers, spears and cavalry. Role IDs and shared catalog data connect recruitment, saves, forecasts and tactical combat. The ordinary army capacity remains 24 troops; commanders are tracked separately. Veterancy, army upgrades, hero assignments, equipment and deterministic loot are part of campaign progression.
 
-### Tactical combat
+### Tactical combat and automatic resolution
 
-Real-time tactical battles run in a 3D Godot scene with a 2.5D pixel-art visual layer. Players can directly command groups with selection, movement, attack, attack-move, hold, stop, retreat and formations. Melee, ranged, spear and cavalry roles have distinct behavior. Commanders provide a passive leadership aura and a tactical Battle Cry ability. Battle results return troop survivors and commander health to the campaign.
+Manual battles run in the production tactical scene. Players can select units and issue movement, attack, attack-move, hold, stop, retreat and formation orders. Roles have distinct combat behavior; terrain zones, cover, high ground, marsh movement, flanking, exposed status and role-aware target selection affect combat.
 
-### Heroes and progression
+Eligible player-versus-AI field battles also support deterministic auto-resolution from the strategic forecast. Auto-resolved results pass through the same campaign completion path as manual battles so survivors, losses, experience, rewards, movement, statistics and endgame checks remain consistent. Manual combat remains available. The B2 candidate retains `AUTO_BATTLE_LOSS_MULTIPLIER = 1.10`; the retained tactical comparison and forecast corridor are regression gates, not permission to change the coefficient without fresh evidence.
 
-The ruler begins as a persistent level-one commander. Battle kills, damage and victory grant experience; levels grant skill points. Leadership improves the passive aura, Tactics improves Battle Cry, and Might improves commander health, armor and damage. The enemy force also fields a commander with an automatic Battle Cry decision. Defeated rulers are wounded rather than permanently removed and recover over campaign turns.
+### Heroes and active abilities
 
-The project already includes recruitable lords, a persistent hero roster, multiple player armies, hero assignments, equipment and deterministic loot. Additional active abilities, deeper skill branches and direct hero movement control remain future extensions.
+The ruler and recruitable lords form a persistent hero roster. Heroes can be assigned to separate armies, gain experience and skill ranks, receive equipment and deterministic battle loot, and recover from wounds. Leadership, Tactics and Might contribute to commander statistics and ability progression.
 
-### Diplomacy
+The feature-gated ability set covers Rally/Battle Cry, Heal, Breakthrough and Fear. Player activation uses the tactical ability dock. The enemy commander can make live tactical decisions using the shared unlock, target, resource, cooldown and use-limit rules. The setting is off by default; switching it on during a running battle initializes both player and enemy ability systems. With the feature off, legacy enemy Rally behavior is preserved.
 
-Diplomacy currently includes relations, war, peace, alliances, trade, casus belli, containment coalitions and strategic AI diplomacy.
+### Commander integration
+
+Commanders are production `BattleUnit` participants, not decorative overlays. Player and enemy commanders use faction-specific blue/red pixel-art animation strips for Idle, Run, Strike, Super Attack, Guard and Magic Cast. They can be selected, moved, ordered to hold or attack, damaged and defeated through the normal battle-unit lifecycle. Commander health and result accounting remain separate from ordinary troop survivor arrays and are returned to campaign state through the existing result path.
+
+### Diplomacy and campaign end states
+
+Diplomacy includes relations, war, peace, alliances, trade, tribute, vassal agreements, casus belli, containment coalitions and strategic AI diplomacy.
+
+The campaign supports magical ascension and conquest victory. Conquest victory is reached by capturing every AI capital or controlling at least 75% of existing world cities. Defeat occurs when the original player capital is lost, or when the player has neither cities nor field-army units. Victory and defeat are terminal states: campaign actions and turn advancement are locked, and a summary screen records the end reason and campaign statistics.
 
 ## Production rules
 
 - Read the current project structure and affected scripts before editing.
-- Prefer coherent feature batches, but keep changes reviewable and testable.
-- Avoid full rewrites when extending existing systems is safer.
-- Keep systems separated: map, city, army, combat, heroes, diplomacy and UI.
-- Stability and playability take priority over feature count and visual polish.
-- Every significant change must include automated checks where possible and clear phone-testing steps.
-- Do not add multiplayer, complex physics, large quest systems or many races before the solo core loop is ready.
+- Prefer focused, reviewable changes and preserve existing systems unless a rewrite is necessary.
+- Keep map, city, army, combat, hero, diplomacy, visual and UI responsibilities separated.
+- Preserve `SAVE_VERSION = 1` unless a schema change is explicitly justified; new data must be optional and safely migrated.
+- Preserve stable unit, building, resource, faction and hero identifiers.
+- Keep pixel-art rendering as the only production character-art path. Do not silently substitute primitive meshes or polygon characters when assets are missing.
+- Every significant gameplay change needs automated regression coverage where practical. Do not confuse static source checks with Godot runtime tests or Android device acceptance.
+- Prioritize stability, legibility, campaign continuity and phone performance over feature count.
+- Do not add multiplayer, complex physics, large quest systems or additional playable races before the solo campaign loop is stable.
 
-## Current state — v0.39.2
+## Current implementation state — v0.45-rc1
 
-- Strategic campaign map contains 24,031 hexes at world radius 89, with fog of war, streamed terrain rendering, faction settlements, banners, roads, territorial influence, neutral locations and world events.
-- The economy supports player and AI cities, population growth, six buildings with upgrades, province improvements, recruitment, upkeep, trade routes and separate city records.
-- Nine AI kingdoms have independent economies, strategic movement, settlement expansion, diplomacy, war planning, garrisons, sieges and realm elimination.
-- Conquest Stages 0–1c are implemented: player/AI garrisons, city capture, automatic/manual sieges, elimination of defeated realms and defeat on loss of the original capital.
-- Heroes and armies include recruitable lords, a persistent roster, independent player armies, hero assignments, equipment, loot, veterancy and commander progression.
-- Tactical combat is a real-time pixel-isometric battle with four unit roles, commanders, formations, terrain modifiers, flanking, status effects and combat reports. The strategic forecast also supports deterministic automatic resolution for ordinary player-versus-AI field battles; manual tactical combat remains available.
-- Magical ascension is the existing campaign victory race. The Priority 1 follow-up adds the planned conquest win condition, terminal campaign report and complete post-victory/defeat lock.
-- Campaign schema remains version 1. Godot 4.7.2 CI validates import/parser, smoke suites, static QA, map captures and playable ZIP packaging. Physical Android testing remains a separate release gate.
+- **Strategic campaign:** procedural hex worlds, fog of war, multiple cities and armies, nine AI kingdoms, city development, roads and trade routes, neutral sites, world events, diplomacy and territorial influence.
+- **Conquest:** player/AI garrisons, field-army and city-garrison battles, city capture, automatic/manual sieges, AI realm elimination and capital-loss defeat.
+- **Campaign completion:** magical victory and conquest victory, corrected defeat conditions, terminal victory/defeat lock and end-of-campaign statistics.
+- **Combat:** four troop roles, tactical formations and orders, biome terrain rules, flanking, status effects, role-aware target selection, battle reports and commander participation.
+- **Auto-battle:** deterministic forecast-driven field-battle resolution, shared campaign result handling and the B2 loss calibration of 1.10.
+- **Heroes:** persistent roster and recruitable lords, multiple army assignments, progression, equipment, loot, passive leadership and feature-gated active abilities.
+- **Commander stages 1–4:** faction-colored animated pixel-art commanders, full gameplay participation, enemy live ability AI, production-scene smoke tests and packaging/QA coverage.
+- **Compatibility:** campaign save schema remains version 1; old saves use optional-field defaults and migrations.
+- **Device confirmation:** the user has tested the v0.45-rc1 playable ZIP on a phone and confirmed that it launches and runs. This does not replace separate measurements for FPS, long-session stability or individual feature acceptance.
+- **Candidate status:** v0.45-rc1 is an integration candidate on a feature branch. It is not merged into `main` and is not a published GitHub Release.
 
 ## Current development priorities
 
-1. Verify end-of-campaign reporting, auto-battle and the new-campaign setup flow on the target Android device.
-2. Repeat compact-world Standard 180-turn simulations over additional seeds and capture per-kingdom leyline ownership before any magic-victory tuning. See `BALANCE_BASELINE_v0.41.md`.
-3. Expand tactical hero abilities, then add the next unit role while preserving stable IDs and mobile performance.
-4. Review the nine-kingdom balance on compact and standard maps and adjust spacing only from measured playtests.
+1. Complete a fresh full Godot 4.7.2 CI run on the integrated branch after the documentation update: import/parser, all smoke suites, 288 paired hero-ability scenarios, v0.43 feature-off parity, the 32-pair tactical-vs-auto benchmark, Standard 180-turn campaign comparisons, Veteran-vs-Standard diagnostics and visual captures.
+2. Preserve the B2 calibrated auto-battle behavior while testing any later balance change against both mirrored orientations, each force composition and the forecast confidence corridor.
+3. Finish focused phone acceptance for commander animation states, commander selection/orders/death, player ability activation, enemy live ability use and portrait/landscape safe-area behavior. The user has confirmed the package runs on the phone; this list is feature-level follow-up, not a claim that those checks failed.
+4. Continue campaign balance work using matched seeds and logged outcomes before changing magic-victory thresholds, leyline placement or AI economy coefficients.
+5. Improve strategic-map and battlefield readability only through authored pixel-art assets, atlas optimization and measured mobile performance; do not reintroduce primitive character visuals.
 
-## Visual direction — v0.8.0
+## Visual direction — v0.45-rc1
 
-The visual target is stylized low-poly fantasy: readable unit silhouettes, painterly terrain colors, dark bronze UI frames and restrained gold accents. The visual layer is deliberately separate from campaign records and tactical combat stats.
+The game uses a cohesive illustrated pixel-art fantasy style. The 3D Godot tactical scene is a gameplay and camera container; its soldiers and commanders are rendered as nearest-filtered animated pixel sprites. Primitive meshes may serve invisible collision, selection, health-bar or technical purposes, but they are not the visual substitute for character art.
 
-- Strategic map hex coordinates, terrain IDs, movement validation and city ownership remain authoritative. The map renderer adds shadows, terrain motifs, settlement silhouettes and banner markers without changing cell interactions.
-- Tactical terrain is generated from lightweight meshes and MultiMesh batches. The ground collision body and camera are returned to the existing tactical controller unchanged.
-- BattleUnit retains all health, damage, pathing, selection, attack and order behavior. A dedicated visual layer supplies animated pixel sprites for infantry, archers, spearmen, cavalry and commanders; the existing collision capsule remains on the gameplay root.
-- All props use built-in Godot meshes and runtime materials. No external asset downloads or heavy rendering features are required.
-- Rendering remains on Godot 4.3 GL Compatibility. Battlefield shadows are enabled, but the environment uses compact geometry and batched vegetation to stay appropriate for Android.
+- **Strategic map:** authored pointy-top hex terrain tiles, settlement and building props, faction banners, roads and map markers. Terrain IDs, hex coordinates, movement validation and ownership records remain authoritative.
+- **Tactical battlefield:** pixel-isometric ground tiles and pixel-art environment assets. Biome dressing and gameplay zones remain deterministic and do not alter collision or pathing unless the relevant gameplay rule explicitly says so.
+- **Troops and commanders:** animated pixel-art sprite atlases with nearest-neighbour filtering and faction-specific presentation. Missing required character art is a packaging failure, not a reason to fall back to primitive 3D models.
+- **UI:** compact mobile panels, dark fantasy framing and restrained high-contrast accents. Gameplay state and combat statistics remain independent from visual asset implementation.
+- **Authoritative art references:** `ART_BIBLE.md`, `SPRITE_ART_POLICY.md`, `TINY_SWORDS_INTEGRATION.md` and the asset manifests under `assets/combat/`.
 
-## v0.8.0 implementation boundaries
+## Visual and gameplay implementation boundaries
 
-The visual overhaul must not alter campaign save keys, unit role identifiers, tactical damage calculations, movement speeds, formation slot calculations or input mapping. Visual smoke tests cover the new procedural environment and unit-model builders; the existing campaign, roster and hero progression tests remain required.
-
-
-## Art direction — v0.9.0
-
-The visual constraints, palette, faction identifiers and readability rules are documented in [ART_BIBLE.md](ART_BIBLE.md). Runtime color constants live in `scripts/art_palette.gd`. The project remains on Godot 4.3 GL Compatibility.
-
-
-## Unit visual architecture — v0.9.1
-
-Each troop uses two merged vertex-coloured mesh batches: a static body and a single action part. Team/role combinations are cached, and both batches share one material. The selection/target ring is one mesh that switches cached material; the health bar appears only when the unit is selected, targeted or wounded.
-
-Animation is driven by the existing BattleUnit process without Skeletons or extra animation nodes. Attack damage, attack cadence, movement, target selection, collision and formation placement remain controlled by the original combat methods. Defeated units leave the combat group immediately; a limited number of visual corpses remain for 8–10 seconds based on quality settings.
-
-The core BattleUnit scene budget is eight nodes including its collision capsule, selection indicator and health-bar meshes. CI creates 50 units and verifies the node budget and mesh/material reuse.
-
-## Tactical biomes and terrain — v0.9.2
-
-Battlefield presentation now resolves one of four biomes — grassland, woodland, highlands or marsh — from the six neighboring strategic hexes around the player's battle-origin cell. A deterministic seed derived from that cell keeps the ground dressing repeatable between runs. The tactical biome ID and seed are runtime presentation state only and are not added to the campaign save format.
-
-Each biome uses a dedicated ground texture/palette and quality-scaled decoration profile. Woodland adds fallen logs and denser tree dressing; highlands add low rock shelves and more stones; marsh adds shallow decorative pools and reeds. The biome name is shown in the tactical HUD.
-
-Terrain geometry is currently visual-only. The existing flat ground collision body, collision bounds, unit movement plane, spawn positions and formation calculations remain authoritative and unchanged. This keeps decorative rocks, pools and vegetation from blocking unit control. Gameplay effects from elevation, water and cover remain a later balance feature.
+Visual changes must not silently alter campaign save keys, stable IDs, tactical damage, movement speed, formation slots, collision, selection, input mapping or battle-result accounting. Character sprite animation is presentation driven by the existing `BattleUnit` lifecycle; it must not become a second source of combat state. CI must continue to verify atlas dimensions, manifests, nearest filtering, required assets and smoke-test coverage.
 
 
 ## v0.24.1 — Tactical combat mechanics
