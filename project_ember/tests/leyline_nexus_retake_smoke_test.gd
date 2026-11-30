@@ -115,10 +115,10 @@ func _run() -> void:
 	var owner_hero: Dictionary = owner_hero_value if owner_hero_value is Dictionary else {}
 	_check(is_equal_approx(float(owner_hero.get("health", 0.0)), 130.0), "the defending kingdom ruler's remaining health is persisted")
 
-	var gold_before := state.city_gold
-	var food_before := state.city_food
-	var production_before := state.city_production_bank
-	var reward_counter_before := state.battle_reward_counter
+	var gold_before: int = int(state.city_gold)
+	var food_before: int = int(state.city_food)
+	var production_before: int = int(state.city_production_bank)
+	var reward_counter_before: int = int(state.battle_reward_counter)
 	_check(state.begin_leyline_nexus_battle(node_id), "remaining enemy garrison can be challenged again while the war continues")
 	var victorious_survivors: Array[Dictionary] = [state.player_units[0].duplicate(true)]
 	state.complete_battle(
