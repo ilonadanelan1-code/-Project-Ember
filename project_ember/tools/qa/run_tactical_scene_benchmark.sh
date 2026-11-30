@@ -31,21 +31,31 @@ set -e
 reported_errors="$(grep -En 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file|ERROR:' "$LOG_FILE" | grep -Fv 'ERROR: Parameter "m" is null.' || true)"
 symmetric_expected='TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16'
 asymmetric_expected='TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16'
+asymmetric_pass='TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16|profiles=8|orientations=2|criterion=pass'
+asymmetric_corridor='TACTICAL_SCENE_FORECAST_CORRIDOR|mode=asymmetric'
 if [[ $status -ne 0 ]] || [[ -n "$reported_errors" ]] \
   || ! grep -Fq "$symmetric_expected" "$LOG_FILE" \
-  || ! grep -Fq "$asymmetric_expected" "$LOG_FILE"; then
+  || ! grep -Fq "$asymmetric_expected" "$LOG_FILE" \
+  || { [[ "$REQUIRE_ASYMMETRIC_PASS" == "1" ]] && { \
+       ! grep -Fq "$asymmetric_pass" "$LOG_FILE" \
+       || ! grep -Fq "$asymmetric_corridor" "$LOG_FILE" \
+       || ! grep -Fq 'corridor=pass' "$LOG_FILE"; \
+     }; }; then
   printf '%s\n' "$reported_errors" >&2
   echo "Headless real-scene versus auto-resolver benchmark failed or could not complete." >&2
   exit 1
 fi
 
 {
-  echo "Project Ember v0.44-rc1 — auto-resolution vs actual tactical scene"
+  echo "Project Ember v0.44-rc1 — calibrated auto-resolution vs actual tactical scene"
+  echo "Catalog constant: AUTO_BATTLE_LOSS_MULTIPLIER=$(
+    grep -E '^const AUTO_BATTLE_LOSS_MULTIPLIER' "$PROJECT_ROOT/scripts/battle_balance_catalog.gd" | sed -E 's/.*: float = ([0-9.]+).*/\1/'
+  )"
   echo "Both modes use production combat_test.tscn and production BattleUnit scripts."
-  echo "Symmetric mode: test-only adapter gives both sides 32 detection range and mirrors team-1 retreat/re-engage and legacy Rally for team 0."
-  echo "Asymmetric mode: no adapter; normal player-side rules vs the ordinary team-1 AI opponent."
-  echo "Fixed per-pair RNG seed; 8 compositions × 2 mirrored orientations = 16 pairs per mode."
-  echo "Primary calibration criterion: asymmetric autobattle player-survivor fraction must not exceed the real scene."
+  echo "Symmetric mode: test-only adapter equalizes detection, retreat/re-engage and legacy Rally."
+  echo "Asymmetric mode: ordinary player-side rules vs ordinary team-1 AI; no adapter."
+  echo "Each mode: 8 compositions × 2 mirrored orientations = 16 pairs."
+  echo "The report compares raw and calibrated auto survivors; final gate is asymmetric survival plus forecast corridor."
   echo "Strict gate: EMBER_REQUIRE_ASYMMETRIC_PASS=$REQUIRE_ASYMMETRIC_PASS"
   echo
   grep -E '^TACTICAL_SCENE_(VS_AUTO_(CASE|SUMMARY|SYMMETRIC_COMPLETE|ASYMMETRIC_COMPLETE|ALL_COMPLETE)|FORECAST_CORRIDOR|CALIBRATION_CANDIDATE)\|' "$LOG_FILE"

@@ -5,10 +5,11 @@ const Estimator = preload("res://scripts/battle_estimator.gd")
 const AutoResolver = preload("res://scripts/battle_auto_resolver.gd")
 const UnitCatalog = preload("res://scripts/unit_catalog.gd")
 const BattleUnitScript = preload("res://scripts/battle_unit.gd")
+const BalanceCatalogScript = preload("res://scripts/battle_balance_catalog.gd")
 
 const MAX_FRAMES_PER_BATTLE := 2400
 const SIMULATION_TIME_SCALE := 4.0
-const CALIBRATION_SWEEP: Array[float] = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0]
+const CALIBRATION_SWEEP: Array[float] = [1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30, 1.50, 2.00, 2.50]
 const CASES: Array[Dictionary] = [
 	{"id":"equal_infantry", "player":["melee","melee","melee","melee"], "enemy":["melee","melee","melee","melee"], "p_hp":1.0, "e_hp":1.0, "p_xp":0, "e_xp":0},
 	{"id":"archers_vs_line", "player":["ranged","ranged","ranged","ranged","melee","melee"], "enemy":["melee","melee","melee","melee","spear"], "p_hp":1.0, "e_hp":1.0, "p_xp":40, "e_xp":0},
@@ -54,6 +55,7 @@ func _run() -> void:
 		var scenario_count := 0
 		var player_delta_sum := 0.0
 		var auto_player_sum := 0.0
+		var raw_auto_player_sum := 0.0
 		var scene_player_sum := 0.0
 		var auto_total_sum := 0.0
 		var scene_total_sum := 0.0
@@ -98,11 +100,15 @@ func _run() -> void:
 					player_stats, enemy_stats, zero_upgrades, zero_upgrades,
 					"grassland", 0.0, false
 				)
-				var auto_result: Dictionary = AutoResolver.resolve(
+				var auto_raw_result: Dictionary = AutoResolver.resolve(
 					player_units, enemy_units, player_hero, enemy_hero,
 					player_stats, enemy_stats, estimate
 				)
-				_check(bool(estimate.get("valid", false)) and bool(auto_result.get("valid", false)),
+				var auto_result: Dictionary = AutoResolver.resolve(
+					player_units, enemy_units, player_hero, enemy_hero,
+					player_stats, enemy_stats, estimate, true
+				)
+				_check(bool(estimate.get("valid", false)) and bool(auto_raw_result.get("valid", false)) and bool(auto_result.get("valid", false)),
 					"%s/%s/%d: autobattle forecast is valid" % [str(profile["id"]), mode_id, orientation])
 
 				# Use the same RNG seed for a profile/orientation in both modes.
@@ -157,6 +163,7 @@ func _run() -> void:
 					scene_enemy_count += 1
 
 				var auto_player_units: Array = auto_result.get("player_survivors", [])
+				var raw_auto_player_units: Array = auto_raw_result.get("player_survivors", [])
 				var auto_enemy_units: Array = auto_result.get("enemy_survivors", [])
 				var auto_player_count := auto_player_units.size() + (1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0)
 				var auto_enemy_count := auto_enemy_units.size() + (1 if float(auto_result.get("enemy_commander_health", -1.0)) > 0.0 else 0)
@@ -165,6 +172,8 @@ func _run() -> void:
 				var scene_player_rate := float(scene_player_count) / initial_player
 				var scene_enemy_rate := float(scene_enemy_count) / initial_enemy
 				var auto_player_rate := float(auto_player_count) / initial_player
+				var raw_auto_player_count := raw_auto_player_units.size() + (1 if float(auto_raw_result.get("player_commander_health", -1.0)) > 0.0 else 0)
+				var raw_auto_player_rate := float(raw_auto_player_count) / initial_player
 				var auto_enemy_rate := float(auto_enemy_count) / initial_enemy
 				var player_delta := auto_player_rate - scene_player_rate
 				var player_remaining_ratio := clampf(float(estimate.get("player_remaining_ratio", 0.0)), 0.0, 1.0)
@@ -179,22 +188,24 @@ func _run() -> void:
 					scene_player_wins += 1
 				if mode_id == "asymmetric":
 					calibration_pairs += 1
-					var raw_unit_losses := player_units.size() - auto_player_units.size()
+					var raw_unit_losses := player_units.size() - raw_auto_player_units.size()
 					for candidate in CALIBRATION_SWEEP:
 						var scaled_unit_losses := roundi((1.0 - player_remaining_ratio) * float(player_units.size()) * candidate)
 						var calibrated_unit_losses := clampi(maxi(raw_unit_losses, scaled_unit_losses), 0, player_units.size())
-						var calibrated_commander := 1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0
+						var calibrated_commander := 1 if float(auto_raw_result.get("player_commander_health", -1.0)) > 0.0 else 0
 						var candidate_survival := float(player_units.size() - calibrated_unit_losses + calibrated_commander) / float(player_units.size() + 1)
 						var candidate_key := "%.2f" % candidate
 						calibration_sums[candidate_key] = float(calibration_sums.get(candidate_key, 0.0)) + candidate_survival
 				player_delta_sum += player_delta
 				auto_player_sum += auto_player_rate
+				raw_auto_player_sum += raw_auto_player_rate
 				scene_player_sum += scene_player_rate
 				auto_total_sum += auto_player_rate + auto_enemy_rate
 				scene_total_sum += scene_player_rate + scene_enemy_rate
-				print("TACTICAL_SCENE_VS_AUTO_CASE|mode=%s|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|player_delta=%+.4f|player_remaining_ratio=%.4f|forecast_chance=%.2f|confidence_low=%.2f|confidence_high=%.2f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|scene_victory=%s|auto_victory=%s|frames=%d" % [
+				print("TACTICAL_SCENE_VS_AUTO_CASE|mode=%s|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|raw_auto_player_survival=%.4f|player_delta=%+.4f|loss_multiplier=%.2f|player_remaining_ratio=%.4f|forecast_chance=%.2f|confidence_low=%.2f|confidence_high=%.2f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|scene_victory=%s|auto_victory=%s|frames=%d" % [
 					mode_id, str(profile["id"]), orientation,
-					scene_player_rate, auto_player_rate, player_delta,
+					scene_player_rate, auto_player_rate, raw_auto_player_rate, player_delta,
+					float(auto_result.get("stats", {}).get("loss_multiplier", 1.0)),
 					player_remaining_ratio, forecast_chance, forecast_low, forecast_high,
 					scene_enemy_rate, auto_enemy_rate,
 					str(scene_player_won),
@@ -212,6 +223,7 @@ func _run() -> void:
 
 		var average_player_delta := player_delta_sum / float(maxi(scenario_count, 1))
 		var average_auto_player := auto_player_sum / float(maxi(scenario_count, 1))
+		var average_raw_auto_player := raw_auto_player_sum / float(maxi(scenario_count, 1))
 		var average_scene_player := scene_player_sum / float(maxi(scenario_count, 1))
 		var average_auto_total := auto_total_sum / float(maxi(scenario_count, 1))
 		var average_scene_total := scene_total_sum / float(maxi(scenario_count, 1))
@@ -222,8 +234,8 @@ func _run() -> void:
 		var forecast_corridor_pass := observed_scene_win_rate >= average_forecast_low and observed_scene_win_rate <= average_forecast_high
 		var criterion_pass := average_player_delta <= 0.000001
 		_check(scenario_count == CASES.size() * 2, "%s mode completes all profiles in both orientations" % mode_id)
-		print("TACTICAL_SCENE_VS_AUTO_SUMMARY|mode=%s|pairs=%d|avg_scene_player_survival=%.4f|avg_auto_player_survival=%.4f|avg_player_delta=%+.4f|avg_scene_total_survival=%.4f|avg_auto_total_survival=%.4f|criterion=%s" % [
-			mode_id, scenario_count, average_scene_player, average_auto_player, average_player_delta,
+		print("TACTICAL_SCENE_VS_AUTO_SUMMARY|mode=%s|pairs=%d|avg_scene_player_survival=%.4f|avg_auto_player_survival=%.4f|avg_raw_auto_player_survival=%.4f|avg_player_delta=%+.4f|loss_multiplier=%.2f|avg_scene_total_survival=%.4f|avg_auto_total_survival=%.4f|criterion=%s" % [
+			mode_id, scenario_count, average_scene_player, average_auto_player, average_raw_auto_player, average_player_delta, BalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER,
 			average_scene_total / 2.0, average_auto_total / 2.0, "pass" if criterion_pass else "fail",
 		])
 		print("TACTICAL_SCENE_FORECAST_CORRIDOR|mode=%s|scene_win_rate=%.2f|forecast_avg=%.2f|confidence_low=%.2f|confidence_high=%.2f|corridor=%s" % [
@@ -239,7 +251,9 @@ func _run() -> void:
 			"pairs": scenario_count,
 			"avg_scene_player": average_scene_player,
 			"avg_auto_player": average_auto_player,
+			"avg_raw_auto_player": average_raw_auto_player,
 			"avg_delta": average_player_delta,
+			"forecast_corridor_pass": forecast_corridor_pass,
 			"criterion_pass": criterion_pass,
 		}
 
@@ -254,13 +268,17 @@ func _run() -> void:
 			])
 	var asymmetric_summary: Dictionary = mode_summaries.get("asymmetric", {})
 	var asymmetric_pass := bool(asymmetric_summary.get("criterion_pass", false))
+	var asymmetric_corridor_pass := bool(asymmetric_summary.get("forecast_corridor_pass", false))
 	var require_asymmetric_pass := OS.get_environment("EMBER_REQUIRE_ASYMMETRIC_PASS") == "1"
 	if require_asymmetric_pass:
-		_check(asymmetric_pass, "autobattle preserves no more average player units than the ordinary asymmetric tactical scene")
-	print("TACTICAL_SCENE_VS_AUTO_ALL_COMPLETE|symmetric_pairs=%d|asymmetric_pairs=%d|asymmetric_criterion=%s|strict_asymmetric_gate=%s|checks=%d|failures=%d" % [
+		_check(asymmetric_pass, "calibrated autobattle preserves no more average player units than the ordinary asymmetric tactical scene")
+		_check(asymmetric_corridor_pass, "asymmetric real-scene win rate remains inside the forecast confidence corridor")
+	print("TACTICAL_SCENE_VS_AUTO_ALL_COMPLETE|symmetric_pairs=%d|asymmetric_pairs=%d|asymmetric_criterion=%s|asymmetric_forecast_corridor=%s|loss_multiplier=%.2f|strict_asymmetric_gate=%s|checks=%d|failures=%d" % [
 		int(mode_summaries.get("symmetric", {}).get("pairs", 0)),
 		int(asymmetric_summary.get("pairs", 0)),
 		"pass" if asymmetric_pass else "fail",
+		"pass" if asymmetric_corridor_pass else "fail",
+		BalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER,
 		str(require_asymmetric_pass), _checks, _failures,
 	])
 	Engine.time_scale = 1.0
