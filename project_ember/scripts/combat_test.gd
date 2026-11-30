@@ -113,7 +113,7 @@ func _ready() -> void:
 		_hero_ability_system = HeroAbilitySystemScript.new()
 		_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
 		_enemy_hero_ability_system = HeroAbilitySystemScript.new()
-		_enemy_hero_ability_system.begin_battle(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {})
+		_enemy_hero_ability_system.begin_battle(HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {}, CampaignState.turn_number))
 	call_deferred("_fit_camera_to_armies")
 	_create_ui()
 	add_child(PerfOverlayScript.new())
@@ -1245,7 +1245,7 @@ func _on_game_settings_changed() -> void:
 			_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
 		if not is_instance_valid(_enemy_hero_ability_system):
 			_enemy_hero_ability_system = HeroAbilitySystemScript.new()
-			_enemy_hero_ability_system.begin_battle(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {})
+			_enemy_hero_ability_system.begin_battle(HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {}, CampaignState.turn_number))
 		if is_instance_valid(_rally_button):
 			_combat_buttons.erase(_rally_button)
 			_rally_button.queue_free()
