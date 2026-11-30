@@ -98,7 +98,7 @@ func _run() -> void:
 					commander._update_combat_sprite_animation(0.016, true)
 					_check(sprite.animation == &"run", "team %d fallback plays run while moving" % team)
 					commander._update_combat_sprite_animation(0.016, false)
-					_check(sprite.animation == &"guard", "team %d fallback returns to guard/idle stance" % team)
+					_check(sprite.animation == &"idle", "team %d fallback returns to idle stance" % team)
 					_check(not commander.play_commander_ability_animation("hero_rally"), "team %d unsupported dedicated ability animation safely returns false" % team)
 			else:
 				_check(not is_instance_valid(sprite), "team %d does not crash when neither optional art pack is available" % team)
