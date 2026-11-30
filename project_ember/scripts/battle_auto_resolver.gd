@@ -57,9 +57,11 @@ static func resolve(
 	)
 	var player_commander_health := _get_commander_health(player_hero, player_hero_stats, player_ratio, bool(estimate.get("player_hero_included", false)))
 	var enemy_commander_health := _get_commander_health(enemy_hero, enemy_hero_stats, enemy_ratio, bool(estimate.get("enemy_hero_included", false)))
-	# A side is alive if at least one field unit or its included commander survives.
-	# Comparing forecast ratios alone can award a victory to a completely eliminated
-	# army when its units entered the battle already critically wounded.
+	# In calibrated campaign resolution, a side is alive if a field unit or its
+	# included commander survives. Feature-off resolution deliberately retains the
+	# v0.43 troop-only rule so old saves and parity guarantees remain unchanged.
+	# Comparing forecast ratios alone can award victory to an eliminated field army
+	# when its units entered the battle already critically wounded.
 	var player_has_survivors := not resolved_player_units.is_empty() or (apply_loss_calibration and player_commander_health > 0.0)
 	var enemy_has_survivors := not resolved_enemy_units.is_empty() or (apply_loss_calibration and enemy_commander_health > 0.0)
 	var mutual_destruction := not player_has_survivors and not enemy_has_survivors
