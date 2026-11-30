@@ -4017,6 +4017,11 @@ func _show_last_battle_report() -> void:
 			_message_text = "Гарнизон города разгромлен. Выживших: %d. Потери: %d." % [survivors, losses]
 		else:
 			_message_text = "Город удержал оборону. Выживших: %d. Потери: %d." % [survivors, losses]
+	elif target_type == "leyline_nexus":
+		if victory:
+			_message_text = "Лейлайн-узел захвачен! %s теперь под контролем твоей державы. Он приносит +4 арканной силы за ход. Повторная награда за узел не выдаётся. Выживших: %d. Потери: %d." % [str(result.get("kingdom_name", "Узел")), survivors, losses]
+		else:
+			_message_text = "Лейлайн-узел удержан державой-владельцем. Выжившие защитники сохранены в гарнизоне. Выживших в твоей армии: %d. Потери: %d." % [survivors, losses]
 	elif victory:
 		if target_type == "location":
 			_message_text = "%s очищено! Выживших: %d. Потери: %d. %s" % [str(result.get("kingdom_name", "Место")), survivors, losses, str(result.get("location_reward", "Награда получена."))]
