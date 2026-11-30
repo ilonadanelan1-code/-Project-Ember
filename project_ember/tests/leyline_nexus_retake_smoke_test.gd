@@ -140,6 +140,23 @@ func _run() -> void:
 	_check(state.last_battle_result.get("location_captured", false), "battle report records a successful nexus ownership transfer")
 	_check(CampaignStateScript.SAVE_VERSION == 1, "nexus recapture does not change the campaign save version")
 	_check(state.get_leyline_nexus_assault_block_reason(node_id).contains("контролем"), "a player-owned nexus cannot be attacked by its current owner")
+	_check(state.save_campaign(), "recaptured nexus campaign saves successfully")
+	var persisted_state: Variant = CampaignStateScript.new()
+	get_tree().root.add_child(persisted_state)
+	_check(persisted_state.load_campaign(), "recaptured nexus campaign loads successfully")
+	var persisted_index := -1
+	for index in range(persisted_state.neutral_locations.size()):
+		if str(persisted_state.neutral_locations[index].get("id", "")) == node_id:
+			persisted_index = index
+			break
+	_check(persisted_index >= 0, "save/load round trip retains the recaptured nexus record")
+	if persisted_index >= 0:
+		var persisted_node: Dictionary = persisted_state.neutral_locations[persisted_index]
+		_check(int(persisted_node.get("cleared_by", -2)) == -1, "save/load round trip preserves player ownership of the recaptured nexus")
+		_check(persisted_node.get("garrison", []).is_empty(), "save/load round trip does not recreate the defeated AI garrison")
+		_check(int(persisted_node.get("cleared_turn", 0)) == state.turn_number, "save/load round trip preserves the recapture protection turn")
+	_check(CampaignStateScript.SAVE_VERSION == 1, "recapture persistence retains SAVE_VERSION 1")
+	persisted_state.free()
 
 	var claim_fixture := _make_ai_nexus_state(seed + 1, 3)
 	var claim_state: Variant = claim_fixture.get("state")
