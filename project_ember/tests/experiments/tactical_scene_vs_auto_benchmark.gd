@@ -182,11 +182,11 @@ func _run() -> void:
 					var raw_unit_losses := player_units.size() - auto_player_units.size()
 					for candidate in CALIBRATION_SWEEP:
 						var scaled_unit_losses := roundi((1.0 - player_remaining_ratio) * float(player_units.size()) * candidate)
-					var calibrated_unit_losses := clampi(maxi(raw_unit_losses, scaled_unit_losses), 0, player_units.size())
-					var calibrated_commander := 1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0
-					var candidate_survival := float(player_units.size() - calibrated_unit_losses + calibrated_commander) / float(player_units.size() + 1)
-					var candidate_key := "%.2f" % candidate
-					calibration_sums[candidate_key] = float(calibration_sums.get(candidate_key, 0.0)) + candidate_survival
+						var calibrated_unit_losses := clampi(maxi(raw_unit_losses, scaled_unit_losses), 0, player_units.size())
+						var calibrated_commander := 1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0
+						var candidate_survival := float(player_units.size() - calibrated_unit_losses + calibrated_commander) / float(player_units.size() + 1)
+						var candidate_key := "%.2f" % candidate
+						calibration_sums[candidate_key] = float(calibration_sums.get(candidate_key, 0.0)) + candidate_survival
 				player_delta_sum += player_delta
 				auto_player_sum += auto_player_rate
 				scene_player_sum += scene_player_rate
