@@ -277,6 +277,8 @@ jobs:
           log_file="$(mktemp)"
           bash project_ember/tools/qa/run_tactical_ability_benchmark.sh project_ember 2>&1 | tee "$log_file"
           cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
+          mkdir -p project_ember/B2-REPORTS
+          cp "$EMBER_QA_REPORT" project_ember/B2-REPORTS/B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt
 
       - name: Compare Standard 180-turn campaign, abilities OFF and ON
         shell: bash

@@ -9,7 +9,8 @@ const BalanceCatalogScript = preload("res://scripts/battle_balance_catalog.gd")
 
 const MAX_FRAMES_PER_BATTLE := 2400
 const SIMULATION_TIME_SCALE := 4.0
-const CALIBRATION_SWEEP: Array[float] = [1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30, 1.50, 2.00, 2.50]
+const CALIBRATION_SWEEP: Array[float] = [0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.85, 1.00, 1.10, 1.25, 1.50]
+const MAX_SCENARIO_SURVIVAL_DELTA := 0.25
 const CASES: Array[Dictionary] = [
 	{"id":"equal_infantry", "player":["melee","melee","melee","melee"], "enemy":["melee","melee","melee","melee"], "p_hp":1.0, "e_hp":1.0, "p_xp":0, "e_xp":0},
 	{"id":"archers_vs_line", "player":["ranged","ranged","ranged","ranged","melee","melee"], "enemy":["melee","melee","melee","melee","spear"], "p_hp":1.0, "e_hp":1.0, "p_xp":40, "e_xp":0},
@@ -176,6 +177,13 @@ func _run() -> void:
 				var raw_auto_player_rate := float(raw_auto_player_count) / initial_player
 				var auto_enemy_rate := float(auto_enemy_count) / initial_enemy
 				var player_delta := auto_player_rate - scene_player_rate
+				if mode_id == "asymmetric":
+					_check(
+						absf(player_delta) <= MAX_SCENARIO_SURVIVAL_DELTA,
+						"%s/%d: calibrated auto survival stays within one-troop-equivalent tolerance (delta=%+.4f)" % [
+							str(profile["id"]), orientation, player_delta
+						]
+					)
 				var player_remaining_ratio := clampf(float(estimate.get("player_remaining_ratio", 0.0)), 0.0, 1.0)
 				var forecast_chance := float(estimate.get("player_win_chance", 50.0))
 				var forecast_low := float(estimate.get("confidence_low", maxf(0.0, forecast_chance - 12.0)))

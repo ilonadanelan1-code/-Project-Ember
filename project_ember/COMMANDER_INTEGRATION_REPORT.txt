@@ -26,7 +26,7 @@ STAGE 3 — LIVE COMMANDER AI
 
 STAGE 4 — QA AND PACKAGE
 - Added Stage 2 and Stage 3 smoke tests to automatic root-level smoke discovery.
-- Retained B2 calibration: AUTO_BATTLE_LOSS_MULTIPLIER = 1.10.
+- Retained the B2 calibrated auto-resolver path from the integration baseline. Its original casualty multiplier was 1.10; subsequent scene-vs-auto calibration work is tracked separately from this historical Stage 4 record.
 - Retained B2 tactical benchmark, asymmetric comparison report, v0.43 feature-off parity, Standard 180-turn campaign report and original B2 test sources.
 - Static QA: 696/696 checks passed.
 - Visual asset validation: 145/145 checks passed.

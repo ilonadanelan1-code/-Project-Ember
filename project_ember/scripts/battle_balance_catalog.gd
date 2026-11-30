@@ -1,4 +1,4 @@
 extends RefCounted
 class_name BattleBalanceCatalog
 
-const AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10
+const AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65

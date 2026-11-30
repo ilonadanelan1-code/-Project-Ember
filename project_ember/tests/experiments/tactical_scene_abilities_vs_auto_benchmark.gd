@@ -10,7 +10,7 @@ const HeroAbilityPolicy = preload("res://scripts/hero_ability_battle_policy.gd")
 
 const MAX_FRAMES_PER_BATTLE := 2400
 const SIMULATION_TIME_SCALE := 4.0
-const PLAYER_ABILITY_DECISION_FRAMES := 12
+const PLAYER_ABILITY_DECISION_FRAMES := 5
 const CASES: Array[Dictionary] = [
 	{"id":"equal_infantry", "player":["melee","melee","melee","melee"], "enemy":["melee","melee","melee","melee"], "p_hp":1.0, "e_hp":1.0, "p_xp":0, "e_xp":0},
 	{"id":"archers_vs_line", "player":["ranged","ranged","ranged","ranged","melee","melee"], "enemy":["melee","melee","melee","melee","spear"], "p_hp":1.0, "e_hp":1.0, "p_xp":40, "e_xp":0},
@@ -33,7 +33,6 @@ var _auto_player_survival_sum := 0.0
 var _forecast_chance_sum := 0.0
 var _forecast_low_sum := 0.0
 var _forecast_high_sum := 0.0
-var _player_ability_ai_frame := 0
 
 
 func _ready() -> void:
@@ -61,7 +60,8 @@ func _run() -> void:
 	print("TACTICAL_SCENE_ABILITIES_ON_START|profiles=%d|orientations=2|abilities=on|turn=31" % CASES.size())
 
 	var zero_upgrades := {"melee":0, "ranged":0, "spear":0, "cavalry":0}
-	for profile in CASES:
+	for profile_index in range(CASES.size()):
+		var profile: Dictionary = CASES[profile_index]
 		for orientation in range(2):
 			var mirrored := orientation == 1
 			var player_roles: Array = profile["enemy"] if mirrored else profile["player"]
@@ -84,7 +84,7 @@ func _run() -> void:
 			CampaignState.battle_kingdom_id = 0
 			CampaignState.battle_territory_armor_bonus = 0.0
 			CampaignState.battlefield_biome_id = "grassland"
-			CampaignState.battlefield_seed = 20261130 + _checks + orientation
+			CampaignState.battlefield_seed = 20261130 + profile_index
 			CampaignState.army_upgrades = zero_upgrades.duplicate(true)
 			CampaignState._prevent_save_overwrite = true
 			CampaignState.battle_in_progress = true
@@ -124,6 +124,12 @@ func _run() -> void:
 
 			var player_system: Variant = _active_combat.get("_hero_ability_system")
 			var enemy_system: Variant = _active_combat.get("_enemy_hero_ability_system")
+			# Match the test-only symmetric AI adapter used by the OFF benchmark.
+			# In production, team 1 receives a wider auto-engagement radius; the
+			# adapter removes that side bias so mirrored ON cases are comparable.
+			for unit_node in get_tree().get_nodes_in_group("battle_units"):
+				if unit_node is BattleUnit and not unit_node.is_queued_for_deletion():
+					(unit_node as BattleUnit).detection_range = 32.0
 			_check(
 				is_instance_valid(player_system) and is_instance_valid(enemy_system),
 				"%s/%d: live tactical scene creates independent player and enemy ability systems" % [str(profile["id"]), orientation]
@@ -170,8 +176,30 @@ func _run() -> void:
 			var auto_player_count := auto_player_units.size() + (1 if float(auto_result.get("player_commander_health", -1.0)) > 0.0 else 0)
 			var auto_enemy_count := auto_enemy_units.size() + (1 if float(auto_result.get("enemy_commander_health", -1.0)) > 0.0 else 0)
 			var initial_player := float(player_units.size() + 1)
+			var initial_enemy := float(enemy_units.size() + 1)
 			var scene_player_rate := float(scene_player_count) / initial_player
 			var auto_player_rate := float(auto_player_count) / initial_player
+			var scene_enemy_rate := float(scene_enemy_count) / initial_enemy
+			var auto_enemy_rate := float(auto_enemy_count) / initial_enemy
+			var player_delta := auto_player_rate - scene_player_rate
+			var enemy_delta := auto_enemy_rate - scene_enemy_rate
+			_check(
+				absf(player_delta) <= 0.25 and absf(enemy_delta) <= 0.25,
+				"%s/%d: ability-enabled auto survival stays within a one-troop-equivalent tolerance (player=%+.4f enemy=%+.4f)" % [
+					str(profile["id"]), orientation, player_delta, enemy_delta
+				]
+			)
+			var auto_victory := bool(auto_result.get("victory", false))
+			_check(
+				auto_victory == (scene_enemy_count == 0 and scene_player_count > 0),
+				"%s/%d: auto and live ability-enabled tactical combat agree on battle winner" % [
+					str(profile["id"]), orientation
+				]
+			)
+			var player_remaining_ratio := float(estimate.get("player_remaining_ratio", 0.0))
+			var enemy_remaining_ratio := float(estimate.get("enemy_remaining_ratio", 0.0))
+			var player_expected_profile: Dictionary = estimate.get("player_ability_profile", {})
+			var enemy_expected_profile: Dictionary = estimate.get("enemy_ability_profile", {})
 			var forecast_chance := float(estimate.get("player_win_chance", 50.0))
 			var forecast_low := float(estimate.get("confidence_low", maxf(0.0, forecast_chance - 12.0)))
 			var forecast_high := float(estimate.get("confidence_high", minf(100.0, forecast_chance + 12.0)))
@@ -188,9 +216,13 @@ func _run() -> void:
 			var enemy_uses := _get_live_ability_uses(enemy_system)
 			_player_live_ability_uses += player_uses
 			_enemy_live_ability_uses += enemy_uses
-			print("TACTICAL_SCENE_ABILITIES_ON_CASE|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|scene_victory=%s|auto_victory=%s|player_live_uses=%d|enemy_live_uses=%d|forecast_chance=%.2f|confidence_low=%.2f|confidence_high=%.2f|frames=%d" % [
+			print("TACTICAL_SCENE_ABILITIES_ON_CASE|profile=%s|orientation=%d|scene_player_survival=%.4f|auto_player_survival=%.4f|scene_enemy_survival=%.4f|auto_enemy_survival=%.4f|player_delta=%+.4f|enemy_delta=%+.4f|player_remaining_ratio=%.4f|enemy_remaining_ratio=%.4f|player_expected_activations=%d|enemy_expected_activations=%d|scene_victory=%s|auto_victory=%s|player_live_uses=%d|enemy_live_uses=%d|forecast_chance=%.2f|confidence_low=%.2f|confidence_high=%.2f|frames=%d" % [
 				str(profile["id"]), orientation, scene_player_rate, auto_player_rate,
-				str(scene_player_won), str(bool(auto_result.get("victory", false))),
+				scene_enemy_rate, auto_enemy_rate, player_delta, enemy_delta,
+				player_remaining_ratio, enemy_remaining_ratio,
+				int(player_expected_profile.get("activation_count", 0)),
+				int(enemy_expected_profile.get("activation_count", 0)),
+				str(scene_player_won), str(auto_victory),
 				player_uses, enemy_uses, forecast_chance, forecast_low, forecast_high, frames
 			])
 

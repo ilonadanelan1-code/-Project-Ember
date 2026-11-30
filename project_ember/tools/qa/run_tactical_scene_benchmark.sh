@@ -47,7 +47,7 @@ if [[ $status -ne 0 ]] || [[ -n "$reported_errors" ]] \
 fi
 
 {
-  echo "Project Ember v0.44-rc1 — calibrated auto-resolution vs actual tactical scene"
+  echo "Project Ember v0.45-rc1 — calibrated auto-resolution vs actual tactical scene"
   echo "Catalog constant: AUTO_BATTLE_LOSS_MULTIPLIER=$(
     grep -E '^const AUTO_BATTLE_LOSS_MULTIPLIER' "$PROJECT_ROOT/scripts/battle_balance_catalog.gd" | sed -E 's/.*: float = ([0-9.]+).*/\1/'
   )"
@@ -55,7 +55,7 @@ fi
   echo "Symmetric mode: test-only adapter equalizes detection, retreat/re-engage and legacy Rally."
   echo "Asymmetric mode: ordinary player-side rules vs ordinary team-1 AI; no adapter."
   echo "Each mode: 8 compositions × 2 mirrored orientations = 16 pairs."
-  echo "The report compares raw and calibrated auto survivors; final gate is asymmetric survival plus forecast corridor."
+  echo "The report compares raw and calibrated auto survivors; asymmetric cases must stay within a 0.25 survival-fraction error and the average auto result must not over-retain."
   echo "Strict gate: EMBER_REQUIRE_ASYMMETRIC_PASS=$REQUIRE_ASYMMETRIC_PASS"
   echo
   grep -E '^TACTICAL_SCENE_(VS_AUTO_(CASE|SUMMARY|SYMMETRIC_COMPLETE|ASYMMETRIC_COMPLETE|ALL_COMPLETE)|FORECAST_CORRIDOR|CALIBRATION_CANDIDATE)\|' "$LOG_FILE"

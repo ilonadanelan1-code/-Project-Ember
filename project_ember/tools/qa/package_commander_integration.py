@@ -15,6 +15,7 @@ SKIP_DIRS = {".git", ".godot", "__pycache__", "artifacts"}
 SKIP_SUFFIXES = {".pyc", ".tmp", ".bak"}
 REQUIRED_REPORTS = [
     "B2-AUTO-VS-TACTICAL.txt",
+    "B2-AUTO-VS-TACTICAL-ABILITIES-ON.txt",
     "B2-CAMPAIGN-180-OFF-ON.txt",
     "B2-HERO-ABILITY-REGRESSION.txt",
     "B2-V043-FEATURE-OFF-PARITY.txt",
@@ -67,7 +68,7 @@ def main() -> int:
             fail(f"Missing retained B2 report: {report}")
     balance = (ROOT / "scripts/battle_balance_catalog.gd").read_text(encoding="utf-8")
     resolver = (ROOT / "scripts/battle_auto_resolver.gd").read_text(encoding="utf-8")
-    if "AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" not in balance or "apply_loss_calibration" not in resolver:
+    if "AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65" not in balance or "apply_loss_calibration" not in resolver:
         fail("B2 auto-battle loss calibration was not retained")
 
     # Run dependency-free validations before the archive is written.

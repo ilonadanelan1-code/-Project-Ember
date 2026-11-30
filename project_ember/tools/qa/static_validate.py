@@ -1001,7 +1001,7 @@ battle_balance_catalog_path = ROOT / "scripts" / "battle_balance_catalog.gd"
 battle_balance_catalog_text = battle_balance_catalog_path.read_text(encoding="utf-8") if battle_balance_catalog_path.is_file() else ""
 battle_auto_resolver_text = (ROOT / "scripts" / "battle_auto_resolver.gd").read_text(encoding="utf-8")
 check(battle_balance_catalog_path.is_file()
-    and "const AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10" in battle_balance_catalog_text
+    and "const AUTO_BATTLE_LOSS_MULTIPLIER: float = 0.65" in battle_balance_catalog_text
     and battle_balance_catalog_text.count("const ") == 1
     and "apply_loss_calibration: bool = false" in battle_auto_resolver_text
     and "BattleBalanceCatalogScript.AUTO_BATTLE_LOSS_MULTIPLIER" in battle_auto_resolver_text
@@ -1010,6 +1010,27 @@ check(battle_balance_catalog_path.is_file()
 check("estimate,\n\t\ttrue\n\t)" in campaign_state_text
     and "player_stats, enemy_stats, estimate, true" in campaign_regression_text,
     "campaign autobattle and B2 paired regression explicitly opt into the catalog casualty calibration")
+
+auto_benchmark_text = (experiment_dir / "tactical_scene_vs_auto_benchmark.gd").read_text(encoding="utf-8")
+auto_benchmark_runner_path = ROOT / "tools" / "qa" / "run_tactical_scene_benchmark.sh"
+auto_benchmark_runner_text = auto_benchmark_runner_path.read_text(encoding="utf-8") if auto_benchmark_runner_path.is_file() else ""
+check("MAX_SCENARIO_SURVIVAL_DELTA := 0.25" in auto_benchmark_text
+    and "absf(player_delta) <= MAX_SCENARIO_SURVIVAL_DELTA" in auto_benchmark_text
+    and "run_tactical_scene_benchmark.sh" in auto_benchmark_runner_text,
+    "actual tactical-vs-auto regression gates every asymmetric matchup, not only the average")
+
+ability_on_benchmark_path = experiment_dir / "tactical_scene_abilities_vs_auto_benchmark.gd"
+ability_on_benchmark_text = ability_on_benchmark_path.read_text(encoding="utf-8") if ability_on_benchmark_path.is_file() else ""
+ability_on_runner_path = ROOT / "tools" / "qa" / "run_tactical_ability_benchmark.sh"
+ability_on_runner_text = ability_on_runner_path.read_text(encoding="utf-8") if ability_on_runner_path.is_file() else ""
+check(ability_on_benchmark_path.is_file()
+    and ability_on_runner_path.is_file()
+    and all(token in ability_on_benchmark_text for token in [
+        "HeroAbilityPolicy.choose_live_activation(", "ability_system.activate(",
+        "player_live_uses=", "enemy_live_uses=", "TACTICAL_SCENE_ABILITIES_ON_SUMMARY",
+    ])
+    and "tactical_scene_abilities_vs_auto_benchmark.tscn" in ability_on_runner_text,
+    "abilities-ON regression compares real live commander activation with calibrated auto-resolution")
 
 campaign_180_path = experiment_dir / "hero_ability_campaign_180_smoke_test.gd"
 campaign_180_text = campaign_180_path.read_text(encoding="utf-8") if campaign_180_path.is_file() else ""
