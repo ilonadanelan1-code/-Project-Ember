@@ -950,13 +950,13 @@ campaign_regression_path = experiment_dir / "hero_ability_campaign_regression_sm
 campaign_regression_text = campaign_regression_path.read_text(encoding="utf-8") if campaign_regression_path.is_file() else ""
 check(campaign_regression_path.is_file() and all(token in campaign_regression_text for token in [
     "WORLD_PROFILES", "SEEDS", "BattleEstimatorScript.estimate(", "BattleAutoResolverScript.resolve(",
-    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 288", "HERO_ABILITY_PROFILE|", "LOADOUTS", "weak_small_vs_strong_full",
+    "abilities_enabled", "HERO_ABILITY_SCENARIO|", "scenario_count == 288", "HERO_ABILITY_PROFILE|", "distinct_profile_deltas", "LOADOUTS", "weak_small_vs_strong_full",
 ]), "B2 regression runs 288 paired Standard cases across six army compositions and hero unlock profiles")
 ability_regression_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_regression.sh"
 ability_regression_runner_text = ability_regression_runner_path.read_text(encoding="utf-8") if ability_regression_runner_path.is_file() else ""
 check(ability_regression_runner_path.is_file() and all(token in ability_regression_runner_text for token in [
     "hero_ability_campaign_regression_smoke_test.gd", "HERO_ABILITY_REGRESSION_COMPLETE", "scenarios=288", "REPORT_FILE",
-]), "B2 CI runner fails unless all 48 scenario pairs finish and writes a compact report")
+]), "B2 CI runner fails unless 288 pairs finish and profile-average deltas are distinct")
 smoke_runner_path = ROOT / "tools" / "qa" / "run_smoke_tests.sh"
 smoke_runner_text = smoke_runner_path.read_text(encoding="utf-8") if smoke_runner_path.is_file() else ""
 check("find \"$PROJECT_ROOT/tests\" -maxdepth 1 -type f -name '*_smoke_test.gd'" in smoke_runner_text,
