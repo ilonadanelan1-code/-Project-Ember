@@ -37,8 +37,9 @@ fi
 {
   echo "Project Ember v0.44-rc1 — auto-resolution vs actual tactical scene"
   echo "Scene: res://scenes/combat_test.tscn; both teams use production BattleUnit AI."
-  echo "No combat_test.gd or battle_unit.gd code was changed by this benchmark."
-  echo "Abilities OFF; 8 compositions × 2 mirrored orientations = 16 live battles."
+  echo "Test-only symmetry adapter: detection range 32 for both sides; team-0 mirrors team-1 AUTO retreat/re-engage and legacy Rally triggers."
+  echo "This adapter is inside the benchmark only; combat_test.gd and battle_unit.gd remain unchanged."
+  echo "Hero abilities OFF; legacy Rally trigger is mirrored; 8 compositions × 2 mirrored orientations = 16 live battles."
   echo "Criterion: mean auto player-survivor fraction must not exceed the actual scene."
   echo
   grep -E '^TACTICAL_SCENE_VS_AUTO_(CASE|SUMMARY|COMPLETE)\|' "$LOG_FILE"
