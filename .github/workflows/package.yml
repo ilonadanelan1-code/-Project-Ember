@@ -483,14 +483,14 @@ jobs:
           retention-days: 30
 
       - name: Assemble Commander Integration v0.45-rc1 ZIP with B2 reports
-        if: ${{ env.BUILD_TAG == 'v0.45-rc1' }}
+        if: ${{ env.BUILD_TAG == 'v0.45-rc1' && hashFiles('project_ember/assets/combat/commanders/blue_commander_idle.png') != '' }}
         shell: bash
         run: |
           set -euo pipefail
           python3 project_ember/tools/qa/package_commander_integration.py "dist/Project-Ember-v0.45-rc1-Commander-Stages-1-4.zip"
 
       - name: Upload Commander Integration v0.45-rc1 ZIP
-        if: ${{ env.BUILD_TAG == 'v0.45-rc1' }}
+        if: ${{ env.BUILD_TAG == 'v0.45-rc1' && hashFiles('project_ember/assets/combat/commanders/blue_commander_idle.png') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: Project-Ember-v0.45-rc1-Commander-Stages-1-4
