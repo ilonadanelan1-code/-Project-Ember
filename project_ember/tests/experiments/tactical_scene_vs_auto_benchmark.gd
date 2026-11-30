@@ -183,7 +183,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	CampaignState.battle_in_progress = false
-	quit(0 if _failures == 0 and scenario_count == CASES.size() * 2 and criterion_pass else 1)
+	get_tree().quit(0 if _failures == 0 and scenario_count == CASES.size() * 2 and criterion_pass else 1)
 
 
 func _build_units(roles: Array, health_ratio: float, experience: int) -> Array[Dictionary]:
