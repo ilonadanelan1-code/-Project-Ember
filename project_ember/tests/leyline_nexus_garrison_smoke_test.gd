@@ -118,6 +118,15 @@ func _run() -> void:
 		var owner_record: Dictionary = normalized_owner[_find_location_index(normalized_owner, legacy_nexus_id)]
 		ownership_preserved = ownership_preserved and int(owner_record.get("cleared_by", -99)) == owner_id
 	_check(ownership_preserved, "neutral, player and AI owner ids retain the established cleared_by encoding")
+	var unowned_garrison_records: Array[Dictionary] = []
+	for location in generated:
+		var copy: Dictionary = location.duplicate(true)
+		if str(copy.get("type", "")) == ArcaneVictoryScript.NEXUS_LOCATION_ID:
+			copy["garrison"] = [oversized[0].duplicate(true)]
+		unowned_garrison_records.append(copy)
+	var unowned_normalized := WorldLocationCatalogScript.normalize_locations(unowned_garrison_records, seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
+	var unowned_nexus := unowned_normalized[_find_location_index(unowned_normalized, legacy_nexus_id)]
+	_check(unowned_nexus.get("garrison", []).is_empty(), "neutral or uncleared nexus cannot retain stored garrison units")
 
 	var arcane_sites: Array = [
 		{"type": "leyline_nexus", "cleared": true, "cleared_by": -1},
@@ -150,6 +159,10 @@ func _run() -> void:
 	_check(bool(ai_capture.get("success", false)) and ai_garrison.size() == 4 and ai_field_army.size() == 2, "AI capture moves up to four survivors into the nexus garrison and keeps the remainder in its field army")
 	_check(ai_field_army.size() + ai_garrison.size() == ai_survivors.size(), "AI capture preserves every surviving unit exactly once")
 	_check(int(ai_location.get("cleared_by", -2)) == 2 and str(ai_location.get("id", "")) == "ai_nexus_test", "AI garrison remains attached to the same kingdom-owned node")
+	var empty_defense_location := {"type": "leyline_nexus", "guard_tier": 1, "guardian_health": 95.0, "guards": [], "garrison": []}
+	var guarded_defense_location := empty_defense_location.duplicate(true)
+	guarded_defense_location["garrison"] = full_health
+	_check(KingdomAIScript._estimate_location_strength(guarded_defense_location) > KingdomAIScript._estimate_location_strength(empty_defense_location), "AI target-defense estimate includes stored nexus garrison strength")
 
 	var state: Variant = CampaignStateScript.new()
 	get_tree().get_tree().root.add_child(state)
@@ -167,7 +180,10 @@ func _run() -> void:
 		var node_id := str(node.get("id", ""))
 		var node_cell := WorldGeneratorScript.array_to_cell(node.get("cell", []))
 		var neighbors := WorldGeneratorScript.neighbors()
+		state.player_cell = node_cell + neighbors[0] * 2
+		_check(not state.can_manage_leyline_garrison(str(node.get("id", ""))), "node garrison cannot be managed from more than one hex away")
 		state.player_cell = node_cell + neighbors[0]
+		_check(state.can_manage_leyline_garrison(str(node.get("id", ""))), "owned adjacent nexus allows its garrison to be managed")
 		state.player_units = [
 			{"role": UnitCatalogScript.ROLE_MELEE, "health": UnitCatalogScript.get_max_health(UnitCatalogScript.ROLE_MELEE), "experience": 0},
 			{"role": UnitCatalogScript.ROLE_RANGED, "health": UnitCatalogScript.get_max_health(UnitCatalogScript.ROLE_RANGED), "experience": 25},
@@ -187,6 +203,7 @@ func _run() -> void:
 		_check(return_transfer and state.player_units.size() == 2 and state.neutral_locations[state_nexus_index].get("garrison", []).size() == 1, "player can return a stored squad to the field army without duplication")
 		var protected_node: Dictionary = state.neutral_locations[state_nexus_index]
 		protected_node["cleared_by"] = 0
+		_check(not state.can_manage_leyline_garrison(node_id), "player cannot manage an AI-owned nexus garrison")
 		state.neutral_locations[state_nexus_index] = protected_node
 		_check(not state.transfer_unit_from_leyline_garrison(node_id, 0), "player cannot withdraw troops from an AI-owned nexus")
 		protected_node["cleared_by"] = -1
