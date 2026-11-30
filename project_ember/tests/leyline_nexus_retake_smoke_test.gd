@@ -123,9 +123,10 @@ func _run() -> void:
 	var reward_counter_before: int = int(state.battle_reward_counter)
 	_check(state.begin_leyline_nexus_battle(node_id), "remaining enemy garrison can be challenged again while the war continues")
 	var victorious_survivors: Array[Dictionary] = [state.player_units[0].duplicate(true)]
+	var no_enemy_survivors: Array[Dictionary] = []
 	state.complete_battle(
 		victorious_survivors,
-		[],
+		no_enemy_survivors,
 		true,
 		{"player_kills": 2, "player_damage": 86.0},
 		150.0,
