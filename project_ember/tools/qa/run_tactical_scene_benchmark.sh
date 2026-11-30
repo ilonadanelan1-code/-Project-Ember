@@ -48,6 +48,6 @@ fi
   echo "Primary calibration criterion: asymmetric autobattle player-survivor fraction must not exceed the real scene."
   echo "Strict gate: EMBER_REQUIRE_ASYMMETRIC_PASS=$REQUIRE_ASYMMETRIC_PASS"
   echo
-  grep -E '^TACTICAL_SCENE_VS_AUTO_(CASE|SUMMARY|SYMMETRIC_COMPLETE|ASYMMETRIC_COMPLETE|ALL_COMPLETE)\|' "$LOG_FILE"
+  grep -E '^TACTICAL_SCENE_(VS_AUTO_(CASE|SUMMARY|SYMMETRIC_COMPLETE|ASYMMETRIC_COMPLETE|ALL_COMPLETE)|FORECAST_CORRIDOR|CALIBRATION_CANDIDATE)\|' "$LOG_FILE"
 } > "$REPORT_FILE"
 echo "Headless real-battle comparison report: $REPORT_FILE"
