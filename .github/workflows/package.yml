@@ -93,7 +93,7 @@ jobs:
           PY
       - name: Restore commander animation strips from private release (CI workspace only)
         env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_READ_TOKEN }}
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -453,7 +453,7 @@ jobs:
       - name: Upload complete playable ZIP to private asset release
         if: ${{ steps.commander-art.outputs.complete == 'true' && hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') != '' && hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') != '' }}
         env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -554,7 +554,7 @@ jobs:
       - name: Upload Commander Integration v0.45-rc1 ZIP to private asset release
         if: ${{ env.BUILD_TAG == 'v0.45-rc1' && steps.commander-art.outputs.complete == 'true' }}
         env:
-          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.EMBER_PRIVATE_ASSETS_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
