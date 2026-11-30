@@ -6,6 +6,7 @@ class_name EmberWorldLocationCatalog
 
 const World = preload("res://scripts/world_generator.gd")
 const UnitCatalog = preload("res://scripts/unit_catalog.gd")
+const ConquestCatalog = preload("res://scripts/conquest_catalog.gd")
 
 const MAX_LOCATIONS := 72
 const MIN_LOCATION_DISTANCE := 5
@@ -155,7 +156,7 @@ static func generate_locations(
 		var start_distance := World.hex_distance(cell, Vector2i(-2, 0))
 		var guard_tier := 1 if start_distance <= 13 else (2 if start_distance <= 34 else 3)
 		var encoded := World.encode_cell(cell)
-		result.append({
+		var location_record := {
 			"id": "loc_%d" % encoded,
 			"type": type_id,
 			"cell": World.cell_to_array(cell),
@@ -166,7 +167,10 @@ static func generate_locations(
 			"cleared_by": -2,
 			"cleared_turn": 0,
 			"reward": get_reward(type_id, guard_tier),
-		})
+		}
+		if type_id == "leyline_nexus":
+			location_record["garrison"] = []
+		result.append(location_record)
 	var nexus_count := 0
 	for location in result:
 		if str(location.get("type", "")) == "leyline_nexus":
@@ -286,7 +290,7 @@ static func _ensure_minimum_clearance_nexuses(
 static func _make_location_record(cell: Vector2i, type_id: String) -> Dictionary:
 	var start_distance := World.hex_distance(cell, Vector2i(-2, 0))
 	var guard_tier := 1 if start_distance <= 13 else (2 if start_distance <= 34 else 3)
-	return {
+	var record := {
 		"id": "loc_%d" % World.encode_cell(cell),
 		"type": type_id,
 		"cell": World.cell_to_array(cell),
@@ -298,6 +302,9 @@ static func _make_location_record(cell: Vector2i, type_id: String) -> Dictionary
 		"cleared_turn": 0,
 		"reward": get_reward(type_id, guard_tier),
 	}
+	if type_id == "leyline_nexus":
+		record["garrison"] = []
+	return record
 
 
 static func normalize_locations(raw: Variant, world_seed: int, generation_version: int) -> Array[Dictionary]:
@@ -330,6 +337,11 @@ static func normalize_locations(raw: Variant, world_seed: int, generation_versio
 			if location["cleared"]:
 				location["guards"] = []
 				location["guardian_health"] = 0.0
+		var location_type := str(location.get("type", ""))
+		if location_type == "leyline_nexus":
+			location["garrison"] = ConquestCatalog.normalize_leyline_garrison(saved_by_id.get(location_id, {}).get("garrison", location.get("garrison", [])))
+		else:
+			location.erase("garrison")
 		result.append(location)
 	return result
 
