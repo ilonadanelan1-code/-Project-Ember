@@ -190,16 +190,16 @@ func _run() -> void:
 			{"role": UnitCatalogScript.ROLE_SPEAR, "health": UnitCatalogScript.get_max_health(UnitCatalogScript.ROLE_SPEAR), "experience": 10},
 		]
 		state._sync_selected_player_army_from_legacy()
-		var upkeep_before := state.get_army_upkeep_per_turn()
-		var first_transfer := state.transfer_unit_to_leyline_garrison(node_id, 0)
-		var current_node := state.neutral_locations[state_nexus_index]
+		var upkeep_before: int = state.get_army_upkeep_per_turn()
+		var first_transfer: bool = state.transfer_unit_to_leyline_garrison(node_id, 0)
+		var current_node: Dictionary = state.neutral_locations[state_nexus_index]
 		_check(first_transfer and state.player_units.size() == 2 and current_node.get("garrison", []).size() == 1, "player transfer moves one real squad from field army to an owned adjacent nexus")
 		_check(state.get_army_upkeep_per_turn() == upkeep_before, "moving a squad into a node does not reduce its upkeep or bypass maintenance")
-		var second_transfer := state.transfer_unit_to_leyline_garrison(node_id, 0)
+		var second_transfer: bool = state.transfer_unit_to_leyline_garrison(node_id, 0)
 		_check(second_transfer and state.player_units.size() == 1 and state.neutral_locations[state_nexus_index].get("garrison", []).size() == 2, "player can fill a node garrison while retaining one field squad")
-		var strand_attempt := state.transfer_unit_to_leyline_garrison(node_id, 0)
+		var strand_attempt: bool = state.transfer_unit_to_leyline_garrison(node_id, 0)
 		_check(not strand_attempt and state.player_units.size() == 1, "player cannot transfer the final field squad into a nexus")
-		var return_transfer := state.transfer_unit_from_leyline_garrison(node_id, 0)
+		var return_transfer: bool = state.transfer_unit_from_leyline_garrison(node_id, 0)
 		_check(return_transfer and state.player_units.size() == 2 and state.neutral_locations[state_nexus_index].get("garrison", []).size() == 1, "player can return a stored squad to the field army without duplication")
 		var protected_node: Dictionary = state.neutral_locations[state_nexus_index]
 		protected_node["cleared_by"] = 0
