@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="$(cd "\${1:-$(dirname "$0")/../..}" && pwd)"
-GODOT_BIN="\${GODOT_BIN:-godot}"
-ARTIFACT_ROOT="\${EMBER_QA_ARTIFACTS:-$PROJECT_ROOT/artifacts/qa}"
-REPORT_FILE="\${EMBER_QA_REPORT:-$ARTIFACT_ROOT/B2-V043-FEATURE-OFF-PARITY.txt}"
-LOG_FILE="\${EMBER_QA_LOG:-$ARTIFACT_ROOT/logs/v043-parity.log}"
+PROJECT_ROOT="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
+GODOT_BIN="${GODOT_BIN:-godot}"
+ARTIFACT_ROOT="${EMBER_QA_ARTIFACTS:-$PROJECT_ROOT/artifacts/qa}"
+REPORT_FILE="${EMBER_QA_REPORT:-$ARTIFACT_ROOT/B2-V043-FEATURE-OFF-PARITY.txt}"
+LOG_FILE="${EMBER_QA_LOG:-$ARTIFACT_ROOT/logs/v043-parity.log}"
 mkdir -p "$(dirname "$REPORT_FILE")" "$(dirname "$LOG_FILE")"
 
 if ! command -v "$GODOT_BIN" >/dev/null 2>&1 && [[ ! -x "$GODOT_BIN" ]]; then
@@ -23,7 +23,7 @@ timeout 120s env HOME="$test_home" \
   "$GODOT_BIN" --headless --audio-driver Dummy --path "$PROJECT_ROOT" \
     --script res://tests/battle_v043_parity_smoke_test.gd \
     2>&1 | tee "$LOG_FILE"
-status=\${PIPESTATUS[0]}
+status=${PIPESTATUS[0]}
 set -e
 
 if [[ $status -ne 0 ]] \
