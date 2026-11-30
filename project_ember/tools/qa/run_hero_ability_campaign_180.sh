@@ -22,7 +22,7 @@ timeout 2400s env HOME="$test_home" \
   XDG_DATA_HOME="$test_home/.local/share" \
   GODOT_SILENCE_ROOT_WARNING=1 \
   "$GODOT_BIN" --headless --audio-driver Dummy --path "$PROJECT_ROOT" \
-    --script res://tests/experiments/hero_ability_campaign_180_smoke_test.gd \
+    res://tests/experiments/hero_ability_campaign_180_smoke_test.tscn \
     2>&1 | tee "$LOG_FILE"
 status=${PIPESTATUS[0]}
 set -e

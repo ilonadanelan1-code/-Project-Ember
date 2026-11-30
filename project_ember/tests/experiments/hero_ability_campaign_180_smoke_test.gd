@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 
 const Runner = preload("res://tests/experiments/campaign_balance_experiment_runner.gd")
 const SEEDS: Array[int] = [
@@ -14,7 +14,7 @@ var _checks := 0
 var _failures := 0
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 
@@ -83,4 +83,4 @@ func _run() -> void:
 		WORLD_IDS.size(), SEEDS.size(), REQUESTED_TURNS,
 		SEEDS.size() * WORLD_IDS.size(), _checks, _failures,
 	])
-	quit(0 if _failures == 0 else 1)
+	get_tree().quit(0 if _failures == 0 else 1)

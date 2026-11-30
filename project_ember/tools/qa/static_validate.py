@@ -1012,12 +1012,16 @@ campaign_180_path = experiment_dir / "hero_ability_campaign_180_smoke_test.gd"
 campaign_180_text = campaign_180_path.read_text(encoding="utf-8") if campaign_180_path.is_file() else ""
 campaign_180_runner_path = ROOT / "tools" / "qa" / "run_hero_ability_campaign_180.sh"
 campaign_180_runner_text = campaign_180_runner_path.read_text(encoding="utf-8") if campaign_180_runner_path.is_file() else ""
+campaign_180_scene_path = experiment_dir / "hero_ability_campaign_180_smoke_test.tscn"
+campaign_180_scene_text = campaign_180_scene_path.read_text(encoding="utf-8") if campaign_180_scene_path.is_file() else ""
 check(campaign_180_path.is_file() and all(token in campaign_180_text for token in [
     'Runner.run(', '"standard"', 'REQUESTED_TURNS := 180',
     'GameSettings.set_hero_abilities_enabled(false)', 'GameSettings.set_hero_abilities_enabled(true)',
     'HERO_ABILITY_CAMPAIGN_180_WORLD|', 'HERO_ABILITY_CAMPAIGN_180_COMPLETE',
-]) and campaign_180_runner_path.is_file() and "B2-CAMPAIGN-180-OFF-ON.txt" in campaign_180_runner_text,
-    "B2 runs matched Standard 180-turn campaigns on 16 seeds with abilities OFF and ON")
+]) and campaign_180_scene_path.is_file() and "hero_ability_campaign_180_smoke_test.gd" in campaign_180_scene_text
+    and campaign_180_runner_path.is_file() and "hero_ability_campaign_180_smoke_test.tscn" in campaign_180_runner_text
+    and "B2-CAMPAIGN-180-OFF-ON.txt" in campaign_180_runner_text,
+    "B2 runs matched Standard 180-turn campaigns in project autoload context with abilities OFF and ON")
 
 tactical_benchmark_path = experiment_dir / "tactical_scene_vs_auto_benchmark.gd"
 tactical_benchmark_scene_path = experiment_dir / "tactical_scene_vs_auto_benchmark.tscn"
