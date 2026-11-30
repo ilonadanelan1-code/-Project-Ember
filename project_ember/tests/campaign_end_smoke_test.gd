@@ -42,6 +42,20 @@ func _run() -> void:
 	garrison_state.evaluate_campaign_end_state()
 	_check(not garrison_state.campaign_lost, "a surviving city with a garrison prevents defeat")
 	_check(garrison_state.get_player_army_total_units() == 0 and not garrison_state.cities.is_empty(), "the garrison-survival case has no field army and retains its city")
+	# This was a real load regression: the old guard rejected a nonterminal save
+	# before it inspected the cities array, despite the city being valid and alive.
+	garrison_state._prevent_save_overwrite = false
+	_check(garrison_state.save_campaign(), "a campaign with only a surviving city and its garrison can be saved")
+	var restored_garrison_state := CampaignStateScript.new()
+	root.add_child(restored_garrison_state)
+	_check(restored_garrison_state.load_campaign(), "a campaign with no field army but a surviving city can be loaded")
+	_check(
+		not restored_garrison_state.campaign_lost
+		and restored_garrison_state.get_player_army_total_units() == 0
+		and restored_garrison_state.cities.size() == 1
+		and restored_garrison_state.city_garrison.size() == 1,
+		"save/load preserves the city and its garrison without inventing a field army"
+	)
 	garrison_state.campaign_winner_id = DiplomacyCatalogScript.PLAYER_ID
 	_check(not garrison_state.move_selected_player_army(garrison_state.player_cell + Vector2i(1, 0)), "army movement is blocked after a campaign result")
 	_check(not garrison_state.queue_settler(), "settler recruitment is blocked after a campaign result")
