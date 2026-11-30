@@ -1088,7 +1088,7 @@ check("CommanderSpriteLibraryScript.get_frames(team)" in battle_unit_text and "r
 check("func play_commander_ability_animation(" in battle_unit_text and "commander.play_commander_ability_animation(ability_id)" in hero_combat_text, "hero ability activation is wired to commander animation states")
 commander_test_path = ROOT / "tests/commander_sprite_library_smoke_test.gd"
 commander_test_text = commander_test_path.read_text(encoding="utf-8") if commander_test_path.is_file() else ""
-check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "source-only"]), "commander integration smoke test covers both playable art and source-only mode")
+check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "dedicated commander", "warrior fallback"]), "commander integration smoke test covers dedicated art and the warrior visual fallback")
 check("assets/combat/commanders/*.png" in sprite_gitignore and (commander_root / "ASSET_CREDITS.txt").is_file(), "derived commander binaries are kept out of the public source repository with attribution")
 check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast"]), "playable release packager requires all commander sprite strips")
 check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast"]), "combat art policy documents the dedicated commander runtime")
