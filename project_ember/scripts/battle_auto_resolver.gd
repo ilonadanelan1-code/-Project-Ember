@@ -166,11 +166,38 @@ static func _get_calibrated_survivor_limit(
 	var safe_ratio := clampf(remaining_ratio, 0.0, 1.0)
 	var base_survivors := _count_survivors(source_units, safe_ratio)
 	var base_losses := maxi(0, source_units.size() - base_survivors)
-	var scaled_losses := roundi(
+	var scaled_loss_value := (
 		(1.0 - safe_ratio) * float(source_units.size()) * maxf(0.0, loss_multiplier)
 	)
+	var scaled_losses := roundi(scaled_loss_value)
+	# _count_survivors() already removes units that fall below 12% health.
+	# When survivors sit just above that hard cutoff, rounding the synthetic
+	# casualty estimate upward can remove an additional whole troop despite
+	# every unit remaining technically alive. Use the lower integer in this
+	# narrow threshold band; ordinary battles keep nearest-integer rounding.
+	if _has_near_threshold_survivor(source_units, safe_ratio):
+		scaled_losses = floori(scaled_loss_value)
 	var target_losses := clampi(maxi(base_losses, scaled_losses), 0, source_units.size())
 	return source_units.size() - target_losses
+
+
+static func _has_near_threshold_survivor(source_units: Array, remaining_ratio: float) -> bool:
+	var safe_ratio := clampf(remaining_ratio, 0.0, 1.0)
+	var near_threshold_upper := MIN_SURVIVOR_HEALTH_RATIO * 1.5
+	for unit_value in source_units:
+		if not unit_value is Dictionary:
+			continue
+		var unit: Dictionary = unit_value
+		var data := UnitCatalogScript.get_data(str(unit.get("role", UnitCatalogScript.ROLE_MELEE)))
+		if data.is_empty():
+			continue
+		var max_health := maxf(1.0, float(data.get("max_health", 1.0)))
+		var current_health := clampf(float(unit.get("health", max_health)), 0.0, max_health)
+		var projected_health_ratio := current_health * safe_ratio / max_health
+		if projected_health_ratio >= MIN_SURVIVOR_HEALTH_RATIO \
+				and projected_health_ratio < near_threshold_upper:
+			return true
+	return false
 
 
 static func _get_weakest_survivor_index(survivors: Array[Dictionary]) -> int:
