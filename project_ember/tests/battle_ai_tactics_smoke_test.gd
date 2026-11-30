@@ -50,6 +50,23 @@ func _run() -> void:
 	enemy_unit.position = Vector3(8.0, 0.0, 0.0)
 	root.add_child(enemy_unit)
 	await process_frame
+	_check(
+		not is_instance_valid(player_unit.get("_combat_sprite"))
+		and not is_instance_valid(player_unit.get("_action_mesh")),
+		"source-only test unit has no sprite or fallback action mesh"
+	)
+	player_unit.play_attack_animation()
+	player_unit._physics_process(0.10)
+	_check(
+		float(player_unit.get("_attack_animation_elapsed")) > 0.0,
+		"attack animation timer advances without visual assets"
+	)
+	for _frame in range(4):
+		player_unit._physics_process(0.10)
+	_check(
+		float(player_unit.get("_attack_animation_elapsed")) < 0.0,
+		"attack lock clears without visual assets so combat can continue"
+	)
 	enemy_unit.health = enemy_unit.max_health * 0.20
 	enemy_unit._physics_process(1.0 / 60.0)
 	_check(
