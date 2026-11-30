@@ -76,7 +76,9 @@ func _run() -> void:
 	_check(state.get_leyline_nexus_assault_block_reason(node_id).contains("защищён"), "recently captured nexus has a derived protection window")
 	node["cleared_turn"] = state.turn_number - ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS
 	state.neutral_locations[nexus_index] = node
-	_check(state.get_leyline_nexus_assault_block_reason(node_id).contains("война"), "peace-time assault is blocked without a victory-race claim")
+	_check(state.get_leyline_nexus_assault_block_reason(node_id).contains("защищён"), "the nexus remains protected throughout the third full turn after capture")
+	state.turn_number += 1
+	_check(state.get_leyline_nexus_assault_block_reason(node_id).contains("война"), "peace-time assault is blocked after the three-full-turn protection expires")
 
 	DiplomacyCatalogScript.set_treaty(
 		state.diplomacy_relations,
@@ -164,6 +166,9 @@ func _run() -> void:
 	var claim_index := int(claim_fixture.get("index", -1))
 	_check(claim_index >= 0 and not claim_id.is_empty(), "second test campaign contains an AI-owned nexus for claim validation")
 	if claim_index >= 0:
+		var claim_node: Dictionary = claim_state.neutral_locations[claim_index]
+		claim_node["cleared_turn"] = claim_state.turn_number - ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS - 1
+		claim_state.neutral_locations[claim_index] = claim_node
 		var claim := DiplomacyCatalogScript.create_casus_belli(
 			claim_state.diplomacy_relations,
 			DiplomacyCatalogScript.PLAYER_ID,
