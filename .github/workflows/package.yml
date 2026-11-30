@@ -216,7 +216,7 @@ jobs:
             exit 1
           fi
 
-      - name: Run B2 paired hero-ability forecast and auto-resolution regression (48 Standard scenarios)
+      - name: Run B2 paired hero-ability forecast and auto-resolution regression (288 scenarios)
         shell: bash
         env:
           GODOT_BIN: godot
@@ -226,12 +226,44 @@ jobs:
           set -euo pipefail
           log_file="$(mktemp)"
           bash project_ember/tools/qa/run_hero_ability_regression.sh project_ember 2>&1 | tee "$log_file"
-          if ! grep -Fq 'HERO_ABILITY_REGRESSION_COMPLETE|scenarios=48|paired=48|estimators=96|auto_resolutions=96' "$log_file"; then
-            echo "B2 48-scenario regression did not complete." >&2
+          if ! grep -Fq 'HERO_ABILITY_REGRESSION_COMPLETE|scenarios=288|paired=288|estimators=576|auto_resolutions=576|loadouts=6|campaigns=48' "$log_file"; then
+            echo "B2 288-pair army-composition regression did not complete." >&2
             exit 1
           fi
           mkdir -p dist
           cp "$EMBER_QA_REPORT" dist/B2-HERO-ABILITY-REGRESSION.txt
+
+      - name: Verify abilities-OFF parity against v0.43-rc1
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-b2-regression
+          EMBER_QA_REPORT: ${{ runner.temp }}/ember-b2-regression/B2-V043-FEATURE-OFF-PARITY.txt
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_v043_parity.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -Fq 'BATTLE_V043_PARITY_COMPLETE|scenarios=6' "$log_file"; then
+            echo "v0.43-rc1 feature-off parity did not complete." >&2
+            exit 1
+          fi
+          cp "$EMBER_QA_REPORT" dist/B2-V043-FEATURE-OFF-PARITY.txt
+
+      - name: Compare auto-resolution with the actual tactical scene (headless)
+        shell: bash
+        env:
+          GODOT_BIN: godot
+          EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-b2-regression
+          EMBER_QA_REPORT: ${{ runner.temp }}/ember-b2-regression/B2-AUTO-VS-TACTICAL.txt
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_tactical_scene_benchmark.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -Fq 'TACTICAL_SCENE_VS_AUTO_COMPLETE|scenarios=16|profiles=8|orientations=2|criterion=pass' "$log_file"; then
+            echo "Headless real-scene versus auto-resolver comparison did not pass." >&2
+            exit 1
+          fi
+          cp "$EMBER_QA_REPORT" dist/B2-AUTO-VS-TACTICAL.txt
 
       - name: Assemble source ZIP when licensed combat atlas is absent
         if: ${{ hashFiles('project_ember/assets/combat/tiny_swords/combat_units_atlas.png') == '' || hashFiles('project_ember/assets/combat/tiny_swords/atlas_manifest.json') == '' }}
@@ -332,6 +364,8 @@ jobs:
             dist/Project-Ember-${{ steps.build-version.outputs.tag }}.zip
             dist/TINY-SWORDS-ASSET-RECOVERY.txt
             dist/B2-HERO-ABILITY-REGRESSION.txt
+            dist/B2-V043-FEATURE-OFF-PARITY.txt
+            dist/B2-AUTO-VS-TACTICAL.txt
           if-no-files-found: error
           retention-days: 30
 
