@@ -5,6 +5,7 @@ const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd"
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
+const BattleBalanceCatalogScript = preload("res://scripts/battle_balance_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 var _checks: int = 0

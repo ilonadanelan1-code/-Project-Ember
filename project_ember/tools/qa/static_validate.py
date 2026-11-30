@@ -780,6 +780,8 @@ check(all(token in end_state_text for token in [
 check(all(token in strategy_map_text for token in [
     "АВТОРАЗРЕШИТЬ БОЙ", "_resolve_battle_automatically(", "_battle_estimate_auto_button",
 ]), "the battle forecast provides a dedicated mobile auto-resolution action alongside manual combat")
+check('preload("res://scripts/battle_balance_catalog.gd")' in auto_battle_test_text,
+    "auto-resolution regression test imports the shared balance catalog")
 check(auto_battle_test_path.is_file() and all(token in auto_battle_test_text for token in [
     "mutual destruction", "source army records", "CampaignState starts and completes an automatic field battle",
     "campaign save schema version",
