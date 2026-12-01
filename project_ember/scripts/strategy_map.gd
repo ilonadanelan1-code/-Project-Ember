@@ -33,6 +33,8 @@ const MAP_RADIUS := WorldGeneratorScript.WORLD_RADIUS
 const HEX_SIZE := 30.0
 const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
+const LIVE_WORLD_ZOOM_MIN := 0.035
+const LIVE_WORLD_ZOOM_MAX := 0.24
 # While the camera is moving, keep the map legible but defer expensive cartographic overlays.
 const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
 const TUTORIAL_STEPS := [
@@ -215,10 +217,15 @@ func _ready() -> void:
 	_hex_tileset_renderer.name = "HexTerrainTileMapRenderer"
 	add_child(_hex_tileset_renderer)
 	if AppSession.live_world_mode:
-		# The map is reused as a read-only world renderer. Its own campaign HUD,
-		# player controls and fog are disabled; the LiveWorld scene owns the UI.
+		# Fit the complete world into the device viewport instead of reusing
+		# the campaign minimum zoom (which is too large on portrait phones).
 		_camera_center_world = Vector2.ZERO
-		_map_zoom = MAP_ZOOM_MIN + 0.008
+		var viewport_size := get_viewport_rect().size
+		var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(MAP_RADIUS) + HEX_SIZE * 2.0
+		var world_span_y := 3.0 * HEX_SIZE * float(MAP_RADIUS) + HEX_SIZE * 2.0
+		var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
+		var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
+		_map_zoom = clampf(minf(fit_x, fit_y), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
 		queue_redraw()
 		return
 	_create_ui()
@@ -1000,7 +1007,7 @@ func _process(_delta: float) -> void:
 func set_live_world_zoom(value: float) -> void:
 	if not AppSession.live_world_mode:
 		return
-	_map_zoom = clampf(value, MAP_ZOOM_MIN, 0.24)
+	_map_zoom = clampf(value, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
 	queue_redraw()
 
 
