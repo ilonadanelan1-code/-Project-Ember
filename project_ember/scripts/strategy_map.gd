@@ -221,8 +221,9 @@ func _ready() -> void:
 		# the campaign minimum zoom (which is too large on portrait phones).
 		_camera_center_world = Vector2.ZERO
 		var viewport_size := get_viewport_rect().size
-		var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(MAP_RADIUS) + HEX_SIZE * 2.0
-		var world_span_y := 3.0 * HEX_SIZE * float(MAP_RADIUS) + HEX_SIZE * 2.0
+		var active_radius := WorldGeneratorScript.get_active_world_radius()
+		var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+		var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
 		var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
 		var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
 		_map_zoom = clampf(minf(fit_x, fit_y), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
