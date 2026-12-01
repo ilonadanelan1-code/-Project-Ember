@@ -389,7 +389,23 @@ check(all(token in arcane_catalog_text for token in ["VICTORY_THRESHOLD := 120",
 check(all(token in campaign_state_text for token in ["arcane_victory_progress", "campaign_winner_id", "_advance_arcane_victory_race", "_apply_arcane_containment_pressure", '"campaign_winner_id": campaign_winner_id']), "campaign state advances and persists magical progress, winner and containment claims")
 check(all(token in kingdom_ai_text for token in ["arcane_victory_progress", "_get_ai_arcane_conduit_order", "ArcaneVictory.count_arcane_conduits"]), "AI kingdoms pursue magical progress and can construct arcane conduits")
 check(all(token in strategy_map_text for token in ['CampaignState.get_arcane_victory_summary()', "МАГИЧЕСКАЯ ПОБЕДА", 'top_panel.offset_bottom = UiMetrics.dp(78.0)']), "compact strategic HUD displays magical progress, leader and victory state without expanding the mobile top bar")
-check(arcane_test_path.is_file() and all(token in arcane_test_text for token in ["magical leader", "player can complete the magical ascension race", "AI kingdoms can win the magical race", "at least two magical nexus objectives"]), "arcane victory tests cover site generation, containment, player victory, AI victory and migration")
+check("func get_arcane_victory_race_status() -> Dictionary:" in campaign_state_text
+    and all(token in campaign_state_text for token in [
+        '"leader_progress"', '"player_progress"', '"containment_active"',
+        '"player_containment_claim_active"', '"containment_hint"',
+        "CONTAINMENT_LEAD_MARGIN",
+    ]), "arcane race status exposes leader, both progress values and accurate containment state without changing saved fields")
+check(all(token in strategy_map_text for token in [
+    "ArcaneVictoryRaceCard", "ProgressBar.new()", "_refresh_arcane_victory_race_card",
+    "CampaignState.get_arcane_victory_race_status()", "_arcane_race_hint_label.text",
+]), "kingdoms overview shows arcane leader, progress to victory and a contextual containment hint in a separate mobile card")
+check(arcane_test_path.is_file() and all(token in arcane_test_text for token in [
+    "magical leader", "player can complete the magical ascension race",
+    "AI kingdoms can win the magical race", "at least two magical nexus objectives",
+    "player is shown as the magical leader", "active containment threshold and lead margin",
+    "active containment claim", "final victory threshold",
+]), "arcane victory tests cover site generation, player/AI leadership, progress display, containment claim and victory")
+
 
 check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored", "cleared_by", "принадлежит королевству", "под контролем твоей державы", "_open_leyline_garrison"]), "strategic map identifies owned sites and opens garrison controls only for player-owned nodes while battles remain limited to neutral sites")
 check(all(token in strategy_map_text for token in ["_create_world_event_panel", "_refresh_world_event_panel", "_resolve_world_event_choice", "touch_target(52.0)"]), "mobile map includes two large event choice buttons")
