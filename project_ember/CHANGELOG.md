@@ -1,3 +1,11 @@
+## Unreleased — v0.46 PR C Arcane Victory Race Overview
+
+- Adds a dedicated magical-race card to the Kingdoms overview panel with the current leader, leader progress toward 120 points and the player's own progress.
+- Explains containment activation at 72/120 and the 18-point lead required before a rival can receive a victory-race casus belli.
+- Shows when the player has an active containment claim against an AI leader and changes the hint after the victory threshold is reached.
+- Keeps the compact top mobile HUD height, magical-race balance constants and campaign SAVE_VERSION unchanged; race status is derived from existing campaign data.
+- Adds smoke coverage for player/AI leadership, leader progress, containment threshold, the active claim and completed victory.
+
 ## Unreleased — v0.46 PR B Leyline Nexus Recapture
 
 - Allows a player army adjacent to an AI-controlled leyline nexus to contest it during an active war or under a valid victory-race casus belli.
