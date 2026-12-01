@@ -35,7 +35,7 @@ const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
 const LIVE_WORLD_ZOOM_MIN := 0.035
 const LIVE_WORLD_ZOOM_MAX := 0.24
-const LIVE_WORLD_DETAIL_ZOOM := 0.13
+const LIVE_WORLD_DETAIL_ZOOM := 0.18
 # While the camera is moving, keep the map legible but defer expensive cartographic overlays.
 const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
 const TUTORIAL_STEPS := [
