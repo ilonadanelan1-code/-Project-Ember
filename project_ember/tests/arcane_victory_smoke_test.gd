@@ -99,7 +99,7 @@ func _run() -> void:
 	_check(int(ai_race_status.get("leader_id", -2)) == 0, "AI kingdom is shown as the magical leader when it overtakes the player")
 	_check(bool(ai_race_status.get("containment_active", false)) and int(ai_race_status.get("player_gap", 0)) >= 18, "race status exposes the active containment threshold and lead margin")
 	_check(bool(ai_race_status.get("player_containment_claim_active", false)), "race status identifies the player's active containment claim against the AI leader")
-	_check(str(ai_race_status.get("containment_hint", "")).contains("поводом к войне"), "race status explains the actionable containment response")
+	_check(str(ai_race_status.get("containment_hint", "")).contains("повод к войне"), "race status explains the actionable containment response")
 	var containment_record: Dictionary = state.get_diplomacy_record(0)
 	_check(
 		DiplomacyCatalogScript.has_active_casus_belli(containment_record, state.turn_number, DiplomacyCatalogScript.PLAYER_ID),
