@@ -57,6 +57,7 @@ func _run() -> void:
 	# Exercise the real observer scene: it must build the read-only map and
 	# controls, then restore the in-memory campaign snapshot when it closes.
 	var campaign_turn_before_scene := CampaignState.turn_number
+	CampaignState.live_world_observer_mode = false
 	var live_scene := LiveWorldScene.instantiate()
 	get_tree().root.add_child(live_scene)
 	await process_frame
