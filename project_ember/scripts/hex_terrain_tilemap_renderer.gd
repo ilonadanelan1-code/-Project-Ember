@@ -81,7 +81,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("#111710"), true)
+	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("#1a2c33"), true)
 
 
 func set_map_tiles(
@@ -105,7 +105,7 @@ func set_map_tiles(
 	_feature_layer.scale = tile_scale
 	_ground_layer.position = screen_origin - ground_zero * tile_scale
 	_feature_layer.position = screen_origin - feature_zero * tile_scale
-	_feature_layer.visible = zoom >= 0.32
+	_feature_layer.visible = zoom >= 0.16
 
 	var explored_count := CampaignState.explored_cells.size()
 	var live_world_mode := CampaignState.live_world_observer_mode
