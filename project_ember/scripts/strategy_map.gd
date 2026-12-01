@@ -79,6 +79,10 @@ var _map_zoom: float = 1.08
 var _map_mouse_pan: bool = false
 var _kingdoms_panel: PanelContainer
 var _kingdoms_list: VBoxContainer
+var _arcane_race_leader_label: Label
+var _arcane_race_progress_bar: ProgressBar
+var _arcane_race_player_label: Label
+var _arcane_race_hint_label: Label
 var _kingdoms_button: Button
 var _diplomacy_panel: PanelContainer
 var _diplomacy_summary_label: Label
@@ -1724,6 +1728,44 @@ func _create_kingdoms_panel(root: Control) -> void:
 	var close_button := _add_button(header, "ЗАКРЫТЬ", _close_kingdoms_panel)
 	close_button.custom_minimum_size = Vector2(UiMetrics.dp(108.0), UiThemeScript.touch_target(48.0))
 
+	var arcane_card := PanelContainer.new()
+	arcane_card.name = "ArcaneVictoryRaceCard"
+	content.add_child(arcane_card)
+	var arcane_box := VBoxContainer.new()
+	arcane_box.add_theme_constant_override("separation", int(UiMetrics.dp(3.0)))
+	arcane_card.add_child(arcane_box)
+
+	var arcane_title := Label.new()
+	arcane_title.text = "МАГИЧЕСКАЯ ГОНКА"
+	arcane_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	arcane_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	arcane_box.add_child(arcane_title)
+
+	_arcane_race_leader_label = Label.new()
+	_arcane_race_leader_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arcane_race_leader_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	_arcane_race_leader_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
+	arcane_box.add_child(_arcane_race_leader_label)
+
+	_arcane_race_progress_bar = ProgressBar.new()
+	_arcane_race_progress_bar.name = "ArcaneRaceLeaderProgress"
+	_arcane_race_progress_bar.min_value = 0.0
+	_arcane_race_progress_bar.max_value = 120.0
+	_arcane_race_progress_bar.show_percentage = false
+	_arcane_race_progress_bar.custom_minimum_size = Vector2(0.0, UiMetrics.dp(10.0))
+	arcane_box.add_child(_arcane_race_progress_bar)
+
+	_arcane_race_player_label = Label.new()
+	_arcane_race_player_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_arcane_race_player_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	arcane_box.add_child(_arcane_race_player_label)
+
+	_arcane_race_hint_label = Label.new()
+	_arcane_race_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arcane_race_hint_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_arcane_race_hint_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	arcane_box.add_child(_arcane_race_hint_label)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1773,9 +1815,29 @@ func _create_kingdoms_panel(root: Control) -> void:
 	diplomacy_scroll.add_child(_diplomacy_actions_list)
 
 
+func _refresh_arcane_victory_race_card() -> void:
+	if not is_instance_valid(_arcane_race_leader_label) 		or not is_instance_valid(_arcane_race_progress_bar) 		or not is_instance_valid(_arcane_race_player_label) 		or not is_instance_valid(_arcane_race_hint_label):
+		return
+	var race_status: Dictionary = CampaignState.get_arcane_victory_race_status()
+	var leader_name := str(race_status.get("leader_name", "Твоя держава"))
+	var leader_progress := int(race_status.get("leader_progress", 0))
+	var player_progress := int(race_status.get("player_progress", 0))
+	var victory_threshold := maxi(1, int(race_status.get("victory_threshold", 120)))
+	_arcane_race_leader_label.text = "Лидер: %s · %d/%d" % [
+		leader_name,
+		leader_progress,
+		victory_threshold,
+	]
+	_arcane_race_progress_bar.max_value = float(victory_threshold)
+	_arcane_race_progress_bar.value = clampf(float(leader_progress), 0.0, float(victory_threshold))
+	_arcane_race_player_label.text = "Твоя держава: %d/%d" % [player_progress, victory_threshold]
+	_arcane_race_hint_label.text = str(race_status.get("containment_hint", ""))
+
+
 func _refresh_kingdoms_panel() -> void:
 	if not is_instance_valid(_kingdoms_list):
 		return
+	_refresh_arcane_victory_race_card()
 	for child in _kingdoms_list.get_children():
 		child.queue_free()
 	if not CampaignState.pending_diplomacy_offers.is_empty():
