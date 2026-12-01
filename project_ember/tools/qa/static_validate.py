@@ -391,7 +391,7 @@ check(all(token in kingdom_ai_text for token in ["arcane_victory_progress", "_ge
 check(all(token in strategy_map_text for token in ['CampaignState.get_arcane_victory_summary()', "МАГИЧЕСКАЯ ПОБЕДА", 'top_panel.offset_bottom = UiMetrics.dp(78.0)']), "compact strategic HUD displays magical progress, leader and victory state without expanding the mobile top bar")
 check(arcane_test_path.is_file() and all(token in arcane_test_text for token in ["magical leader", "player can complete the magical ascension race", "AI kingdoms can win the magical race", "at least two magical nexus objectives"]), "arcane victory tests cover site generation, containment, player victory, AI victory and migration")
 
-check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored", "cleared_by", "уже захвачено"]), "strategic map identifies AI-captured sites and opens only uncleared neutral battles")
+check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored", "cleared_by", "принадлежит королевству", "под контролем твоей державы", "_open_leyline_garrison"]), "strategic map identifies owned sites and opens garrison controls only for player-owned nodes while battles remain limited to neutral sites")
 check(all(token in strategy_map_text for token in ["_create_world_event_panel", "_refresh_world_event_panel", "_resolve_world_event_choice", "touch_target(52.0)"]), "mobile map includes two large event choice buttons")
 check((ROOT / "tests/world_location_smoke_test.gd").is_file(), "neutral location smoke test is included")
 check((ROOT / "tests/world_event_smoke_test.gd").is_file(), "campaign event smoke test is included")
@@ -1179,6 +1179,48 @@ check(package_script_path.is_file() and all(token in package_script_text for tok
     "REQUIRED_REPORTS", "commander_anim_manifest.json", "AUTO_BATTLE_LOSS_MULTIPLIER: float = 1.10",
     "archive.testzip()", "COMMANDER_INTEGRATION_ZIP_COMPLETE",
 ]), "Stage 4 package builder verifies B2 retention, all commander strips and ZIP integrity")
+
+
+leyline_conquest_text = (ROOT / "scripts/conquest_catalog.gd").read_text(encoding="utf-8")
+leyline_location_text = (ROOT / "scripts/world_location_catalog.gd").read_text(encoding="utf-8")
+leyline_state_text = (ROOT / "scripts/campaign_state.gd").read_text(encoding="utf-8")
+leyline_ai_text = (ROOT / "scripts/kingdom_ai.gd").read_text(encoding="utf-8")
+leyline_map_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
+leyline_test_path = ROOT / "tests/leyline_nexus_garrison_smoke_test.gd"
+leyline_test_text = leyline_test_path.read_text(encoding="utf-8") if leyline_test_path.is_file() else ""
+check("LEYLINE_GARRISON_CAPACITY := 4" in leyline_conquest_text
+    and "LEYLINE_GARRISON_UPKEEP_MULTIPLIER := 1.0" in leyline_conquest_text
+    and "normalize_leyline_garrison" in leyline_conquest_text
+    and "get_leyline_garrison_defense_strength" in leyline_conquest_text,
+    "v0.46 A defines four-unit leyline garrisons with full upkeep and health/veterancy-based defense")
+check("location_record[\"garrison\"] = []" in leyline_location_text
+    and "normalize_leyline_garrison" in leyline_location_text
+    and 'location.erase("garrison")' in leyline_location_text,
+    "only leyline nexus records persist a normalized garrison while legacy saves default to empty")
+check("func can_manage_leyline_garrison(" in leyline_state_text
+    and "func transfer_unit_to_leyline_garrison(" in leyline_state_text
+    and "func transfer_unit_from_leyline_garrison(" in leyline_state_text
+    and "func get_leyline_garrison_upkeep_for_location(" in leyline_state_text
+    and "const SAVE_VERSION := 1" in leyline_state_text,
+    "v0.46 A player transfers enforce ownership, adjacency, capacity, upkeep and retain SAVE_VERSION 1")
+check("capture_leyline_nexus_garrison(" in leyline_ai_text
+    and "assign_leyline_garrison_from_survivors" in leyline_conquest_text
+    and "ConquestCatalog.LEYLINE_GARRISON_UPKEEP_MULTIPLIER" in leyline_ai_text,
+    "AI nexus capture transfers surviving units without duplication and charges normal garrison upkeep")
+check("get_leyline_garrison_defense_strength" in leyline_map_text
+    and "LeylineGarrisonPanel" in leyline_map_text
+    and "В УЗЕЛ" in leyline_map_text
+    and "В АРМИЮ" in leyline_map_text,
+    "strategic map exposes nexus ownership, defensive strength and mobile transfer controls")
+check(leyline_test_path.is_file()
+    and (ROOT / "tests/leyline_nexus_garrison_smoke_test.tscn").is_file()
+    and all(token in leyline_test_text for token in [
+        "LEYLINE_GARRISON_CAPACITY", "transfer_to_leyline_garrison",
+        "transfer_unit_to_leyline_garrison", "capture_leyline_nexus_garrison",
+        "SAVE_VERSION == 1", "count_controlled_nexuses",
+        "normalize_locations", "old-format save",
+    ]),
+    "v0.46 A smoke suite covers capacity, atomic transfers, AI garrison, save migration and ownership-aware arcane victory")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:

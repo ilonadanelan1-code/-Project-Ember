@@ -8,6 +8,8 @@ const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
 ## city must never become a way to avoid military maintenance.
 const GARRISON_CAPACITY := 12
 const GARRISON_UPKEEP_MULTIPLIER := 1.0
+const LEYLINE_GARRISON_CAPACITY := 4
+const LEYLINE_GARRISON_UPKEEP_MULTIPLIER := 1.0
 
 ## Only Veteran receives a third starting capital defender. Story and Standard
 ## deliberately preserve the original melee + spear garrison.
@@ -79,6 +81,91 @@ static func normalize_garrison(raw_garrison: Variant) -> Array[Dictionary]:
 			continue
 		normalized.append(unit)
 	return normalized
+
+
+static func normalize_leyline_garrison(raw_garrison: Variant) -> Array[Dictionary]:
+	var normalized: Array[Dictionary] = []
+	if not raw_garrison is Array:
+		return normalized
+	for raw_unit in raw_garrison:
+		if normalized.size() >= LEYLINE_GARRISON_CAPACITY:
+			break
+		if not raw_unit is Dictionary:
+			continue
+		var unit: Dictionary = raw_unit.duplicate(true)
+		var role_id := str(unit.get("role", ""))
+		if not UnitCatalogScript.is_valid_role(role_id):
+			continue
+		normalized.append(unit)
+	return normalized
+
+
+static func get_leyline_garrison_remaining_capacity(raw_garrison: Variant) -> int:
+	return maxi(0, LEYLINE_GARRISON_CAPACITY - normalize_leyline_garrison(raw_garrison).size())
+
+
+static func get_leyline_garrison_upkeep_fractional(raw_garrison: Variant) -> float:
+	var upkeep := 0.0
+	for unit in normalize_leyline_garrison(raw_garrison):
+		var role_id := str(unit.get("role", ""))
+		var unit_data := UnitCatalogScript.get_data(role_id)
+		upkeep += maxf(0.0, float(unit_data.get("upkeep", 0.0)))
+	return upkeep * LEYLINE_GARRISON_UPKEEP_MULTIPLIER
+
+
+static func get_leyline_garrison_defense_strength(raw_garrison: Variant) -> float:
+	var total := 0.0
+	for unit in normalize_leyline_garrison(raw_garrison):
+		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
+		var data := UnitCatalogScript.get_data(role_id)
+		var max_health := maxf(1.0, float(data.get("max_health", 125.0)))
+		var health_ratio := clampf(float(unit.get("health", max_health)) / max_health, 0.0, 1.0)
+		var experience := int(unit.get("experience", 0))
+		var veterancy: Dictionary = UnitCatalogScript.get_veterancy_data(experience)
+		total += (float(data.get("damage", 19.0)) * 1.35 + max_health * 0.055) * health_ratio * float(veterancy.get("damage_multiplier", 1.0))
+	return total
+
+
+static func transfer_to_leyline_garrison(
+		army_units: Array,
+		raw_garrison: Variant,
+		selected_indices: Array
+) -> Dictionary:
+	return transfer_units(
+		army_units,
+		normalize_leyline_garrison(raw_garrison),
+		selected_indices,
+		LEYLINE_GARRISON_CAPACITY
+	)
+
+
+static func transfer_from_leyline_garrison(
+		raw_garrison: Variant,
+		army_units: Array,
+		selected_indices: Array,
+		army_capacity: int = -1
+) -> Dictionary:
+	return transfer_units(
+		normalize_leyline_garrison(raw_garrison),
+		army_units,
+		selected_indices,
+		army_capacity
+	)
+
+
+static func assign_leyline_garrison_from_survivors(surviving_units: Array) -> Dictionary:
+	var selected_indices: Array[int] = []
+	for index in range(mini(LEYLINE_GARRISON_CAPACITY, surviving_units.size())):
+		selected_indices.append(index)
+	if selected_indices.is_empty():
+		return {
+			"success": true,
+			"source_units": surviving_units.duplicate(true),
+			"destination_units": [],
+			"moved_units": [],
+			"error": "",
+		}
+	return transfer_to_leyline_garrison(surviving_units, [], selected_indices)
 
 
 static func get_garrison_remaining_capacity(raw_garrison: Variant) -> int:

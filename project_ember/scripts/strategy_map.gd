@@ -113,6 +113,11 @@ var _settings_panel: SettingsPanel
 var _city_overview_label: Label
 var _city_garrison_summary_label: Label
 var _city_garrison_container: VBoxContainer
+var _leyline_garrison_panel: PanelContainer
+var _leyline_garrison_title_label: Label
+var _leyline_garrison_summary_label: Label
+var _leyline_garrison_container: VBoxContainer
+var _selected_leyline_garrison_id: String = ""
 var _city_title_label: Label
 var _city_list_title_label: Label
 var _city_list_container: GridContainer
@@ -766,6 +771,8 @@ func _draw_neutral_locations() -> void:
 		var marker_color := WorldLocationCatalogScript.get_color(type_id)
 		var is_cleared := bool(location.get("cleared", false))
 		var currently_visible := CampaignState.is_cell_visible(cell)
+		var owner_id := int(location.get("cleared_by", -2))
+		var is_nexus := type_id == "leyline_nexus"
 		if is_cleared:
 			marker_color = marker_color.darkened(0.58)
 		elif not currently_visible:
@@ -784,6 +791,12 @@ func _draw_neutral_locations() -> void:
 		])
 		draw_colored_polygon(diamond, Color("#171b20"))
 		draw_polyline(_closed_polygon(diamond), marker_color, maxf(1.0, 1.4 * _map_zoom), true)
+		if is_cleared and is_nexus:
+			var owner_color := PLAYER_TEAM_COLOR if owner_id == -1 else (_kingdom_color(owner_id) if owner_id >= 0 and owner_id < CampaignState.kingdoms.size() else Color("#8b8b8b"))
+			draw_arc(center, radius + maxf(3.0, 4.0 * _map_zoom), 0.0, TAU, 28, owner_color, maxf(1.4, 2.0 * _map_zoom), true)
+			if _map_zoom >= 0.52:
+				var stored_units := ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", []))
+				draw_string(ThemeDB.fallback_font, center + Vector2(radius * 0.70, radius * 1.18), "%d/%d" % [stored_units.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY], HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(9.0 * _map_zoom)), owner_color)
 		var poi_icon := GameIconCatalogScript.world_location_icon(type_id)
 		if is_instance_valid(poi_icon):
 			var source_size := Vector2(poi_icon.get_width(), poi_icon.get_height())
@@ -1137,6 +1150,7 @@ func _create_ui() -> void:
 	_turn_button = _add_button(quick_row, "ХОД", _advance_turn)
 	_map_more_button = _add_button(quick_row, "ЕЩЁ", _toggle_map_commands)
 	_create_city_panel(root)
+	_create_leyline_garrison_panel(root)
 	_create_outpost_panel(root)
 	_create_kingdoms_panel(root)
 	_create_battle_estimate_panel(root)
@@ -2542,6 +2556,170 @@ func _upgrade_city_building(building_id: String) -> void:
 	_refresh_ui()
 
 
+func _create_leyline_garrison_panel(root: Control) -> void:
+	_leyline_garrison_panel = PanelContainer.new()
+	_leyline_garrison_panel.name = "LeylineGarrisonPanel"
+	_leyline_garrison_panel.anchor_left = 0.08
+	_leyline_garrison_panel.anchor_top = 0.20
+	_leyline_garrison_panel.anchor_right = 0.92
+	_leyline_garrison_panel.anchor_bottom = 0.82
+	_leyline_garrison_panel.visible = false
+	root.add_child(_leyline_garrison_panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", int(UiMetrics.dp(12.0)))
+	margin.add_theme_constant_override("margin_top", int(UiMetrics.dp(10.0)))
+	margin.add_theme_constant_override("margin_right", int(UiMetrics.dp(12.0)))
+	margin.add_theme_constant_override("margin_bottom", int(UiMetrics.dp(10.0)))
+	_leyline_garrison_panel.add_child(margin)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", int(UiMetrics.dp(7.0)))
+	margin.add_child(content)
+	var header := HBoxContainer.new()
+	content.add_child(header)
+	_leyline_garrison_title_label = Label.new()
+	_leyline_garrison_title_label.text = "ЛЕЙЛАЙН-УЗЕЛ"
+	_leyline_garrison_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(19))
+	_leyline_garrison_title_label.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	_leyline_garrison_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_leyline_garrison_title_label)
+	var close_button := _add_button(header, "ЗАКРЫТЬ", _close_leyline_garrison)
+	close_button.custom_minimum_size = Vector2(120.0, UiThemeScript.touch_target(48.0))
+	_leyline_garrison_summary_label = Label.new()
+	_leyline_garrison_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_leyline_garrison_summary_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	_leyline_garrison_summary_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	content.add_child(_leyline_garrison_summary_label)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(scroll)
+	_leyline_garrison_container = VBoxContainer.new()
+	_leyline_garrison_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_leyline_garrison_container.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
+	scroll.add_child(_leyline_garrison_container)
+
+
+func _open_leyline_garrison(location_id: String) -> void:
+	if not is_instance_valid(_leyline_garrison_panel):
+		return
+	_selected_leyline_garrison_id = location_id
+	if is_instance_valid(_city_panel):
+		_city_panel.visible = false
+	if is_instance_valid(_outpost_panel):
+		_outpost_panel.visible = false
+	if is_instance_valid(_kingdoms_panel):
+		_kingdoms_panel.visible = false
+	if is_instance_valid(_diplomacy_panel):
+		_diplomacy_panel.visible = false
+	_leyline_garrison_panel.visible = true
+	_refresh_leyline_garrison_panel()
+
+
+func _close_leyline_garrison() -> void:
+	if is_instance_valid(_leyline_garrison_panel):
+		_leyline_garrison_panel.visible = false
+	_selected_leyline_garrison_id = ""
+
+
+func _refresh_leyline_garrison_panel() -> void:
+	if not is_instance_valid(_leyline_garrison_panel) or _selected_leyline_garrison_id.is_empty():
+		return
+	var location_index := -1
+	for index in range(CampaignState.neutral_locations.size()):
+		if str(CampaignState.neutral_locations[index].get("id", "")) == _selected_leyline_garrison_id:
+			location_index = index
+			break
+	if location_index < 0:
+		_close_leyline_garrison()
+		return
+	var location: Dictionary = CampaignState.neutral_locations[location_index]
+	if str(location.get("type", "")) != "leyline_nexus" or int(location.get("cleared_by", -2)) != -1 or not bool(location.get("cleared", false)):
+		_close_leyline_garrison()
+		return
+	var garrison := ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", []))
+	var defense_strength := ConquestCatalogScript.get_leyline_garrison_defense_strength(garrison)
+	var upkeep := CampaignState.get_leyline_garrison_upkeep_for_location(location)
+	var node_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []))
+	var can_manage := CampaignState.can_manage_leyline_garrison(_selected_leyline_garrison_id)
+	_leyline_garrison_title_label.text = "ЛЕЙЛАЙН-УЗЕЛ · %d, %d" % [node_cell.x, node_cell.y]
+	_leyline_garrison_summary_label.text = "Владелец: твоя держава\nГарнизон: %d/%d · оборона: %.1f\nСодержание: %.1f зол./ход\n%s" % [
+		garrison.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY, defense_strength, upkeep,
+		"Перевод доступен: полевая армия находится рядом." if can_manage else "Подведи выбранную армию на соседний гекс, чтобы менять состав."
+	]
+	for child in _leyline_garrison_container.get_children():
+		child.queue_free()
+	var army_title := Label.new()
+	army_title.text = "ПОЛЕВАЯ АРМИЯ"
+	army_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	army_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	_leyline_garrison_container.add_child(army_title)
+	for unit_index in range(CampaignState.player_units.size()):
+		var unit: Dictionary = CampaignState.player_units[unit_index]
+		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
+		var unit_data := UnitCatalogScript.get_data(role_id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
+		_leyline_garrison_container.add_child(row)
+		var label := Label.new()
+		label.text = "%s · %.0f HP" % [str(unit_data.get("name", role_id)), float(unit.get("health", 0.0))]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+		row.add_child(label)
+		var move_button := _add_button(row, "В УЗЕЛ", Callable(self, "_transfer_to_leyline_garrison").bind(unit_index))
+		move_button.custom_minimum_size = Vector2(UiMetrics.dp(112.0), UiThemeScript.touch_target(48.0))
+		move_button.disabled = not can_manage or CampaignState.player_units.size() <= 1 or garrison.size() >= ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY
+	var garrison_title := Label.new()
+	garrison_title.text = "ГАРНИЗОН УЗЛА"
+	garrison_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(14))
+	garrison_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	_leyline_garrison_container.add_child(garrison_title)
+	for unit_index in range(garrison.size()):
+		var unit: Dictionary = garrison[unit_index]
+		var role_id := str(unit.get("role", UnitCatalogScript.ROLE_MELEE))
+		var unit_data := UnitCatalogScript.get_data(role_id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", int(UiMetrics.dp(6.0)))
+		_leyline_garrison_container.add_child(row)
+		var label := Label.new()
+		label.text = "%s · %.0f HP · XP %d" % [str(unit_data.get("name", role_id)), float(unit.get("health", 0.0)), int(unit.get("experience", 0))]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+		row.add_child(label)
+		var move_button := _add_button(row, "В АРМИЮ", Callable(self, "_transfer_from_leyline_garrison").bind(unit_index))
+		move_button.custom_minimum_size = Vector2(UiMetrics.dp(112.0), UiThemeScript.touch_target(48.0))
+		move_button.disabled = not can_manage or CampaignState.player_units.size() >= CampaignState.ARMY_CAPACITY
+	if not can_manage:
+		var hint := Label.new()
+		hint.text = "Отряды нельзя перемещать, пока армия не рядом с узлом."
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+		_leyline_garrison_container.add_child(hint)
+
+
+func _transfer_to_leyline_garrison(unit_index: int) -> void:
+	if CampaignState.transfer_unit_to_leyline_garrison(_selected_leyline_garrison_id, unit_index):
+		_message_text = "Отряд переведён в гарнизон лейлайн-узла."
+		Haptics.confirm(12)
+	else:
+		_message_text = "Перевод невозможен: проверь расстояние, вместимость и состав армии."
+	_refresh_leyline_garrison_panel()
+	_refresh_ui()
+	queue_redraw()
+
+
+func _transfer_from_leyline_garrison(unit_index: int) -> void:
+	if CampaignState.transfer_unit_from_leyline_garrison(_selected_leyline_garrison_id, unit_index):
+		_message_text = "Отряд возвращён в полевую армию."
+		Haptics.confirm(12)
+	else:
+		_message_text = "Перевод невозможен: проверь расстояние и свободное место в армии."
+	_refresh_leyline_garrison_panel()
+	_refresh_ui()
+	queue_redraw()
+
+
 func _create_outpost_panel(root: Control) -> void:
 	_outpost_panel = PanelContainer.new()
 	_outpost_panel.name = "OutpostDetailsPanel"
@@ -3520,9 +3698,23 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 		if bool(location.get("cleared", false)):
 			var owner_id := int(location.get("cleared_by", -1))
 			if owner_id >= 0 and owner_id < CampaignState.kingdoms.size():
-				_message_text = "%s уже захвачено экспедицией королевства «%s»." % [location_name, str(CampaignState.kingdoms[owner_id].get("name", "Королевство"))]
+				_message_text = "%s принадлежит королевству «%s»." % [location_name, str(CampaignState.kingdoms[owner_id].get("name", "Королевство"))]
+			elif owner_id == -1:
+				_message_text = "%s находится под контролем твоей державы." % location_name
 			else:
-				_message_text = "%s уже очищено твоей армией." % location_name
+				_message_text = "%s освобождён от охраны, владелец не установлен." % location_name
+			if str(location.get("type", "")) == "leyline_nexus":
+				var node_garrison := ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", []))
+				var node_defense := ConquestCatalogScript.get_leyline_garrison_defense_strength(node_garrison)
+				if owner_id == -1:
+					var node_distance := _hex_distance(CampaignState.player_cell, cell)
+					_message_text += " Гарнизон %d/%d · оборона %.1f." % [node_garrison.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY, node_defense]
+					if node_distance <= 1:
+						_open_leyline_garrison(location_id)
+					else:
+						_message_text += " Подойди на соседний гекс, чтобы управлять гарнизоном."
+				else:
+					_message_text += " Гарнизон %d/%d · оборона %.1f." % [node_garrison.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY, node_defense]
 		else:
 			var distance := _hex_distance(CampaignState.player_cell, cell)
 			if distance <= 1:
