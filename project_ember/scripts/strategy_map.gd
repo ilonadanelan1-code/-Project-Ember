@@ -562,11 +562,14 @@ func _draw_city_marker(
 		faction_people_id: String = "stoneborn"
 ) -> void:
 	if _map_zoom < 0.28:
-		var dot_radius := maxf(3.0, (9.0 if is_capital else 7.0) * _map_zoom)
-		draw_circle(center, dot_radius + 1.0, Palette.MAP_OBJECT_SHADOW)
+		# Keep settlements legible on the strategic overview instead of reducing
+		# every city to a one-pixel point at full-world scale.
+		var dot_radius := maxf(4.2, (12.0 if is_capital else 9.0) * _map_zoom)
+		draw_circle(center, dot_radius + 1.7, Palette.MAP_OBJECT_SHADOW)
 		draw_circle(center, dot_radius, banner_color)
 		if is_capital:
-			draw_circle(center, maxf(1.2, dot_radius * 0.34), Palette.GOLD_LIGHT)
+			draw_arc(center, dot_radius + 1.0, 0.0, TAU, 20, Palette.GOLD_LIGHT, 1.35, true)
+			draw_circle(center, maxf(1.8, dot_radius * 0.34), Palette.GOLD_LIGHT)
 		return
 
 	var people_id := faction_people_id
@@ -913,8 +916,13 @@ func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) 
 func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, standard: Texture2D = null) -> void:
 	var center := _hex_center(cell)
 	if _map_zoom < 0.22:
-		draw_circle(center, maxf(3.0, 10.0 * _map_zoom), marker_color)
-		draw_string(ThemeDB.fallback_font, center + Vector2(-3.0, 3.0) * _map_zoom, letter, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Palette.MAP_ARMY_TEXT)
+		# Army markers must remain distinct from terrain speckles when the full
+		# world is visible. The dark rim and bright core survive small zoom levels.
+		var overview_radius := maxf(5.2, 13.0 * _map_zoom)
+		draw_circle(center, overview_radius + 1.8, Palette.MAP_ARMY_SHADOW)
+		draw_circle(center, overview_radius, marker_color)
+		draw_circle(center, maxf(1.8, overview_radius * 0.30), Palette.GOLD_LIGHT)
+		draw_string(ThemeDB.fallback_font, center + Vector2(-3.0, 3.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Palette.MAP_ARMY_TEXT)
 		return
 	draw_circle(center + Vector2(0.0, 4.0 * _map_zoom), 19.0 * _map_zoom, Palette.MAP_ARMY_SHADOW)
 	draw_circle(center, 16.0 * _map_zoom, marker_color.darkened(0.28))
