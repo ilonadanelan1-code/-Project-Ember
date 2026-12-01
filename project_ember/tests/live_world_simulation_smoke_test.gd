@@ -57,6 +57,12 @@ func _run() -> void:
 	# Exercise the real observer scene: it must build the read-only map and
 	# controls, then restore the in-memory campaign snapshot when it closes.
 	var campaign_turn_before_scene := CampaignState.turn_number
+	var normal_save_before := ""
+	if FileAccess.file_exists("user://campaign_save.json"):
+		var normal_file := FileAccess.open("user://campaign_save.json", FileAccess.READ)
+		if normal_file != null:
+			normal_save_before = normal_file.get_as_text()
+			normal_file.close()
 	CampaignState.live_world_observer_mode = false
 	var live_scene := LiveWorldScene.instantiate()
 	get_tree().root.add_child(live_scene)
@@ -72,6 +78,14 @@ func _run() -> void:
 	_check(not AppSession.live_world_mode and not CampaignState.live_world_observer_mode, "leaving Live World clears its runtime-only observer flags")
 	_check(CampaignState.turn_number == campaign_turn_before_scene, "leaving Live World restores the previous campaign turn")
 	_check(CampaignState._prevent_save_overwrite, "leaving Live World restores the normal campaign save protection state")
+	_check(FileAccess.file_exists("user://live_world_save.json"), "Live World writes an independent observer save on exit")
+	var normal_save_after := ""
+	if FileAccess.file_exists("user://campaign_save.json"):
+		var normal_file_after := FileAccess.open("user://campaign_save.json", FileAccess.READ)
+		if normal_file_after != null:
+			normal_save_after = normal_file_after.get_as_text()
+			normal_file_after.close()
+	_check(normal_save_before == normal_save_after, "Live World leaves the regular campaign save byte-for-byte unchanged")
 
 	if _failures > 0:
 		printerr("Live World simulation tests failed: %d" % _failures)
