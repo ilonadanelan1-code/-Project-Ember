@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 
 const LiveWorldSimulatorScript = preload("res://scripts/live_world_simulator.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
@@ -7,7 +7,7 @@ const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 var _failures: int = 0
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 
@@ -55,7 +55,7 @@ func _run() -> void:
 
 	if _failures > 0:
 		printerr("Live World simulation tests failed: %d" % _failures)
-		quit(1)
+		get_tree().quit(1)
 	else:
 		print("All Live World simulation smoke tests passed.")
-		quit(0)
+		get_tree().quit(0)
