@@ -1324,6 +1324,10 @@ live_world_test_scene_path = ROOT / "tests" / "live_world_simulation_smoke_test.
 live_world_text = live_world_script_path.read_text(encoding="utf-8") if live_world_script_path.is_file() else ""
 live_world_simulator_text = live_world_simulator_path.read_text(encoding="utf-8") if live_world_simulator_path.is_file() else ""
 live_world_test_text = live_world_test_path.read_text(encoding="utf-8") if live_world_test_path.is_file() else ""
+terrain_renderer_path = ROOT / "scripts" / "hex_terrain_tilemap_renderer.gd"
+strategy_map_path = ROOT / "scripts" / "strategy_map.gd"
+terrain_renderer_text = terrain_renderer_path.read_text(encoding="utf-8") if terrain_renderer_path.is_file() else ""
+strategy_map_observer_text = strategy_map_path.read_text(encoding="utf-8") if strategy_map_path.is_file() else ""
 check(live_world_scene_path.is_file()
     and "StrategyMapScene.instantiate()" in live_world_text
     and "live_world_observer_mode" in live_world_simulator_text
@@ -1341,11 +1345,32 @@ check("func _capture_campaign_state()" in live_world_text
     and "_save_live_world()" in live_world_text
     and "_restore_campaign_state()" in live_world_text,
     "Live World snapshots and restores campaign state and maintains its separate autosave")
+check(terrain_renderer_path.is_file()
+    and "CampaignState.live_world_observer_mode" in terrain_renderer_text
+    and "get_active_world_radius()" in terrain_renderer_text
+    and "_last_live_world_mode" in terrain_renderer_text,
+    "Live World terrain renderer paints the full selected world without fog-index dependence")
+check("_ensure_live_world_cells()" in strategy_map_observer_text
+    and "func fit_live_world_map()" in strategy_map_observer_text
+    and "_mark_map_motion()" in strategy_map_observer_text,
+    "Live World map caches axial coordinates and offers a responsive full-world camera fit")
+check("func _ensure_observer_conflicts(" in live_world_simulator_text
+    and "OBSERVER_CONFLICT_TURNS" in live_world_simulator_text
+    and "func _extract_battle_events(" in live_world_simulator_text
+    and '"battles": battle_events' in live_world_simulator_text,
+    "Live World escalates rivalries and returns structured AI battle events")
+check("LiveWorldBattlePanel" in live_world_text
+    and "_show_battle_notification(battles)" in live_world_text
+    and '"battle_count": _battle_count' in live_world_text
+    and '"ОБЗОР"' in live_world_text,
+    "Live World exposes battle notifications, persistent battle counter and full-map overview")
 check(live_world_test_path.is_file()
     and live_world_test_scene_path.is_file()
-    and "advances a complete turn" in live_world_test_text
-    and "normal campaign save protected" in live_world_test_text,
-    "Live World regression test covers ten-kingdom setup, turn progression and save protection")
+    and "first scheduled observer rivalry" in live_world_test_text
+    and "complete world terrain" in live_world_test_text
+    and "visible battle notification" in live_world_test_text
+    and "normal campaign save byte-for-byte unchanged" in live_world_test_text,
+    "Live World regression test covers rivalries, terrain, battle notices and campaign save isolation")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
