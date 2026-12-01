@@ -211,7 +211,7 @@ func _create_ui() -> void:
 	var top_margin := _make_margin(top_panel, 9.0)
 	var top_row := HBoxContainer.new()
 	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_row.add_theme_constant_override("separation", int(UiMetricsScript.dp(12.0)))
+	top_row.add_theme_constant_override("separation", int(UiMetrics.dp(12.0)))
 	top_margin.add_child(top_row)
 	var title := Label.new()
 	title.text = "ЖИВОЙ МИР"
@@ -241,7 +241,7 @@ func _create_ui() -> void:
 	root.add_child(event_panel)
 	var event_margin := _make_margin(event_panel, 8.0)
 	var event_layout := VBoxContainer.new()
-	event_layout.add_theme_constant_override("separation", int(UiMetricsScript.dp(4.0)))
+	event_layout.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
 	event_margin.add_child(event_layout)
 	var event_title := Label.new()
 	event_title.text = "ЛЕНТА СОБЫТИЙ"
@@ -260,28 +260,52 @@ func _create_ui() -> void:
 
 	var control_panel := _make_panel("LiveWorldTransportPanel")
 	control_panel.anchor_left = 0.02
-	control_panel.anchor_top = 0.88
+	control_panel.anchor_top = 0.88 if not portrait else 0.82
 	control_panel.anchor_right = 0.98
 	control_panel.anchor_bottom = 0.985
 	root.add_child(control_panel)
-	var control_margin := _make_margin(control_panel, 6.0)
-	var controls := HBoxContainer.new()
-	controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	controls.add_theme_constant_override("separation", int(UiMetricsScript.dp(4.0)))
-	control_margin.add_child(controls)
-	_pause_button = _make_button("ПАУЗА", _toggle_pause)
-	controls.add_child(_pause_button)
-	_add_speed_button(controls, 1.0, "×1")
-	_add_speed_button(controls, 2.0, "×2")
-	_add_speed_button(controls, 4.0, "×4")
-	var zoom_out := _make_button("−", _zoom_out)
-	zoom_out.custom_minimum_size.x = UiMetricsScript.dp(42.0)
-	controls.add_child(zoom_out)
-	var zoom_in := _make_button("+", _zoom_in)
-	zoom_in.custom_minimum_size.x = UiMetricsScript.dp(42.0)
-	controls.add_child(zoom_in)
-	var exit_button := _make_button("НАЗАД", _exit_to_campaign)
-	controls.add_child(exit_button)
+	var control_margin := _make_margin(control_panel, 5.0)
+	if portrait:
+		var control_columns := VBoxContainer.new()
+		control_columns.add_theme_constant_override("separation", int(UiMetrics.dp(3.0)))
+		control_margin.add_child(control_columns)
+		var top_controls := HBoxContainer.new()
+		top_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+		top_controls.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
+		control_columns.add_child(top_controls)
+		var bottom_controls := HBoxContainer.new()
+		bottom_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+		bottom_controls.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
+		control_columns.add_child(bottom_controls)
+		_pause_button = _make_button("ПАУЗА", _toggle_pause)
+		top_controls.add_child(_pause_button)
+		_add_speed_button(top_controls, 1.0, "×1")
+		_add_speed_button(top_controls, 2.0, "×2")
+		_add_speed_button(top_controls, 4.0, "×4")
+		var portrait_zoom_out := _make_button("−", _zoom_out)
+		portrait_zoom_out.custom_minimum_size.x = UiMetrics.dp(60.0)
+		bottom_controls.add_child(portrait_zoom_out)
+		var portrait_zoom_in := _make_button("+", _zoom_in)
+		portrait_zoom_in.custom_minimum_size.x = UiMetrics.dp(60.0)
+		bottom_controls.add_child(portrait_zoom_in)
+		bottom_controls.add_child(_make_button("НАЗАД", _exit_to_campaign))
+	else:
+		var controls := HBoxContainer.new()
+		controls.alignment = BoxContainer.ALIGNMENT_CENTER
+		controls.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
+		control_margin.add_child(controls)
+		_pause_button = _make_button("ПАУЗА", _toggle_pause)
+		controls.add_child(_pause_button)
+		_add_speed_button(controls, 1.0, "×1")
+		_add_speed_button(controls, 2.0, "×2")
+		_add_speed_button(controls, 4.0, "×4")
+		var zoom_out := _make_button("−", _zoom_out)
+		zoom_out.custom_minimum_size.x = UiMetrics.dp(42.0)
+		controls.add_child(zoom_out)
+		var zoom_in := _make_button("+", _zoom_in)
+		zoom_in.custom_minimum_size.x = UiMetrics.dp(42.0)
+		controls.add_child(zoom_in)
+		controls.add_child(_make_button("НАЗАД", _exit_to_campaign))
 
 
 func _make_panel(panel_name: String) -> PanelContainer:
@@ -292,7 +316,7 @@ func _make_panel(panel_name: String) -> PanelContainer:
 	style.border_color = Color("#80613d")
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(7)
-	style.set_content_margin_all(UiMetricsScript.dp(5.0))
+	style.set_content_margin_all(UiMetrics.dp(5.0))
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
 
@@ -300,7 +324,7 @@ func _make_panel(panel_name: String) -> PanelContainer:
 func _make_margin(parent: Control, margin_dp: float) -> MarginContainer:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var value := int(UiMetricsScript.dp(margin_dp))
+	var value := int(UiMetrics.dp(margin_dp))
 	margin.add_theme_constant_override("margin_left", value)
 	margin.add_theme_constant_override("margin_top", value)
 	margin.add_theme_constant_override("margin_right", value)
@@ -313,14 +337,14 @@ func _make_button(button_text: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = button_text
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(UiMetricsScript.dp(50.0), UiThemeScript.touch_target(46.0))
+	button.custom_minimum_size = Vector2(UiMetrics.dp(50.0), UiThemeScript.touch_target(46.0))
 	button.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color("#38291c")
 	normal.border_color = Color("#8d6942")
 	normal.set_border_width_all(1)
 	normal.set_corner_radius_all(5)
-	normal.set_content_margin_all(UiMetricsScript.dp(5.0))
+	normal.set_content_margin_all(UiMetrics.dp(5.0))
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = Color("#4b3825")
 	var pressed := normal.duplicate() as StyleBoxFlat
