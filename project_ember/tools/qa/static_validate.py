@@ -1315,6 +1315,38 @@ check(playable_workflow_path.is_file()
     and "Project-Ember-v0.46-PR36-playable" in playable_workflow_text,
     "separate playable-artifact workflow restores verified art only in ephemeral CI and uploads the integrated Godot ZIP")
 
+# v0.47 Stage 1: autonomous Live World observer mode.
+live_world_script_path = ROOT / "scripts" / "live_world.gd"
+live_world_simulator_path = ROOT / "scripts" / "live_world_simulator.gd"
+live_world_scene_path = ROOT / "scenes" / "live_world.tscn"
+live_world_test_path = ROOT / "tests" / "live_world_simulation_smoke_test.gd"
+live_world_test_scene_path = ROOT / "tests" / "live_world_simulation_smoke_test.tscn"
+live_world_text = live_world_script_path.read_text(encoding="utf-8") if live_world_script_path.is_file() else ""
+live_world_simulator_text = live_world_simulator_path.read_text(encoding="utf-8") if live_world_simulator_path.is_file() else ""
+live_world_test_text = live_world_test_path.read_text(encoding="utf-8") if live_world_test_path.is_file() else ""
+check(live_world_scene_path.is_file()
+    and "StrategyMapScene.instantiate()" in live_world_text
+    and "live_world_observer_mode" in live_world_simulator_text
+    and 'SAVE_PATH := "user://live_world_save.json"' in live_world_text,
+    "Live World provides a separate observer scene, map renderer and isolated save path")
+check("OBSERVER_KINGDOM_ID := WorldGeneratorScript.KINGDOM_COUNT" in live_world_simulator_text
+    and "KingdomAIScript.process_turns(" in live_world_simulator_text
+    and "DiplomacyCatalogScript.process_turn(" in live_world_simulator_text
+    and "create_initial_relations(" in live_world_simulator_text,
+    "Live World runs ten autonomous realms through the existing AI and diplomacy pipeline")
+check("func _capture_campaign_state()" in live_world_text
+    and live_world_text.count("func _capture_campaign_state()") == 1
+    and "func _restore_campaign_state()" in live_world_text
+    and live_world_text.count("func _restore_campaign_state()") == 1
+    and "_save_live_world()" in live_world_text
+    and "_restore_campaign_state()" in live_world_text,
+    "Live World snapshots and restores campaign state and maintains its separate autosave")
+check(live_world_test_path.is_file()
+    and live_world_test_scene_path.is_file()
+    and "advances a complete turn" in live_world_test_text
+    and "normal campaign save protected" in live_world_test_text,
+    "Live World regression test covers ten-kingdom setup, turn progression and save protection")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")
