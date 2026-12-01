@@ -192,6 +192,8 @@ func _append_event(message: String) -> void:
 
 
 func _create_ui() -> void:
+	var viewport_size := get_viewport_rect().size
+	var portrait := viewport_size.x < viewport_size.y
 	var canvas := CanvasLayer.new()
 	canvas.name = "LiveWorldOverlay"
 	canvas.layer = 20
@@ -225,8 +227,6 @@ func _create_ui() -> void:
 	_status_label.add_theme_color_override("font_color", Color("#f0e5d1"))
 	top_row.add_child(_status_label)
 
-	var viewport_size := get_viewport_rect().size
-	var portrait := viewport_size.x < viewport_size.y
 	var event_panel := _make_panel("LiveWorldEventPanel")
 	if portrait:
 		event_panel.anchor_left = 0.025
