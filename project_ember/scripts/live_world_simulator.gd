@@ -354,7 +354,11 @@ static func _extract_battle_events(kingdoms: Array[Dictionary], turn_number: int
 			continue
 		var action := str(attacker.get("last_action", ""))
 		var is_field_battle := action.contains("Разбил полевую армию") or action.contains("Не смог прорвать полевую армию")
-		var is_siege_battle := action.contains("штурм города") or action.contains("не смог взять город")
+		var is_siege_battle := (
+			action.contains("штурм города")
+			or action.contains("не смог взять город")
+			or action.contains("захватил город")
+		)
 		if not is_field_battle and not is_siege_battle:
 			continue
 		var defender_id := int(attacker.get("target_kingdom_id", -1))
