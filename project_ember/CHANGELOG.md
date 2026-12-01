@@ -1,10 +1,13 @@
-## Unreleased — v0.47 Stage 1: Live World
+## Unreleased — v0.47 Stage 1: Live World (visual and conflict pass)
 
-- Adds a separate read-only observer scene launched from the campaign start menu.
+- Adds a separate read-only observer scene launched from the campaign start menu; the scene does not create or replace a normal campaign save.
 - Runs all ten kingdoms autonomously using the existing economy, diplomacy, expansion, neutral-site and strategic army systems.
-- Adds full-map visibility, a zoomed-out strategy view, turn/war status, event feed, pause, speed controls and map zoom.
-- Saves observer simulations separately in `user://live_world_save.json`; the normal campaign save is protected and restored when leaving the mode.
-- Live tactical battle playback and divine intervention controls remain later stages.
+- Renders the complete selected world terrain in observer mode instead of relying on the empty fog-of-war explored-cell index.
+- Adds a lightweight full-world overview, orientation-aware starting zoom, an explicit full-map fit button, cached map coordinates and reduced per-hex overlay work during zoom/pan.
+- Seeds up to three deterministic AI-vs-AI rivalries at world turns 12 / 42 / 78 (or immediately fills the quota when resuming an older high-turn save); wartime armies receive a one-hex-per-turn strategic march interval.
+- Captures field-battle and siege results as structured observer events before the AI turn log is compacted; displays a battle notification and persistent battle counter.
+- Saves observer simulations separately in `user://live_world_save.json`; leaving the mode restores the in-memory campaign snapshot and the regular campaign save remains byte-for-byte unchanged.
+- Tactical playback of AI-vs-AI battles and direct divine intervention remain later stages; Stage 1 reports resolved strategic results.
 
 ## Unreleased — v0.46 PR C Arcane Victory Race Overview
 
