@@ -297,7 +297,9 @@ static func _filter_autonomous_events(value: Variant) -> Array[String]:
 		return result
 	for item in value:
 		var message := str(item)
-		if message.contains("отправило тебе дипломатический подарок") or message.contains("объявило тебе войну") or message.begins_with("Ты не ответил на призыв"):
+		# The simulated world has no human player slot. Remove narration aimed
+		# at the legacy PLAYER_ID; autonomous AI-vs-AI events remain in the feed.
+		if message.contains("тебе") or message.contains("тебя") or message.contains("твоей державой") or message.contains("твою державу") or message.begins_with("Ты "):
 			continue
 		result.append(message)
 	return result
