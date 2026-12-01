@@ -35,6 +35,7 @@ const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
 const LIVE_WORLD_ZOOM_MIN := 0.035
 const LIVE_WORLD_ZOOM_MAX := 0.24
+const LIVE_WORLD_DETAIL_ZOOM := 0.13
 # While the camera is moving, keep the map legible but defer expensive cartographic overlays.
 const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
 const TUTORIAL_STEPS := [
@@ -270,6 +271,10 @@ func _draw() -> void:
 	if not _map_motion_active:
 		_refresh_owner_lookup()
 	for index in range(_cells.size()):
+		# At full-world scale the TileMap already conveys the whole geography.
+		# Avoid drawing a second polygon for every hex until the user zooms in.
+		if AppSession.live_world_mode and _map_zoom < LIVE_WORLD_DETAIL_ZOOM:
+			continue
 		var cell: Vector2i = _cells[index]
 		var center := _hex_center(cell)
 		if _map_motion_active:
@@ -400,6 +405,13 @@ func _draw() -> void:
 
 
 func _refresh_owner_lookup() -> void:
+	if AppSession.live_world_mode and _map_zoom < LIVE_WORLD_DETAIL_ZOOM:
+		_owner_lookup.clear()
+		_owner_lookup_last_turn = CampaignState.turn_number
+		_owner_lookup_last_zoom = _map_zoom
+		_owner_lookup_last_center = _camera_center_world
+		_owner_lookup_last_cell_count = _cells.size()
+		return
 	if AppSession.live_world_mode:
 		var same_view := (
 			_owner_lookup_last_turn == CampaignState.turn_number
@@ -748,6 +760,8 @@ func _append_city_road_segments(
 
 func _draw_territory_borders() -> void:
 	if _cells.is_empty():
+		return
+	if AppSession.live_world_mode and _map_zoom < LIVE_WORLD_DETAIL_ZOOM:
 		return
 	var boundary_segments := PackedVector2Array()
 	var disputed_segments := PackedVector2Array()
