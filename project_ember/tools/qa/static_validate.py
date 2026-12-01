@@ -1369,7 +1369,7 @@ check(live_world_test_path.is_file()
     and "first scheduled observer rivalry" in live_world_test_text
     and "complete world terrain" in live_world_test_text
     and "visible battle notification" in live_world_test_text
-    and "normal campaign save byte-for-byte unchanged" in live_world_test_text,
+    and "regular campaign save byte-for-byte unchanged" in live_world_test_text,
     "Live World regression test covers rivalries, terrain, battle notices and campaign save isolation")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
