@@ -98,7 +98,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 \
             godot --path project_ember --rendering-method gl_compatibility \
             --rendering-driver opengl3 --audio-driver Dummy \
-            --script res://tools/qa/combat_visual_capture.gd -- artifacts/combat_visual.png 2>&1 | tee /tmp/combat-visual-capture.log
+            res://tools/qa/combat_visual_capture.tscn -- ${{ github.workspace }}/artifacts/combat_visual.png 2>&1 | tee /tmp/combat-visual-capture.log
           grep -Fq "COMBAT_VISUAL_CAPTURE_COMPLETE" /tmp/combat-visual-capture.log
 
       - name: Upload actual tactical scene screenshot for visual review
