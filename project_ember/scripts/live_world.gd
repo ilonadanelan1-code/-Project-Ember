@@ -215,13 +215,13 @@ func _create_ui() -> void:
 	top_margin.add_child(top_row)
 	var title := Label.new()
 	title.text = "ЖИВОЙ МИР"
-	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(18))
+	title.add_theme_font_size_override("font_size", UiThemeScript.font_size(16 if portrait else 18))
 	title.add_theme_color_override("font_color", Color("#e8c98a"))
 	top_row.add_child(title)
 	_status_label = Label.new()
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_status_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_status_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(10 if portrait else 12))
 	_status_label.add_theme_color_override("font_color", Color("#f0e5d1"))
 	top_row.add_child(_status_label)
 
@@ -232,7 +232,7 @@ func _create_ui() -> void:
 		event_panel.anchor_left = 0.025
 		event_panel.anchor_top = 0.61
 		event_panel.anchor_right = 0.975
-		event_panel.anchor_bottom = 0.855
+		event_panel.anchor_bottom = 0.79
 	else:
 		event_panel.anchor_left = 0.02
 		event_panel.anchor_top = 0.40
@@ -403,9 +403,15 @@ func _refresh_ui() -> void:
 			if str(relation.get("treaty", "peace")) == "war":
 				wars += 1
 	var running_text := "ИДЁТ" if _simulation_running else "ПАУЗА"
-	_status_label.text = "ХОД %d  ·  ДЕРЖАВЫ %d/10  ·  ВОЙНЫ %d  ·  ×%.0f  ·  %s" % [
-		CampaignState.turn_number, alive_count, wars, _speed_multiplier, running_text
-	]
+	var is_portrait := get_viewport_rect().size.x < get_viewport_rect().size.y
+	if is_portrait:
+		_status_label.text = "ХОД %d · %d/10 · ВОЙНЫ %d · ×%.0f · %s" % [
+			CampaignState.turn_number, alive_count, wars, _speed_multiplier, running_text
+		]
+	else:
+		_status_label.text = "ХОД %d  ·  ДЕРЖАВЫ %d/10  ·  ВОЙНЫ %d  ·  ×%.0f  ·  %s" % [
+			CampaignState.turn_number, alive_count, wars, _speed_multiplier, running_text
+		]
 	if is_instance_valid(_pause_button):
 		_pause_button.text = "ПАУЗА" if _simulation_running else "ПРОДОЛЖИТЬ"
 	for multiplier in _speed_buttons.keys():
