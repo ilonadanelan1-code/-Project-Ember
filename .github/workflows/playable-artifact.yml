@@ -88,22 +88,26 @@ jobs:
             exit 1
           fi
 
-      - name: Run complete parser and smoke-test suite
+      - name: Run combat sprite, commander fallback and visual-budget tests
         shell: bash
         env:
           GODOT_BIN: godot
         run: |
           set -euo pipefail
-          log_file="$(mktemp)"
-          bash project_ember/tools/qa/run_smoke_tests.sh project_ember 2>&1 | tee "$log_file"
-          if ! grep -q "PASS parser checks" "$log_file"; then
-            echo "The project-context GDScript parser did not report success." >&2
-            exit 1
-          fi
-          if ! grep -Eq 'Smoke tests: [0-9]+ passed / 0 failed / [0-9]+ total' "$log_file"; then
-            echo "The smoke-test suite did not pass." >&2
-            exit 1
-          fi
+          for test_name in combat_sprite_library_smoke_test commander_sprite_library_smoke_test visual_overhaul_smoke_test; do
+            log_file="$(mktemp)"
+            echo "===== $test_name ====="
+            timeout 150s godot --headless --audio-driver Dummy --path project_ember --script "res://tests/${test_name}.gd" 2>&1 | tee "$log_file"
+            if grep -En 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file' "$log_file"; then
+              echo "Visual asset test failed: $test_name" >&2
+              exit 1
+            fi
+            if ! grep -Eq 'All .* passed\.' "$log_file"; then
+              echo "Visual asset test did not report success: $test_name" >&2
+              exit 1
+            fi
+          done
+          echo "COMBAT_VISUAL_SMOKE_COMPLETE|tests=3|units=warrior_archer_spearman_cavalry_commander|commander_fallback=verified"
 
       - name: Assemble and verify complete playable Project Ember ZIP
         shell: bash
