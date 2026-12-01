@@ -24,9 +24,14 @@ var _simulation_running: bool = true
 var _speed_multiplier: float = 1.0
 var _event_history: Array[String] = []
 var _turns_since_save: int = 0
+var _battle_count: int = 0
 
 var _status_label: Label
 var _event_label: RichTextLabel
+var _battle_panel: PanelContainer
+var _battle_title_label: Label
+var _battle_details_label: Label
+var _battle_notice_timer: Timer
 var _pause_button: Button
 var _speed_buttons: Dictionary = {}
 
@@ -110,6 +115,7 @@ func _start_new_live_world() -> void:
 	_observer_kingdom = LiveWorldSimulatorScript.create_observer_kingdom(CampaignState)
 	LiveWorldSimulatorScript.initialize_diplomacy(CampaignState, _observer_kingdom)
 	_event_history.clear()
+	_battle_count = 0
 	_event_history.append("Ход 1 · В мире появились десять независимых держав.")
 	_simulation_running = true
 	_speed_multiplier = 1.0
@@ -153,6 +159,7 @@ func _load_live_world() -> bool:
 	CampaignState.turn_number = clampi(int(data.get("turn_number", 1)), 1, 100000000)
 	CampaignState.live_world_observer_mode = true
 	_event_history = LiveWorldSimulatorScript._copy_string_array(data.get("event_history", []))
+	_battle_count = maxi(0, int(data.get("battle_count", 0)))
 	LiveWorldSimulatorScript.sync_observer_to_campaign(CampaignState, _observer_kingdom)
 	_simulation_running = false
 	_speed_multiplier = 1.0
@@ -167,6 +174,9 @@ func _advance_one_turn() -> void:
 		_append_event("Симуляция остановлена: " + str(result.get("message", "неизвестная ошибка")))
 		return
 	_observer_kingdom = result.get("observer_kingdom", _observer_kingdom).duplicate(true)
+	var battles: Array = result.get("battles", [])
+	if not battles.is_empty():
+		_show_battle_notification(battles)
 	var messages: Array = result.get("events", [])
 	var added := 0
 	for value in messages:
@@ -234,9 +244,10 @@ func _create_ui() -> void:
 		event_panel.anchor_right = 0.975
 		event_panel.anchor_bottom = 0.79
 	else:
+		# Keep the event log compact so it does not cover a third of the world map.
 		event_panel.anchor_left = 0.02
-		event_panel.anchor_top = 0.40
-		event_panel.anchor_right = 0.40
+		event_panel.anchor_top = 0.54
+		event_panel.anchor_right = 0.34
 		event_panel.anchor_bottom = 0.85
 	root.add_child(event_panel)
 	var event_margin := _make_margin(event_panel, 8.0)
@@ -257,6 +268,46 @@ func _create_ui() -> void:
 	_event_label.add_theme_font_size_override("normal_font_size", UiThemeScript.font_size(11))
 	_event_label.add_theme_color_override("default_color", Color("#e3d8c6"))
 	event_layout.add_child(_event_label)
+
+	_battle_panel = _make_panel("LiveWorldBattlePanel")
+	if portrait:
+		_battle_panel.anchor_left = 0.05
+		_battle_panel.anchor_top = 0.15
+		_battle_panel.anchor_right = 0.95
+		_battle_panel.anchor_bottom = 0.34
+	else:
+		_battle_panel.anchor_left = 0.31
+		_battle_panel.anchor_top = 0.15
+		_battle_panel.anchor_right = 0.69
+		_battle_panel.anchor_bottom = 0.34
+	_battle_panel.visible = false
+	root.add_child(_battle_panel)
+	var battle_margin := _make_margin(_battle_panel, 9.0)
+	var battle_layout := VBoxContainer.new()
+	battle_layout.add_theme_constant_override("separation", int(UiMetrics.dp(4.0)))
+	battle_margin.add_child(battle_layout)
+	_battle_title_label = Label.new()
+	_battle_title_label.text = "СРАЖЕНИЕ"
+	_battle_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_battle_title_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
+	_battle_title_label.add_theme_color_override("font_color", Color("#e8b17c"))
+	battle_layout.add_child(_battle_title_label)
+	_battle_details_label = Label.new()
+	_battle_details_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_battle_details_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_battle_details_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_battle_details_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(12))
+	_battle_details_label.add_theme_color_override("font_color", Color("#f0e5d1"))
+	battle_layout.add_child(_battle_details_label)
+	var battle_dismiss := _make_button("СКРЫТЬ", _hide_battle_notification)
+	battle_dismiss.custom_minimum_size.y = UiThemeScript.touch_target(32.0)
+	battle_layout.add_child(battle_dismiss)
+	_battle_notice_timer = Timer.new()
+	_battle_notice_timer.name = "BattleNoticeTimer"
+	_battle_notice_timer.one_shot = true
+	_battle_notice_timer.wait_time = 5.5
+	_battle_notice_timer.timeout.connect(_hide_battle_notification)
+	add_child(_battle_notice_timer)
 
 	var control_panel := _make_panel("LiveWorldTransportPanel")
 	control_panel.anchor_left = 0.02
@@ -288,6 +339,7 @@ func _create_ui() -> void:
 		var portrait_zoom_in := _make_button("+", _zoom_in)
 		portrait_zoom_in.custom_minimum_size.x = UiMetrics.dp(60.0)
 		bottom_controls.add_child(portrait_zoom_in)
+		bottom_controls.add_child(_make_button("ОБЗОР", _fit_world_map))
 		bottom_controls.add_child(_make_button("НАЗАД", _exit_to_campaign))
 	else:
 		var controls := HBoxContainer.new()
@@ -305,6 +357,7 @@ func _create_ui() -> void:
 		var zoom_in := _make_button("+", _zoom_in)
 		zoom_in.custom_minimum_size.x = UiMetrics.dp(42.0)
 		controls.add_child(zoom_in)
+		controls.add_child(_make_button("ОБЗОР", _fit_world_map))
 		controls.add_child(_make_button("НАЗАД", _exit_to_campaign))
 
 
@@ -375,12 +428,47 @@ func _set_speed(multiplier: float) -> void:
 
 func _zoom_in() -> void:
 	if is_instance_valid(_map):
-		_map.call("set_live_world_zoom", float(_map.call("get_live_world_zoom")) * 1.16)
+		_map.call("set_live_world_zoom", float(_map.call("get_live_world_zoom")) * 1.28)
 
 
 func _zoom_out() -> void:
 	if is_instance_valid(_map):
-		_map.call("set_live_world_zoom", float(_map.call("get_live_world_zoom")) / 1.16)
+		_map.call("set_live_world_zoom", float(_map.call("get_live_world_zoom")) / 1.28)
+
+
+func _fit_world_map() -> void:
+	if is_instance_valid(_map):
+		_map.call("fit_live_world_map")
+
+
+func _show_battle_notification(battles: Array) -> void:
+	if not is_instance_valid(_battle_panel) or not is_instance_valid(_battle_details_label):
+		return
+	_battle_count += battles.size()
+	var battle_lines: Array[String] = []
+	for index in range(mini(3, battles.size())):
+		var battle: Dictionary = battles[index]
+		battle_lines.append("%s против %s" % [
+			str(battle.get("attacker_name", "Держава")),
+			str(battle.get("defender_name", "Держава")),
+		])
+		battle_lines.append(str(battle.get("result", "Сражение завершено")))
+	if battles.size() > 1:
+		_battle_title_label.text = "%d СРАЖЕНИЯ · ХОД %d" % [battles.size(), CampaignState.turn_number]
+		if battles.size() > 3:
+			battle_lines.append("И ещё %d столкновений" % (battles.size() - 3))
+	else:
+		_battle_title_label.text = "СРАЖЕНИЕ · ХОД %d" % CampaignState.turn_number
+	_battle_details_label.text = "\n".join(battle_lines)
+	_battle_panel.visible = true
+	if is_instance_valid(_battle_notice_timer):
+		_battle_notice_timer.start()
+	_refresh_ui()
+
+
+func _hide_battle_notification() -> void:
+	if is_instance_valid(_battle_panel):
+		_battle_panel.visible = false
 
 
 func _exit_to_campaign() -> void:
@@ -405,12 +493,12 @@ func _refresh_ui() -> void:
 	var running_text := "ИДЁТ" if _simulation_running else "ПАУЗА"
 	var is_portrait := get_viewport_rect().size.x < get_viewport_rect().size.y
 	if is_portrait:
-		_status_label.text = "ХОД %d · %d/10 · ВОЙНЫ %d · ×%.0f · %s" % [
-			CampaignState.turn_number, alive_count, wars, _speed_multiplier, running_text
+		_status_label.text = "ХОД %d · %d/10 · ВОЙНЫ %d · БОИ %d · ×%.0f · %s" % [
+			CampaignState.turn_number, alive_count, wars, _battle_count, _speed_multiplier, running_text
 		]
 	else:
-		_status_label.text = "ХОД %d  ·  ДЕРЖАВЫ %d/10  ·  ВОЙНЫ %d  ·  ×%.0f  ·  %s" % [
-			CampaignState.turn_number, alive_count, wars, _speed_multiplier, running_text
+		_status_label.text = "ХОД %d  ·  ДЕРЖАВЫ %d/10  ·  ВОЙНЫ %d  ·  БОИ %d  ·  ×%.0f  ·  %s" % [
+			CampaignState.turn_number, alive_count, wars, _battle_count, _speed_multiplier, running_text
 		]
 	if is_instance_valid(_pause_button):
 		_pause_button.text = "ПАУЗА" if _simulation_running else "ПРОДОЛЖИТЬ"
@@ -435,6 +523,7 @@ func _save_live_world() -> bool:
 		"diplomacy_relations": CampaignState.diplomacy_relations,
 		"neutral_locations": CampaignState.neutral_locations,
 		"event_history": _event_history,
+		"battle_count": _battle_count,
 	}
 	var file := FileAccess.open(SAVE_TEMP_PATH, FileAccess.WRITE)
 	if file == null:
