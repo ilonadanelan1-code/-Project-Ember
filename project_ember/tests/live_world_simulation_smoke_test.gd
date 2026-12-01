@@ -3,6 +3,7 @@ extends Node
 const LiveWorldSimulatorScript = preload("res://scripts/live_world_simulator.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const LiveWorldScene = preload("res://scenes/live_world.tscn")
 
 var _failures: int = 0
 
@@ -52,6 +53,24 @@ func _run() -> void:
 	# being split from the nine regular AI kingdom slots.
 	var second_result := LiveWorldSimulatorScript.advance_turn(CampaignState, result.get("observer_kingdom", {}))
 	_check(bool(second_result.get("success", false)) and CampaignState.turn_number == old_turn + 2, "the tenth realm remains autonomous across consecutive turns")
+
+	# Exercise the real observer scene: it must build the read-only map and
+	# controls, then restore the in-memory campaign snapshot when it closes.
+	var campaign_turn_before_scene := CampaignState.turn_number
+	var live_scene := LiveWorldScene.instantiate()
+	get_tree().root.add_child(live_scene)
+	await process_frame
+	_check(live_scene.get_node_or_null("StrategyMap") is Node2D, "Live World opens the existing strategic map in observer mode")
+	_check(live_scene.get_node_or_null("LiveWorldOverlay") is CanvasLayer, "Live World adds its own observer HUD instead of the campaign HUD")
+	_check(live_scene.find_child("LiveWorldTransportPanel", true, false) is PanelContainer, "Live World exposes pause, speed and map-zoom controls")
+	_check(live_scene.find_child("LiveWorldEventPanel", true, false) is PanelContainer, "Live World exposes the event feed")
+	_check(AppSession.live_world_mode and CampaignState.live_world_observer_mode, "the active observer scene enables the full-map read-only mode")
+	live_scene.set("_simulation_running", false)
+	live_scene.queue_free()
+	await process_frame
+	_check(not AppSession.live_world_mode and not CampaignState.live_world_observer_mode, "leaving Live World clears its runtime-only observer flags")
+	_check(CampaignState.turn_number == campaign_turn_before_scene, "leaving Live World restores the previous campaign turn")
+	_check(CampaignState._prevent_save_overwrite, "leaving Live World restores the normal campaign save protection state")
 
 	if _failures > 0:
 		printerr("Live World simulation tests failed: %d" % _failures)
