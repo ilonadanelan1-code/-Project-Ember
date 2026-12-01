@@ -29,7 +29,9 @@ static var _missing_asset_warning_printed: bool = false
 
 
 static func has_assets() -> bool:
-	return ResourceLoader.exists(ATLAS_PATH)
+	# .png.import may remain in source-only checkouts after the licensed PNG is omitted.
+	# Only the source image itself makes the pixel-art library available.
+	return FileAccess.file_exists(ATLAS_PATH)
 
 
 static func has_cavalry_assets() -> bool:

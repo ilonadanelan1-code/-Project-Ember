@@ -37,7 +37,7 @@ func _run() -> void:
 
 	VisualCacheScript.clear()
 	var sprite_atlas_present := CombatSpriteLibraryScript.has_assets()
-	_check(sprite_atlas_present == ResourceLoader.exists("res://assets/combat/tiny_swords/combat_units_atlas.png"), "combat sprite availability reflects the integrated licensed atlas")
+	_check(sprite_atlas_present == FileAccess.file_exists("res://assets/combat/tiny_swords/combat_units_atlas.png"), "combat sprite availability reflects the integrated licensed atlas")
 	var battle_unit_source := FileAccess.get_file_as_string("res://scripts/battle_unit.gd")
 	_check(not battle_unit_source.contains("BattleUnitVisualsScript.build("), "active BattleUnit runtime never calls the procedural 3D model builder")
 

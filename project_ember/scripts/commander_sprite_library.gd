@@ -31,7 +31,8 @@ static func has_assets(team: int = 0) -> bool:
 	var team_name := _team_name(team)
 	for animation_name in ANIMATION_SPECS.keys():
 		var path := _texture_path(team_name, animation_name)
-		if not ResourceLoader.exists(path):
+		# Import sidecars are not the licensed animation strips themselves.
+		if not FileAccess.file_exists(path):
 			return false
 	return true
 

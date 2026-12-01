@@ -1222,6 +1222,72 @@ check(leyline_test_path.is_file()
     ]),
     "v0.46 A smoke suite covers capacity, atomic transfers, AI garrison, save migration and ownership-aware arcane victory")
 
+
+# v0.46 B: capture and contest AI-controlled leyline nexuses.
+leyline_retake_state_text = (ROOT / "scripts/campaign_state.gd").read_text(encoding="utf-8")
+leyline_retake_catalog_text = (ROOT / "scripts/conquest_catalog.gd").read_text(encoding="utf-8")
+leyline_retake_map_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
+leyline_retake_combat_text = (ROOT / "scripts/combat_test.gd").read_text(encoding="utf-8")
+leyline_retake_test_path = ROOT / "tests/leyline_nexus_retake_smoke_test.gd"
+leyline_retake_test_text = leyline_retake_test_path.read_text(encoding="utf-8") if leyline_retake_test_path.is_file() else ""
+check("LEYLINE_CAPTURE_PROTECTION_TURNS := 3" in leyline_retake_catalog_text
+    and "get_leyline_nexus_assault_block_reason" in leyline_retake_state_text
+    and "_sync_selected_player_army_from_legacy()" in leyline_retake_state_text
+    and "elapsed_turns <= ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS" in leyline_retake_state_text
+    and "elapsed_turns - 1" in leyline_retake_state_text
+    and "get_active_casus_belli" in leyline_retake_state_text
+    and "victory_race" in leyline_retake_state_text
+    and "hex_distance(player_cell, location_cell)" in leyline_retake_state_text,
+    "v0.46 B enforces adjacency, capture protection and war/victory-race claim gates")
+check("func begin_leyline_nexus_battle(" in leyline_retake_state_text
+    and 'battle_target_type = "leyline_nexus"' in leyline_retake_state_text
+    and "normalize_leyline_garrison(location.get(" in leyline_retake_state_text
+    and 'battle_target_type == "leyline_nexus"' in leyline_retake_state_text
+    and 'location["cleared_by"] = -1' in leyline_retake_state_text
+    and 'location["cleared_by"] = former_owner_id' in leyline_retake_state_text,
+    "v0.46 B routes stored garrisons through tactical combat and preserves the correct owner on loss/win")
+check('battle_target_type == "leyline_nexus"' in leyline_retake_combat_text
+    and "begin_leyline_nexus_battle" in leyline_retake_map_text
+    and "get_leyline_nexus_assault_block_reason" in leyline_retake_map_text,
+    "strategic map opens the production tactical scene for eligible AI-owned nexus assaults")
+check('target_type == "leyline_nexus"' in leyline_retake_map_text
+    and "Лейлайн-узел захвачен" in leyline_retake_map_text
+    and "Лейлайн-узел удержан" in leyline_retake_map_text
+    and "Повторная награда за узел не выдаётся" in leyline_retake_map_text,
+    "post-battle map report distinguishes successful nexus recapture from a surviving owner garrison")
+check('battle_target_type != "leyline_nexus"' in leyline_retake_state_text
+    and 'last_battle_result["location_captured"]' in leyline_retake_state_text
+    and "SAVE_VERSION := 1" in leyline_retake_state_text,
+    "nexus recapture suppresses repeatable site/equipment rewards and preserves save schema version 1")
+check(leyline_retake_test_path.is_file()
+    and (ROOT / "tests/leyline_nexus_retake_smoke_test.tscn").is_file()
+    and all(token in leyline_retake_test_text for token in [
+        "adjacent field army", "protection window", "peace-time assault",
+        "existing war", "victory-race claim", "surviving enemy garrison",
+        "transfers nexus ownership", "repeatable battle equipment",
+        "battle_reward_counter", "SAVE_VERSION == 1",
+        "save/load round trip preserves player ownership", "round trip does not recreate the defeated AI garrison",
+    ]),
+    "v0.46 B smoke test covers assault gates, claim consumption, battle loss/win, reward suppression and save compatibility")
+
+
+# CI must remain source-only: never fetch, restore or recover excluded runtime atlases.
+workflow_root = ROOT.parent / ".github" / "workflows"
+package_workflow_path = workflow_root / "package.yml"
+godot_qa_workflow_path = workflow_root / "ember-qa.yml"
+package_workflow_text = package_workflow_path.read_text(encoding="utf-8") if package_workflow_path.is_file() else ""
+godot_qa_workflow_text = godot_qa_workflow_path.read_text(encoding="utf-8") if godot_qa_workflow_path.is_file() else ""
+check(package_workflow_path.is_file()
+    and "branches: [main, 'release/**']" in package_workflow_text
+    and "gh release download v0.38.2" not in package_workflow_text
+    and "Restore licensed Tiny Swords atlas" not in package_workflow_text
+    and "Recover the original Tiny Swords atlas" not in package_workflow_text,
+    "package workflow runs on main/release only and never restores or recovers excluded runtime art")
+check(godot_qa_workflow_path.is_file()
+    and "gh release download v0.38.2" not in godot_qa_workflow_text
+    and "Restore licensed Tiny Swords atlas" not in godot_qa_workflow_text,
+    "Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:
     print("Failures:")

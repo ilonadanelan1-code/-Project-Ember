@@ -1,3 +1,11 @@
+## Unreleased — v0.46 PR B Leyline Nexus Recapture
+
+- Allows a player army adjacent to an AI-controlled leyline nexus to contest it during an active war or under a valid victory-race casus belli.
+- A newly captured nexus receives a three-turn protection window derived from its existing cleared_turn value; no new campaign-save field is added.
+- Starts the existing tactical battle with the owner's stored nexus garrison and ruler commander. A failed assault preserves the original owner and surviving garrison; a victory transfers ownership to the player.
+- Nexus recapture does not replay the neutral-site reward path or grant repeatable deterministic equipment loot.
+- Retains SAVE_VERSION = 1 and adds regression coverage for assault eligibility, claims, protection, battle outcomes and reward suppression.
+
 ## Unreleased — v0.45-rc1 Commander Integration (Stages 1–4)
 
 - Integrates twelve faction-specific commander animation strips (blue and red): Idle, Run, Strike, Super Attack, Guard and Magic Cast, using the shared 96×96 frame layout and runtime SpriteFrames library.

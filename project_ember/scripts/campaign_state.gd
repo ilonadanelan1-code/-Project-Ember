@@ -1767,6 +1767,115 @@ func begin_location_battle(location_id: String) -> bool:
 	return true
 
 
+func get_leyline_nexus_assault_block_reason(location_id: String) -> String:
+	if battle_in_progress:
+		return "Сейчас уже идёт сражение."
+	if is_campaign_finished():
+		return "Кампания завершена."
+	_sync_selected_player_army_from_legacy()
+	if player_units.is_empty():
+		return "В выбранной армии нет боеспособных отрядов."
+	var location_index := _find_leyline_location_index(location_id)
+	if location_index < 0:
+		return "Лейлайн-узел не найден."
+	var location: Dictionary = neutral_locations[location_index]
+	if str(location.get("type", "")) != "leyline_nexus" or not bool(location.get("cleared", false)):
+		return "Этот объект не является захваченным лейлайн-узлом."
+	var owner_id := int(location.get("cleared_by", -2))
+	if owner_id == -1:
+		return "Узел уже находится под контролем твоей державы."
+	if owner_id < 0 or owner_id >= kingdoms.size():
+		return "У узла нет действующей державы-владельца."
+	var location_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []))
+	var distance := WorldGeneratorScript.hex_distance(player_cell, location_cell)
+	if distance > 1:
+		return "Подведи полевую армию на соседний гекс. Сейчас до узла %d гекс(а)." % distance
+	var capture_turn := maxi(0, int(location.get("cleared_turn", 0)))
+	var elapsed_turns := maxi(0, turn_number - capture_turn)
+	var protection_remaining := ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS - maxi(0, elapsed_turns - 1)
+	if capture_turn > 0 and elapsed_turns <= ConquestCatalogScript.LEYLINE_CAPTURE_PROTECTION_TURNS:
+		return "Узел защищён после недавнего захвата. Осталось полных ходов защиты: %d." % protection_remaining
+	var owner_kingdom: Dictionary = kingdoms[owner_id]
+	if bool(owner_kingdom.get("alive", true)):
+		var diplomatic_record := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, owner_id)
+		var current_treaty := str(diplomatic_record.get("treaty", "peace"))
+		if current_treaty == "vassal" and turn_number <= int(diplomatic_record.get("treaty_until", 0)):
+			return "Узел принадлежит твоему сюзерену. Сначала должен завершиться вассальный договор."
+		if current_treaty != "war":
+			if turn_number < int(diplomatic_record.get("truce_until", 0)):
+				return "С державой действует перемирие ещё %d ход(а)." % (int(diplomatic_record.get("truce_until", 0)) - turn_number)
+			var has_victory_race_claim := false
+			for claim in DiplomacyCatalogScript.get_active_casus_belli(diplomatic_record, turn_number, DiplomacyCatalogScript.PLAYER_ID):
+				if str(claim.get("cause", "")) == "victory_race":
+					has_victory_race_claim = true
+					break
+			if not has_victory_race_claim:
+				return "Нужна война с владельцем или действующая претензия на сдерживание магического лидера."
+	return ""
+
+
+func begin_leyline_nexus_battle(location_id: String) -> bool:
+	if not get_leyline_nexus_assault_block_reason(location_id).is_empty():
+		return false
+	var location_index := _find_leyline_location_index(location_id)
+	if location_index < 0:
+		return false
+	var location: Dictionary = neutral_locations[location_index]
+	var location_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []))
+	var owner_id := int(location.get("cleared_by", -2))
+	if owner_id < 0 or owner_id >= kingdoms.size():
+		return false
+	var owner_kingdom: Dictionary = kingdoms[owner_id]
+	if bool(owner_kingdom.get("alive", true)):
+		var diplomatic_record := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, owner_id)
+		if str(diplomatic_record.get("treaty", "peace")) != "war":
+			var consumed_claim := DiplomacyCatalogScript.consume_casus_belli(
+				diplomacy_relations,
+				DiplomacyCatalogScript.PLAYER_ID,
+				owner_id,
+				turn_number,
+				"victory_race"
+			)
+			if consumed_claim.is_empty():
+				return false
+			DiplomacyCatalogScript.set_treaty(
+				diplomacy_relations,
+				DiplomacyCatalogScript.PLAYER_ID,
+				owner_id,
+				"war",
+				turn_number
+			)
+			var war_record := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, owner_id)
+			war_record["war_reason"] = "victory_race"
+			war_record["war_initiator_id"] = DiplomacyCatalogScript.PLAYER_ID
+			war_record["war_target_id"] = owner_id
+			DiplomacyCatalogScript.set_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, owner_id, war_record)
+			DiplomacyCatalogScript.change_relation(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, owner_id, -35, turn_number)
+			_record_diplomacy_event("Ты начал войну с державой «%s», оспорив её лейлайн-узел по праву магического сдерживания." % str(owner_kingdom.get("name", "Королевство")))
+	battle_target_type = "leyline_nexus"
+	battle_location_id = location_id
+	battle_city_index = -1
+	battle_kingdom_id = owner_id
+	battle_territory_armor_bonus = 0.0
+	enemy_units = _read_unit_records(ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", [])))
+	enemy_cell = location_cell
+	battle_origin_cell = player_cell
+	battle_enemy_cell = location_cell
+	var battle_terrain_map: Dictionary = {}
+	for offset in WorldGeneratorScript.neighbors():
+		var neighbor := location_cell + offset
+		battle_terrain_map[neighbor] = get_world_terrain(neighbor)
+	battlefield_biome_id = BattlefieldBiomesScript.resolve_from_terrain_map(battle_terrain_map, location_cell)
+	battlefield_seed = BattlefieldBiomesScript.seed_for_cell(location_cell)
+	var owner_name := str(owner_kingdom.get("name", "Королевства"))
+	var owner_ruler := str(owner_kingdom.get("ruler", "Воевода"))
+	var default_enemy_hero := _make_hero_record(owner_ruler, "Защитник лейлайн-узла державы «%s»" % owner_name)
+	enemy_hero = _read_hero_record(owner_kingdom.get("hero", default_enemy_hero), default_enemy_hero)
+	_ensure_hero_ready_for_battle(enemy_hero)
+	battle_in_progress = true
+	return true
+
+
 func get_nearest_player_city_index(cell: Vector2i) -> int:
 	return _find_nearest_player_city_index(cell)
 
@@ -1906,7 +2015,43 @@ func complete_battle(
 				last_world_event_text = _grant_neutral_location_reward(location_index)
 			else:
 				neutral_locations[location_index] = location
-	if battle_target_type == "player_city_defense" and battle_kingdom_id >= 0 and battle_kingdom_id < kingdoms.size():
+	if battle_target_type == "leyline_nexus":
+		for index in range(neutral_locations.size()):
+			if str(neutral_locations[index].get("id", "")) == battle_location_id:
+				location_index = index
+				break
+		if location_index >= 0:
+			var location: Dictionary = neutral_locations[location_index]
+			var former_owner_id := int(location.get("cleared_by", battle_kingdom_id))
+			var former_owner_name := "бывшего владельца"
+			if former_owner_id >= 0 and former_owner_id < kingdoms.size():
+				former_owner_name = str(kingdoms[former_owner_id].get("name", "Королевства"))
+			defeated_kingdom_name = "Лейлайн-узел · %s" % former_owner_name
+			if victory:
+				location["cleared"] = true
+				location["cleared_by"] = -1
+				location["cleared_turn"] = turn_number
+				location["garrison"] = []
+				location["guards"] = []
+				location["guardian_health"] = 0.0
+				last_world_event_text = "Лейлайн-узел перешёл под контроль твоей державы. Повторная награда за захват не предусмотрена."
+			else:
+				location["cleared"] = true
+				location["cleared_by"] = former_owner_id
+				location["garrison"] = ConquestCatalogScript.normalize_leyline_garrison(enemy_units)
+				last_world_event_text = "Гарнизон удержал лейлайн-узел. Выжившие защитники сохранены."
+			neutral_locations[location_index] = location
+			if former_owner_id >= 0 and former_owner_id < kingdoms.size():
+				var former_owner: Dictionary = kingdoms[former_owner_id]
+				if enemy_commander_health >= 0.0:
+					var former_hero := _read_hero_record(former_owner.get("hero", enemy_hero), enemy_hero)
+					former_hero["health"] = clampf(enemy_commander_health, 0.0, get_hero_max_health(former_hero))
+					if enemy_commander_health <= 0.0:
+						former_hero["wounded_turns"] = 2
+					former_owner["hero"] = former_hero
+				kingdoms[former_owner_id] = former_owner
+				DiplomacyCatalogScript.change_relation(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, former_owner_id, -6 if victory else -2, turn_number)
+	elif battle_target_type == "player_city_defense" and battle_kingdom_id >= 0 and battle_kingdom_id < kingdoms.size():
 		var attacker: Dictionary = kingdoms[battle_kingdom_id]
 		defeated_kingdom_name = str(attacker.get("name", "Вражеское королевство"))
 		if battle_city_index >= 0 and battle_city_index < cities.size():
@@ -2004,15 +2149,16 @@ func complete_battle(
 		kingdoms[battle_kingdom_id] = defeated_kingdom
 		DiplomacyCatalogScript.change_relation(diplomacy_relations, -1, battle_kingdom_id, -6 if victory else -2, turn_number)
 	last_battle_result = stats.duplicate(true)
-	last_battle_result["kingdom_id"] = battle_kingdom_id if battle_target_type in ["kingdom", "city", "player_city_defense"] else -1
+	last_battle_result["kingdom_id"] = battle_kingdom_id if battle_target_type in ["kingdom", "city", "player_city_defense", "leyline_nexus"] else -1
 	last_battle_result["kingdom_name"] = defeated_kingdom_name
 	last_battle_result["target_type"] = battle_target_type
 	last_battle_result["city_captured"] = battle_target_type in ["city", "player_city_defense"] and city_capture_succeeded
 	last_battle_result["city_defended"] = battle_target_type == "player_city_defense" and city_defended_succeeded
 	last_battle_result["territory_armor_bonus"] = battle_territory_armor_bonus
-	if battle_target_type == "location":
+	if battle_target_type in ["location", "leyline_nexus"]:
 		last_battle_result["location_id"] = battle_location_id
-		last_battle_result["location_reward"] = last_world_event_text if victory else ""
+		last_battle_result["location_reward"] = last_world_event_text if battle_target_type == "location" and victory else ""
+		last_battle_result["location_captured"] = battle_target_type == "leyline_nexus" and victory
 	last_battle_result["victory"] = victory
 	last_battle_result["player_survivors"] = player_survivors.size() if battle_target_type == "player_city_defense" else player_units.size()
 	last_battle_result["enemy_survivors"] = enemy_units.size()
@@ -2038,8 +2184,9 @@ func complete_battle(
 		float(stats.get("player_damage", 0.0))
 	)
 	last_battle_result["hero_xp_gained"] = hero_xp_gained
-	battle_reward_counter += 1
-	var reward_target_id := battle_location_id if battle_target_type == "location" else "%d:%d" % [battle_kingdom_id, battle_city_index] if battle_target_type == "city" else str(battle_kingdom_id)
+	if battle_target_type != "leyline_nexus":
+		battle_reward_counter += 1
+	var reward_target_id := battle_location_id if battle_target_type in ["location", "leyline_nexus"] else "%d:%d" % [battle_kingdom_id, battle_city_index] if battle_target_type == "city" else str(battle_kingdom_id)
 	var reward_item_id := ItemCatalogScript.get_deterministic_battle_reward(
 		world_seed,
 		turn_number,
@@ -2047,7 +2194,7 @@ func complete_battle(
 		battle_target_type,
 		reward_target_id,
 		active_hero_id
-	) if victory else ""
+	) if victory and battle_target_type != "leyline_nexus" else ""
 	if not reward_item_id.is_empty() and _add_item_to_hero_inventory(active_hero_id, reward_item_id):
 		var reward_item := ItemCatalogScript.get_item(reward_item_id)
 		last_battle_result["equipment_reward_id"] = reward_item_id
