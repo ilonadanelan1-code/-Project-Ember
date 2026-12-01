@@ -38,10 +38,19 @@ func _run() -> void:
 	CampaignState.diplomacy_relations = DiplomacyCatalogScript.create_initial_relations(combined.size(), CampaignState.world_seed, combined, {})
 	_check(CampaignState.diplomacy_relations.has("0:9"), "initial diplomacy contains relationships between all ten realms")
 
+	# By the twelfth world turn, the observer simulation must create its first
+	# real rivalry instead of leaving all ten realms indefinitely at peace.
+	CampaignState.turn_number = 11
 	var old_turn := CampaignState.turn_number
 	var result := LiveWorldSimulatorScript.advance_turn(CampaignState, observer)
 	_check(bool(result.get("success", false)), "the autonomous world advances a complete turn")
 	_check(CampaignState.turn_number == old_turn + 1, "observer turn counter advances once")
+	_check(result.get("conflict_events", []).size() == 1, "the first scheduled observer rivalry is announced")
+	var initial_wars := LiveWorldSimulatorScript._count_active_ai_wars(
+		LiveWorldSimulatorScript.build_combined_kingdoms(CampaignState, result.get("observer_kingdom", {})),
+		CampaignState.diplomacy_relations
+	)
+	_check(initial_wars == 1, "the first scheduled rivalry becomes an actual AI-vs-AI war")
 	_check(CampaignState.kingdoms.size() == WorldGeneratorScript.KINGDOM_COUNT, "the nine standard kingdoms remain in the campaign's normal slots")
 	_check(int(result.get("observer_kingdom", {}).get("id", -1)) == LiveWorldSimulatorScript.OBSERVER_KINGDOM_ID, "observer realm survives as an independent tenth record")
 	_check(CampaignState.cities.size() == 1, "observer realm city records are synchronized back to the map")
@@ -72,6 +81,18 @@ func _run() -> void:
 	_check(live_scene.find_child("LiveWorldTransportPanel", true, false) is PanelContainer, "Live World exposes pause, speed and map-zoom controls")
 	_check(live_scene.find_child("LiveWorldEventPanel", true, false) is PanelContainer, "Live World exposes the event feed")
 	_check(AppSession.live_world_mode and CampaignState.live_world_observer_mode, "the active observer scene enables the full-map read-only mode")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var terrain_renderer := live_scene.find_child("HexTerrainTileMapRenderer", true, false)
+	_check(terrain_renderer != null and int(terrain_renderer.call("get_rendered_cell_count")) > 1000, "observer mode paints the complete world terrain instead of an empty fog index")
+	live_scene.call("_show_battle_notification", [{
+		"turn": CampaignState.turn_number,
+		"attacker_name": "Северный Венец",
+		"defender_name": "Западная Марка",
+		"result": "Разбил полевую армию",
+	}])
+	var battle_panel := live_scene.find_child("LiveWorldBattlePanel", true, false) as PanelContainer
+	_check(battle_panel != null and battle_panel.visible, "an AI battle result produces a visible battle notification")
 	live_scene.set("_simulation_running", false)
 	live_scene.queue_free()
 	await get_tree().process_frame
