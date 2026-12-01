@@ -88,6 +88,27 @@ jobs:
             exit 1
           fi
 
+      - name: Capture actual tactical scene with the Compatibility renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          mkdir -p artifacts
+          xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 \
+            godot --path project_ember --rendering-method gl_compatibility \
+            --rendering-driver opengl3 --audio-driver Dummy \
+            --script res://tools/qa/combat_visual_capture.gd -- artifacts/combat_visual.png 2>&1 | tee /tmp/combat-visual-capture.log
+          grep -Fq "COMBAT_VISUAL_CAPTURE_COMPLETE" /tmp/combat-visual-capture.log
+
+      - name: Upload actual tactical scene screenshot for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-v0.46-PR36-combat-visual
+          path: artifacts/combat_visual.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Run combat sprite, commander fallback and visual-budget tests
         shell: bash
         env:
