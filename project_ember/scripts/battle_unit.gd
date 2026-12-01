@@ -255,9 +255,14 @@ func _build_visuals() -> void:
 		_combat_sprite.sprite_frames = sprite_frames
 		_combat_sprite.position.y = 1.12 if role == UnitRole.CAVALRY or (not visual_override_id.is_empty() and visual_override_id != "red_knight") else (0.70 if visual_override_id == "red_knight" else 0.80)
 		_combat_sprite.pixel_size = 0.07 if not visual_override_id.is_empty() and visual_override_id != "red_knight" else (0.026 if role == UnitRole.CAVALRY or visual_override_id == "red_knight" else 0.0175)
-		_combat_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		# Face the actual camera in both desktop OpenGL and Android GLES.
+		# FIXED_Y can collapse the vertical sprite plane at shallow mobile
+		# viewports; full billboard keeps the complete pixel frame readable.
+		_combat_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_combat_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		_combat_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		# Use ordinary alpha blending for mobile Compatibility drivers. Their
+		# alpha-discard path can drop the entire AtlasTexture frame on some GPUs.
+		_combat_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 		_combat_sprite.shaded = false
 		_combat_sprite.transparent = true
 		_combat_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
