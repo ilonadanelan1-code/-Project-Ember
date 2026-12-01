@@ -62,6 +62,15 @@ func _run() -> void:
 	# being split from the nine regular AI kingdom slots.
 	var second_result := LiveWorldSimulatorScript.advance_turn(CampaignState, result.get("observer_kingdom", {}))
 	_check(bool(second_result.get("success", false)) and CampaignState.turn_number == old_turn + 2, "the tenth realm remains autonomous across consecutive turns")
+	var tracked_observer: Dictionary = second_result.get("observer_kingdom", {})
+	var observed_battle_count := 0
+	for march_turn in range(24):
+		var march_result := LiveWorldSimulatorScript.advance_turn(CampaignState, tracked_observer)
+		if not bool(march_result.get("success", false)):
+			break
+		tracked_observer = march_result.get("observer_kingdom", {}).duplicate(true)
+		observed_battle_count += march_result.get("battles", []).size()
+	_check(observed_battle_count > 0, "the scheduled AI rivalry advances into at least one real field battle or siege")
 
 	# Exercise the real observer scene: it must build the read-only map and
 	# controls, then restore the in-memory campaign snapshot when it closes.
