@@ -146,6 +146,9 @@ var player_capital_cell: Vector2i = Vector2i(-3, 1)
 var player_capital_lost: bool = false
 var explored_cells: Dictionary = {}
 var visible_cells: Dictionary = {}
+## Shows the complete world only while the isolated Live World scene is active.
+## This flag is runtime-only and is deliberately excluded from campaign saves.
+var live_world_observer_mode: bool = false
 
 const ARMY_VISION_RADIUS := 9
 const CITY_VISION_RADIUS := 4
@@ -4833,11 +4836,15 @@ func _reveal_fog_area(origin: Vector2i, radius: int) -> void:
 
 
 func is_cell_visible(cell: Vector2i) -> bool:
+	if live_world_observer_mode:
+		return WorldGeneratorScript.is_inside_world(cell)
 	var encoded := WorldGeneratorScript.encode_cell(cell)
 	return encoded >= 0 and visible_cells.has(encoded)
 
 
 func is_cell_explored(cell: Vector2i) -> bool:
+	if live_world_observer_mode:
+		return WorldGeneratorScript.is_inside_world(cell)
 	var encoded := WorldGeneratorScript.encode_cell(cell)
 	return encoded >= 0 and explored_cells.has(encoded)
 

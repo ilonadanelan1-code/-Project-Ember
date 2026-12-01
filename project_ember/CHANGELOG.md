@@ -1,3 +1,11 @@
+## Unreleased — v0.47 Stage 1: Live World
+
+- Adds a separate read-only observer scene launched from the campaign start menu.
+- Runs all ten kingdoms autonomously using the existing economy, diplomacy, expansion, neutral-site and strategic army systems.
+- Adds full-map visibility, a zoomed-out strategy view, turn/war status, event feed, pause, speed controls and map zoom.
+- Saves observer simulations separately in `user://live_world_save.json`; the normal campaign save is protected and restored when leaving the mode.
+- Live tactical battle playback and divine intervention controls remain later stages.
+
 ## Unreleased — v0.46 PR C Arcane Victory Race Overview
 
 - Adds a dedicated magical-race card to the Kingdoms overview panel with the current leader, leader progress toward 120 points and the player's own progress.

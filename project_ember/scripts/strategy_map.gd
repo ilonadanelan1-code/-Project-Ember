@@ -214,6 +214,13 @@ func _ready() -> void:
 	_hex_tileset_renderer = HexTerrainTileMapRendererScript.new()
 	_hex_tileset_renderer.name = "HexTerrainTileMapRenderer"
 	add_child(_hex_tileset_renderer)
+	if AppSession.live_world_mode:
+		# The map is reused as a read-only world renderer. Its own campaign HUD,
+		# player controls and fog are disabled; the LiveWorld scene owns the UI.
+		_camera_center_world = Vector2.ZERO
+		_map_zoom = MAP_ZOOM_MIN + 0.008
+		queue_redraw()
+		return
 	_create_ui()
 	add_child(PerfOverlayScript.new())
 	if CampaignState.last_battle_report_pending:
@@ -429,11 +436,11 @@ func _get_visible_map_cells() -> Array[Vector2i]:
 	var r_end := mini(MAP_RADIUS, ceili(max_r) + 2)
 	var rectangle_candidates := maxi(0, q_end - q_start + 1) * maxi(0, r_end - r_start + 1)
 
-	if rectangle_candidates <= CampaignState.explored_cells.size():
+	if CampaignState.live_world_observer_mode or rectangle_candidates <= CampaignState.explored_cells.size():
 		for q in range(q_start, q_end + 1):
 			for r in range(r_start, r_end + 1):
 				var cell := Vector2i(q, r)
-				if not WorldGeneratorScript.is_inside_world(cell) or not CampaignState.is_cell_explored(cell):
+				if not WorldGeneratorScript.is_inside_world(cell) or (not CampaignState.live_world_observer_mode and not CampaignState.is_cell_explored(cell)):
 					continue
 				var world_center := _hex_world_position(cell)
 				if absf(world_center.x - _camera_center_world.x) <= half_world.x and absf(world_center.y - _camera_center_world.y) <= half_world.y:
@@ -988,6 +995,17 @@ func _process(_delta: float) -> void:
 	set_process(false)
 	# One full-quality redraw restores ownership, roads, borders and small details.
 	queue_redraw()
+
+
+func set_live_world_zoom(value: float) -> void:
+	if not AppSession.live_world_mode:
+		return
+	_map_zoom = clampf(value, MAP_ZOOM_MIN, 0.24)
+	queue_redraw()
+
+
+func get_live_world_zoom() -> float:
+	return _map_zoom
 
 
 func _on_mobile_map_drag(_position: Vector2, delta: Vector2) -> void:
@@ -3699,6 +3717,8 @@ func _handle_system_back() -> void:
 	_open_settings()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if AppSession.live_world_mode:
+		return
 	if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress or OS.has_feature("mobile"):
 		return
 	if event is InputEventMouseButton:
@@ -4408,6 +4428,11 @@ func _create_start_menu_panel(root: Control) -> void:
 	new_button.custom_minimum_size.y = UiThemeScript.touch_target(54.0)
 	_start_continue_button = _add_button(layout, "ПРОДОЛЖИТЬ", _continue_campaign_from_menu, true)
 	_start_continue_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	var live_world_button := _add_button(layout, "ЖИВОЙ МИР", _start_live_world, true)
+	live_world_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	if FileAccess.file_exists("user://live_world_save.json"):
+		var resume_live_button := _add_button(layout, "ПРОДОЛЖИТЬ СИМУЛЯЦИЮ", _resume_live_world, true)
+		resume_live_button.custom_minimum_size.y = UiThemeScript.touch_target(48.0)
 	var exit_button := _add_button(layout, "ВЫЙТИ", _open_exit_confirmation, true)
 	exit_button.custom_minimum_size.y = UiThemeScript.touch_target(46.0)
 
@@ -4601,6 +4626,16 @@ func _continue_campaign_from_menu() -> void:
 	_refresh_ui()
 	queue_redraw()
 	call_deferred("_resume_pending_city_defense_if_needed")
+
+
+func _start_live_world() -> void:
+	AppSession.live_world_resume_requested = false
+	get_tree().change_scene_to_file("res://scenes/live_world.tscn")
+
+
+func _resume_live_world() -> void:
+	AppSession.live_world_resume_requested = true
+	get_tree().change_scene_to_file("res://scenes/live_world.tscn")
 
 
 func _open_first_campaign_tutorial() -> void:

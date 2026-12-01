@@ -1,0 +1,61 @@
+extends SceneTree
+
+const LiveWorldSimulatorScript = preload("res://scripts/live_world_simulator.gd")
+const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(condition: bool, description: String) -> void:
+	if condition:
+		print("PASS: " + description)
+	else:
+		_failures += 1
+		push_error("TEST FAILED: " + description)
+
+
+func _run() -> void:
+	CampaignState.world_size_id = "standard"
+	CampaignState.difficulty_id = "standard"
+	CampaignState.new_campaign(false, 470046)
+	CampaignState.live_world_observer_mode = true
+
+	var observer := LiveWorldSimulatorScript.create_observer_kingdom(CampaignState)
+	_check(int(observer.get("id", -1)) == WorldGeneratorScript.KINGDOM_COUNT, "observer realm receives a stable tenth kingdom ID")
+	_check(not str(observer.get("name", "")).is_empty(), "observer realm has its own kingdom identity")
+	_check(observer.get("cities", []).size() == 1, "observer realm starts with the player's capital")
+	_check(observer.get("army", []).size() == CampaignState.player_units.size(), "observer realm inherits the initial field army")
+	_check(observer.get("diplomacy_profile", {}) is Dictionary and not observer.get("diplomacy_profile", {}).is_empty(), "observer realm gets an AI diplomacy profile")
+
+	var combined := LiveWorldSimulatorScript.build_combined_kingdoms(CampaignState, observer)
+	_check(combined.size() == 10, "combined observer world contains all nine AI kingdoms plus the autonomous player realm")
+	CampaignState.diplomacy_relations = DiplomacyCatalogScript.create_initial_relations(combined.size(), CampaignState.world_seed, combined, {})
+	_check(CampaignState.diplomacy_relations.has("0:9"), "initial diplomacy contains relationships between all ten realms")
+
+	var old_turn := CampaignState.turn_number
+	var result := LiveWorldSimulatorScript.advance_turn(CampaignState, observer)
+	_check(bool(result.get("success", false)), "the autonomous world advances a complete turn")
+	_check(CampaignState.turn_number == old_turn + 1, "observer turn counter advances once")
+	_check(CampaignState.kingdoms.size() == WorldGeneratorScript.KINGDOM_COUNT, "the nine standard kingdoms remain in the campaign's normal slots")
+	_check(int(result.get("observer_kingdom", {}).get("id", -1)) == LiveWorldSimulatorScript.OBSERVER_KINGDOM_ID, "observer realm survives as an independent tenth record")
+	_check(CampaignState.cities.size() == 1, "observer realm city records are synchronized back to the map")
+	_check(CampaignState.player_armies.size() == 1, "observer realm army records are synchronized back to the map")
+	_check(CampaignState.live_world_observer_mode and CampaignState.is_cell_visible(CampaignState.player_cell) and CampaignState.is_cell_explored(CampaignState.player_cell), "observer mode keeps the full world visible without mutating fog data")
+	_check(CampaignState._prevent_save_overwrite, "live-world simulation keeps the normal campaign save protected")
+
+	# A second turn verifies that the observer record can be reconstructed after
+	# being split from the nine regular AI kingdom slots.
+	var second_result := LiveWorldSimulatorScript.advance_turn(CampaignState, result.get("observer_kingdom", {}))
+	_check(bool(second_result.get("success", false)) and CampaignState.turn_number == old_turn + 2, "the tenth realm remains autonomous across consecutive turns")
+
+	if _failures > 0:
+		printerr("Live World simulation tests failed: %d" % _failures)
+		quit(1)
+	else:
+		print("All Live World simulation smoke tests passed.")
+		quit(0)

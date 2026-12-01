@@ -11,6 +11,18 @@
 - [x] Run Godot 4.7.2 import/parser and the full smoke suite; CI #481 passed 71 smoke tests, 288 autobattle scenarios, tactical benchmark, 180-turn campaign, Veteran comparison and four visual captures.
 - [ ] Verify assault messaging, defender roster and battle-result presentation on the Android device.
 
+## v0.47 — Stage 1: Live World observer mode
+
+- [x] Add an independent Live World scene and enter it from the campaign start menu.
+- [x] Run all ten realms autonomously through the existing economic, diplomatic, neutral-site and strategic army systems.
+- [x] Keep the observer realm as an AI kingdom during simulation turns while preserving the map's separate blue player marker and city rendering.
+- [x] Add full-world visibility, a zoomed-out read-only map, turn counter, war count, event feed, pause and x1/x2/x4 speed controls.
+- [x] Store observer simulations in a separate `live_world_save.json`; never write them to the ordinary campaign save.
+- [x] Snapshot and restore the active CampaignState when entering and leaving the observer scene.
+- [x] Add smoke tests for the tenth realm, diplomacy, turn progression, map-state sync and save protection.
+- [ ] Verify map readability, event-feed layout and simulation speed on Android portrait and landscape.
+- [ ] Live tactical battles remain Stage 2; Stage 1 keeps the existing deterministic strategic AI battle resolver.
+
 ## v0.46 — PR C: Arcane victory race overview
 
 - [x] Add a computed campaign status for the current magical-race leader, leader progress, player progress, containment threshold and active player containment claim.

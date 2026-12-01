@@ -5,6 +5,10 @@ extends Node
 
 var start_menu_shown_this_process: bool = false
 
+## Process-local routing flags for the isolated observer sandbox.
+var live_world_mode: bool = false
+var live_world_resume_requested: bool = false
+
 
 func consume_initial_start_menu() -> bool:
 	if start_menu_shown_this_process:
