@@ -10,19 +10,24 @@ const OBSERVER_KINGDOM_ID := WorldGeneratorScript.KINGDOM_COUNT
 const NO_PLAYER_CELL := Vector2i(9999, 9999)
 
 
+static func _campaign_value(campaign: Node, property_name: String, fallback: Variant) -> Variant:
+	var value: Variant = campaign.get(property_name)
+	return fallback if value == null else value
+
+
 static func create_observer_kingdom(campaign: Node) -> Dictionary:
 	var faction_value: Variant = campaign.get("player_faction")
 	var faction: Dictionary = faction_value.duplicate(true) if faction_value is Dictionary else {}
-	var seed := int(campaign.get("world_seed", WorldGeneratorScript.DEFAULT_SEED))
+	var seed := int(_campaign_value(campaign, "world_seed", WorldGeneratorScript.DEFAULT_SEED))
 	var profile := DiplomacyCatalogScript.create_leader_profile(OBSERVER_KINGDOM_ID, faction, 2, seed)
 	var hero_value: Variant = campaign.get("player_hero")
 	var hero: Dictionary = hero_value.duplicate(true) if hero_value is Dictionary else {}
-	var city_name := str(campaign.get("city_name", "Каменный Брод"))
-	var capital_cell: Vector2i = campaign.get("player_capital_cell", Vector2i(-3, 1))
-	var army_cell: Vector2i = campaign.get("player_cell", Vector2i(-2, 0))
-	var city_records := _copy_dictionary_array(campaign.get("cities", []))
-	var army_records := _copy_dictionary_array(campaign.get("player_units", []))
-	var outpost_records := _copy_dictionary_array(campaign.get("outposts", []))
+	var city_name := str(_campaign_value(campaign, "city_name", "Каменный Брод"))
+	var capital_cell: Vector2i = _campaign_value(campaign, "player_capital_cell", Vector2i(-3, 1))
+	var army_cell: Vector2i = _campaign_value(campaign, "player_cell", Vector2i(-2, 0))
+	var city_records := _copy_dictionary_array(_campaign_value(campaign, "cities", []))
+	var army_records := _copy_dictionary_array(_campaign_value(campaign, "player_units", []))
+	var outpost_records := _copy_dictionary_array(_campaign_value(campaign, "outposts", []))
 	var upgrades_value: Variant = campaign.get("army_upgrades")
 	var upgrades: Dictionary = upgrades_value.duplicate(true) if upgrades_value is Dictionary else {}
 	return {
@@ -52,7 +57,7 @@ static func create_observer_kingdom(campaign: Node) -> Dictionary:
 
 
 static func build_combined_kingdoms(campaign: Node, observer_kingdom: Dictionary) -> Array[Dictionary]:
-	var result: Array[Dictionary] = _copy_dictionary_array(campaign.get("kingdoms", []))
+	var result: Array[Dictionary] = _copy_dictionary_array(_campaign_value(campaign, "kingdoms", []))
 	result.append(observer_kingdom.duplicate(true))
 	return result
 
@@ -61,7 +66,7 @@ static func initialize_diplomacy(campaign: Node, observer_kingdom: Dictionary) -
 	var combined := build_combined_kingdoms(campaign, observer_kingdom)
 	var relations := DiplomacyCatalogScript.create_initial_relations(
 		combined.size(),
-		int(campaign.get("world_seed", WorldGeneratorScript.DEFAULT_SEED)),
+		int(_campaign_value(campaign, "world_seed", WorldGeneratorScript.DEFAULT_SEED)),
 		combined,
 		{}
 	)
@@ -72,13 +77,13 @@ static func advance_turn(campaign: Node, observer_kingdom: Dictionary) -> Dictio
 	var combined := build_combined_kingdoms(campaign, observer_kingdom)
 	if combined.size() != OBSERVER_KINGDOM_ID + 1:
 		return {"success": false, "message": "Симуляция должна содержать ровно десять держав."}
-	var turn := int(campaign.get("turn_number", 1)) + 1
-	var seed := int(campaign.get("world_seed", WorldGeneratorScript.DEFAULT_SEED))
-	var generation := int(campaign.get("world_generation_version", WorldGeneratorScript.WORLD_GENERATION_VERSION))
-	var difficulty := str(campaign.get("difficulty_id", "standard"))
+	var turn := int(_campaign_value(campaign, "turn_number", 1)) + 1
+	var seed := int(_campaign_value(campaign, "world_seed", WorldGeneratorScript.DEFAULT_SEED))
+	var generation := int(_campaign_value(campaign, "world_generation_version", WorldGeneratorScript.WORLD_GENERATION_VERSION))
+	var difficulty := str(_campaign_value(campaign, "difficulty_id", "standard"))
 	var relations_value: Variant = campaign.get("diplomacy_relations")
 	var relations: Dictionary = relations_value.duplicate(true) if relations_value is Dictionary else {}
-	var locations := _copy_dictionary_array(campaign.get("neutral_locations", []))
+	var locations := _copy_dictionary_array(_campaign_value(campaign, "neutral_locations", []))
 	var neutral_cells: Array[Vector2i] = []
 	for location in locations:
 		neutral_cells.append(WorldGeneratorScript.array_to_cell(location.get("cell", [])))
@@ -146,7 +151,7 @@ static func advance_turn(campaign: Node, observer_kingdom: Dictionary) -> Dictio
 	sync_observer_to_campaign(campaign, next_observer)
 
 	var all_events: Array[String] = []
-	all_events.append_array(_filter_autonomous_events(campaign.get("last_diplomacy_events", [])))
+	all_events.append_array(_filter_autonomous_events(_campaign_value(campaign, "last_diplomacy_events", [])))
 	all_events.append_array(kingdom_events)
 	all_events.append_array(ascension_events)
 	return {
