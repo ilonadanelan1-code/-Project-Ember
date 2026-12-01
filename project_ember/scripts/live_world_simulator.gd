@@ -8,6 +8,8 @@ const ArcaneVictoryCatalogScript = preload("res://scripts/arcane_victory_catalog
 
 const OBSERVER_KINGDOM_ID := WorldGeneratorScript.KINGDOM_COUNT
 const NO_PLAYER_CELL := Vector2i(9999, 9999)
+const OBSERVER_CONFLICT_TURNS := [12, 42, 78]
+const OBSERVER_MAX_ACTIVE_WARS := 3
 
 
 static func _campaign_value(campaign: Node, property_name: String, fallback: Variant) -> Variant:
@@ -107,6 +109,7 @@ static func advance_turn(campaign: Node, observer_kingdom: Dictionary) -> Dictio
 	)
 	var diplomacy_events := _copy_string_array(diplomacy_result.get("events", []))
 	_reset_unused_player_relations(relations, combined.size(), turn)
+	var conflict_events := _ensure_observer_conflicts(combined, relations, turn)
 
 	var kingdom_events: Array[String] = KingdomAIScript.process_turns(
 		combined,
@@ -123,6 +126,11 @@ static func advance_turn(campaign: Node, observer_kingdom: Dictionary) -> Dictio
 		"auto",
 		difficulty
 	)
+	# Observer wars use a faster strategic march than a player campaign:
+	# one field-hex per world turn keeps distant rivalries from remaining
+	# invisible for hundreds of turns.
+	_accelerate_wartime_movement(combined, relations, turn)
+	var battle_events := _extract_battle_events(combined, turn)
 	var ascension_events := _advance_arcane_progress(combined, locations)
 
 	campaign.set("turn_number", turn)
@@ -152,13 +160,22 @@ static func advance_turn(campaign: Node, observer_kingdom: Dictionary) -> Dictio
 
 	var all_events: Array[String] = []
 	all_events.append_array(_filter_autonomous_events(_campaign_value(campaign, "last_diplomacy_events", [])))
+	all_events.append_array(conflict_events)
 	all_events.append_array(kingdom_events)
 	all_events.append_array(ascension_events)
+	for battle in battle_events:
+		all_events.append("СРАЖЕНИЕ: %s против %s — %s" % [
+			str(battle.get("attacker_name", "Держава")),
+			str(battle.get("defender_name", "Держава")),
+			str(battle.get("result", "бой завершён")),
+		])
 	return {
 		"success": true,
 		"turn_number": turn,
 		"observer_kingdom": next_observer,
 		"events": all_events,
+		"battles": battle_events,
+		"conflict_events": conflict_events,
 	}
 
 
@@ -225,6 +242,135 @@ static func sync_observer_to_campaign(campaign: Node, observer_kingdom: Dictiona
 		campaign.set("city_province_improvements", [])
 		campaign.set("city_garrison", [])
 	campaign.set("live_world_observer_mode", true)
+
+
+static func _ensure_observer_conflicts(
+		kingdoms: Array[Dictionary],
+		relations: Dictionary,
+		turn_number: int
+) -> Array[String]:
+	var desired_wars := 0
+	for conflict_turn in OBSERVER_CONFLICT_TURNS:
+		if turn_number >= int(conflict_turn):
+			desired_wars += 1
+	var current_wars := _count_active_ai_wars(kingdoms, relations)
+	var events: Array[String] = []
+	while current_wars < desired_wars and current_wars < OBSERVER_MAX_ACTIVE_WARS:
+		var pair := _find_nearest_unengaged_pair(kingdoms, relations)
+		if pair.size() < 2:
+			break
+		var attacker_id := int(pair[0])
+		var defender_id := int(pair[1])
+		DiplomacyCatalogScript.create_casus_belli(
+			relations, attacker_id, defender_id, "border_encroachment", turn_number, 2
+		)
+		DiplomacyCatalogScript.set_treaty(relations, attacker_id, defender_id, "war", turn_number)
+		var record := DiplomacyCatalogScript.get_record(relations, attacker_id, defender_id)
+		record["relation"] = -72
+		record["war_reason"] = "border_encroachment"
+		record["war_initiator_id"] = attacker_id
+		record["war_target_id"] = defender_id
+		record["last_change_turn"] = turn_number
+		DiplomacyCatalogScript.set_record(relations, attacker_id, defender_id, record)
+		var attacker_name := str(kingdoms[attacker_id].get("name", "Держава"))
+		var defender_name := str(kingdoms[defender_id].get("name", "Держава"))
+		events.append("ВОЙНА: %s объявляет войну державе «%s»." % [attacker_name, defender_name])
+		current_wars += 1
+	return events
+
+
+static func _count_active_ai_wars(kingdoms: Array[Dictionary], relations: Dictionary) -> int:
+	var result := 0
+	for first_id in range(kingdoms.size()):
+		for second_id in range(first_id + 1, kingdoms.size()):
+			var relation := DiplomacyCatalogScript.get_record(relations, first_id, second_id)
+			if str(relation.get("treaty", "peace")) == "war":
+				result += 1
+	return result
+
+
+static func _find_nearest_unengaged_pair(
+		kingdoms: Array[Dictionary],
+		relations: Dictionary
+) -> Array[int]:
+	var engaged: Dictionary = {}
+	for first_id in range(kingdoms.size()):
+		for second_id in range(first_id + 1, kingdoms.size()):
+			var relation := DiplomacyCatalogScript.get_record(relations, first_id, second_id)
+			if str(relation.get("treaty", "peace")) == "war":
+				engaged[first_id] = true
+				engaged[second_id] = true
+	var best_pair: Array[int] = []
+	var best_distance := 999999
+	for first_id in range(kingdoms.size()):
+		if engaged.has(first_id) or not bool(kingdoms[first_id].get("alive", true)):
+			continue
+		var first_cities := _copy_dictionary_array(kingdoms[first_id].get("cities", []))
+		if first_cities.is_empty():
+			continue
+		var first_cell := WorldGeneratorScript.array_to_cell(kingdoms[first_id].get("army_cell", first_cities[0].get("cell", [])), NO_PLAYER_CELL)
+		for second_id in range(first_id + 1, kingdoms.size()):
+			if engaged.has(second_id) or not bool(kingdoms[second_id].get("alive", true)):
+				continue
+			var second_cities := _copy_dictionary_array(kingdoms[second_id].get("cities", []))
+			if second_cities.is_empty():
+				continue
+			var second_cell := WorldGeneratorScript.array_to_cell(kingdoms[second_id].get("army_cell", second_cities[0].get("cell", [])), NO_PLAYER_CELL)
+			var distance := WorldGeneratorScript.hex_distance(first_cell, second_cell)
+			if distance < best_distance:
+				best_distance = distance
+				best_pair = [first_id, second_id]
+	return best_pair
+
+
+static func _accelerate_wartime_movement(
+		kingdoms: Array[Dictionary],
+		relations: Dictionary,
+		turn_number: int
+) -> void:
+	for kingdom_id in range(kingdoms.size()):
+		var at_war := false
+		for other_id in range(kingdoms.size()):
+			if other_id == kingdom_id:
+				continue
+			var relation := DiplomacyCatalogScript.get_record(relations, kingdom_id, other_id)
+			if str(relation.get("treaty", "peace")) == "war":
+				at_war = true
+				break
+		if not at_war:
+			continue
+		var kingdom: Dictionary = kingdoms[kingdom_id]
+		if not bool(kingdom.get("alive", true)) or _copy_dictionary_array(kingdom.get("army", [])).is_empty():
+			continue
+		kingdom["next_move_turn"] = mini(int(kingdom.get("next_move_turn", turn_number + 1)), turn_number + 1)
+		kingdoms[kingdom_id] = kingdom
+
+
+static func _extract_battle_events(kingdoms: Array[Dictionary], turn_number: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for attacker_id in range(kingdoms.size()):
+		var attacker: Dictionary = kingdoms[attacker_id]
+		if not bool(attacker.get("alive", true)):
+			continue
+		var action := str(attacker.get("last_action", ""))
+		var is_field_battle := action.contains("Разбил полевую армию") or action.contains("Не смог прорвать полевую армию")
+		var is_siege_battle := action.contains("штурм города") or action.contains("не смог взять город")
+		if not is_field_battle and not is_siege_battle:
+			continue
+		var defender_id := int(attacker.get("target_kingdom_id", -1))
+		if defender_id < 0 or defender_id >= kingdoms.size() or defender_id == attacker_id:
+			continue
+		var defender: Dictionary = kingdoms[defender_id]
+		result.append({
+			"turn": turn_number,
+			"attacker_id": attacker_id,
+			"attacker_name": str(attacker.get("name", "Держава")),
+			"defender_id": defender_id,
+			"defender_name": str(defender.get("name", "Держава")),
+			"battle_type": "field" if is_field_battle else "siege",
+			"result": action,
+		})
+	return result
 
 
 static func _advance_arcane_progress(kingdoms: Array[Dictionary], locations: Array[Dictionary]) -> Array[String]:
