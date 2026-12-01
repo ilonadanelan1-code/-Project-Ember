@@ -21,7 +21,7 @@ The packager refuses to build a playable ZIP if either file is absent, the atlas
 
 Infantry, archers and spearmen use the blue/red Tiny Swords SpriteFrames. Player and enemy commanders prefer the dedicated six-state 96x96 strips in `assets/combat/commanders/` (idle, run, strike, super_attack, guard and magic_cast) when available. If those optional strips are not supplied, commanders use the same-faction Tiny Swords warrior frames, enlarged slightly, and map abilities to the available guard/attack animations. Mounted cavalry keeps its separate blue/red pixel animation sheets in `assets/combat/cavalry/`. The battlefield floor keeps the established pixel-isometric ground atlas.
 
-All unit sprites use nearest-neighbour filtering, fixed-Y billboarding, unshaded rendering and alpha-cut transparency. A source-only checkout without the licensed atlas logs a clear warning and does not replace pixel-art soldiers with low-poly models. Such a checkout is not a playable release. The commander fallback does not affect infantry, archers, spearmen or cavalry.
+All unit sprites use nearest-neighbour filtering, full-camera billboarding, unshaded rendering and ordinary alpha blending. The full-camera billboard and non-discard alpha path are required for Android Compatibility rendering. A source-only checkout without the licensed atlas logs a clear warning and does not replace pixel-art soldiers with low-poly models. Such a checkout is not a playable release. The commander fallback does not affect infantry, archers, spearmen or cavalry.
 
 ## Attribution and redistribution
 
