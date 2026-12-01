@@ -124,7 +124,8 @@ static func advance_turn(campaign: Node, observer_kingdom: Dictionary) -> Dictio
 		no_player_cells,
 		no_player_cities,
 		"auto",
-		difficulty
+		difficulty,
+		true
 	)
 	# Observer wars use a faster strategic march than a player campaign:
 	# one field-hex per world turn keeps distant rivalries from remaining
@@ -352,13 +353,15 @@ static func _extract_battle_events(kingdoms: Array[Dictionary], turn_number: int
 		var attacker: Dictionary = kingdoms[attacker_id]
 		if not bool(attacker.get("alive", true)):
 			continue
+		var event_value: Variant = attacker.get("live_world_battle_event", {})
+		if event_value is Dictionary and not event_value.is_empty() and int(event_value.get("turn", -1)) == turn_number:
+			result.append(event_value.duplicate(true))
+			continue
+		# Fallback for older saved simulations created before structured battle
+		# events were introduced.
 		var action := str(attacker.get("last_action", ""))
 		var is_field_battle := action.contains("Разбил полевую армию") or action.contains("Не смог прорвать полевую армию")
-		var is_siege_battle := (
-			action.contains("штурм города")
-			or action.contains("не смог взять город")
-			or action.contains("захватил город")
-		)
+		var is_siege_battle := action.contains("штурм города") or action.contains("не смог взять город") or action.contains("захватил город")
 		if not is_field_battle and not is_siege_battle:
 			continue
 		var defender_id := int(attacker.get("target_kingdom_id", -1))
