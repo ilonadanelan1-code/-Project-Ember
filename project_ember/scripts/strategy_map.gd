@@ -72,6 +72,12 @@ const NEIGHBOR_OFFSETS: Array[Vector2i] = [
 ]
 
 var _cells: Array[Vector2i] = []
+var _live_world_cells: Array[Vector2i] = []
+var _live_world_cells_radius: int = -1
+var _owner_lookup_last_turn: int = -1
+var _owner_lookup_last_zoom: float = -1.0
+var _owner_lookup_last_center: Vector2 = Vector2(999999.0, 999999.0)
+var _owner_lookup_last_cell_count: int = -1
 var _map_motion_active: bool = false
 var _map_motion_last_input_msec: int = 0
 var _hex_tileset_renderer: HexTerrainTileMapRenderer
@@ -226,7 +232,9 @@ func _ready() -> void:
 		var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
 		var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
 		var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
-		_map_zoom = clampf(minf(fit_x, fit_y), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		# Start a little closer than the full-world fit so terrain and holdings
+		# are readable. The dedicated overview control always returns to full fit.
+		_map_zoom = clampf(minf(fit_x, fit_y) * 1.32, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
 		queue_redraw()
 		return
 	_create_ui()
@@ -392,6 +400,15 @@ func _draw() -> void:
 
 
 func _refresh_owner_lookup() -> void:
+	if AppSession.live_world_mode:
+		var same_view := (
+			_owner_lookup_last_turn == CampaignState.turn_number
+			and is_equal_approx(_owner_lookup_last_zoom, _map_zoom)
+			and _owner_lookup_last_center.distance_squared_to(_camera_center_world) < 0.01
+			and _owner_lookup_last_cell_count == _cells.size()
+		)
+		if same_view:
+			return
 	var lookup_cells: Array[Vector2i] = []
 	var lookup_set: Dictionary = {}
 	for cell in _cells:
@@ -412,11 +429,29 @@ func _refresh_owner_lookup() -> void:
 		CampaignState.player_armies,
 		CampaignState.outposts
 	)
+	if AppSession.live_world_mode:
+		_owner_lookup_last_turn = CampaignState.turn_number
+		_owner_lookup_last_zoom = _map_zoom
+		_owner_lookup_last_center = _camera_center_world
+		_owner_lookup_last_cell_count = _cells.size()
+
+
+func _ensure_live_world_cells() -> void:
+	var radius := WorldGeneratorScript.get_active_world_radius()
+	if _live_world_cells_radius == radius and not _live_world_cells.is_empty():
+		return
+	_live_world_cells.clear()
+	for q in range(-radius, radius + 1):
+		var r_start := maxi(-radius, -q - radius)
+		var r_end := mini(radius, -q + radius)
+		for r in range(r_start, r_end + 1):
+			_live_world_cells.append(Vector2i(q, r))
+	_live_world_cells_radius = radius
 
 
 func _get_visible_map_cells() -> Array[Vector2i]:
-	# Choose the cheaper source: scan the small viewport rectangle when zoomed
-	# in, or scan the sparse explored-cell index when zoomed out over the world.
+	# Observer mode reuses a prebuilt axial cell list. Zooming filters that list
+	# instead of rescanning a large rectangular grid on every redraw.
 	var result: Array[Vector2i] = []
 	var viewport_size := get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -442,9 +477,17 @@ func _get_visible_map_cells() -> Array[Vector2i]:
 	var q_end := mini(MAP_RADIUS, ceili(max_q) + 2)
 	var r_start := maxi(-MAP_RADIUS, floori(min_r) - 2)
 	var r_end := mini(MAP_RADIUS, ceili(max_r) + 2)
+	if AppSession.live_world_mode:
+		_ensure_live_world_cells()
+		for cell in _live_world_cells:
+			var world_center := _hex_world_position(cell)
+			if absf(world_center.x - _camera_center_world.x) <= half_world.x and absf(world_center.y - _camera_center_world.y) <= half_world.y:
+				result.append(cell)
+		return result
+
 	var rectangle_candidates := maxi(0, q_end - q_start + 1) * maxi(0, r_end - r_start + 1)
 
-	if CampaignState.live_world_observer_mode or rectangle_candidates <= CampaignState.explored_cells.size():
+	if rectangle_candidates <= CampaignState.explored_cells.size():
 		for q in range(q_start, q_end + 1):
 			for r in range(r_start, r_end + 1):
 				var cell := Vector2i(q, r)
@@ -1009,6 +1052,22 @@ func set_live_world_zoom(value: float) -> void:
 	if not AppSession.live_world_mode:
 		return
 	_map_zoom = clampf(value, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_mark_map_motion()
+	queue_redraw()
+
+
+func fit_live_world_map() -> void:
+	if not AppSession.live_world_mode:
+		return
+	_camera_center_world = Vector2.ZERO
+	var viewport_size := get_viewport_rect().size
+	var active_radius := WorldGeneratorScript.get_active_world_radius()
+	var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+	var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+	var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
+	var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
+	_map_zoom = clampf(minf(fit_x, fit_y), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_mark_map_motion()
 	queue_redraw()
 
 
