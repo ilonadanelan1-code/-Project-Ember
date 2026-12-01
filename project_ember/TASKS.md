@@ -16,12 +16,16 @@
 - [x] Add an independent Live World scene and enter it from the campaign start menu.
 - [x] Run all ten realms autonomously through the existing economic, diplomatic, neutral-site and strategic army systems.
 - [x] Keep the observer realm as an AI kingdom during simulation turns while preserving the map's separate blue player marker and city rendering.
-- [x] Add full-world visibility, a zoomed-out read-only map, turn counter, war count, event feed, pause and x1/x2/x4 speed controls.
+- [x] Render all terrain cells in the selected world even though the observer has no fog-of-war explored-cell index.
+- [x] Add cached overview coordinates, a lightweight low-zoom rendering path, orientation-aware initial zoom and a one-touch full-world fit action.
+- [x] Add turn counter, war count, battle count, event feed, pause and x1/x2/x4 speed controls.
+- [x] Seed up to three deterministic AI rivalries; advance wartime armies every turn and capture field-battle / siege results as structured events.
+- [x] Show an explicit battle-result panel when an AI-vs-AI battle resolves.
 - [x] Store observer simulations in a separate `live_world_save.json`; never write them to the ordinary campaign save.
 - [x] Snapshot and restore the active CampaignState when entering and leaving the observer scene.
-- [x] Add smoke tests for the tenth realm, diplomacy, turn progression, map-state sync and save protection.
-- [ ] Verify map readability, event-feed layout and simulation speed on Android portrait and landscape.
-- [ ] Live tactical battles remain Stage 2; Stage 1 keeps the existing deterministic strategic AI battle resolver.
+- [x] Add smoke coverage for the tenth realm, first AI war, real field battle / siege, complete terrain rendering, battle notification, turn progression and save isolation.
+- [ ] Verify map readability, zoom response, event-feed layout and battle popup on Android portrait and landscape.
+- [ ] Live tactical playback and divine intervention remain Stage 2 / later work.
 
 ## v0.46 — PR C: Arcane victory race overview
 
