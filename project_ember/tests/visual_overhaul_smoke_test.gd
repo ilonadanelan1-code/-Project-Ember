@@ -80,7 +80,7 @@ func _run() -> void:
 				sprite_renderer_ok = false
 			elif sprite.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST:
 				sprite_renderer_ok = false
-			elif sprite.shaded or sprite.alpha_cut != SpriteBase3D.ALPHA_CUT_DISCARD:
+			elif sprite.shaded or not sprite.transparent or sprite.billboard != BaseMaterial3D.BILLBOARD_ENABLED or sprite.alpha_cut != SpriteBase3D.ALPHA_CUT_DISABLED:
 				sprite_renderer_ok = false
 		else:
 			if visual_root.get_child_count() != 0 or _contains_mesh_node(visual_root):
