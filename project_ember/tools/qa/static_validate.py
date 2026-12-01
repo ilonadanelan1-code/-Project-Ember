@@ -1354,11 +1354,16 @@ check("_ensure_live_world_cells()" in strategy_map_observer_text
     and "func fit_live_world_map()" in strategy_map_observer_text
     and "_mark_map_motion()" in strategy_map_observer_text,
     "Live World map caches axial coordinates and offers a responsive full-world camera fit")
+kingdom_ai_path = ROOT / "scripts" / "kingdom_ai.gd"
+kingdom_ai_text = kingdom_ai_path.read_text(encoding="utf-8") if kingdom_ai_path.is_file() else ""
 check("func _ensure_observer_conflicts(" in live_world_simulator_text
     and "OBSERVER_CONFLICT_TURNS" in live_world_simulator_text
     and "func _extract_battle_events(" in live_world_simulator_text
-    and '"battles": battle_events' in live_world_simulator_text,
-    "Live World escalates rivalries and returns structured AI battle events")
+    and '"battles": battle_events' in live_world_simulator_text
+    and "capture_battle_events: bool = false" in kingdom_ai_text
+    and '"live_world_battle_event"' in kingdom_ai_text
+    and "_is_live_battle_action(movement)" in kingdom_ai_text,
+    "Live World schedules rivalries and captures AI battle results before turn-log truncation")
 check("LiveWorldBattlePanel" in live_world_text
     and "_show_battle_notification(battles)" in live_world_text
     and '"battle_count": _battle_count' in live_world_text
