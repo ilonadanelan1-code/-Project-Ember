@@ -233,9 +233,10 @@ func _ready() -> void:
 		var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
 		var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
 		var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
-		# Start a little closer than the full-world fit so terrain and holdings
-		# are readable. The dedicated overview control always returns to full fit.
-		_map_zoom = clampf(minf(fit_x, fit_y) * 1.32, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		# A square world fitted into a wide landscape viewport would occupy
+		# too little of the screen. Start closer in; ОБЗОР always returns to full fit.
+		var overview_factor := 1.72 if viewport_size.x > viewport_size.y else 1.38
+		_map_zoom = clampf(minf(fit_x, fit_y) * overview_factor, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
 		queue_redraw()
 		return
 	_create_ui()
