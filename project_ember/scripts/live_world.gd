@@ -10,6 +10,7 @@ const DiplomacyCatalogScriptForLiveWorld = preload("res://scripts/diplomacy_cata
 
 const SAVE_PATH := "user://live_world_save.json"
 const SAVE_TEMP_PATH := "user://live_world_save.json.tmp"
+const SAVE_BACKUP_PATH := "user://live_world_save.backup.json"
 const SAVE_VERSION := 1
 const BASE_TURN_INTERVAL := 1.15
 const MAX_EVENT_LINES := 42
@@ -61,6 +62,8 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	# Preserve the observer world even when Android closes the app from this scene.
+	_save_live_world()
 	AppSession.live_world_mode = false
 	AppSession.live_world_resume_requested = false
 	_restore_campaign_state()
@@ -128,9 +131,10 @@ func _load_live_world() -> bool:
 	if int(data.get("version", -1)) != SAVE_VERSION:
 		return false
 	var seed := clampi(int(data.get("world_seed", WorldGeneratorScript.DEFAULT_SEED)), 1, 2147483000)
-	CampaignState.world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(str(data.get("world_size_id", CampaignSetupCatalogCatalogDefault())))
+	CampaignState.world_size_id = CampaignSetupCatalogScript.normalize_world_size_id(str(data.get("world_size_id", CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID)))
 	CampaignState.difficulty_id = CampaignSetupCatalogScript.normalize_difficulty_id(str(data.get("difficulty_id", "standard")))
 	CampaignState.new_campaign(false, seed)
+	CampaignState.world_generation_version = clampi(int(data.get("world_generation_version", WorldGeneratorScript.WORLD_GENERATION_VERSION)), 1, WorldGeneratorScript.WORLD_GENERATION_VERSION)
 	CampaignState.live_world_observer_mode = true
 	var kingdom_records := LiveWorldSimulatorScript._copy_dictionary_array(data.get("kingdoms", []))
 	var neutral_records := LiveWorldSimulatorScript._copy_dictionary_array(data.get("neutral_locations", []))
@@ -142,7 +146,10 @@ func _load_live_world() -> bool:
 		return false
 	CampaignState.kingdoms = kingdom_records
 	CampaignState.neutral_locations = neutral_records
-	CampaignState.diplomacy_relations = data.get("diplomacy_relations", {}).duplicate(true)
+	var relations_value: Variant = data.get("diplomacy_relations", {})
+	if not relations_value is Dictionary:
+		return false
+	CampaignState.diplomacy_relations = relations_value.duplicate(true)
 	CampaignState.turn_number = clampi(int(data.get("turn_number", 1)), 1, 100000000)
 	CampaignState.live_world_observer_mode = true
 	_event_history = LiveWorldSimulatorScript._copy_string_array(data.get("event_history", []))
@@ -419,42 +426,24 @@ func _save_live_world() -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_TEMP_PATH))
 		return false
 	var destination := ProjectSettings.globalize_path(SAVE_PATH)
+	var backup := ProjectSettings.globalize_path(SAVE_BACKUP_PATH)
+	if FileAccess.file_exists(SAVE_BACKUP_PATH):
+		var remove_backup_error := DirAccess.remove_absolute(backup)
+		if remove_backup_error != OK:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_TEMP_PATH))
+			return false
 	if FileAccess.file_exists(SAVE_PATH):
-		var remove_error := DirAccess.remove_absolute(destination)
-		if remove_error != OK:
+		var rotate_error := DirAccess.rename_absolute(destination, backup)
+		if rotate_error != OK:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_TEMP_PATH))
 			return false
 	var rename_error := DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_TEMP_PATH), destination)
-	return rename_error == OK
-
-
-func _capture_campaign_state() -> Dictionary:
-	var snapshot: Dictionary = {}
-	for property in CampaignState.get_property_list():
-		if (int(property.get("usage", 0)) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
-			continue
-		var property_name := str(property.get("name", ""))
-		if property_name.is_empty():
-			continue
-		var value: Variant = CampaignState.get(property_name)
-		snapshot[property_name] = value.duplicate(true) if value is Array or value is Dictionary else value
-	return snapshot
-
-
-func _restore_campaign_state() -> void:
-	if _campaign_snapshot.is_empty():
-		return
-	for property_name in _campaign_snapshot.keys():
-		var value: Variant = _campaign_snapshot[property_name]
-		if value is Array or value is Dictionary:
-			value = value.duplicate(true)
-		CampaignState.set(str(property_name), value)
-	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(str(CampaignState.world_size_id)))
-	_campaign_snapshot.clear()
+	if rename_error != OK:
+		if FileAccess.file_exists(SAVE_BACKUP_PATH) and not FileAccess.file_exists(SAVE_PATH):
+			DirAccess.rename_absolute(backup, destination)
+		return false
+	return true
 
 
 static func has_saved_world() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
-
-
-func CampaignSetupCatalogCatalogDefault() -> String:
-	return CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID
