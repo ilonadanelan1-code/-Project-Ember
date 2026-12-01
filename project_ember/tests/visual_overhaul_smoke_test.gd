@@ -64,12 +64,15 @@ func _run() -> void:
 			sprite_renderer_ok = false
 			continue
 		var sprite := visual_root.get_node_or_null("CombatSprite") as AnimatedSprite3D
-		# Commanders use their dedicated commander atlas. The public source CI
-		# intentionally excludes those derived binaries, so they must not fall
-		# back to the ordinary warrior row in the Tiny Swords atlas.
+		# Prefer dedicated commander strips, but playable owner packages remain
+		# fully rendered when those optional strips are absent by using the
+		# matching faction's authored warrior animation rows.
 		var expected_frames: SpriteFrames
 		if unit.role == BattleUnitScript.UnitRole.COMMANDER:
-			expected_frames = CommanderSpriteLibraryScript.get_frames(unit.team)
+			if CommanderSpriteLibraryScript.has_assets(unit.team):
+				expected_frames = CommanderSpriteLibraryScript.get_frames(unit.team)
+			else:
+				expected_frames = CombatSpriteLibraryScript.get_frames(unit.team, BattleUnitScript.UnitRole.MELEE)
 		else:
 			expected_frames = CombatSpriteLibraryScript.get_frames(unit.team, unit.role)
 		if is_instance_valid(expected_frames):

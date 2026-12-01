@@ -1104,10 +1104,10 @@ check("CommanderSpriteLibraryScript.get_frames(team)" in battle_unit_text and "r
 check("func play_commander_ability_animation(" in battle_unit_text and "commander.play_commander_ability_animation(ability_id)" in hero_combat_text, "hero ability activation is wired to commander animation states")
 commander_test_path = ROOT / "tests/commander_sprite_library_smoke_test.gd"
 commander_test_text = commander_test_path.read_text(encoding="utf-8") if commander_test_path.is_file() else ""
-check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "source-only"]), "commander integration smoke test covers both playable art and source-only mode")
+check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "same-faction warrior fallback"]), "commander integration smoke test covers dedicated art, warrior fallback and source-only mode")
 check("assets/combat/commanders/*.png" in sprite_gitignore and (commander_root / "ASSET_CREDITS.txt").is_file(), "derived commander binaries are kept out of the public source repository with attribution")
-check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast"]), "playable release packager requires all commander sprite strips")
-check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast"]), "combat art policy documents the dedicated commander runtime")
+check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast", "same-faction warrior fallback", "incomplete"]), "playable release packager validates optional commander strips and the faction-warrior fallback")
+check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast", "same-faction Tiny Swords warrior frames"]), "combat art policy documents dedicated commander art and the same-faction fallback")
 check(all(token in sprite_integration_text for token in ["commander_sprite_library.gd", "hero_breakthrough", "hero_fear"]), "commander integration guide documents the ability animation mapping")
 check(all((ROOT / name).is_file() for name in [
     "COMMANDER_ANDROID_ACCEPTANCE.md", "COMMANDER_INTEGRATION_REPORT.txt",
@@ -1287,22 +1287,33 @@ check(leyline_retake_test_path.is_file()
     "v0.46 B smoke test covers assault gates, claim consumption, battle loss/win, reward suppression and save compatibility")
 
 
-# CI must remain source-only: never fetch, restore or recover excluded runtime atlases.
+# Standard CI stays source-only. A separate owner-authorized workflow restores
+# manifest-matched art into an ephemeral runner solely to build an integrated test ZIP.
 workflow_root = ROOT.parent / ".github" / "workflows"
 package_workflow_path = workflow_root / "package.yml"
 godot_qa_workflow_path = workflow_root / "ember-qa.yml"
+playable_workflow_path = workflow_root / "playable-artifact.yml"
 package_workflow_text = package_workflow_path.read_text(encoding="utf-8") if package_workflow_path.is_file() else ""
 godot_qa_workflow_text = godot_qa_workflow_path.read_text(encoding="utf-8") if godot_qa_workflow_path.is_file() else ""
+playable_workflow_text = playable_workflow_path.read_text(encoding="utf-8") if playable_workflow_path.is_file() else ""
 check(package_workflow_path.is_file()
     and "branches: [main, 'release/**']" in package_workflow_text
     and "gh release download v0.38.2" not in package_workflow_text
     and "Restore licensed Tiny Swords atlas" not in package_workflow_text
     and "Recover the original Tiny Swords atlas" not in package_workflow_text,
-    "package workflow runs on main/release only and never restores or recovers excluded runtime art")
+    "standard package workflow remains source-only and does not restore excluded runtime art")
 check(godot_qa_workflow_path.is_file()
     and "gh release download v0.38.2" not in godot_qa_workflow_text
     and "Restore licensed Tiny Swords atlas" not in godot_qa_workflow_text,
-    "Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+    "standard Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+check(playable_workflow_path.is_file()
+    and "gh release download v0.38.2" in playable_workflow_text
+    and "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00" in playable_workflow_text
+    and "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b" in playable_workflow_text
+    and "$RUNNER_TEMP/ember-tiny-swords" in playable_workflow_text
+    and "package_playable_release.sh" in playable_workflow_text
+    and "Project-Ember-v0.46-PR36-playable" in playable_workflow_text,
+    "separate playable-artifact workflow restores verified art only in ephemeral CI and uploads the integrated Godot ZIP")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:

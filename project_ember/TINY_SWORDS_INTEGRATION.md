@@ -19,9 +19,9 @@ The packager refuses to build a playable ZIP if either file is absent, the atlas
 
 ## Runtime behavior
 
-Infantry, archers and spearmen use the blue/red Tiny Swords SpriteFrames. Player and enemy commanders use the dedicated six-state 96x96 sprite strips in `assets/combat/commanders/` (idle, run, strike, super_attack, guard and magic_cast). Mounted cavalry keeps its separate blue/red pixel animation sheets in `assets/combat/cavalry/`. The battlefield floor keeps the established pixel-isometric ground atlas.
+Infantry, archers and spearmen use the blue/red Tiny Swords SpriteFrames. Player and enemy commanders prefer the dedicated six-state 96x96 strips in `assets/combat/commanders/` (idle, run, strike, super_attack, guard and magic_cast) when available. If those optional strips are not supplied, commanders use the same-faction Tiny Swords warrior frames, enlarged slightly, and map abilities to the available guard/attack animations. Mounted cavalry keeps its separate blue/red pixel animation sheets in `assets/combat/cavalry/`. The battlefield floor keeps the established pixel-isometric ground atlas.
 
-All unit sprites use nearest-neighbour filtering, fixed-Y billboarding, unshaded rendering and alpha-cut transparency. A source-only checkout without the licensed atlas logs a clear warning and does not replace pixel-art soldiers with low-poly models. Such a checkout is not a playable release.
+All unit sprites use nearest-neighbour filtering, fixed-Y billboarding, unshaded rendering and alpha-cut transparency. A source-only checkout without the licensed atlas logs a clear warning and does not replace pixel-art soldiers with low-poly models. Such a checkout is not a playable release. The commander fallback does not affect infantry, archers, spearmen or cavalry.
 
 ## Attribution and redistribution
 
@@ -40,4 +40,4 @@ The supplied free pack permits use and modification in games; attribution is app
 
 ## Commander sprite integration (v0.44-rc1 test build)
 
-The commander sprite strips are generated from the project-owner-supplied commander artwork and Tiny Swords source frames. Their files are intentionally ignored by the public source repository and are included only in complete playable game archives. `scripts/commander_sprite_library.gd` builds six `SpriteFrames` animations for each team. `scripts/battle_unit.gd` selects the blue or red set only for `UnitRole.COMMANDER`; other unit roles keep the established Tiny Swords atlas. Hero abilities map `hero_rally` and `hero_heal` to `magic_cast`, and `hero_breakthrough` and `hero_fear` to `super_attack`. Missing art in a source-only checkout leaves the commander renderer mesh-free and emits no polygon fallback.
+The commander sprite strips are optional owner-provided art. Their files are intentionally ignored by the public source repository and are included only in complete playable game archives. `scripts/commander_sprite_library.gd` builds six `SpriteFrames` animations for each team when the strips are present. `scripts/battle_unit.gd` prefers the blue or red set for `UnitRole.COMMANDER`; if those strips are absent it renders that commander with its same-faction Tiny Swords warrior frames. Hero abilities map `hero_rally` and `hero_heal` to `magic_cast` when dedicated strips exist, otherwise to `guard`; `hero_breakthrough` and `hero_fear` use `super_attack` when dedicated strips exist, otherwise `attack_b`. If the required Tiny Swords atlas itself is absent, the whole source-only project stays mesh-free and is not considered playable.
