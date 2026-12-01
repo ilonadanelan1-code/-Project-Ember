@@ -66,7 +66,7 @@ func _run() -> void:
 	CampaignState.live_world_observer_mode = false
 	var live_scene := LiveWorldScene.instantiate()
 	get_tree().root.add_child(live_scene)
-	await process_frame
+	await get_tree().process_frame
 	_check(live_scene.get_node_or_null("StrategyMap") is Node2D, "Live World opens the existing strategic map in observer mode")
 	_check(live_scene.get_node_or_null("LiveWorldOverlay") is CanvasLayer, "Live World adds its own observer HUD instead of the campaign HUD")
 	_check(live_scene.find_child("LiveWorldTransportPanel", true, false) is PanelContainer, "Live World exposes pause, speed and map-zoom controls")
@@ -74,7 +74,7 @@ func _run() -> void:
 	_check(AppSession.live_world_mode and CampaignState.live_world_observer_mode, "the active observer scene enables the full-map read-only mode")
 	live_scene.set("_simulation_running", false)
 	live_scene.queue_free()
-	await process_frame
+	await get_tree().process_frame
 	_check(not AppSession.live_world_mode and not CampaignState.live_world_observer_mode, "leaving Live World clears its runtime-only observer flags")
 	_check(CampaignState.turn_number == campaign_turn_before_scene, "leaving Live World restores the previous campaign turn")
 	_check(CampaignState._prevent_save_overwrite, "leaving Live World restores the normal campaign save protection state")
