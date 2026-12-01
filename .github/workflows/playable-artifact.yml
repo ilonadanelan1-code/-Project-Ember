@@ -1,6 +1,11 @@
 name: Build Project Ember playable test ZIP
 
 on:
+  push:
+    branches: [build/pr36-playable-artifact]
+    paths:
+      - "project_ember/**"
+      - ".github/workflows/playable-artifact.yml"
   pull_request:
     branches: [main]
     paths:
