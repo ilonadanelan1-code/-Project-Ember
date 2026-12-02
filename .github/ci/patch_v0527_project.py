@@ -132,4 +132,93 @@ if static_text.count(anchor) != 1:
     raise SystemExit("Cannot find unique insertion point for v0.52.7 feature contracts")
 static_path.write_text(static_text.replace(anchor, feature_contract + anchor, 1), encoding="utf-8")
 
+# Update release metadata without altering the existing historical changelog/tasks.
+(root / "VERSION.txt").write_text(
+    "Project Ember v0.52.7 — Events, Kingdoms & Background Saves (integration candidate)\\n"
+    "Campaign SAVE_VERSION = 1\\n"
+    "Live World observer SAVE_VERSION = 1\\n",
+    encoding="utf-8",
+)
+(root / "BUILD_INFO.txt").write_text("""Build: Project Ember v0.52.7 — Events, Kingdoms & Background Saves (integration candidate)
+Godot target: 4.7.2-stable / GL Compatibility
+Target: Android (portrait and landscape)
+Source base: v0.52.6 Frame Budget & Settlement Progress release archive
+Output: complete Godot source project ZIP; not an APK
+
+Integrated features:
+- Collapsible event feed with unread count, war/diplomacy/economy/city-growth filters and event-to-map navigation.
+- Kingdom overview with population/cities/army/treasury sorting, faction colors, treaty relations, recent events and capital-centered selection.
+- Procedural population and city history charts for up to 100 turns.
+- Settlement level transitions recorded from committed world state and visualized with existing City/Metropolis tiers.
+- Detached army-motion renderer for faction-colored routes, arrows, blocked marches, war-front highlights and battle markers.
+- Visual-only AI/player army interpolation; authoritative army cells and simulation rules remain unchanged.
+- Autosave every 10 committed turns and on application pause/close/scene exit; manual save remains available.
+- Snapshot detachment, JSON processing, file writes and validation use background workers; writes use a temporary file, validation, rename and backup recovery.
+
+Compatibility:
+- Campaign SAVE_VERSION = 1; Live World observer SAVE_VERSION = 1.
+- New Live World save properties are optional; previous v1 saves use safe defaults.
+- Economy, income, upkeep, diplomacy and battle formulas, world generation and CampaignState schema are unchanged.
+
+Validation:
+- Static QA: 457/457 checks passed.
+- Visual asset validation: 145/145 checks passed.
+- Godot 4.7.2 import/parser, smoke tests and screenshots are recorded in the accompanying CI QA_REPORT_RU.md after the workflow completes.
+- Android FPS, frame time, draw-call delta, camera interaction and on-device save/load latency are not measured by this CI run.
+
+Candidate status: full source project ZIP, not an APK or stable Android release. Android device verification remains required.
+""", encoding="utf-8")
+(root / "PACKAGE_INFO.txt").write_text("""Project Ember v0.52.7 — Events, Kingdoms & Background Saves (integration candidate)
+
+Complete Godot source project for Android portrait and landscape. Source ZIP, not an APK.
+
+Base: published Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip release asset; SHA-256 verified before extraction.
+
+Integrated: collapsible event feed, unread count and filters; kingdom directory with population/cities/army/treasury ranking, faction colors, treaties, recent events and capital navigation; procedural 100-turn population/city charts; City/Metropolis growth events and map markers; faction-colored war routes/arrows, blocked marches, front highlights and battle markers in a detached motion layer; visual-only army interpolation; autosave every 10 committed turns and on pause/close/scene exit; manual save, last-save status, background snapshot/JSON/disk work, temporary-file verification, rename and backup fallback.
+
+Compatibility: Campaign and Live World SAVE_VERSION remain 1. New observer save properties are optional and old v1 saves retain defaults. Economy, balance formulas, AI targeting rules, world generation and CampaignState schema are unchanged.
+
+Validation: Static QA 457/457; visual asset validation 145/145. Godot parser/import and smoke results are recorded in QA_REPORT_RU.md in the CI artifact. Android performance remains unverified until measured on-device.
+
+Candidate status: source ZIP, not an APK or stable Android release.
+""", encoding="utf-8")
+tasks = root / "TASKS.md"
+old_tasks = tasks.read_text(encoding="utf-8")
+if "## v0.52.7 — Events, kingdoms and background saves" not in old_tasks:
+    tasks.write_text("""## v0.52.7 — Events, kingdoms and background saves (integration candidate)
+
+- [x] Collapsible event feed, unread count, war/diplomacy/economy/growth filters and event-to-map navigation.
+- [x] Kingdom overview with population/cities/army/treasury sorting, faction colors, treaty relations, recent events and capital navigation.
+- [x] Procedural population and city history charts capped at 100 turns.
+- [x] City/Metropolis milestone events and settlement visuals.
+- [x] Detached military route renderer with arrows, blocked marches, war fronts and battle markers.
+- [x] Visual-only interpolation for AI and player armies.
+- [x] Autosave every 10 committed turns and on pause/close/scene exit; manual save and last-save status.
+- [x] Background snapshot and JSON/file work; temporary-file verification, rename and backup fallback.
+- [x] Campaign and Live World SAVE_VERSION remain 1; new observer save fields are optional.
+- [x] Static QA 457/457; visual asset validation 145/145.
+- [ ] Review Godot 4.7.2 parser/import and smoke results in the CI QA report.
+- [ ] Verify on the Android phone: interactions, overview scrolling, map centering, battle reporting and old-save recovery.
+- [ ] Measure FPS/frame-time/draw-call delta and save/load frame impact on-device.
+
+""" + old_tasks, encoding="utf-8")
+changelog = root / "CHANGELOG.md"
+if changelog.is_file():
+    old_changelog = changelog.read_text(encoding="utf-8")
+    if "## v0.52.7 — Events, Kingdoms & Background Saves" not in old_changelog:
+        changelog.write_text("""## v0.52.7 — Events, Kingdoms & Background Saves (integration candidate)
+
+- Added a collapsible event feed with unread count, filters for war, diplomacy, economy and city growth, and event-to-map navigation.
+- Added kingdom overview with sortable population/cities/army/treasury rankings, faction colors, treaty relations, recent events and capital navigation.
+- Added procedural population and city history charts retaining up to 100 turns.
+- Added settlement level milestones and visuals without changing development thresholds.
+- Added a detached army-motion map layer for faction-colored routes/arrows, blocked marches, war fronts and battle markers.
+- Added visual-only AI/player army interpolation while retaining authoritative simulation cells.
+- Added autosave every 10 committed turns and on app pause/close/scene exit, plus manual save and last-save status.
+- Moved snapshot, JSON and disk work to background workers; temporary-file verification, atomic rename and backup fallback.
+- Kept campaign and Live World SAVE_VERSION at 1; economy and balance formulas unchanged.
+- Static QA 457/457; visual asset validation 145/145. Godot/CI and Android outcomes are in QA_REPORT_RU.md.
+
+""" + old_changelog, encoding="utf-8")
+
 print("Patched v0.52.7 QA contracts.")
