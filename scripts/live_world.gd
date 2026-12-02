@@ -997,7 +997,8 @@ func _create_ui() -> void:
 	canvas.name = "LiveWorldOverlay"
 	canvas.layer = 20
 	_live_world_canvas = canvas
-	add_child(canvas)	var root := Control.new()
+	add_child(canvas)
+	var root := Control.new()
 	root.name = "LiveWorldControls"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1996,7 +1997,8 @@ func _show_location_detail(location: Dictionary, owner_id: int, cell: Vector2i) 
 
 
 func _on_live_world_map_tap(screen_position: Vector2) -> void:
-	if not is_instance_valid(_map) or (is_instance_valid(_info_overlay) and _info_overlay.visible):		return
+	if not is_instance_valid(_map) or (is_instance_valid(_info_overlay) and _info_overlay.visible):
+		return
 	if not _map.has_method("get_live_world_entity_at_screen_position"):
 		return
 	var entity_value: Variant = _map.call("get_live_world_entity_at_screen_position", screen_position)
