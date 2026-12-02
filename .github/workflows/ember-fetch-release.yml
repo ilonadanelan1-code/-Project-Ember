@@ -1,0 +1,46 @@
+name: Fetch Project Ember v0.52.6 release archive
+
+on:
+  push:
+    branches:
+      - automation/ember-v0527-integration-20261202-vector
+    paths:
+      - .github/workflows/ember-fetch-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify published release asset
+        shell: bash
+        env:
+          ASSET_URL: https://github.com/ilonadanelan1-code/-Project-Ember/releases/download/v0.52.6-base-archive-2026-12-02/Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip
+          EXPECTED_SHA256: e6b1d56ee197c81356b16eee16e85d508abe8c26cfa4b9e9bb3c6bb061dedf23
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 "$ASSET_URL" -o Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip
+          echo "$EXPECTED_SHA256  Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip" | sha256sum --check
+          unzip -t Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip
+          unzip -Z1 Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip > archive-inventory.txt
+          {
+            echo "ASSET=Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip"
+            stat -c "SIZE_BYTES=%s" Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip
+            echo "SHA256=$(sha256sum Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip | cut -d' ' -f1)"
+            echo "ENTRY_COUNT=$(wc -l < archive-inventory.txt)"
+            echo "INVENTORY:"
+            cat archive-inventory.txt
+          } > release-fetch-report.txt
+      - name: Upload verified release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ember-v0526-verified-base
+          path: |
+            Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip
+            archive-inventory.txt
+            release-fetch-report.txt
+          if-no-files-found: error
+          retention-days: 2
