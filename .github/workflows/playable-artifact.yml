@@ -1,0 +1,141 @@
+name: Build Project Ember playable test ZIP
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "project_ember/**"
+      - ".github/workflows/playable-artifact.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-playable-test-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Project Ember source
+        uses: actions/checkout@v4
+
+      - name: Set up Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+
+      - name: Restore verified Tiny Swords atlas into temporary CI workspace
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          art_dir="$RUNNER_TEMP/ember-tiny-swords"
+          mkdir -p "$art_dir"
+          gh release download v0.38.2 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "Project-Ember-v0.38.2-Godot-Audited.zip" \
+            --dir "$art_dir"
+          python3 - "$art_dir/Project-Ember-v0.38.2-Godot-Audited.zip" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+          import sys
+
+          source_zip = Path(sys.argv[1])
+          expected = {
+              "combat_units_atlas.png": "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00",
+              "atlas_manifest.json": "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b",
+          }
+          target = Path("project_ember/assets/combat/tiny_swords")
+          target.mkdir(parents=True, exist_ok=True)
+          restored = set()
+          with ZipFile(source_zip) as archive:
+              for name, digest in expected.items():
+                  suffix = f"assets/combat/tiny_swords/{name}"
+                  matches = [item for item in archive.namelist() if item.endswith(suffix)]
+                  if len(matches) != 1:
+                      raise SystemExit(f"Expected exactly one {suffix} in the audited release; found {len(matches)}")
+                  data = archive.read(matches[0])
+                  actual = sha256(data).hexdigest()
+                  if actual != digest:
+                      raise SystemExit(f"SHA-256 mismatch for {name}: {actual}")
+                  (target / name).write_bytes(data)
+                  restored.add(name)
+                  print(f"RESTORED_CI_ONLY|{name}|sha256={actual}|bytes={len(data)}")
+          if restored != set(expected):
+              raise SystemExit("The complete Tiny Swords runtime atlas was not restored.")
+          PY
+          git check-ignore -q project_ember/assets/combat/tiny_swords/combat_units_atlas.png
+          git check-ignore -q project_ember/assets/combat/tiny_swords/atlas_manifest.json
+          echo "Atlas files are ignored by Git and remain only in the temporary runner workspace."
+
+      - name: Run static validation with restored runtime art available
+        run: python3 project_ember/tools/qa/static_validate.py project_ember
+
+      - name: Import resources and parse all Godot scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          godot --headless --editor --path project_ember --quit 2>&1 | tee "$log_file"
+          if grep -En 'SCRIPT ERROR:|Parse Error:|ERROR:' "$log_file"; then
+            echo "Godot reported an engine or script error during import." >&2
+            exit 1
+          fi
+
+      - name: Run complete parser and smoke-test suite
+        shell: bash
+        env:
+          GODOT_BIN: godot
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          bash project_ember/tools/qa/run_smoke_tests.sh project_ember 2>&1 | tee "$log_file"
+          if ! grep -q "PASS parser checks" "$log_file"; then
+            echo "The project-context GDScript parser did not report success." >&2
+            exit 1
+          fi
+          if ! grep -Eq 'Smoke tests: [0-9]+ passed / 0 failed / [0-9]+ total' "$log_file"; then
+            echo "The smoke-test suite did not pass." >&2
+            exit 1
+          fi
+
+      - name: Assemble and verify complete playable Project Ember ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          bash project_ember/tools/assets/package_playable_release.sh "$PWD/dist/Project-Ember-v0.46-PR36-playable.zip"
+          unzip -tq dist/Project-Ember-v0.46-PR36-playable.zip
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          path = "dist/Project-Ember-v0.46-PR36-playable.zip"
+          required = {
+              "project.godot",
+              "assets/combat/tiny_swords/combat_units_atlas.png",
+              "assets/combat/tiny_swords/atlas_manifest.json",
+              "assets/combat/commanders/commander_anim_manifest.json",
+              "assets/combat/mythryl_pixel_terrain/ground_atlas_64.png",
+              "assets/combat/cavalry/blue_animations.png",
+              "assets/combat/cavalry/red_animations.png",
+          }
+          with ZipFile(path) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC validation failed: {bad}")
+              names = set(archive.namelist())
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit("Playable game ZIP is missing required art/project files: " + ", ".join(missing))
+              if any("/.godot/" in name or "/__pycache__/" in name for name in names):
+                  raise SystemExit("Playable game ZIP contains an editor cache or Python cache.")
+          print("PLAYABLE_ZIP_COMPLETE|assets=TinySwords+terrain+cavalry+UI|commander=same-faction-warrior-fallback")
+          PY
+
+      - name: Upload complete playable Godot project for Android testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-v0.46-PR36-playable
+          path: dist/Project-Ember-v0.46-PR36-playable.zip
+          if-no-files-found: error
+          retention-days: 30

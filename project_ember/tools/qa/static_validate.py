@@ -95,7 +95,7 @@ sprite_packager_path = ROOT / "tools/assets/package_playable_release.sh"
 sprite_packager_text = sprite_packager_path.read_text(encoding="utf-8") if sprite_packager_path.is_file() else ""
 sprite_gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8") if (ROOT / ".gitignore").is_file() else ""
 check(all(token in combat_sprite_library_text for token in ["combat_units_atlas.png", "CELL_SIZE := 96", "ROWS_PER_TEAM := 12", "get_frames"]), "Tiny Swords pixel sprite library retains its required atlas layout")
-check(all(token in battle_unit_text for token in ["AnimatedSprite3D.new()", "TEXTURE_FILTER_NEAREST", "CombatSpriteLibraryScript.get_frames(team, role)"]) and "BattleUnitVisualsScript.build(" not in battle_unit_text, "active battle units use nearest-filtered pixel sprites and never fall back to polygon 3D models")
+check(all(token in battle_unit_text for token in ["AnimatedSprite3D.new()", "TEXTURE_FILTER_NEAREST", "BILLBOARD_ENABLED", "ALPHA_CUT_DISABLED", "CombatSpriteLibraryScript.get_frames(team, role)"]) and "BILLBOARD_FIXED_Y" not in battle_unit_text and "ALPHA_CUT_DISCARD" not in battle_unit_text and "BattleUnitVisualsScript.build(" not in battle_unit_text, "active battle units use mobile-safe full-camera pixel billboards with ordinary alpha and never fall back to polygon 3D models")
 check('_visual_root.name = "VisualRoot"' in battle_unit_text and "VisualRoot_MissingPixelArtAtlas" not in battle_unit_text and "No low-poly substitute" in combat_sprite_library_text, "source-only checkouts report missing pixel art without silently substituting low-poly soldiers")
 check(all(token in sprite_policy_text for token in ["Non-negotiable visual rule", "pixel art", "package_playable_release.sh"]), "combat sprite policy documents the permanent pixel-art requirement")
 check(all(token in sprite_integration_text for token in ["required in every playable release", "combat_units_atlas.png", "package_playable_release.sh"]), "Tiny Swords guide requires the atlas in every playable release")
@@ -389,7 +389,23 @@ check(all(token in arcane_catalog_text for token in ["VICTORY_THRESHOLD := 120",
 check(all(token in campaign_state_text for token in ["arcane_victory_progress", "campaign_winner_id", "_advance_arcane_victory_race", "_apply_arcane_containment_pressure", '"campaign_winner_id": campaign_winner_id']), "campaign state advances and persists magical progress, winner and containment claims")
 check(all(token in kingdom_ai_text for token in ["arcane_victory_progress", "_get_ai_arcane_conduit_order", "ArcaneVictory.count_arcane_conduits"]), "AI kingdoms pursue magical progress and can construct arcane conduits")
 check(all(token in strategy_map_text for token in ['CampaignState.get_arcane_victory_summary()', "МАГИЧЕСКАЯ ПОБЕДА", 'top_panel.offset_bottom = UiMetrics.dp(78.0)']), "compact strategic HUD displays magical progress, leader and victory state without expanding the mobile top bar")
-check(arcane_test_path.is_file() and all(token in arcane_test_text for token in ["magical leader", "player can complete the magical ascension race", "AI kingdoms can win the magical race", "at least two magical nexus objectives"]), "arcane victory tests cover site generation, containment, player victory, AI victory and migration")
+check("func get_arcane_victory_race_status() -> Dictionary:" in campaign_state_text
+    and all(token in campaign_state_text for token in [
+        '"leader_progress"', '"player_progress"', '"containment_active"',
+        '"player_containment_claim_active"', '"containment_hint"',
+        "CONTAINMENT_LEAD_MARGIN",
+    ]), "arcane race status exposes leader, both progress values and accurate containment state without changing saved fields")
+check(all(token in strategy_map_text for token in [
+    "ArcaneVictoryRaceCard", "ProgressBar.new()", "_refresh_arcane_victory_race_card",
+    "CampaignState.get_arcane_victory_race_status()", "_arcane_race_hint_label.text",
+]), "kingdoms overview shows arcane leader, progress to victory and a contextual containment hint in a separate mobile card")
+check(arcane_test_path.is_file() and all(token in arcane_test_text for token in [
+    "magical leader", "player can complete the magical ascension race",
+    "AI kingdoms can win the magical race", "at least two magical nexus objectives",
+    "player is shown as the magical leader", "active containment threshold and lead margin",
+    "active containment claim", "final victory threshold",
+]), "arcane victory tests cover site generation, player/AI leadership, progress display, containment claim and victory")
+
 
 check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored", "cleared_by", "принадлежит королевству", "под контролем твоей державы", "_open_leyline_garrison"]), "strategic map identifies owned sites and opens garrison controls only for player-owned nodes while battles remain limited to neutral sites")
 check(all(token in strategy_map_text for token in ["_create_world_event_panel", "_refresh_world_event_panel", "_resolve_world_event_choice", "touch_target(52.0)"]), "mobile map includes two large event choice buttons")
@@ -1088,10 +1104,10 @@ check("CommanderSpriteLibraryScript.get_frames(team)" in battle_unit_text and "r
 check("func play_commander_ability_animation(" in battle_unit_text and "commander.play_commander_ability_animation(ability_id)" in hero_combat_text, "hero ability activation is wired to commander animation states")
 commander_test_path = ROOT / "tests/commander_sprite_library_smoke_test.gd"
 commander_test_text = commander_test_path.read_text(encoding="utf-8") if commander_test_path.is_file() else ""
-check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "source-only"]), "commander integration smoke test covers both playable art and source-only mode")
+check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "same-faction warrior fallback"]), "commander integration smoke test covers dedicated art, warrior fallback and source-only mode")
 check("assets/combat/commanders/*.png" in sprite_gitignore and (commander_root / "ASSET_CREDITS.txt").is_file(), "derived commander binaries are kept out of the public source repository with attribution")
-check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast"]), "playable release packager requires all commander sprite strips")
-check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast"]), "combat art policy documents the dedicated commander runtime")
+check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast", "same-faction warrior fallback", "incomplete"]), "playable release packager validates optional commander strips and the faction-warrior fallback")
+check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast", "same-faction Tiny Swords warrior frames"]), "combat art policy documents dedicated commander art and the same-faction fallback")
 check(all(token in sprite_integration_text for token in ["commander_sprite_library.gd", "hero_breakthrough", "hero_fear"]), "commander integration guide documents the ability animation mapping")
 check(all((ROOT / name).is_file() for name in [
     "COMMANDER_ANDROID_ACCEPTANCE.md", "COMMANDER_INTEGRATION_REPORT.txt",
@@ -1271,22 +1287,33 @@ check(leyline_retake_test_path.is_file()
     "v0.46 B smoke test covers assault gates, claim consumption, battle loss/win, reward suppression and save compatibility")
 
 
-# CI must remain source-only: never fetch, restore or recover excluded runtime atlases.
+# Standard CI stays source-only. A separate owner-authorized workflow restores
+# manifest-matched art into an ephemeral runner solely to build an integrated test ZIP.
 workflow_root = ROOT.parent / ".github" / "workflows"
 package_workflow_path = workflow_root / "package.yml"
 godot_qa_workflow_path = workflow_root / "ember-qa.yml"
+playable_workflow_path = workflow_root / "playable-artifact.yml"
 package_workflow_text = package_workflow_path.read_text(encoding="utf-8") if package_workflow_path.is_file() else ""
 godot_qa_workflow_text = godot_qa_workflow_path.read_text(encoding="utf-8") if godot_qa_workflow_path.is_file() else ""
+playable_workflow_text = playable_workflow_path.read_text(encoding="utf-8") if playable_workflow_path.is_file() else ""
 check(package_workflow_path.is_file()
     and "branches: [main, 'release/**']" in package_workflow_text
     and "gh release download v0.38.2" not in package_workflow_text
     and "Restore licensed Tiny Swords atlas" not in package_workflow_text
     and "Recover the original Tiny Swords atlas" not in package_workflow_text,
-    "package workflow runs on main/release only and never restores or recovers excluded runtime art")
+    "standard package workflow remains source-only and does not restore excluded runtime art")
 check(godot_qa_workflow_path.is_file()
     and "gh release download v0.38.2" not in godot_qa_workflow_text
     and "Restore licensed Tiny Swords atlas" not in godot_qa_workflow_text,
-    "Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+    "standard Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+check(playable_workflow_path.is_file()
+    and "gh release download v0.38.2" in playable_workflow_text
+    and "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00" in playable_workflow_text
+    and "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b" in playable_workflow_text
+    and "$RUNNER_TEMP/ember-tiny-swords" in playable_workflow_text
+    and "package_playable_release.sh" in playable_workflow_text
+    and "Project-Ember-v0.46-PR36-playable" in playable_workflow_text,
+    "separate playable-artifact workflow restores verified art only in ephemeral CI and uploads the integrated Godot ZIP")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:

@@ -3850,10 +3850,10 @@ func advance_campaign_turn() -> void:
 
 
 
-func get_arcane_victory_summary() -> String:
+func get_arcane_victory_race_status() -> Dictionary:
 	var leader_id := DiplomacyCatalogScript.PLAYER_ID
 	var leader_progress := arcane_victory_progress
-	var leader_name := "Твоя держава"
+	var leader_name := str(player_faction.get("kingdom_name", "Твоя держава"))
 	for kingdom_id in range(kingdoms.size()):
 		if not bool(kingdoms[kingdom_id].get("alive", true)):
 			continue
@@ -3862,9 +3862,60 @@ func get_arcane_victory_summary() -> String:
 			leader_progress = progress
 			leader_id = kingdom_id
 			leader_name = str(kingdoms[kingdom_id].get("name", "Держава"))
-	var player_label := ArcaneVictoryCatalogScript.get_progress_label(arcane_victory_progress)
-	var leader_label := ArcaneVictoryCatalogScript.get_progress_label(leader_progress)
-	return "МАГИЯ %s · ЛИДЕР: %s %s" % [player_label, leader_name, leader_label]
+
+	var normalized_progress := clampi(leader_progress, 0, ArcaneVictoryCatalogScript.VICTORY_THRESHOLD)
+	var player_progress := clampi(arcane_victory_progress, 0, ArcaneVictoryCatalogScript.VICTORY_THRESHOLD)
+	var containment_active := ArcaneVictoryCatalogScript.needs_containment(normalized_progress)
+	var player_gap := maxi(0, normalized_progress - player_progress)
+	var player_claim_active := false
+	if leader_id >= 0 and leader_id < kingdoms.size():
+		var leader_relation := get_diplomacy_record(leader_id)
+		player_claim_active = DiplomacyCatalogScript.has_active_casus_belli(
+			leader_relation,
+			turn_number,
+			DiplomacyCatalogScript.PLAYER_ID
+		)
+
+	var containment_hint := ""
+	if normalized_progress >= ArcaneVictoryCatalogScript.VICTORY_THRESHOLD:
+		containment_hint = "Порог магической победы достигнут."
+	elif containment_active:
+		if leader_id == DiplomacyCatalogScript.PLAYER_ID:
+			containment_hint = "Ты лидируешь. Державы с отставанием 18+ очков могут получить повод к войне и собрать коалицию против тебя."
+		elif player_claim_active:
+			containment_hint = "У тебя есть действующий повод к войне за сдерживание магического лидера."
+		elif player_gap >= ArcaneVictoryCatalogScript.CONTAINMENT_LEAD_MARGIN:
+			containment_hint = "Ты отстаёшь на %d очков. Доступно сдерживание лидера магической гонки." % player_gap
+		else:
+			containment_hint = "Сдерживание активно с 72/120. Повод к войне появляется при отставании не менее 18 очков."
+	else:
+		var remaining_to_containment := maxi(0, ArcaneVictoryCatalogScript.CONTAINMENT_THRESHOLD - normalized_progress)
+		containment_hint = "Сдерживание включится с 72/120 очков. До порога осталось: %d." % remaining_to_containment
+
+	return {
+		"leader_id": leader_id,
+		"leader_name": leader_name,
+		"leader_progress": normalized_progress,
+		"leader_progress_label": ArcaneVictoryCatalogScript.get_progress_label(normalized_progress),
+		"player_progress": player_progress,
+		"player_progress_label": ArcaneVictoryCatalogScript.get_progress_label(player_progress),
+		"victory_threshold": ArcaneVictoryCatalogScript.VICTORY_THRESHOLD,
+		"containment_threshold": ArcaneVictoryCatalogScript.CONTAINMENT_THRESHOLD,
+		"containment_lead_margin": ArcaneVictoryCatalogScript.CONTAINMENT_LEAD_MARGIN,
+		"containment_active": containment_active,
+		"player_gap": player_gap,
+		"player_containment_claim_active": player_claim_active,
+		"containment_hint": containment_hint,
+	}
+
+
+func get_arcane_victory_summary() -> String:
+	var race_status := get_arcane_victory_race_status()
+	return "МАГИЯ %s · ЛИДЕР: %s %s" % [
+		str(race_status.get("player_progress_label", "0/120")),
+		str(race_status.get("leader_name", "Твоя держава")),
+		str(race_status.get("leader_progress_label", "0/120")),
+	]
 
 
 func get_campaign_winner_name() -> String:

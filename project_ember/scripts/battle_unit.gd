@@ -237,9 +237,13 @@ func _build_visuals() -> void:
 	elif not visual_override_id.is_empty():
 		sprite_frames = VisualAssetCatalogScript.get_monster_frames(visual_override_id)
 	elif role == UnitRole.COMMANDER:
-		# Commander art is a dedicated, separately licensed pack. In a source-only
-		# checkout do not substitute a generic infantry sprite for a commander.
-		sprite_frames = CommanderSpriteLibraryScript.get_frames(team)
+		# Prefer the dedicated commander set when it is supplied with a playable
+		# owner build. Otherwise keep commanders visible using the same-faction
+		# Tiny Swords warrior frames; no procedural or low-poly fallback is used.
+		if CommanderSpriteLibraryScript.has_assets(team):
+			sprite_frames = CommanderSpriteLibraryScript.get_frames(team)
+		else:
+			sprite_frames = CombatSpriteLibraryScript.get_frames(team, UnitRole.MELEE)
 	else:
 		sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
 	if is_instance_valid(sprite_frames):
@@ -251,9 +255,14 @@ func _build_visuals() -> void:
 		_combat_sprite.sprite_frames = sprite_frames
 		_combat_sprite.position.y = 1.12 if role == UnitRole.CAVALRY or (not visual_override_id.is_empty() and visual_override_id != "red_knight") else (0.70 if visual_override_id == "red_knight" else 0.80)
 		_combat_sprite.pixel_size = 0.07 if not visual_override_id.is_empty() and visual_override_id != "red_knight" else (0.026 if role == UnitRole.CAVALRY or visual_override_id == "red_knight" else 0.0175)
-		_combat_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		# Face the actual camera in both desktop OpenGL and Android GLES.
+		# FIXED_Y can collapse the vertical sprite plane at shallow mobile
+		# viewports; full billboard keeps the complete pixel frame readable.
+		_combat_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_combat_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		_combat_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		# Use ordinary alpha blending for mobile Compatibility drivers. Their
+		# alpha-discard path can drop the entire AtlasTexture frame on some GPUs.
+		_combat_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 		_combat_sprite.shaded = false
 		_combat_sprite.transparent = true
 		_combat_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -492,9 +501,16 @@ func play_commander_ability_animation(ability_id: String) -> bool:
 	if role != UnitRole.COMMANDER or health <= 0.0 or not is_instance_valid(_combat_sprite):
 		return false
 	var animation_name := CommanderSpriteLibraryScript.get_ability_animation(ability_id)
-	if animation_name.is_empty():
-		return false
-	return _play_sprite_one_shot(animation_name, 1.0)
+	if not animation_name.is_empty() and _combat_sprite.sprite_frames.has_animation(animation_name):
+		return _play_sprite_one_shot(animation_name, 1.0)
+	# The dedicated commander strips are optional in the owner test package.
+	# The same-faction warrior fallback still provides real authored animations.
+	match ability_id:
+		"hero_rally", "hero_heal":
+			return _play_sprite_one_shot(&"guard", 1.0)
+		"hero_breakthrough", "hero_fear":
+			return _play_sprite_one_shot(&"attack_b", 1.0)
+	return false
 
 
 func _play_sprite_one_shot(animation_name: StringName, playback_speed: float = 1.0) -> bool:
@@ -514,8 +530,12 @@ func _play_sprite_one_shot(animation_name: StringName, playback_speed: float = 1
 
 func _trigger_rally_animation() -> void:
 	_rally_animation_timer = 0.95
-	if role == UnitRole.COMMANDER and is_instance_valid(_combat_sprite) and _combat_sprite.sprite_frames.has_animation(&"magic_cast"):
+	if role != UnitRole.COMMANDER or not is_instance_valid(_combat_sprite):
+		return
+	if _combat_sprite.sprite_frames.has_animation(&"magic_cast"):
 		_play_sprite_one_shot(&"magic_cast", 1.0)
+	elif _combat_sprite.sprite_frames.has_animation(&"guard"):
+		_play_sprite_one_shot(&"guard", 1.0)
 
 
 func _trigger_hit_flash(attacker: BattleUnit = null) -> void:
