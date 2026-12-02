@@ -17,6 +17,7 @@ The visual resources are packed into a 512×512 lossless WebP atlas. Individual 
 
 ## Project guides
 
+- [Living world core requirements — autonomous simulation and continuous real-time visualization](project_ember/LIVING_WORLD_CORE_REQUIREMENTS_RU.md)
 - [Design source of truth](project_ember/DESIGN.md)
 - [Android import and play guide](project_ember/ANDROID_START.md)
 - [Tactical controls](project_ember/TACTICAL_CONTROLS.md)
