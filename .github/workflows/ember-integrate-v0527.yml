@@ -1,0 +1,190 @@
+name: Project Ember v0.52.7 — Integration Candidate
+
+on:
+  push:
+    branches:
+      - automation/ember-v0527-integration-20261202-vector
+    paths:
+      - .github/workflows/ember-integrate-v0527.yml
+      - .github/ci/**
+      - scripts/**
+      - PROJECT_EMBER_EVENT_KINGDOMS_SAVE_REPORT_RU.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ember-v0527-integrate
+  cancel-in-progress: false
+
+jobs:
+  integrate-and-qa:
+    name: Assemble full project, Godot parser and smoke QA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PROJECT_DIR: ${{ runner.temp }}/Project-Ember-v0.52.7-integrated
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_ASSET: Godot_v4.7.2-stable_linux.x86_64.zip
+      GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+      BASE_SHA256: e6b1d56ee197c81356b16eee16e85d508abe8c26cfa4b9e9bb3c6bb061dedf23
+      GODOT_SILENCE_ROOT_WARNING: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_GL_VERSION_OVERRIDE: 4.5COMPAT
+      EMBER_QA_ARTIFACTS: ${{ runner.temp }}/ember-qa
+
+    steps:
+      - name: Checkout integration sources
+        uses: actions/checkout@v4
+
+      - name: Install runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl unzip zip xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 \
+            libx11-6 libxext6 libxrender1 libxi6 libxrandr2 libxcursor1 libxinerama1
+
+      - name: Download exact v0.52.6 release asset and assemble v0.52.7 project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ember-base" "$PROJECT_DIR" "$EMBER_QA_ARTIFACTS/logs"
+          BASE_ZIP="$RUNNER_TEMP/ember-base/Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 \
+            "https://github.com/ilonadanelan1-code/-Project-Ember/releases/download/v0.52.6-base-archive-2026-12-02/Project-Ember-v0.52.6-Frame-Budget-Settlement-Progress.zip" \
+            --output "$BASE_ZIP"
+          echo "$BASE_SHA256  $BASE_ZIP" | sha256sum --check
+          unzip -q "$BASE_ZIP" -d "$PROJECT_DIR"
+          test -f "$PROJECT_DIR/project.godot"
+          test -f "$PROJECT_DIR/scripts/live_world.gd"
+          cp scripts/live_world.gd "$PROJECT_DIR/scripts/live_world.gd"
+          cp scripts/strategy_map.gd "$PROJECT_DIR/scripts/strategy_map.gd"
+          cp scripts/live_world_army_motion_layer.gd "$PROJECT_DIR/scripts/live_world_army_motion_layer.gd"
+          cp scripts/live_world_save_worker.gd "$PROJECT_DIR/scripts/live_world_save_worker.gd"
+          cp scripts/live_world_history_chart.gd "$PROJECT_DIR/scripts/live_world_history_chart.gd"
+          cp PROJECT_EMBER_EVENT_KINGDOMS_SAVE_REPORT_RU.md "$PROJECT_DIR/PROJECT_EMBER_EVENT_KINGDOMS_SAVE_REPORT_RU.md"
+          python3 .github/ci/patch_v0527_project.py "$PROJECT_DIR"
+          python3 -m py_compile "$PROJECT_DIR/tools/qa/static_validate.py" "$PROJECT_DIR/tools/qa/validate_visual_assets.py"
+          python3 "$PROJECT_DIR/tools/qa/static_validate.py" "$PROJECT_DIR" | tee "$EMBER_QA_ARTIFACTS/logs/static-validation.txt"
+          python3 "$PROJECT_DIR/tools/qa/validate_visual_assets.py" "$PROJECT_DIR" | tee "$EMBER_QA_ARTIFACTS/logs/visual-asset-validation.txt"
+          grep -q "Static QA: 456/456 checks passed" "$EMBER_QA_ARTIFACTS/logs/static-validation.txt"
+          grep -q "Visual atlas validation: 145/145 checks passed" "$EMBER_QA_ARTIFACTS/logs/visual-asset-validation.txt"
+          echo "BASE_SHA256=$BASE_SHA256" > "$EMBER_QA_ARTIFACTS/base-integrity.txt"
+          echo "BASE_ZIP_SIZE=$(stat -c '%s' "$BASE_ZIP")" >> "$EMBER_QA_ARTIFACTS/base-integrity.txt"
+
+      - name: Download and verify official Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/${GODOT_ASSET}" \
+            --output "$RUNNER_TEMP/godot/godot.zip"
+          echo "$GODOT_SHA256  $RUNNER_TEMP/godot/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version | tee "$EMBER_QA_ARTIFACTS/godot-version.txt"
+          grep -q '^4\.7\.2' "$EMBER_QA_ARTIFACTS/godot-version.txt"
+
+      - name: Import Godot resources and parse project scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EMBER_QA_ARTIFACTS/logs"
+          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --import --quit --verbose \
+            2>&1 | tee "$EMBER_QA_ARTIFACTS/logs/godot-import.log"
+          if grep -En 'SCRIPT ERROR:|Parse Error:|Failed loading resource:|Cannot open file' \
+            "$EMBER_QA_ARTIFACTS/logs/godot-import.log"; then
+            echo "Godot import reported script or resource errors." >&2
+            exit 1
+          fi
+
+      - name: Run project-context parser and all smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$GODOT_BIN" EMBER_QA_ARTIFACTS="$EMBER_QA_ARTIFACTS" \
+            "$PROJECT_DIR/tools/qa/run_smoke_tests.sh" "$PROJECT_DIR" \
+            2>&1 | tee "$EMBER_QA_ARTIFACTS/logs/all-smoke-tests.log"
+
+      - name: Capture the strategic map with software rendering
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EMBER_QA_ARTIFACTS/visual"
+          timeout 180s xvfb-run -a -s "-screen 0 1280x720x24" \
+            env LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5COMPAT \
+            "$GODOT_BIN" --path "$PROJECT_DIR" --rendering-method gl_compatibility \
+              --rendering-driver opengl3 --audio-driver Dummy \
+              res://tools/qa/visual_capture.tscn -- "$EMBER_QA_ARTIFACTS/visual" \
+              2>&1 | tee "$EMBER_QA_ARTIFACTS/logs/visual-capture.log"
+
+      - name: Finalize candidate metadata and QA report
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$PROJECT_DIR" "$EMBER_QA_ARTIFACTS" <<'PY'
+          from pathlib import Path
+          import sys
+          project = Path(sys.argv[1])
+          qa = Path(sys.argv[2])
+          smoke = (qa / "logs" / "all-smoke-tests.log").read_text(encoding="utf-8", errors="replace")
+          summary_lines = [line for line in smoke.splitlines() if line.startswith("Smoke tests:") or line.startswith("PASS parser")]
+          import_log = (qa / "logs" / "godot-import.log").read_text(encoding="utf-8", errors="replace")
+          parser_count = sum(1 for line in smoke.splitlines() if line.startswith("PASS parser "))
+          import_ok = not any(token in import_log for token in ("SCRIPT ERROR:", "Parse Error:", "Failed loading resource:", "Cannot open file"))
+          qa_report = [
+              "# Project Ember v0.52.7 — QA report",
+              "",
+              "- Base: published v0.52.6 Release Asset; SHA-256 verified before extraction.",
+              "- Godot: 4.7.2-stable, headless editor import.",
+              "- Static QA: 456/456.",
+              "- Visual atlas validation: 145/145.",
+              f"- Godot import log: {'PASS' if import_ok else 'CHECK LOG'}.",
+              f"- Project-context parser: {parser_count} scripts reported as PASS in the smoke run.",
+              *summary_lines,
+              "",
+              "Android FPS, frame-time, draw-call delta and device save/load latency were not measured in this CI run.",
+              "The workflow uses Linux headless Godot and Mesa software rendering; it is not a substitute for an Android device test.",
+              "",
+          ]
+          (qa / "QA_REPORT_RU.md").write_text("\n".join(qa_report), encoding="utf-8")
+          build = project / "BUILD_INFO.txt"
+          with build.open("a", encoding="utf-8") as f:
+              f.write("\nCI validation completed with Godot 4.7.2-stable. See QA_REPORT_RU.md in the CI artifact.\n")
+          package = project / "PACKAGE_INFO.txt"
+          with package.open("a", encoding="utf-8") as f:
+              f.write("\nGodot 4.7.2 parser/import and full smoke-test results are recorded in the accompanying QA_REPORT_RU.md. Android rendering performance remains unmeasured.\n")
+          PY
+          cat "$EMBER_QA_ARTIFACTS/QA_REPORT_RU.md"
+
+      - name: Build and verify complete source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/Project-Ember-v0.52.7-Integration-Candidate.zip"
+          (cd "$PROJECT_DIR" && zip -q -r "$OUT" . \
+            -x ".godot/*" ".godot/**/*" "artifacts/qa/*" "artifacts/qa/**/*" ".git/*" ".git/**/*")
+          unzip -t "$OUT" | tail -n 2
+          unzip -Z1 "$OUT" > "$EMBER_QA_ARTIFACTS/project-inventory.txt"
+          grep -qx "project.godot" "$EMBER_QA_ARTIFACTS/project-inventory.txt"
+          grep -qx "scripts/live_world_army_motion_layer.gd" "$EMBER_QA_ARTIFACTS/project-inventory.txt"
+          grep -qx "scripts/live_world_save_worker.gd" "$EMBER_QA_ARTIFACTS/project-inventory.txt"
+          grep -qx "scripts/live_world_history_chart.gd" "$EMBER_QA_ARTIFACTS/project-inventory.txt"
+          echo "OUTPUT_SIZE_BYTES=$(stat -c '%s' "$OUT")" > "$EMBER_QA_ARTIFACTS/final-archive.txt"
+          echo "OUTPUT_SHA256=$(sha256sum "$OUT" | cut -d' ' -f1)" >> "$EMBER_QA_ARTIFACTS/final-archive.txt"
+          echo "ENTRY_COUNT=$(wc -l < "$EMBER_QA_ARTIFACTS/project-inventory.txt")" >> "$EMBER_QA_ARTIFACTS/final-archive.txt"
+          cp "$OUT" "$EMBER_QA_ARTIFACTS/Project-Ember-v0.52.7-Integration-Candidate.zip"
+
+      - name: Upload full project and QA bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Ember-v0.52.7-Integration-Candidate
+          path: ${{ runner.temp }}/ember-qa/
+          if-no-files-found: warn
+          retention-days: 30
