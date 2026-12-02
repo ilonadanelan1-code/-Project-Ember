@@ -68,7 +68,7 @@ jobs:
           python3 -m py_compile "$PROJECT_DIR/tools/qa/static_validate.py" "$PROJECT_DIR/tools/qa/validate_visual_assets.py"
           python3 "$PROJECT_DIR/tools/qa/static_validate.py" "$PROJECT_DIR" | tee "$EMBER_QA_ARTIFACTS/logs/static-validation.txt"
           python3 "$PROJECT_DIR/tools/qa/validate_visual_assets.py" "$PROJECT_DIR" | tee "$EMBER_QA_ARTIFACTS/logs/visual-asset-validation.txt"
-          grep -q "Static QA: 456/456 checks passed" "$EMBER_QA_ARTIFACTS/logs/static-validation.txt"
+          grep -q "Static QA: 457/457 checks passed" "$EMBER_QA_ARTIFACTS/logs/static-validation.txt"
           grep -q "Visual atlas validation: 145/145 checks passed" "$EMBER_QA_ARTIFACTS/logs/visual-asset-validation.txt"
           echo "BASE_SHA256=$BASE_SHA256" > "$EMBER_QA_ARTIFACTS/base-integrity.txt"
           echo "BASE_ZIP_SIZE=$(stat -c '%s' "$BASE_ZIP")" >> "$EMBER_QA_ARTIFACTS/base-integrity.txt"
@@ -142,7 +142,7 @@ jobs:
               "",
               "- Base: published v0.52.6 Release Asset; SHA-256 verified before extraction.",
               "- Godot: 4.7.2-stable, headless editor import.",
-              "- Static QA: 456/456.",
+              "- Static QA: 457/457.",
               "- Visual atlas validation: 145/145.",
               f"- Godot import log: {'PASS' if import_ok else 'CHECK LOG'}.",
               f"- Project-context parser: {parser_count} scripts reported as PASS in the smoke run.",
