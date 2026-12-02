@@ -33,6 +33,9 @@ const MAP_RADIUS := WorldGeneratorScript.WORLD_RADIUS
 const HEX_SIZE := 30.0
 const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
+const LIVE_WORLD_ZOOM_MIN := 0.035
+const LIVE_WORLD_ZOOM_MAX := 0.24
+const LIVE_WORLD_DETAIL_ZOOM := 0.18
 # While the camera is moving, keep the map legible but defer expensive cartographic overlays.
 const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
 const TUTORIAL_STEPS := [
@@ -70,6 +73,12 @@ const NEIGHBOR_OFFSETS: Array[Vector2i] = [
 ]
 
 var _cells: Array[Vector2i] = []
+var _live_world_cells: Array[Vector2i] = []
+var _live_world_cells_radius: int = -1
+var _owner_lookup_last_turn: int = -1
+var _owner_lookup_last_zoom: float = -1.0
+var _owner_lookup_last_center: Vector2 = Vector2(999999.0, 999999.0)
+var _owner_lookup_last_cell_count: int = -1
 var _map_motion_active: bool = false
 var _map_motion_last_input_msec: int = 0
 var _hex_tileset_renderer: HexTerrainTileMapRenderer
@@ -79,6 +88,10 @@ var _map_zoom: float = 1.08
 var _map_mouse_pan: bool = false
 var _kingdoms_panel: PanelContainer
 var _kingdoms_list: VBoxContainer
+var _arcane_race_leader_label: Label
+var _arcane_race_progress_bar: ProgressBar
+var _arcane_race_player_label: Label
+var _arcane_race_hint_label: Label
 var _kingdoms_button: Button
 var _diplomacy_panel: PanelContainer
 var _diplomacy_summary_label: Label
@@ -210,6 +223,22 @@ func _ready() -> void:
 	_hex_tileset_renderer = HexTerrainTileMapRendererScript.new()
 	_hex_tileset_renderer.name = "HexTerrainTileMapRenderer"
 	add_child(_hex_tileset_renderer)
+	if AppSession.live_world_mode:
+		# Fit the complete world into the device viewport instead of reusing
+		# the campaign minimum zoom (which is too large on portrait phones).
+		_camera_center_world = Vector2.ZERO
+		var viewport_size := get_viewport_rect().size
+		var active_radius := WorldGeneratorScript.get_active_world_radius()
+		var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+		var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+		var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
+		var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
+		# A square world fitted into a wide landscape viewport would occupy
+		# too little of the screen. Start closer in; ОБЗОР always returns to full fit.
+		var overview_factor := 1.72 if viewport_size.x > viewport_size.y else 1.38
+		_map_zoom = clampf(minf(fit_x, fit_y) * overview_factor, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		queue_redraw()
+		return
 	_create_ui()
 	add_child(PerfOverlayScript.new())
 	if CampaignState.last_battle_report_pending:
@@ -243,6 +272,10 @@ func _draw() -> void:
 	if not _map_motion_active:
 		_refresh_owner_lookup()
 	for index in range(_cells.size()):
+		# At full-world scale the TileMap already conveys the whole geography.
+		# Avoid drawing a second polygon for every hex until the user zooms in.
+		if AppSession.live_world_mode and _map_zoom < LIVE_WORLD_DETAIL_ZOOM:
+			continue
 		var cell: Vector2i = _cells[index]
 		var center := _hex_center(cell)
 		if _map_motion_active:
@@ -373,6 +406,22 @@ func _draw() -> void:
 
 
 func _refresh_owner_lookup() -> void:
+	if AppSession.live_world_mode and _map_zoom < LIVE_WORLD_DETAIL_ZOOM:
+		_owner_lookup.clear()
+		_owner_lookup_last_turn = CampaignState.turn_number
+		_owner_lookup_last_zoom = _map_zoom
+		_owner_lookup_last_center = _camera_center_world
+		_owner_lookup_last_cell_count = _cells.size()
+		return
+	if AppSession.live_world_mode:
+		var same_view := (
+			_owner_lookup_last_turn == CampaignState.turn_number
+			and is_equal_approx(_owner_lookup_last_zoom, _map_zoom)
+			and _owner_lookup_last_center.distance_squared_to(_camera_center_world) < 0.01
+			and _owner_lookup_last_cell_count == _cells.size()
+		)
+		if same_view:
+			return
 	var lookup_cells: Array[Vector2i] = []
 	var lookup_set: Dictionary = {}
 	for cell in _cells:
@@ -393,11 +442,29 @@ func _refresh_owner_lookup() -> void:
 		CampaignState.player_armies,
 		CampaignState.outposts
 	)
+	if AppSession.live_world_mode:
+		_owner_lookup_last_turn = CampaignState.turn_number
+		_owner_lookup_last_zoom = _map_zoom
+		_owner_lookup_last_center = _camera_center_world
+		_owner_lookup_last_cell_count = _cells.size()
+
+
+func _ensure_live_world_cells() -> void:
+	var radius := WorldGeneratorScript.get_active_world_radius()
+	if _live_world_cells_radius == radius and not _live_world_cells.is_empty():
+		return
+	_live_world_cells.clear()
+	for q in range(-radius, radius + 1):
+		var r_start := maxi(-radius, -q - radius)
+		var r_end := mini(radius, -q + radius)
+		for r in range(r_start, r_end + 1):
+			_live_world_cells.append(Vector2i(q, r))
+	_live_world_cells_radius = radius
 
 
 func _get_visible_map_cells() -> Array[Vector2i]:
-	# Choose the cheaper source: scan the small viewport rectangle when zoomed
-	# in, or scan the sparse explored-cell index when zoomed out over the world.
+	# Observer mode reuses a prebuilt axial cell list. Zooming filters that list
+	# instead of rescanning a large rectangular grid on every redraw.
 	var result: Array[Vector2i] = []
 	var viewport_size := get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -423,13 +490,21 @@ func _get_visible_map_cells() -> Array[Vector2i]:
 	var q_end := mini(MAP_RADIUS, ceili(max_q) + 2)
 	var r_start := maxi(-MAP_RADIUS, floori(min_r) - 2)
 	var r_end := mini(MAP_RADIUS, ceili(max_r) + 2)
+	if AppSession.live_world_mode:
+		_ensure_live_world_cells()
+		for cell in _live_world_cells:
+			var world_center := _hex_world_position(cell)
+			if absf(world_center.x - _camera_center_world.x) <= half_world.x and absf(world_center.y - _camera_center_world.y) <= half_world.y:
+				result.append(cell)
+		return result
+
 	var rectangle_candidates := maxi(0, q_end - q_start + 1) * maxi(0, r_end - r_start + 1)
 
 	if rectangle_candidates <= CampaignState.explored_cells.size():
 		for q in range(q_start, q_end + 1):
 			for r in range(r_start, r_end + 1):
 				var cell := Vector2i(q, r)
-				if not WorldGeneratorScript.is_inside_world(cell) or not CampaignState.is_cell_explored(cell):
+				if not WorldGeneratorScript.is_inside_world(cell) or (not CampaignState.live_world_observer_mode and not CampaignState.is_cell_explored(cell)):
 					continue
 				var world_center := _hex_world_position(cell)
 				if absf(world_center.x - _camera_center_world.x) <= half_world.x and absf(world_center.y - _camera_center_world.y) <= half_world.y:
@@ -500,11 +575,14 @@ func _draw_city_marker(
 		faction_people_id: String = "stoneborn"
 ) -> void:
 	if _map_zoom < 0.28:
-		var dot_radius := maxf(3.0, (9.0 if is_capital else 7.0) * _map_zoom)
-		draw_circle(center, dot_radius + 1.0, Palette.MAP_OBJECT_SHADOW)
+		# Keep settlements legible on the strategic overview instead of reducing
+		# every city to a one-pixel point at full-world scale.
+		var dot_radius := maxf(4.2, (12.0 if is_capital else 9.0) * _map_zoom)
+		draw_circle(center, dot_radius + 1.7, Palette.MAP_OBJECT_SHADOW)
 		draw_circle(center, dot_radius, banner_color)
 		if is_capital:
-			draw_circle(center, maxf(1.2, dot_radius * 0.34), Palette.GOLD_LIGHT)
+			draw_arc(center, dot_radius + 1.0, 0.0, TAU, 20, Palette.GOLD_LIGHT, 1.35, true)
+			draw_circle(center, maxf(1.8, dot_radius * 0.34), Palette.GOLD_LIGHT)
 		return
 
 	var people_id := faction_people_id
@@ -684,6 +762,8 @@ func _append_city_road_segments(
 func _draw_territory_borders() -> void:
 	if _cells.is_empty():
 		return
+	if AppSession.live_world_mode and _map_zoom < LIVE_WORLD_DETAIL_ZOOM:
+		return
 	var boundary_segments := PackedVector2Array()
 	var disputed_segments := PackedVector2Array()
 	for cell in _cells:
@@ -851,8 +931,13 @@ func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) 
 func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, standard: Texture2D = null) -> void:
 	var center := _hex_center(cell)
 	if _map_zoom < 0.22:
-		draw_circle(center, maxf(3.0, 10.0 * _map_zoom), marker_color)
-		draw_string(ThemeDB.fallback_font, center + Vector2(-3.0, 3.0) * _map_zoom, letter, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Palette.MAP_ARMY_TEXT)
+		# Army markers must remain distinct from terrain speckles when the full
+		# world is visible. The dark rim and bright core survive small zoom levels.
+		var overview_radius := maxf(5.2, 13.0 * _map_zoom)
+		draw_circle(center, overview_radius + 1.8, Palette.MAP_ARMY_SHADOW)
+		draw_circle(center, overview_radius, marker_color)
+		draw_circle(center, maxf(1.8, overview_radius * 0.30), Palette.GOLD_LIGHT)
+		draw_string(ThemeDB.fallback_font, center + Vector2(-3.0, 3.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Palette.MAP_ARMY_TEXT)
 		return
 	draw_circle(center + Vector2(0.0, 4.0 * _map_zoom), 19.0 * _map_zoom, Palette.MAP_ARMY_SHADOW)
 	draw_circle(center, 16.0 * _map_zoom, marker_color.darkened(0.28))
@@ -984,6 +1069,33 @@ func _process(_delta: float) -> void:
 	set_process(false)
 	# One full-quality redraw restores ownership, roads, borders and small details.
 	queue_redraw()
+
+
+func set_live_world_zoom(value: float) -> void:
+	if not AppSession.live_world_mode:
+		return
+	_map_zoom = clampf(value, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_mark_map_motion()
+	queue_redraw()
+
+
+func fit_live_world_map() -> void:
+	if not AppSession.live_world_mode:
+		return
+	_camera_center_world = Vector2.ZERO
+	var viewport_size := get_viewport_rect().size
+	var active_radius := WorldGeneratorScript.get_active_world_radius()
+	var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+	var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+	var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
+	var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
+	_map_zoom = clampf(minf(fit_x, fit_y), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_mark_map_motion()
+	queue_redraw()
+
+
+func get_live_world_zoom() -> float:
+	return _map_zoom
 
 
 func _on_mobile_map_drag(_position: Vector2, delta: Vector2) -> void:
@@ -1724,6 +1836,44 @@ func _create_kingdoms_panel(root: Control) -> void:
 	var close_button := _add_button(header, "ЗАКРЫТЬ", _close_kingdoms_panel)
 	close_button.custom_minimum_size = Vector2(UiMetrics.dp(108.0), UiThemeScript.touch_target(48.0))
 
+	var arcane_card := PanelContainer.new()
+	arcane_card.name = "ArcaneVictoryRaceCard"
+	content.add_child(arcane_card)
+	var arcane_box := VBoxContainer.new()
+	arcane_box.add_theme_constant_override("separation", int(UiMetrics.dp(3.0)))
+	arcane_card.add_child(arcane_box)
+
+	var arcane_title := Label.new()
+	arcane_title.text = "МАГИЧЕСКАЯ ГОНКА"
+	arcane_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	arcane_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	arcane_box.add_child(arcane_title)
+
+	_arcane_race_leader_label = Label.new()
+	_arcane_race_leader_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arcane_race_leader_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	_arcane_race_leader_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
+	arcane_box.add_child(_arcane_race_leader_label)
+
+	_arcane_race_progress_bar = ProgressBar.new()
+	_arcane_race_progress_bar.name = "ArcaneRaceLeaderProgress"
+	_arcane_race_progress_bar.min_value = 0.0
+	_arcane_race_progress_bar.max_value = 120.0
+	_arcane_race_progress_bar.show_percentage = false
+	_arcane_race_progress_bar.custom_minimum_size = Vector2(0.0, UiMetrics.dp(10.0))
+	arcane_box.add_child(_arcane_race_progress_bar)
+
+	_arcane_race_player_label = Label.new()
+	_arcane_race_player_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_arcane_race_player_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	arcane_box.add_child(_arcane_race_player_label)
+
+	_arcane_race_hint_label = Label.new()
+	_arcane_race_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arcane_race_hint_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_arcane_race_hint_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	arcane_box.add_child(_arcane_race_hint_label)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1773,9 +1923,29 @@ func _create_kingdoms_panel(root: Control) -> void:
 	diplomacy_scroll.add_child(_diplomacy_actions_list)
 
 
+func _refresh_arcane_victory_race_card() -> void:
+	if not is_instance_valid(_arcane_race_leader_label) 		or not is_instance_valid(_arcane_race_progress_bar) 		or not is_instance_valid(_arcane_race_player_label) 		or not is_instance_valid(_arcane_race_hint_label):
+		return
+	var race_status: Dictionary = CampaignState.get_arcane_victory_race_status()
+	var leader_name := str(race_status.get("leader_name", "Твоя держава"))
+	var leader_progress := int(race_status.get("leader_progress", 0))
+	var player_progress := int(race_status.get("player_progress", 0))
+	var victory_threshold := maxi(1, int(race_status.get("victory_threshold", 120)))
+	_arcane_race_leader_label.text = "Лидер: %s · %d/%d" % [
+		leader_name,
+		leader_progress,
+		victory_threshold,
+	]
+	_arcane_race_progress_bar.max_value = float(victory_threshold)
+	_arcane_race_progress_bar.value = clampf(float(leader_progress), 0.0, float(victory_threshold))
+	_arcane_race_player_label.text = "Твоя держава: %d/%d" % [player_progress, victory_threshold]
+	_arcane_race_hint_label.text = str(race_status.get("containment_hint", ""))
+
+
 func _refresh_kingdoms_panel() -> void:
 	if not is_instance_valid(_kingdoms_list):
 		return
+	_refresh_arcane_victory_race_card()
 	for child in _kingdoms_list.get_children():
 		child.queue_free()
 	if not CampaignState.pending_diplomacy_offers.is_empty():
@@ -3637,6 +3807,8 @@ func _handle_system_back() -> void:
 	_open_settings()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if AppSession.live_world_mode:
+		return
 	if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress or OS.has_feature("mobile"):
 		return
 	if event is InputEventMouseButton:
@@ -4346,6 +4518,11 @@ func _create_start_menu_panel(root: Control) -> void:
 	new_button.custom_minimum_size.y = UiThemeScript.touch_target(54.0)
 	_start_continue_button = _add_button(layout, "ПРОДОЛЖИТЬ", _continue_campaign_from_menu, true)
 	_start_continue_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	var live_world_button := _add_button(layout, "ЖИВОЙ МИР", _start_live_world, true)
+	live_world_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	if FileAccess.file_exists("user://live_world_save.json"):
+		var resume_live_button := _add_button(layout, "ПРОДОЛЖИТЬ СИМУЛЯЦИЮ", _resume_live_world, true)
+		resume_live_button.custom_minimum_size.y = UiThemeScript.touch_target(48.0)
 	var exit_button := _add_button(layout, "ВЫЙТИ", _open_exit_confirmation, true)
 	exit_button.custom_minimum_size.y = UiThemeScript.touch_target(46.0)
 
@@ -4539,6 +4716,16 @@ func _continue_campaign_from_menu() -> void:
 	_refresh_ui()
 	queue_redraw()
 	call_deferred("_resume_pending_city_defense_if_needed")
+
+
+func _start_live_world() -> void:
+	AppSession.live_world_resume_requested = false
+	get_tree().change_scene_to_file("res://scenes/live_world.tscn")
+
+
+func _resume_live_world() -> void:
+	AppSession.live_world_resume_requested = true
+	get_tree().change_scene_to_file("res://scenes/live_world.tscn")
 
 
 func _open_first_campaign_tutorial() -> void:

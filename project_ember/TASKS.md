@@ -8,8 +8,33 @@
 - [x] On defeat, keep the original owner and store the surviving defender records, health, experience and ruler health.
 - [x] Keep SAVE_VERSION = 1; do not introduce new required save fields.
 - [x] Add smoke coverage for adjacency, protection, peace rejection, war and claim entry, defender survivors, owner transfer and reward suppression.
-- [ ] Run Godot 4.7.2 import/parser and the full smoke suite on the stacked PR before merge.
+- [x] Run Godot 4.7.2 import/parser and the full smoke suite; CI #481 passed 71 smoke tests, 288 autobattle scenarios, tactical benchmark, 180-turn campaign, Veteran comparison and four visual captures.
 - [ ] Verify assault messaging, defender roster and battle-result presentation on the Android device.
+
+## v0.47 — Stage 1: Live World observer mode
+
+- [x] Add an independent Live World scene and enter it from the campaign start menu.
+- [x] Run all ten realms autonomously through the existing economic, diplomatic, neutral-site and strategic army systems.
+- [x] Keep the observer realm as an AI kingdom during simulation turns while preserving the map's separate blue player marker and city rendering.
+- [x] Render all terrain cells in the selected world even though the observer has no fog-of-war explored-cell index.
+- [x] Add cached overview coordinates, a lightweight low-zoom rendering path, orientation-aware initial zoom and a one-touch full-world fit action.
+- [x] Add turn counter, war count, battle count, event feed, pause and x1/x2/x4 speed controls.
+- [x] Seed up to three deterministic AI rivalries; advance wartime armies every turn and capture field-battle / siege results as structured events.
+- [x] Show an explicit battle-result panel when an AI-vs-AI battle resolves.
+- [x] Store observer simulations in a separate `live_world_save.json`; never write them to the ordinary campaign save.
+- [x] Snapshot and restore the active CampaignState when entering and leaving the observer scene.
+- [x] Add smoke coverage for the tenth realm, first AI war, real field battle / siege, complete terrain rendering, battle notification, turn progression and save isolation.
+- [ ] Verify map readability, zoom response, event-feed layout and battle popup on Android portrait and landscape.
+- [ ] Live tactical playback and divine intervention remain Stage 2 / later work.
+
+## v0.46 — PR C: Arcane victory race overview
+
+- [x] Add a computed campaign status for the current magical-race leader, leader progress, player progress, containment threshold and active player containment claim.
+- [x] Add a dedicated card to the Kingdoms overview panel with leader identity, progress to 120, player progress and contextual containment guidance.
+- [x] Explain the 72/120 containment activation point and the 18-point lead required for a containment casus belli without implying that a coalition is guaranteed.
+- [x] Keep the top mobile HUD height unchanged; do not add save fields or change magical victory / containment balance.
+- [x] Add regression coverage for player leader, AI leader, progress, active containment claim and completed victory.
+- [ ] Verify card readability, text wrapping and touch layout on Android in portrait and landscape.
 
 ## Current release status — v0.42-rc3 candidate (2026-11-29)
 
@@ -72,7 +97,7 @@
 
 ### Deferred ideas — not implemented in v0.42
 
-- [ ] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel. This remains a backlog idea; no UI hint is included in this stage.
+- [x] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel (implemented in v0.46 PR C).
 - [ ] Next minor gameplay stage: allow the player to challenge an AI-cleared leyline nexus under a war / victory-race claim, with an adjacent-army battle, ownership transfer on victory, no repeatable resource reward and a derived cooldown. Preserve existing node IDs and reuse cleared_by / cleared_turn where possible; keep SAVE_VERSION = 1. Add tests for peace-time rejection, adjacency, wins, losses, cooldown, reward farming and save/load compatibility.
 
 ## v0.42-rc1 — Size-aware leyline placement and diagnostics
@@ -91,7 +116,7 @@
 
 ### Deferred ideas — not implemented in v0.42
 
-- [ ] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel. This remains a backlog idea; no UI hint is included in this stage.
+- [x] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel (implemented in v0.46 PR C).
 - [ ] Next minor gameplay stage: allow the player to challenge an AI-cleared leyline nexus under a war / victory-race claim, with an adjacent-army battle, ownership transfer on victory, no repeatable resource reward and a derived cooldown. Preserve existing node IDs and reuse cleared_by / cleared_turn where possible; keep SAVE_VERSION = 1. Add tests for peace-time rejection, adjacency, wins, losses, cooldown, reward farming and save/load compatibility.
 
 ## v0.41 — Campaign balance baseline

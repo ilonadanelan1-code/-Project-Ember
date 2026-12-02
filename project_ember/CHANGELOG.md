@@ -1,3 +1,22 @@
+## Unreleased — v0.47 Stage 1: Live World (visual and conflict pass)
+
+- Adds a separate read-only observer scene launched from the campaign start menu; the scene does not create or replace a normal campaign save.
+- Runs all ten kingdoms autonomously using the existing economy, diplomacy, expansion, neutral-site and strategic army systems.
+- Renders the complete selected world terrain in observer mode instead of relying on the empty fog-of-war explored-cell index.
+- Adds a lightweight full-world overview, orientation-aware starting zoom, an explicit full-map fit button, cached map coordinates and reduced per-hex overlay work during zoom/pan.
+- Seeds up to three deterministic AI-vs-AI rivalries at world turns 12 / 42 / 78 (or immediately fills the quota when resuming an older high-turn save); wartime armies receive a one-hex-per-turn strategic march interval.
+- Captures field-battle and siege results as structured observer events before the AI turn log is compacted; displays a battle notification and persistent battle counter.
+- Saves observer simulations separately in `user://live_world_save.json`; leaving the mode restores the in-memory campaign snapshot and the regular campaign save remains byte-for-byte unchanged.
+- Tactical playback of AI-vs-AI battles and direct divine intervention remain later stages; Stage 1 reports resolved strategic results.
+
+## Unreleased — v0.46 PR C Arcane Victory Race Overview
+
+- Adds a dedicated magical-race card to the Kingdoms overview panel with the current leader, leader progress toward 120 points and the player's own progress.
+- Explains containment activation at 72/120 and the 18-point lead required before a rival can receive a victory-race casus belli.
+- Shows when the player has an active containment claim against an AI leader and changes the hint after the victory threshold is reached.
+- Keeps the compact top mobile HUD height, magical-race balance constants and campaign SAVE_VERSION unchanged; race status is derived from existing campaign data.
+- Adds smoke coverage for player/AI leadership, leader progress, containment threshold, the active claim and completed victory.
+
 ## Unreleased — v0.46 PR B Leyline Nexus Recapture
 
 - Allows a player army adjacent to an AI-controlled leyline nexus to contest it during an active war or under a valid victory-race casus belli.

@@ -43,6 +43,8 @@ var _feature_lookup: Dictionary = {}
 var _last_world_seed: int = -1
 var _last_generation_version: int = -1
 var _last_explored_count: int = -1
+var _last_live_world_mode: bool = false
+var _last_world_radius: int = -1
 var _last_rendered_count: int = 0
 var _last_feature_count: int = 0
 var _last_source_cell_count: int = 0
@@ -79,7 +81,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("#111710"), true)
+	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("#1a2c33"), true)
 
 
 func set_map_tiles(
@@ -103,13 +105,17 @@ func set_map_tiles(
 	_feature_layer.scale = tile_scale
 	_ground_layer.position = screen_origin - ground_zero * tile_scale
 	_feature_layer.position = screen_origin - feature_zero * tile_scale
-	_feature_layer.visible = zoom >= 0.32
+	_feature_layer.visible = zoom >= 0.10
 
 	var explored_count := CampaignState.explored_cells.size()
+	var live_world_mode := CampaignState.live_world_observer_mode
+	var active_radius := WorldGeneratorScript.get_active_world_radius()
 	if (
 		CampaignState.world_seed != _last_world_seed
 		or CampaignState.world_generation_version != _last_generation_version
 		or explored_count != _last_explored_count
+		or live_world_mode != _last_live_world_mode
+		or active_radius != _last_world_radius
 	) and not _rebuild_queued:
 		_rebuild_queued = true
 		call_deferred("_rebuild_explored_world")
@@ -121,6 +127,8 @@ func invalidate_world() -> void:
 	_last_world_seed = -1
 	_last_generation_version = -1
 	_last_explored_count = -1
+	_last_live_world_mode = not CampaignState.live_world_observer_mode
+	_last_world_radius = -1
 
 
 func _rebuild_explored_world() -> void:
@@ -135,17 +143,29 @@ func _rebuild_explored_world() -> void:
 
 	var cells: Array[Vector2i] = []
 	var terrain_by_cell: Dictionary = {}
-	for encoded_value in CampaignState.explored_cells.keys():
-		var cell := WorldGeneratorScript.decode_cell(int(encoded_value))
-		if cell == Vector2i(9999, 9999):
-			continue
-		cells.append(cell)
-		terrain_by_cell[cell] = CampaignState.get_world_terrain(cell)
-	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		if a.x == b.x:
-			return a.y < b.y
-		return a.x < b.x
-	)
+	if CampaignState.live_world_observer_mode:
+		# Observer mode has no fog index by design. Paint the actual generated
+		# geography for every cell in the selected world, not just explored_cells.
+		var radius := WorldGeneratorScript.get_active_world_radius()
+		for q in range(-radius, radius + 1):
+			var r_start := maxi(-radius, -q - radius)
+			var r_end := mini(radius, -q + radius)
+			for r in range(r_start, r_end + 1):
+				var cell := Vector2i(q, r)
+				cells.append(cell)
+				terrain_by_cell[cell] = CampaignState.get_world_terrain(cell)
+	else:
+		for encoded_value in CampaignState.explored_cells.keys():
+			var cell := WorldGeneratorScript.decode_cell(int(encoded_value))
+			if cell == Vector2i(9999, 9999):
+				continue
+			cells.append(cell)
+			terrain_by_cell[cell] = CampaignState.get_world_terrain(cell)
+		cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			if a.x == b.x:
+				return a.y < b.y
+			return a.x < b.x
+		)
 
 	var ground_by_cell: Dictionary = {}
 	var groups: Dictionary = {}
@@ -161,7 +181,8 @@ func _rebuild_explored_world() -> void:
 		group.append(_axial_to_offset(cell))
 
 	# TerrainConnect chooses the authored edge/corner transition tiles from the
-	# shared 13-terrain set. It paints only explored cells; fog remains external.
+	# shared 13-terrain set. In campaign mode this is the explored index; in
+	# observer mode it is the entire selected world.
 	for terrain_id in TERRAIN_IDS:
 		var terrain_cells: Array[Vector2i] = groups[terrain_id]
 		if not terrain_cells.is_empty():
@@ -181,6 +202,8 @@ func _rebuild_explored_world() -> void:
 	_last_world_seed = CampaignState.world_seed
 	_last_generation_version = CampaignState.world_generation_version
 	_last_explored_count = CampaignState.explored_cells.size()
+	_last_live_world_mode = CampaignState.live_world_observer_mode
+	_last_world_radius = WorldGeneratorScript.get_active_world_radius()
 	_last_rebuild_ms = float(Time.get_ticks_usec() - started_usec) / 1000.0
 
 

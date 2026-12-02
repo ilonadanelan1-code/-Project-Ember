@@ -266,7 +266,8 @@ static func process_turns(
 		player_outpost_cells: Array[Vector2i] = [],
 		player_cities: Array[Dictionary] = [],
 		player_city_defense_mode: String = "auto",
-		difficulty_id: String = CampaignSetupCatalog.DEFAULT_DIFFICULTY_ID
+		difficulty_id: String = CampaignSetupCatalog.DEFAULT_DIFFICULTY_ID,
+		capture_battle_events: bool = false
 ) -> Array[String]:
 	var events: Array[String] = []
 	var ai_income_multiplier := CampaignSetupCatalog.get_ai_income_multiplier(difficulty_id)
@@ -275,6 +276,8 @@ static func process_turns(
 		var kingdom: Dictionary = kingdoms[index]
 		if not bool(kingdom.get("alive", true)):
 			continue
+		if capture_battle_events:
+			kingdom.erase("live_world_battle_event")
 		var action_parts: Array[String] = []
 		var cities: Array = kingdom.get("cities", [])
 		var outposts: Array = kingdom.get("outposts", [])
@@ -450,6 +453,18 @@ static func process_turns(
 			# Siege resolution may have transferred a city to this realm or eliminated
 			# the target realm. Re-read the live record before writing the turn snapshot.
 			kingdom = kingdoms[index]
+			if capture_battle_events and _is_live_battle_action(movement):
+				var defender_id := int(kingdom.get("target_kingdom_id", -1))
+				if defender_id >= 0 and defender_id < kingdoms.size() and defender_id != index:
+					kingdom["live_world_battle_event"] = {
+						"turn": turn_number,
+						"attacker_id": index,
+						"attacker_name": str(kingdom.get("name", "Держава")),
+						"defender_id": defender_id,
+						"defender_name": str(kingdoms[defender_id].get("name", "Держава")),
+						"battle_type": "siege" if movement.contains("город") or movement.contains("осад") or movement.contains("штурм") else "field",
+						"result": movement,
+					}
 			kingdom["next_move_turn"] = turn_number + 2 + (index % 3)
 
 		if action_parts.is_empty():
@@ -461,6 +476,16 @@ static func process_turns(
 		if pending_siege_value is Dictionary and not pending_siege_value.is_empty():
 			return events
 	return events
+
+
+static func _is_live_battle_action(action: String) -> bool:
+	var normalized := action.to_lower()
+	return (
+		normalized.contains("полевую армию")
+		or normalized.contains("захватил город")
+		or normalized.contains("не смог взять город")
+		or normalized.contains("штурм города")
+	)
 
 
 static func _queue_next_order(
