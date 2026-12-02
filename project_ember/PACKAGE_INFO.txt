@@ -1,20 +1,21 @@
-Project Ember v0.42-rc3 — Veteran Capital Garrison, Battle UX and Tactical Camera
-Godot 4.7.2 stable / GL Compatibility source project for Android landscape. This is a complete playable Godot source archive, not an APK.
+Project Ember v0.45-rc1 — Commander Integration Stages 1–4
+Godot 4.7.2 stable / GL Compatibility source project for Android landscape. This is a playable Godot source archive, not an APK.
 
-Changes:
-- Veteran AI capitals receive a third archer defender; Story and Standard retain the original swordsman + spearman garrison.
-- Battle result panel shows a three-line summary, expandable detail and the НА КАРТУ action.
-- City commander panel identifies the commander and selected field army.
-- Low-food hint explains the 12-food population-growth threshold without adding penalties.
-- Tactical camera fits the formation bounds of both deployed armies after spawn.
-- Test-only garrison trace logs four checkpoints; paired 180-turn Standard / Veteran simulation uses the same sixteen seeds and all three map sizes.
+Included:
+- Procedural strategic hex campaign with pixel-art terrain, city development, diplomacy, AI kingdoms and world exploration.
+- Garrison management, city capture, sieges, realm elimination, campaign victory and defeat.
+- Manual tactical battles and deterministic auto-resolved field battles.
+- Hero roster, progression, equipment and feature-gated active abilities.
+- Faction-specific pixel-art commanders with six animation states and full tactical BattleUnit participation.
+- Four troop roles, terrain combat rules, flanking, status effects and role-aware target selection.
 
 Compatibility:
 - SAVE_VERSION remains 1.
-- No gameplay IDs, magic-victory constants, leyline placement parameters or early-rush balance are changed.
-- No external plugins or new Android permissions are required.
+- Existing stable gameplay IDs are retained.
+- No new Android permissions or external plugins are required.
 
 Validation status:
-- Godot 4.7.2 import, GDScript parser, complete smoke suite, static validation, map captures and matched-difficulty regression are the technical release gate.
-- The current rc branch is a draft PR; it is not merged or published.
-- Android phone FPS, safe-area rendering, touch interaction, result-panel scrolling and tactical camera framing require on-device verification.
+- static_validate.py: 392/392.
+- validate_visual_assets.py: 145/145.
+- Godot 4.7.2 QA and package workflows passed for integrated main commit 94f673d.
+- The user confirmed that the supplied archive launches and runs on the target phone; detailed device performance metrics are not asserted.
