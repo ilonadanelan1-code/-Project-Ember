@@ -1,0 +1,25 @@
+name: Ember v0.52.7 CI bootstrap check
+
+on:
+  push:
+    branches:
+      - automation/ember-v0527-integration-20261202-vector
+    paths:
+      - .github/workflows/ember-validate-v0527.yml
+      - .github/ci/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    name: Validate CI bootstrap
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate integration patcher syntax
+        run: python3 -m py_compile .github/ci/patch_v0527_project.py
+      - name: Emit confirmation
+        run: echo "v0.52.7 integration workflow is runnable"
