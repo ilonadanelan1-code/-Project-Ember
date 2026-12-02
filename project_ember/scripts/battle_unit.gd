@@ -230,6 +230,16 @@ func _get_damage_sound(attacker: BattleUnit) -> String:
 			return "melee"
 
 
+func _get_commander_sprite_frames(prefer_commander_art: bool = true) -> SpriteFrames:
+	if prefer_commander_art:
+		var commander_frames := CommanderSpriteLibraryScript.get_frames(team)
+		if is_instance_valid(commander_frames):
+			return commander_frames
+	# The shared Tiny Swords warrior animation set is the visual fallback only.
+	# Do not change role: this object remains a COMMANDER for combat and campaign logic.
+	return CombatSpriteLibraryScript.get_frames(team, UnitRole.MELEE)
+
+
 func _build_visuals() -> void:
 	var sprite_frames: SpriteFrames
 	if visual_override_id == "red_knight":
@@ -237,9 +247,10 @@ func _build_visuals() -> void:
 	elif not visual_override_id.is_empty():
 		sprite_frames = VisualAssetCatalogScript.get_monster_frames(visual_override_id)
 	elif role == UnitRole.COMMANDER:
-		# Commander art is a dedicated, separately licensed pack. In a source-only
-		# checkout do not substitute a generic infantry sprite for a commander.
-		sprite_frames = CommanderSpriteLibraryScript.get_frames(team)
+		# Prefer the dedicated commander animations. If the optional private art pack
+		# is unavailable, render the commander with the faction warrior sprites instead.
+		# The unit role remains COMMANDER: stats, orders, abilities and battle rules are unchanged.
+		sprite_frames = _get_commander_sprite_frames()
 	else:
 		sprite_frames = CombatSpriteLibraryScript.get_frames(team, role)
 	if is_instance_valid(sprite_frames):
