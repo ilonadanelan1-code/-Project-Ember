@@ -997,7 +997,8 @@ func _run_live_world_static_cache_builder(generation: int, options: Dictionary) 
 				trade_points.append(segment_start)
 				trade_points.append(segment_finish)
 				if index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
-					_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)					await get_tree().process_frame
+					_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)
+					await get_tree().process_frame
 					if generation != _live_world_cache_build_generation or not is_inside_tree():
 						_abort_live_world_cache_build(generation)
 						return
@@ -1996,7 +1997,8 @@ func _refresh_live_world_visual_cache_if_needed() -> void:
 func _live_world_economy_signature_value() -> String:
 	var parts: PackedStringArray = PackedStringArray()
 	for kingdom_index in range(CampaignState.kingdoms.size() + 1):
-		var cities: Array = CampaignState.cities if kingdom_index == CampaignState.kingdoms.size() else CampaignState.kingdoms[kingdom_index].get("cities", [])		var outposts: Array = CampaignState.outposts if kingdom_index == CampaignState.kingdoms.size() else CampaignState.kingdoms[kingdom_index].get("outposts", [])
+		var cities: Array = CampaignState.cities if kingdom_index == CampaignState.kingdoms.size() else CampaignState.kingdoms[kingdom_index].get("cities", [])
+		var outposts: Array = CampaignState.outposts if kingdom_index == CampaignState.kingdoms.size() else CampaignState.kingdoms[kingdom_index].get("outposts", [])
 		parts.append("R:%d:%d:%d" % [kingdom_index, cities.size(), outposts.size()])
 		for city_value in cities:
 			if city_value is Dictionary:
@@ -2995,7 +2997,8 @@ func _append_city_road_segments(
 			if start_point.distance_to(finish_point) < 3.0:
 				continue
 			if not _point_is_visible((start_point + finish_point) * 0.5, 24.0 * _map_zoom):
-				continue			road_segments.append(start_point)
+				continue
+			road_segments.append(start_point)
 			road_segments.append(finish_point)
 	return road_segments
 
@@ -3994,7 +3997,8 @@ func _on_mobile_map_double_tap(tap_position: Vector2) -> void:
 func _fill_hex_points(center: Vector2, points: PackedVector2Array) -> void:
 	points.clear()
 	for index in range(6):
-		var angle := deg_to_rad(-30.0 + 60.0 * float(index))		points.append(center + Vector2(cos(angle), sin(angle)) * HEX_SIZE * _map_zoom)
+		var angle := deg_to_rad(-30.0 + 60.0 * float(index))
+		points.append(center + Vector2(cos(angle), sin(angle)) * HEX_SIZE * _map_zoom)
 
 
 func _hex_points(center: Vector2) -> PackedVector2Array:
@@ -4993,7 +4997,8 @@ func _refresh_diplomacy_panel() -> void:
 	var compatibility_text := "Совместимость: взгляды %+d · аффинити %+d · характер %+d · симпатии %+d · союзники %+d · общие враги %+d" % [
 		int(modifiers.get("alignment", 0)),
 		int(modifiers.get("affinity", 0)),
-		int(modifiers.get("personality", 0)),		int(modifiers.get("preferences", 0)),
+		int(modifiers.get("personality", 0)),
+		int(modifiers.get("preferences", 0)),
 		int(modifiers.get("shared_allies", 0)),
 		int(modifiers.get("shared_enemies", 0)),
 	]
@@ -5992,7 +5997,8 @@ func _refresh_equipment_panel() -> void:
 	var equipped_item := ItemCatalogScript.get_item(equipped_item_id)
 	var equipped_name := str(equipped_item.get("name", "Пусто")) if not equipped_item.is_empty() else "Пусто"
 	var inventory := CampaignState.get_hero_inventory_item_ids(CampaignState.active_hero_id)
-	_equipment_summary_label.text = "Командир: %s\nОружие: %s\nБроня: %s\nРеликвия: %s\nПредметов в запасе: %d/%d" % [		str(CampaignState.player_hero.get("name", "Командир")),
+	_equipment_summary_label.text = "Командир: %s\nОружие: %s\nБроня: %s\nРеликвия: %s\nПредметов в запасе: %d/%d" % [
+		str(CampaignState.player_hero.get("name", "Командир")),
 		str(ItemCatalogScript.get_item(str(equipment.get("weapon", ""))).get("name", "—")),
 		str(ItemCatalogScript.get_item(str(equipment.get("armor", ""))).get("name", "—")),
 		str(ItemCatalogScript.get_item(str(equipment.get("relic", ""))).get("name", "—")),
@@ -6991,7 +6997,8 @@ func _attack_kingdom(kingdom_id: int) -> void:
 	if _hex_distance(CampaignState.player_cell, target_cell) > 1:
 		_message_text = "Чтобы начать бой с %s, подойди к армии вплотную." % str(kingdom.get("name", "королевства"))
 		_refresh_ui()
-		return	_open_battle_estimate(kingdom_id)
+		return
+	_open_battle_estimate(kingdom_id)
 
 
 func _advance_turn() -> void:
