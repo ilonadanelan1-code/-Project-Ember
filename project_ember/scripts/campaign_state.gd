@@ -5230,7 +5230,21 @@ func load_campaign() -> bool:
 			if saved_army_value is Dictionary and saved_army_value.get("units", []) is Array and not saved_army_value.get("units", []).is_empty():
 				has_saved_army_units = true
 				break
-	if loaded_player.is_empty() and not has_saved_army_units and not saved_campaign_end_state:
+	# A campaign remains loadable while the player owns a city, even when every
+	# field army has been destroyed. Match the city fallback used below for old
+	# saves: a missing/non-array "cities" field creates the legacy capital, while
+	# an array only counts records that can actually be reconstructed.
+	var saved_cities_value: Variant = data.get("cities", null)
+	var has_saved_player_city := not (saved_cities_value is Array)
+	if saved_cities_value is Array:
+		for saved_city_value in saved_cities_value:
+			if not saved_city_value is Dictionary:
+				continue
+			var saved_city_cell: Variant = saved_city_value.get("cell", [])
+			if saved_city_cell is Array and saved_city_cell.size() >= 2:
+				has_saved_player_city = true
+				break
+	if loaded_player.is_empty() and not has_saved_army_units and not has_saved_player_city and not saved_campaign_end_state:
 		return false
 
 	campaign_started = true
@@ -5391,7 +5405,7 @@ func load_campaign() -> bool:
 	city_build_queue = _read_city_queue(data.get("city_build_queue", []))
 	city_last_event = ""
 	cities.clear()
-	var loaded_cities: Variant = data.get("cities", [])
+	var loaded_cities: Variant = data.get("cities", null)
 	if loaded_cities is Array:
 		for raw in loaded_cities:
 			if not raw is Dictionary:
