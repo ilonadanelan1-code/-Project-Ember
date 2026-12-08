@@ -29,6 +29,6 @@ Physical Android acceptance and APK export remain separate checks.
 
 ## Validation and release notes
 
-Godot 4.7.2 CI import, GDScript parsing, runtime smoke tests, static QA, playable ZIP packaging and in-engine visual captures are the authoritative publication checks. Android FPS, actual touch behavior, safe-area rendering and long-session stability still require verification on the target phone.
+Godot 4.7.2 CI import, GDScript parsing, runtime smoke tests, static QA, tactical/campaign regressions and in-engine visual captures passed for the public source checkout. The public Git source intentionally excludes the owner-supplied licensed Tiny Swords runtime atlas, so CI produces a source-only ZIP rather than a playable archive. The complete playable v0.52.80 archive is distributed separately through the GitHub Release and passed the project's playable-release asset packager checks.
 
-Android FPS, actual touch behavior, safe-area rendering and long-session stability still require verification on the target phone.
+APK export and physical Android-device acceptance have not been performed. Android FPS, actual touch behavior, safe-area rendering and long-session stability still require verification on the target phone.
