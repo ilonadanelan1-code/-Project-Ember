@@ -26,7 +26,10 @@ func _run() -> void:
 		return
 
 	# Deterministic, isolated campaign: never read or overwrite a developer's save.
-	CampaignState.new_campaign(false)
+	CampaignState.new_campaign(false, 654321)
+	# The application shows its first-run menu once per process. Consume that
+	# token before creating the map so the screenshot records the playable map.
+	AppSession.consume_initial_start_menu()
 	GameSettings.show_fps_overlay = false
 	var packed_scene := load(STRATEGY_SCENE) as PackedScene
 	if packed_scene == null:
@@ -38,6 +41,35 @@ func _run() -> void:
 	get_tree().root.add_child(_map)
 	for _frame in range(8):
 		await get_tree().process_frame
+
+	var start_menu_overlay := _map.get("_start_menu_overlay") as Control
+	var main_menu_overlay := _map.get("_main_menu_overlay") as Control
+	if not is_instance_valid(start_menu_overlay) or not is_instance_valid(main_menu_overlay):
+		_failures += 1
+		push_error("Strategic map menu overlays were not initialized; visual capture is invalid.")
+		get_tree().quit(1)
+		return
+	var start_menu_visible := start_menu_overlay.visible
+	var main_menu_visible := main_menu_overlay.visible
+	if start_menu_visible or main_menu_visible:
+		_failures += 1
+		push_error("A menu overlay is covering the strategic map during visual capture.")
+		get_tree().quit(1)
+		return
+
+	var terrain_renderer: Object = _map.get("_hex_tileset_renderer")
+	var terrain_ready := false
+	for _frame in range(900):
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		if is_instance_valid(terrain_renderer) and int(terrain_renderer.call("get_tile_instance_count")) > 0:
+			terrain_ready = true
+			break
+	if not terrain_ready:
+		_failures += 1
+		push_error("Strategic terrain did not finish its first visible-cell render before the visual capture timeout.")
+		get_tree().quit(1)
+		return
 
 	var center: Vector2 = _map.call("_hex_world_position", CampaignState.player_cell)
 	var zoom_reports: Array[Dictionary] = []
@@ -65,7 +97,6 @@ func _run() -> void:
 			continue
 
 		var visible_cells: Array = _map.call("_get_visible_map_cells")
-		var terrain_renderer: Object = _map.get("_hex_tileset_renderer")
 		var detail_renderer: Object = null
 		var unique_samples := _count_sampled_colors(image)
 		var terrain_instances := int(terrain_renderer.call("get_tile_instance_count")) if is_instance_valid(terrain_renderer) else 0
@@ -89,6 +120,8 @@ func _run() -> void:
 			"width": image.get_width(),
 			"height": image.get_height(),
 			"sampled_unique_colors": unique_samples,
+			"start_menu_visible": start_menu_visible,
+			"main_menu_visible": main_menu_visible,
 			"visible_cells": visible_cells.size(),
 			"terrain_instances": terrain_instances,
 			"detail_instances": detail_instances,
@@ -115,6 +148,8 @@ func _run() -> void:
 		"capture_backend": "Xvfb + Mesa software OpenGL",
 		"campaign_seed": CampaignState.world_seed,
 		"world_generation_version": CampaignState.world_generation_version,
+		"start_menu_visible": start_menu_visible,
+		"main_menu_visible": main_menu_visible,
 		"zoom_reports": zoom_reports,
 		"failures": _failures,
 	}
