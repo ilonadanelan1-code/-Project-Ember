@@ -28,7 +28,10 @@ timeout 900s env HOME="$test_home" \
 status=${PIPESTATUS[0]}
 set -e
 
-reported_errors="$(grep -En 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file|ERROR:' "$LOG_FILE" | grep -Fv 'ERROR: Parameter "m" is null.' || true)"
+reported_errors="$(grep -En 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file|ERROR:' "$LOG_FILE" | grep -Fv 'ERROR: Parameter "m" is null.' | grep -Ev 'ERROR: [0-9]+ resources still in use at exit' || true)"
+if grep -En 'ERROR: [0-9]+ resources still in use at exit|WARNING: [0-9]+ ObjectDB instances were leaked at exit' "$LOG_FILE"; then
+  echo "::warning::Known Godot headless shutdown resource/ObjectDB cleanup warning; see Pass62 audit teardown notes."
+fi
 symmetric_expected='TACTICAL_SCENE_VS_AUTO_SYMMETRIC_COMPLETE|pairs=16'
 asymmetric_expected='TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16'
 asymmetric_pass='TACTICAL_SCENE_VS_AUTO_ASYMMETRIC_COMPLETE|pairs=16|profiles=8|orientations=2|criterion=pass'
