@@ -3751,7 +3751,7 @@ func _draw_neutral_location_marker(
 			var next := center + Vector2(cos(angle), sin(angle)) * radius
 			_neutral_location_line_points.append(previous)
 			_neutral_location_line_points.append(next)
-			_neutral_location_line_colors.append(marker_color)
+			# draw_multiline_colors expects one color for each point pair/segment.
 			_neutral_location_line_colors.append(marker_color)
 			previous = next
 		return true
