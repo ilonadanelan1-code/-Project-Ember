@@ -1,0 +1,56 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: continuous world surface atlas loads
+PASS: 24 independent scene panels plus LOD use a guarded 5x5 atlas within a 4096px GPU limit
+PASS: six continuous terrain families are available
+PASS: 24 independent biome scenes plus continent LOD share one atlas
+PASS: six biomes expose four independent art variants each
+PASS: surface panels use independent painterly scene crops
+PASS: 560-world-unit surface period reduces repeated artwork while retaining close-zoom detail
+PASS: 181x181 surface-variant mask includes the world boundary water ring
+PASS: empty viewport submits no terrain draw batch
+PASS: one terrain MultiMesh instance is created
+PASS: continuous surface shader is installed
+PASS: shader captures per-instance world payload
+PASS: shader reconstructs pointy-top axial world coordinates
+PASS: surface coordinates derive from shared global world positions
+PASS: surface panels use seamless mirrored repetition instead of hard rectangular wrap seams
+PASS: hex coverage overlaps neighboring cells at the outer edge to prevent transparent seams
+PASS: shader resolves five atlas columns
+PASS: shader resolves five atlas rows independently
+PASS: renderer no longer chooses a separate painted stamp per hex
+PASS: shader samples the painted atlas through an explicit texture uniform and mip level
+PASS: atlas mip level is capped at four using continuous UV derivatives to protect panel gutters
+PASS: shader samples a world-wide biome mask for neighboring terrain
+PASS: shader blends different biome surfaces across shared edges
+PASS: biome transitions use a controlled soft boundary
+PASS: 600 explored hexes use 600 MultiMesh instances
+PASS: all biome surfaces stay in one draw batch
+PASS: all six terrain types select their own continuous surface panel
+PASS: plain maps to meadow surface
+PASS: forest maps to canopy surface
+PASS: highlands map to alpine surface
+PASS: water maps to lake/ocean surface
+PASS: farmland maps to field surface
+PASS: marsh maps to wetland surface
+PASS: same biome keeps one stable artwork variant across the whole world
+PASS: meadow selects one of four independent source scenes
+PASS: forest selects its own independent atlas range
+PASS: neighboring macro-regions no longer create abrupt same-biome texture patches
+PASS: plain selects only its four dedicated scene variants
+PASS: forest selects only its four dedicated scene variants
+PASS: hills selects only its four dedicated scene variants
+PASS: water selects only its four dedicated scene variants
+PASS: farmland selects only its four dedicated scene variants
+PASS: marsh selects only its four dedicated scene variants
+PASS: all six neighbor directions share continuous surface UVs for every biome
+PASS: mirrored surface UVs remain continuous across horizontal repeat boundaries
+PASS: mirrored surface UVs remain continuous across vertical repeat boundaries
+PASS: continent LOD selects the calm topographic surface panel
+PASS: LOD remains one batch
+PASS: close zoom keeps direct hex terrain
+PASS: continent zoom activates six-hex LOD chunks
+PASS: 600 discovered tiles collapse into at most 36 LOD instances
+PASS: LOD chunks use the topographic panel
+PASS: LOD remains one terrain batch
+All continuous world surface renderer tests passed.

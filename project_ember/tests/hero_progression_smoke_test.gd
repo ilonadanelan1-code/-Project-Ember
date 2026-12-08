@@ -1,6 +1,7 @@
 extends SceneTree
 
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const BattleUnitScript = preload("res://scripts/battle_unit.gd")
 
 var _failures: int = 0
@@ -48,7 +49,10 @@ func _run() -> void:
 	_check(state.save_campaign(), "active lord progression saves into the hero roster")
 	_check(state.activate_hero("hero_ruler"), "player can return command to the ruler")
 	_check(int(state._get_hero_record("lord_ragnar").get("experience", 0)) == 23, "inactive lord retains individual progression after commander switching")
-	_check(state.begin_battle(), "campaign can start a battle with its commander")
+	var battle_target: Dictionary = state.kingdoms[0]
+	battle_target["army_cell"] = WorldGeneratorScript.cell_to_array(state.player_cell + Vector2i(1, 0))
+	state.kingdoms[0] = battle_target
+	_check(state.begin_battle("", 0), "campaign can start a battle with its commander against an adjacent army")
 
 	var player_survivors: Array[Dictionary] = state._copy_unit_records(state.player_units)
 	var enemy_survivors: Array[Dictionary] = state._copy_unit_records(state.enemy_units)
@@ -126,6 +130,11 @@ func _run() -> void:
 	commander.free()
 	ally.free()
 	state.free()
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if audio_manager != null:
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 
 	if _failures > 0:
 		printerr("Hero progression smoke tests failed: %d" % _failures)

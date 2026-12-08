@@ -1,0 +1,66 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: neutral locations are deterministic for the same world seed
+PASS: world receives a broad but capped set of points of interest
+PASS: location IDs are present and unique
+PASS: location hexes are unique
+PASS: all locations are inside the generated world
+PASS: locations never occupy water or void
+PASS: each neutral location type matches its catalogued terrain
+PASS: every generated world contains at least two spaced magical leyline nexuses
+PASS: v4 nexuses respect ceil(radius * 0.20) from the nine AI capitals and player capital
+PASS: locations respect starting city and AI capital exclusion rings
+PASS: locations respect the minimum five-hex spacing
+PASS: all neutral guard rosters use valid tiers and stable campaign role IDs
+PASS: all location rewards use the existing resource dictionary
+PASS: at least four neutral locations are placed within the opening exploration ring
+PASS: world seed 1 keeps four nearby exploration targets
+PASS: world seed 17 keeps four nearby exploration targets
+PASS: world seed 842173 keeps four nearby exploration targets
+PASS: world seed 1902407 keeps four nearby exploration targets
+PASS: location normalization restores generated location records from saves
+PASS: remaining neutral guards survive save normalization
+PASS: neutral guard experience survives normalization
+PASS: neutral guardian health survives save normalization
+PASS: empty guard roster and surviving guardian health are preserved
+PASS: cleared locations remain cleared after save normalization
+PASS: legacy cleared sites are attributed to the player
+PASS: AI ownership and turn survive neutral location normalization
+PASS: reserve placement creates at least two nexuses when the normal pool has none
+PASS: reserve placement preserves the 72-location cap and does not relax capital clearance
+PASS: new campaigns initialize the deterministic neutral location catalog
+PASS: neutral locations do not require a save schema version bump
+PASS: new campaigns use the v4 size-aware leyline placement
+PASS: legacy v3 neutral placement remains deterministic and isolated from v4 rules
+PASS: legacy v3 worlds retain their original leyline nexus records
+PASS: v3 save normalization preserves existing nexus IDs and AI ownership
+PASS: settlers cannot found a city on a neutral point of interest
+PASS: army can engage neutral guards from an adjacent hex
+PASS: neutral battle is distinguished from a kingdom battle
+PASS: neutral battle loads the location guard roster
+PASS: victory permanently clears the neutral location
+PASS: neutral victory grants only non-negative existing resources
+PASS: neutral battle report includes its resource reward
+PASS: cleared location remains in map history when the victorious army occupies its hex
+PASS: second neutral site starts a battle for retreat-persistence test
+PASS: defeat saves the surviving neutral guards
+PASS: defeat saves the neutral guardian's remaining health
+PASS: a damaged neutral site can be attacked again
+PASS: rematch reloads the reduced guard roster and guardian health
+PASS: legacy occupied hexes cannot overlap regenerated neutral locations
+PASS: ancient ruins reveal a remote five-hex survey beyond normal army vision
+PASS: monster lair victory grants extra experience to surviving troops
+PASS: forgotten shrine restores and recovers the ruler
+PASS: mercenary camp recruits a swordsman while army capacity is available
+PASS: full mercenary camp falls back to a gold payment without exceeding army capacity
+PASS: AI-owned mine does not pay passive production to the player
+PASS: player-owned abandoned mine adds two production to the nearest city
+PASS: peaceful AI assigns and moves an expedition toward a nearby neutral site
+PASS: AI expedition defeats neutral guards and records the conquering kingdom
+PASS: AI victory clears the persistent neutral guard roster and guardian
+PASS: AI expedition deposits the location reward into its nearest city
+PASS: AI clears its target assignment after capturing a neutral site
+PASS: AI mines do not pay passive production to a different kingdom
+PASS: AI-owned abandoned mine adds two production to its owner
+PASS: normalized campaign remains within the location cap
+All 63 world location checks passed.

@@ -1,0 +1,26 @@
+{
+  "start": 75,
+  "end": 90,
+  "timeout_seconds": 110,
+  "total": 15,
+  "passed": [
+    "touch_gesture_router_smoke_test",
+    "trade_routes_smoke_test",
+    "ui_foundation_smoke_test",
+    "ui_metrics_smoke_test",
+    "unit_progression_smoke_test",
+    "unit_roster_smoke_test",
+    "veteran_capital_garrison_smoke_test",
+    "visual_asset_catalog_smoke_test",
+    "visual_overhaul_smoke_test",
+    "world_campaign_smoke_test",
+    "world_detail_batch_smoke_test",
+    "world_event_smoke_test",
+    "world_location_distribution_smoke_test",
+    "world_location_smoke_test",
+    "world_random_event_smoke_test"
+  ],
+  "failed": [],
+  "timed_out": [],
+  "partitioned": []
+}

@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: UiMetrics is registered as the metrics autoload
+PASS: UiMetrics autoload instance exists
+PASS: UiMetrics exposes dp() on its instance
+PASS: UiMetrics exposes dp_vector() on its instance
+PASS: Live World loading panel uses the UiMetrics autoload
+PASS: Live World loading panel height uses the UiMetrics autoload
+PASS: Live World progress bar uses the UiMetrics autoload
+PASS: Live World never calls dp() through the preloaded class
+PASS: 420 dpi resolves to 2.625 physical pixels per dp
+PASS: viewport/window height ratio resolves to 0.667
+PASS: high-density phone UI scaling is capped at 1.30 reference pixels per dp
+PASS: 48 dp retains a 62px touch target after density calibration
+PASS: unavailable DPI falls back to 160 dpi
+PASS: large device DPI cannot inflate UI beyond the calibrated 1.30 baseline times accessibility scale
+PASS: orientation is Sensor Landscape
+PASS: dp conversion recalculates with the updated UI scale
+PASS: safe area creates a content root
+PASS: safe content does not block world input
+All UI metrics smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

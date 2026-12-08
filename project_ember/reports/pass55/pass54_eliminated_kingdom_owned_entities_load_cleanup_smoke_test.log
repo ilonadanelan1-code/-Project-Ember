@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: eliminated realm remains eliminated after load normalization
+PASS: eliminated realm cannot retain stale owned cities
+PASS: eliminated realm cannot retain stale field armies
+PASS: eliminated realm cannot retain stale outposts
+PASS: eliminated realm cannot retain arcane victory progress
+PASS: eliminated realm has no surviving strategic target
+PASS: eliminated realm has no pending player siege
+PASS: eliminated realm diplomacy remains normalized
+PASS: living realm cities remain unchanged
+PASS: living realm army remains unchanged
+Pass54 eliminated kingdom owned-entity load cleanup: 10 PASS / 0 FAIL

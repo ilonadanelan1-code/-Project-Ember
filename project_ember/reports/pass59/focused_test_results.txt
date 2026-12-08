@@ -1,0 +1,46 @@
+Project Ember v0.52.77 — Corrective QA Pass 59
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+COUNTED FOCUSED RUNTIME TESTS
+1. Pass59 hero city assignment after city removal/capture/elimination — 11 PASS
+2. Pass58 territorial capital identity — 4 PASS
+3. Pass57 orphan-siege cleanup before manual-defense pause — 7 PASS
+4. Pass56 manual-defense capture transfer — 13 PASS
+5. Pass54 eliminated-realm owned entities on load — 10 PASS
+6. Pass53 dead-realm diplomacy cleanup on load — 9 PASS
+7. Pass52 eliminated-realm own orders cleanup — 79 PASS
+8. Campaign capture war-order remap — 21 PASS
+9. Campaign city-state transfer — 10 PASS
+10. AI multi-city loss recovery — 23 PASS
+11. AI simultaneous settlement capture / army split — 20 PASS
+12. Live World AI conquest — 25 PASS
+13. Android Release Readiness scene — 31 PASS
+
+TOTAL: 263 PASS / 0 FAIL across 13 completed Godot processes.
+All 13 processes exited with code 0.
+
+Godot teardown warnings:
+- Pass52, Pass53 and Pass54 existing cleanup tests reported 4 ObjectDB instances and 2 resources still in use at process exit.
+- The new Pass59 regression process exited cleanly without those warnings.
+
+NOT INCLUDED IN THE TOTAL
+- live_world_hero_progression_smoke_test.tscn: 50 PASS / 3 FAIL on v0.52.77. Repeated against a clean copy of v0.52.76: same 50 PASS / 3 FAIL. The hero progression production catalog and test file are byte-for-byte identical between the two versions; failures are pre-existing captive escape/ransom assertions, not a Pass59 regression. Logs: live_world_hero_progression.log and live_world_hero_progression_baseline.log.
+- campaign_ai_kingdom_reference_normalization_smoke_test.gd: did not complete within 120 seconds; emitted no assertions before timeout. Excluded.
+- Baseline reproduction for the Pass59 defect on v0.52.76: 5 PASS / 3 FAIL. This is diagnostic evidence, not part of the post-fix total.
+
+STATIC VALIDATION
+- Main static validator: 556/556.
+- GDScript cleanup: 27/27.
+- Persistence/structure: 39/39.
+- Android input/lifecycle: 65/65.
+- Simulation audit: 34/34.
+- Siege validation: 69/69.
+- Memory/resource audit: 19/19.
+- Live World notifications: 41/41.
+- Visual asset/atlas validation: 145/145.
+- Python QA files: py_compile passed.
+
+NOT PERFORMED
+- Full project parser/full smoke-test suite.
+- Long-duration autonomous world simulation.
+- Android APK export or physical Android-device test.

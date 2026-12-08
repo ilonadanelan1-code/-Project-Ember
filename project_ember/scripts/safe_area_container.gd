@@ -1,6 +1,8 @@
 extends Control
 class_name SafeAreaContainer
 
+const ROUNDED_CORNER_GUARD_DP := 6.0
+
 @export_range(0.0, 64.0, 1.0) var horizontal_padding_dp: float = 24.0
 @export_range(0.0, 64.0, 1.0) var top_padding_dp: float = 12.0
 @export_range(0.0, 64.0, 1.0) var bottom_padding_dp: float = 16.0
@@ -10,14 +12,16 @@ var _window: Window
 
 
 func _dp(value: float) -> float:
-	var metrics := get_node_or_null("/root/UiMetrics")
-	if is_instance_valid(metrics) and metrics.has_method("dp"):
-		return float(metrics.call("dp", value))
+	var metrics := get_node_or_null("/root/UiMetrics") as UiMetricsService
+	if is_instance_valid(metrics):
+		return metrics.dp(value)
 	return value
 
 
 func _ready() -> void:
+	add_to_group("ember_safe_area_container")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content_root = Control.new()
 	content_root.name = "SafeContent"
@@ -27,18 +31,38 @@ func _ready() -> void:
 	_window = get_window()
 	if is_instance_valid(_window) and not _window.size_changed.is_connected(refresh_safe_area):
 		_window.size_changed.connect(refresh_safe_area)
+	if not DisplayServer.orientation_changed.is_connected(_on_display_orientation_changed):
+		DisplayServer.orientation_changed.connect(_on_display_orientation_changed)
 	var viewport := get_viewport()
 	if is_instance_valid(viewport) and not viewport.size_changed.is_connected(refresh_safe_area):
 		viewport.size_changed.connect(refresh_safe_area)
-	if has_node("/root/UiMetrics"):
-		var metrics := get_node("/root/UiMetrics")
-		if not metrics.metrics_changed.is_connected(refresh_safe_area):
-			metrics.metrics_changed.connect(refresh_safe_area)
+	var metrics := get_node_or_null("/root/UiMetrics") as UiMetricsService
+	if is_instance_valid(metrics) and not metrics.metrics_changed.is_connected(refresh_safe_area):
+		metrics.metrics_changed.connect(refresh_safe_area)
 	refresh_safe_area()
 
 
 func get_content_root() -> Control:
 	return content_root
+
+
+func get_safe_viewport_rect() -> Rect2:
+	if not is_instance_valid(content_root):
+		return Rect2()
+	var safe_rect := content_root.get_global_rect()
+	var guard := _dp(ROUNDED_CORNER_GUARD_DP)
+	if safe_rect.size.x <= guard * 2.0 or safe_rect.size.y <= guard * 2.0:
+		return safe_rect
+	return safe_rect.grow(-guard)
+
+
+func _on_display_orientation_changed(_orientation: int) -> void:
+	refresh_safe_area()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		call_deferred("refresh_safe_area")
 
 
 func refresh_safe_area() -> void:

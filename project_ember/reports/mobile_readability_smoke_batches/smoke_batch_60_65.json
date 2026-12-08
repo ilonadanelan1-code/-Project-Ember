@@ -1,0 +1,26 @@
+{
+  "start": 59,
+  "end": 65,
+  "timeout_seconds": 110,
+  "total": 6,
+  "passed": [
+    "live_world_navigation_smoke_test",
+    "live_world_notification_smoke_test",
+    "map_batch_renderer_smoke_test",
+    "mobile_hud_layout_smoke_test"
+  ],
+  "failed": [
+    {
+      "name": "live_world_map_gestures_smoke_test",
+      "exit": 1,
+      "tail": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nERROR: TEST FAILED: Live World creates the strategic map\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/live_world_map_gestures_smoke_test.gd:18)\n       [1] _run (res://tests/live_world_map_gestures_smoke_test.gd:45)\n"
+    },
+    {
+      "name": "live_world_simulation_smoke_test",
+      "exit": 1,
+      "tail": "t_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)\n       [1] _run (res://tests/live_world_simulation_smoke_test.gd:122)\nERROR: TEST FAILED: Live World exposes the event feed\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)\n       [1] _run (res://tests/live_world_simulation_smoke_test.gd:123)\nERROR: TEST FAILED: the active observer scene enables the full-map read-only mode\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)\n       [1] _run (res://tests/live_world_simulation_smoke_test.gd:124)\nERROR: TEST FAILED: Live World zoom uses the reduced-detail camera-motion path\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)\n       [1] _run (res://tests/live_world_simulation_smoke_test.gd:127)\nPASS: leaving Live World clears its runtime-only observer flags\nPASS: leaving Live World restores the previous campaign turn\nPASS: leaving Live World restores the normal campaign save protection state\nERROR: TEST FAILED: Live World writes an independent observer save on exit\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)\n       [1] _run (res://tests/live_world_simulation_smoke_test.gd:134)\nPASS: Live World leaves the regular campaign save byte-for-byte unchanged\nLive World simulation tests failed: 9\n"
+    }
+  ],
+  "timed_out": [],
+  "partitioned": []
+}

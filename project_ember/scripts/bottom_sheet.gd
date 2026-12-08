@@ -5,6 +5,7 @@ signal closed
 
 var _is_open: bool = false
 var _drag_start_y: float = 0.0
+var _active_touch_index: int = -1
 var _content: Control
 
 
@@ -55,8 +56,29 @@ func close() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			_drag_start_y = event.position.y
-		elif event.position.y - _drag_start_y > _dp(72.0):
-			close()
+	if not event is InputEventScreenTouch:
+		return
+	var touch := event as InputEventScreenTouch
+	if touch.is_canceled():
+		if touch.index == _active_touch_index:
+			_active_touch_index = -1
+			_drag_start_y = 0.0
+		return
+	if touch.pressed:
+		if _active_touch_index == -1:
+			_active_touch_index = touch.index
+			_drag_start_y = touch.position.y
+		return
+	if touch.index != _active_touch_index:
+		return
+	var should_close := touch.position.y - _drag_start_y > _dp(72.0)
+	_active_touch_index = -1
+	_drag_start_y = 0.0
+	if should_close:
+		close()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_active_touch_index = -1
+		_drag_start_y = 0.0

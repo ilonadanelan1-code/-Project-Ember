@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: strategy HUD source is readable
+PASS: battle HUD source is readable
+PASS: strategy top bar reserves space for status, resources and map feedback
+PASS: strategy quick dock has a reduced height budget
+PASS: secondary command drawer clears the compact quick dock
+PASS: quick actions use compact readable labels
+PASS: quick actions preserve a 48dp minimum touch target
+PASS: base hex grid is hidden on normal zoom and only shown on close zoom
+PASS: close-zoom grid uses thin strokes
+PASS: base hex grid opacity is reduced without changing special map overlays
+PASS: strategy quick dock is present
+PASS: strategy secondary commands start collapsed
+PASS: strategy secondary commands use a compact two-column layout
+PASS: strategy drawer supports expand and collapse
+PASS: strategy drawer is reachable from the map controls
+PASS: Android Back can close the strategy drawer
+PASS: battle top bar uses compact height normally and reserves extra room in Live World preview
+PASS: battle quick dock has a compact height budget
+PASS: battle quick dock is present
+PASS: battle secondary commands start collapsed
+PASS: battle commands are contained in a scrollable drawer
+PASS: battle secondary actions use a compact four-column grid
+PASS: battle drawer supports expand and collapse
+PASS: battle drawer exposes an explicit close state
+PASS: pause remains available in the quick dock
+PASS: march remains available in the quick dock
+All mobile HUD layout smoke tests passed.

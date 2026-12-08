@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: balanced non-empty forces produce a valid battle forecast
+PASS: identical armies receive a symmetric 50 percent forecast
+PASS: the same force data produces a deterministic forecast
+PASS: estimating a battle does not modify unit health, experience or source arrays
+PASS: the forecast exposes an uncertainty interval rather than claiming certainty
+PASS: additional healthy troops improve the estimated chance of victory
+PASS: the forecast includes the complete supplied army roster
+PASS: the estimator applies the spear unit's real anti-cavalry multiplier
+PASS: veterancy damage bonuses are included in the estimated attack output
+PASS: purchased armour upgrades reduce the expected damage received
+PASS: current troop health reduces the effective combat output
+PASS: woodland cover reduces expected damage from ranged units
+PASS: marsh terrain reduces the expected value of cavalry charges
+PASS: a living commander is included as a separate tactical combatant
+PASS: commander combat stats contribute to the estimated battle strength
+PASS: default estimator call keeps hero abilities disabled
+PASS: explicit B2 estimator option enables expected ability effects
+PASS: symmetric forecast applies the exact same policy to both commanders
+PASS: B2 forecast exposes the unchanged base DPS separately
+PASS: B2 applies expected timed ability output over the original base DPS
+PASS: a defeated commander uses the 35 percent recovery rule applied at tactical battle entry
+PASS: empty armies are rejected without manufacturing a forecast
+PASS: the result explains the tactical factors not modelled by a strategic forecast
+PASS: identical forces expose a mutual-destruction resolution ratio
+PASS: the forecast exposes positive duration and both total force-health values
+PASS: the stronger force retains a larger projected health ratio
+All 26 battle estimator checks passed.

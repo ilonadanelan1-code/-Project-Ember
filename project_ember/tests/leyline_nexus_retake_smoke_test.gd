@@ -30,10 +30,10 @@ func _find_nexus_index(locations: Array) -> int:
 	return -1
 
 
-func _make_ai_nexus_state(seed: int, owner_id: int) -> Dictionary:
+func _make_ai_nexus_state(world_seed: int, owner_id: int) -> Dictionary:
 	var state: Variant = CampaignStateScript.new()
 	get_tree().root.add_child(state)
-	state.new_campaign(false, seed)
+	state.new_campaign(false, world_seed)
 	state._prevent_save_overwrite = false
 	state.turn_number = 10
 	var nexus_index := _find_nexus_index(state.neutral_locations)
@@ -54,8 +54,8 @@ func _make_ai_nexus_state(seed: int, owner_id: int) -> Dictionary:
 
 
 func _run() -> void:
-	var seed := 841209
-	var fixture := _make_ai_nexus_state(seed, 2)
+	var world_seed := 841209
+	var fixture := _make_ai_nexus_state(world_seed, 2)
 	var state: Variant = fixture.get("state")
 	var nexus_index := int(fixture.get("index", -1))
 	var node_id := str(fixture.get("id", ""))
@@ -161,7 +161,7 @@ func _run() -> void:
 	_check(CampaignStateScript.SAVE_VERSION == 1, "recapture persistence retains SAVE_VERSION 1")
 	persisted_state.free()
 
-	var claim_fixture := _make_ai_nexus_state(seed + 1, 3)
+	var claim_fixture := _make_ai_nexus_state(world_seed + 1, 3)
 	var claim_state: Variant = claim_fixture.get("state")
 	var claim_id := str(claim_fixture.get("id", ""))
 	var claim_index := int(claim_fixture.get("index", -1))

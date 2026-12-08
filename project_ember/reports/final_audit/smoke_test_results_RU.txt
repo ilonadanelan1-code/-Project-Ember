@@ -1,0 +1,16 @@
+FINAL SMOKE TEST ACCOUNTING — v0.52.80 / Pass62
+
+Project contains 145 *_smoke_test.gd files.
+
+Aggregate full run: 142 passed / 3 lifecycle teardown failures / 145 total.
+The three tests had passing assertions but emitted Invalid Task ID at shutdown because CampaignState startup tasks were still pending.
+After adding startup-task waits, the three were rerun independently:
+- live_world_map_gestures_smoke_test: exit 0, passed
+- live_world_navigation_smoke_test: exit 0, 43/43 passed
+- live_world_panel_layout_smoke_test: exit 0, 43/43 passed
+
+Therefore every one of the 145 unique smoke tests has a passing execution: 142 from the aggregate run and 3 from post-fix reruns. This is combined evidence, not a claim that one post-fix aggregate process completed 145/145.
+
+A separate clean-cache run verified Godot editor import and GDScript parser 258/258, then the first ten smoke tests passed before the execution tool's 10-minute limit. That run is incomplete and is not counted as a complete suite.
+
+ObjectDB/resource shutdown warnings remain in many headless logs. In the aggregate logs, 67 tests printed ObjectDB instance warnings and 64 printed resources-in-use warnings. Most processes still exited 0; this is tracked as teardown cleanup debt.

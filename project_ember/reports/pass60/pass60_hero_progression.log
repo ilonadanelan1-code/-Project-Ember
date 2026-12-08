@@ -1,0 +1,61 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Live World migration does not overwrite the tactical hero level
+PASS: Live World migration does not overwrite tactical hero experience
+PASS: Live World migration preserves the tactical skill tree
+PASS: legacy hero records receive an independent level-one Live World progression
+PASS: new progression data is versioned independently from campaign saves
+PASS: Live World level thresholds use their own tuning formula
+PASS: each even level offers three of the four skill branches
+PASS: skill offers are deterministic for the same world seed and hero
+PASS: event experience raises the Live World hero to level two
+PASS: the level-up automatically selects one real skill rank
+PASS: skill choice is recorded in the hero history
+PASS: level-up produces a hero feed event
+PASS: Live World level-up leaves tactical hero progression unchanged
+PASS: AI prioritizes military skill while the realm is fighting multiple wars
+PASS: peaceful AI assigns its hero to the city with the lowest gold reserve
+PASS: AI transfers its hero to the field army when war requires command
+PASS: fractional economic gold bonuses accumulate into real additional gold
+PASS: fractional economic production bonuses accumulate into real additional production
+PASS: economic hero bonuses apply only to the assigned city
+PASS: military skill modifies field army damage
+PASS: military bonus does not leak into an unassigned city
+PASS: first intelligence rank provides a whole-turn movement benefit
+PASS: diplomacy skill improves peaceful relations on its deterministic interval
+PASS: diplomatic modifier does not apply outside its interval
+PASS: test fixtures can select deterministic capture and death outcomes
+PASS: a deterministic losing battle can capture the hero
+PASS: hero capture outcome is identical for the same simulation seed
+PASS: a malformed self-captor ID cannot put a hero into their own realm's prison
+PASS: a deterministic losing battle can permanently kill the hero
+PASS: test fixture can select a deterministic ransom payment
+PASS: a hero cannot be ransomed during the same turn as capture
+PASS: same-turn ransom delay preserves the home treasury
+PASS: AI can automatically pay ransom and return its captive hero
+PASS: ransom payment is deducted from the captive hero's realm
+PASS: ransom does not credit the first city when it is not the capital
+PASS: ransom payment is credited to the captor's saved capital coordinate
+PASS: ransom scenario uses an isolated captive hero fixture
+PASS: ransom is not charged if the captor has no treasury city
+PASS: failed ransom routing never consumes the home treasury
+PASS: test fixture can select a deterministic escape after the home realm is eliminated
+PASS: a captive hero can escape when their home kingdom has been eliminated and cannot pay ransom
+PASS: eliminated realms never pay or transfer ransom gold
+PASS: ransom falls back to the first surviving city after the historical capital is lost
+PASS: ransom ignores a stale capital flag when the saved capital coordinate is no longer owned
+PASS: a malformed self-captor reference releases the hero instead of trapping them
+PASS: a kingdom never pays ransom to itself
+PASS: battle report stores stable kingdom IDs even when both heroes share a name
+PASS: battle experience is credited to the actual realms, not the first matching hero name
+PASS: a defeated duplicate-name hero is captured by the opposing realm, never by itself
+PASS: hero record keeps exactly the last five feats
+PASS: hero feed never exceeds four hero notices per turn
+PASS: hero card displays level and experience progress
+PASS: hero card lists the four skill branches
+PASS: hero card explains captivity and ransom cost
+All Live World hero progression smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

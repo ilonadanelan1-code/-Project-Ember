@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: 16:9 has four ability buttons
+PASS: 16:9 ability dock remains on screen
+PASS: 16:9 lower four-button panel remains on screen
+PASS: 16:9 ability panel does not overlap lower controls
+PASS: 16:9 resource meter avoids lower controls
+PASS: 16:9 ability button is at least 48 dp
+PASS: 16:9 ability button remains on screen
+PASS: 16:9 ability button avoids lower controls and remains inside dock
+PASS: 16:9 ability button is at least 48 dp
+PASS: 16:9 ability button remains on screen
+PASS: 16:9 ability button avoids lower controls and remains inside dock
+PASS: 16:9 ability buttons do not overlap one another
+PASS: 16:9 ability button is at least 48 dp
+PASS: 16:9 ability button remains on screen
+PASS: 16:9 ability button avoids lower controls and remains inside dock
+PASS: 16:9 ability buttons do not overlap one another
+PASS: 16:9 ability buttons do not overlap one another
+PASS: 16:9 ability button is at least 48 dp
+PASS: 16:9 ability button remains on screen
+PASS: 16:9 ability button avoids lower controls and remains inside dock
+PASS: 16:9 ability buttons do not overlap one another
+PASS: 16:9 ability buttons do not overlap one another
+PASS: 16:9 ability buttons do not overlap one another
+PASS: 16:9 uses right-edge vertical column
+PASS: 20:9 has four ability buttons
+PASS: 20:9 ability dock remains on screen
+PASS: 20:9 lower four-button panel remains on screen
+PASS: 20:9 ability panel does not overlap lower controls
+PASS: 20:9 resource meter avoids lower controls
+PASS: 20:9 ability button is at least 48 dp
+PASS: 20:9 ability button remains on screen
+PASS: 20:9 ability button avoids lower controls and remains inside dock
+PASS: 20:9 ability button is at least 48 dp
+PASS: 20:9 ability button remains on screen
+PASS: 20:9 ability button avoids lower controls and remains inside dock
+PASS: 20:9 ability buttons do not overlap one another
+PASS: 20:9 ability button is at least 48 dp
+PASS: 20:9 ability button remains on screen
+PASS: 20:9 ability button avoids lower controls and remains inside dock
+PASS: 20:9 ability buttons do not overlap one another
+PASS: 20:9 ability buttons do not overlap one another
+PASS: 20:9 ability button is at least 48 dp
+PASS: 20:9 ability button remains on screen
+PASS: 20:9 ability button avoids lower controls and remains inside dock
+PASS: 20:9 ability buttons do not overlap one another
+PASS: 20:9 ability buttons do not overlap one another
+PASS: 20:9 ability buttons do not overlap one another
+PASS: 20:9 uses right-edge vertical column
+PASS: 9:20 has four ability buttons
+PASS: 9:20 ability dock remains on screen
+PASS: 9:20 lower four-button panel remains on screen
+PASS: 9:20 ability panel does not overlap lower controls
+PASS: 9:20 resource meter avoids lower controls
+PASS: 9:20 ability button is at least 48 dp
+PASS: 9:20 ability button remains on screen
+PASS: 9:20 ability button avoids lower controls and remains inside dock
+PASS: 9:20 ability button is at least 48 dp
+PASS: 9:20 ability button remains on screen
+PASS: 9:20 ability button avoids lower controls and remains inside dock
+PASS: 9:20 ability buttons do not overlap one another
+PASS: 9:20 ability button is at least 48 dp
+PASS: 9:20 ability button remains on screen
+PASS: 9:20 ability button avoids lower controls and remains inside dock
+PASS: 9:20 ability buttons do not overlap one another
+PASS: 9:20 ability buttons do not overlap one another
+PASS: 9:20 ability button is at least 48 dp
+PASS: 9:20 ability button remains on screen
+PASS: 9:20 ability button avoids lower controls and remains inside dock
+PASS: 9:20 ability buttons do not overlap one another
+PASS: 9:20 ability buttons do not overlap one another
+PASS: 9:20 ability buttons do not overlap one another
+PASS: 9:20 uses a 2×2 grid above the lower dock
+All hero ability layout tests passed.

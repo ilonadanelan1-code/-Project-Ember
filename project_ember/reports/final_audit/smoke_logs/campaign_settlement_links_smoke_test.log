@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test world provides three legal land corridors from one city
+PASS: restore enforces the route cap for a source city
+PASS: source city receives exactly the configured number of restored routes
+PASS: restore enforces the route cap for a destination city
+PASS: destination city receives exactly the configured number of restored routes
+PASS: reversed duplicate route pair is still discarded
+PASS: routes with missing city references are discarded
+PASS: test world provides separated land outpost sites
+PASS: test world provides an in-bounds water cell
+PASS: outpost restore rejects water, city overlap, close duplicates and fractional coordinates
+PASS: outpost restore preserves legal records and stable input order
+PASS: outpost identifiers are compacted after invalid records are removed
+SETTLEMENT LINKS: 12 passed / 0 failed

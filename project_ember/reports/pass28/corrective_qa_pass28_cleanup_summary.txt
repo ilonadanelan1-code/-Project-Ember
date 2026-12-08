@@ -1,0 +1,89 @@
+=== player_army_smoke_test ===
+EXIT=0
+PASS: a land hex exists beside the test city
+PASS: a separate land position exists for the selected non-besieging army
+PASS: both player army records remain available for siege testing
+PASS: non-selected besieging army continues player siege
+PASS: advancing siege does not switch the user's selected army
+PASS: player siege retains the exact army that began it
+PASS: lost besieging army cancels only its own siege
+PASS: legacy player siege binds to the adjacent army exactly once
+PASS: final player assault activates the army that owns the siege
+PASS: a living AI city exists for peace-and-siege regression
+PASS: a valid land hex exists for the peace-and-siege regression
+PASS: primary army remains available for peace-and-siege regression
+PASS: a player siege advances while the player and defender remain at war
+PASS: player siege is cancelled immediately when peace is signed
+PASS: a player siege cannot progress after an external peace-state change
+=== hero_progression_smoke_test ===
+EXIT=0
+PASS: inactive lord experience survives save and load
+PASS: hero level survives save and load
+PASS: hero experience survives save and load
+PASS: hero skill ranks survive save and load
+PASS: a wounded commander recovers after the campaign advances a turn
+PASS: inactive lords recover health between campaign turns
+PASS: legacy campaigns can receive a default hero record
+PASS: legacy saves migrate the single player_hero record into a stable one-entry roster
+PASS: commander combat stats scale with level and might
+PASS: commander aura increases nearby allied damage
+PASS: commander aura increases nearby allied movement
+PASS: commander can activate the battle cry
+PASS: battle cry heals nearby allies
+PASS: battle cry grants a temporary combat buff
+PASS: battle cry respects its cooldown
+=== hero_ability_save_compatibility_smoke_test ===
+EXIT=0
+PASS: old hero record has no ability fields
+PASS: old-format hero can be saved
+PASS: old-format hero can be loaded
+PASS: hero identity survives save and load
+PASS: existing skill ranks survive save and load
+PASS: loaded record still requires no new ability fields
+PASS: save schema version remains 1
+PASS: battle resource is transient and recreated from constants
+PASS: battle resource never mutates the saved hero
+=== commander_live_ability_integration_smoke_test ===
+EXIT=0
+PASS: live ability scene spawns both commanders
+PASS: feature-off battle starts without either live ability system
+PASS: enabling abilities during battle initializes an independent enemy resource/cooldown system
+PASS: enabling abilities during battle also creates the player system and ability dock
+PASS: enemy AI spends a real Rally activation through HeroAbilitySystem
+PASS: enemy AI pays the same shared resource cost as the player
+PASS: feature-enabled enemy no longer double-fires the legacy auto-Rally path
+PASS: source-only runtime may omit derived art; enemy live ability logic still executes
+All 8 live commander integration checks passed.
+=== kingdom_field_battle_turn_lock_smoke_test ===
+EXIT=0
+PASS: legacy kingdom without a field-battle marker is not locked
+PASS: legacy defender without a field-battle marker is not locked
+PASS: attacker receives the current-turn battle marker
+PASS: defender receives the same current-turn battle marker
+PASS: attacker cannot start a second field battle in the same turn
+PASS: defender cannot counter-resolve the same field battle in the same turn
+PASS: attacker becomes eligible for a new battle on the next turn
+PASS: defender becomes eligible for a new battle on the next turn
+PASS: save normalization preserves a valid battle-turn marker
+PASS: legacy saves receive an unlocked default
+PASS: invalid battle-turn marker is discarded safely
+All kingdom field battle turn-lock smoke tests passed: 11 checks.
+=== hero_ability_live_ai_smoke_test ===
+EXIT=0
+PASS: enemy commander unlocks all four abilities after turn 30
+PASS: battle-only enemy skill progression does not mutate the campaign hero record
+PASS: existing enemy skill ranks are preserved by the battle-only profile
+PASS: live AI selects Rally only after its allied front engages
+PASS: selected Rally is accepted by the same live ability system
+PASS: live AI chooses Fear when three or more enemies pressure the front
+PASS: live AI chooses Breakthrough when two friendly combatants are engaged
+PASS: Heal test fixture applies the intended missing health before activation
+PASS: live AI saves Army Heal until at least two allies are meaningfully wounded
+PASS: AI-selected Army Heal activates through the shared system
+PASS: AI-selected Army Heal restores commander and troop health
+PASS: live AI respects hero skill unlock requirements
+All 14 live commander ability AI checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+CLEAN=5 UNCLEAN=1

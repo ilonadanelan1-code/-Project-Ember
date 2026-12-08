@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Project Ember · headless simulation regression suite
+Godot: 4.7.2-stable (official)
+Режим: --headless --script; сцена не загружается
+
+[4/5] Граничные случаи
+PASS · Граница / пустой мир
+PASS · Граница / пустой список ИИ
+PASS · Граница / одна держава
+PASS · Граница / город без построек
+PASS · Граница / армия без цели
+PASS · Граница / население 0
+PASS · Граница / население -5
+
+ИТОГ: PASS 7 · FAIL 0 · SKIP 0
+Отчёт: /mnt/data/Project-Ember-v0.52.18-Mobile-Readability-Executed/reports/mobile_readability_suite_parts/edges.md

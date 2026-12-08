@@ -1,0 +1,7 @@
+live_world_lifecycle_result_flush_smoke_test.tscn: 13 PASS / 0 FAIL / exit 0
+live_world_autosave_cadence_smoke_test.tscn: 7 PASS / 0 FAIL / exit 0
+live_world_simulation_smoke_test.tscn: 46 PASS / 0 FAIL / exit 0
+save_load_validation_smoke_test.gd: 77 PASS / 0 FAIL / exit 0
+
+static_validate.py: 535/535
+android_input_lifecycle_validate.py: 65/65

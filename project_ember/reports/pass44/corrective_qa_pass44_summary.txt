@@ -1,0 +1,46 @@
+Project Ember v0.52.62 — Corrective QA Pass 44
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Focused runtime verification: 220 PASS / 0 FAIL across 7 processes.
+
+Test groups:
+- campaign_city_assault_world_bounds_smoke_test: 15 PASS / 0 FAIL
+- campaign_battle_entry_guards_smoke_test: 33 PASS / 0 FAIL
+- campaign_repeated_city_attack_after_peace_smoke_test: 31 PASS / 0 FAIL
+- player_army_smoke_test: 58 PASS / 0 FAIL
+- conquest_stage_1b_smoke_test: 36 PASS / 0 FAIL
+- conquest_stage_1c_smoke_test: 16 PASS / 0 FAIL
+- android_release_readiness_smoke_test: 31 PASS / 0 FAIL
+
+Production fix:
+- CampaignState.begin_city_battle() now rejects an off-map player army coordinate before range evaluation, diplomacy changes, or siege creation.
+- _begin_player_city_assault_battle() rejects an invalid target-city coordinate before finding/activating the siege army, preventing an invalid saved target from changing the selected army.
+- After activation, the selected army position is checked to be inside the active world before adjacency is re-evaluated.
+
+Regression coverage:
+- Invalid off-map player position at distance one from a boundary city is rejected.
+- A rejected assault does not declare war or create siege progress.
+- A valid adjacent army still starts a city siege and declares war normally.
+- An invalid delayed siege target does not switch the selected player army or open a battle.
+
+Release metadata:
+- Application version / Android versionName: 0.52.62
+- Android versionCode: 52062
+- Android export path: build/Project-Ember-v0.52.62-arm64.apk
+- Campaign SAVE_VERSION: 1
+- Live World SAVE_VERSION: 1
+
+Not performed:
+- Full project-context parser suite or full project smoke suite.
+- Long-duration autonomous Live World simulation.
+- APK export or physical Android-device test.
+
+Production GDScript under scripts/:
+- 90 files
+- 44,137 non-empty non-comment lines
+- 49,669 physical lines including blank lines and comments
+
+All GDScript files in the project (including tests and QA tools):
+- 244 files
+- 64,783 non-empty non-comment lines
+- 73,015 physical lines including blank lines and comments

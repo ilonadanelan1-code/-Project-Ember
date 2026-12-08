@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: battle estimator rejects an eliminated kingdom with stale army data
+PASS: direct tactical entry rejects an eliminated kingdom
+PASS: automatic battle rejects an eliminated kingdom
+PASS: rejected eliminated target never enters battle state
+PASS: rejected eliminated target does not declare war
+PASS: direct tactical entry rejects an active vassal treaty
+PASS: rejected vassal attack preserves the vassal treaty
+PASS: direct tactical entry rejects an active truce
+PASS: rejected attack during truce does not declare war
+PASS: distance fixture places the enemy beyond field-battle range
+PASS: battle estimator rejects a distant field army
+PASS: direct tactical entry rejects a non-adjacent field army
+PASS: automatic battle rejects a non-adjacent field army
+PASS: rejected distant target never enters battle state
+PASS: rejected distant attack does not declare war
+PASS: battle estimator rejects an enemy army with invalid saved coordinates
+PASS: direct tactical entry rejects an enemy army outside the world
+PASS: automatic battle rejects an enemy army outside the world
+PASS: invalid enemy position never enters battle state
+PASS: invalid enemy position does not declare war
+PASS: adjacent field battle remains available after peace
+PASS: valid adjacent attack can still start a tactical battle
+PASS: valid attack enters tactical battle state
+PASS: valid field attack declares war exactly when battle begins
+PASS: peace cleanup removes a stale manual-defense handoff even without a detailed war order
+PASS: manual defense cannot resume from a stale pending siege during peace
+PASS: stale pending siege is discarded when peace is detected
+PASS: direct manual-defense entry rejects an attacker during peace
+PASS: rejected peacetime siege does not enter battle state
+PASS: a pending manual defense still opens during an active war
+PASS: valid wartime manual defense enters tactical battle state
+CAMPAIGN_BATTLE_ENTRY_GUARDS checks=31 failures=0

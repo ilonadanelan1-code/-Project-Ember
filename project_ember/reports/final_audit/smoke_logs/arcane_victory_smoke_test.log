@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: leyline nexus placement is deterministic for the same world seed
+PASS: new campaigns use world-generation v4
+PASS: magic victory and per-source power constants remain unchanged
+PASS: every generated world has at least two magical nexus objectives
+PASS: leyline nexus has a distinct strategic map identity
+PASS: only cleared nexus sites owned by the faction count
+PASS: only completed arcane conduits contribute power
+PASS: duplicate conduit entries on the same cell do not stack arcane power
+PASS: dominant affinity is selected deterministically from the saved ruler profile
+PASS: legacy or empty affinity profiles receive a stable fallback affinity
+PASS: astral and materium affinities increase arcane output
+PASS: affinities alone cannot generate magical power without a controlled nexus or conduit
+PASS: two controlled nexuses, one conduit and affinity bonuses combine into bounded turn power
+PASS: magical victory progress is capped at the victory threshold
+PASS: containment pressure activates only before the final victory
+PASS: reaching the threshold ends the magical race
+PASS: magical progress has a stable compact display label
+PASS: new campaigns start with an open magical race and no winner
+PASS: player progress advances from controlled sites, conduits and affinity
+PASS: campaign records the player's per-turn arcane income
+PASS: player is shown as the magical leader when its progress is highest
+PASS: race status exposes current leader progress and the 120-point victory threshold
+PASS: race status explains when containment pressure begins
+PASS: AI kingdoms accumulate magical power from captured nexus sites
+PASS: AI kingdom is shown as the magical leader when it overtakes the player
+PASS: race status exposes the active containment threshold and lead margin
+PASS: race status identifies the player's active containment claim against the AI leader
+PASS: race status explains the actionable containment response
+PASS: the player receives a formal containment claim against a magical leader
+PASS: containment claim records the dedicated victory-race cause
+PASS: a motivated AI ruler joins the saved containment coalition
+PASS: two AI coalition members declare coordinated real wars when their combined armies can contain the leader
+PASS: coalition war records the distinct containment-joining reason
+PASS: player can complete the magical ascension race
+PASS: player victory is stored as the campaign winner
+PASS: race panel status reaches the final victory threshold
+PASS: race panel replaces containment guidance after victory
+PASS: campaign turns stop after a magical victory
+PASS: AI kingdoms can win the magical race if the player fails to contain them
+PASS: AI magical victory resolves to the correct kingdom name
+PASS: legacy AI kingdom records migrate with zero magical progress
+PASS: magical race fields remain additive without a save version bump
+All 42 arcane victory checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

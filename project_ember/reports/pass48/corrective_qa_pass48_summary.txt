@@ -1,0 +1,24 @@
+Project Ember v0.52.66 — Corrective QA Pass 48
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Defect fixed:
+- Live World app-background and scene-exit saves now flush the frame-budgeted pending turn-result queue before capturing the save snapshot.
+- Event messages, random-event text/metadata and battle reports are moved into save-backed structures.
+- Shared finalization keeps turn completion serial single-shot; repeated flush is idempotent.
+
+Focused runtime:
+- Live World lifecycle result flush: 13 PASS / 0 FAIL.
+- Live World autosave cadence: 7 PASS / 0 FAIL.
+- Live World simulation: 46 PASS / 0 FAIL.
+- Campaign/Live World save-load validation: 77 PASS / 0 FAIL.
+Total: 143 PASS / 0 FAIL across 4 completed processes.
+
+Static:
+- Static QA: 535/535.
+- Android input/lifecycle static QA: 65/65.
+- Python QA scripts compile.
+
+Known shutdown warnings: autosave test 4 ObjectDB / 2 resources; Live World simulation 6 ObjectDB / 2 resources; save/load validation 4 ObjectDB / 2 resources. All three test processes exit 0; lifecycle regression exits cleanly.
+
+Version: 0.52.66; Android versionCode 52066; both SAVE_VERSION values remain 1.
+APK not exported (Android build-tools unavailable). Full parser/full smoke suite, long-duration simulation and physical Android test were not run.

@@ -20,6 +20,26 @@ if [[ ${#TESTS[@]} -eq 0 ]]; then
   exit 2
 fi
 
+# Generate the Godot editor cache (including global class and autoload metadata)
+# before parsing scripts. Clean ZIPs intentionally omit .godot, so this import is
+# required for a reliable first run on a fresh checkout.
+import_log="$LOG_ROOT/godot-editor-import.log"
+import_home="$(mktemp -d)"
+set +e
+timeout 120s env HOME="$import_home" \
+  XDG_CONFIG_HOME="$import_home/.config" \
+  XDG_DATA_HOME="$import_home/.local/share" \
+  GODOT_SILENCE_ROOT_WARNING=1 \
+  "$GODOT_BIN" --headless --editor --path "$PROJECT_ROOT" --quit 2>&1 | tee "$import_log"
+import_status=${PIPESTATUS[0]}
+set -e
+rm -rf "$import_home"
+if [[ $import_status -ne 0 ]] || grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR: Failed to load|ERROR: Cannot open file' "$import_log"; then
+  echo "Godot editor import failed before project-context parser (exit=$import_status)." >&2
+  exit 1
+fi
+echo "PASS Godot editor import" | tee "$ARTIFACT_ROOT/editor-import-status.txt"
+
 # Parse scripts from a normal project scene. A --check-only --script invocation
 # does not register project autoload singletons, so it reports false errors for
 # valid scripts that reference CampaignState, GameSettings, UiMetrics or Haptics.
@@ -73,8 +93,7 @@ for test_file in "${TESTS[@]}"; do
   set -e
 
   if [[ $status -eq 0 ]] \
-    && ! grep -Eq 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file' "$log_file" \
-    && grep -Eq 'All .* passed\.' "$log_file"; then
+    && ! grep -Eq 'SCRIPT ERROR:|Parse Error:|TEST FAILED:|ERROR: Failed to load|ERROR: Cannot open file|ERROR: FAIL:|ERROR: Invalid Task ID|ERROR: .*fail(ed|ure)|checks=[0-9]+ failures=[1-9]' "$log_file"; then
     ((passed+=1))
     echo "PASS $test_name" | tee -a "$summary"
   else

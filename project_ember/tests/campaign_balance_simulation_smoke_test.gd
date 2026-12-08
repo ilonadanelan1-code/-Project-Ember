@@ -61,9 +61,21 @@ func _run() -> void:
 		{"world": "large", "difficulty": "veteran", "turns": 80},
 	]
 
+	var scenario_start := 0
+	var scenario_end := scenarios.size()
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--scenario-start="):
+			scenario_start = maxi(0, int(argument.trim_prefix("--scenario-start=")))
+		elif argument.begins_with("--scenario-end="):
+			scenario_end = mini(scenarios.size(), int(argument.trim_prefix("--scenario-end=")))
+	scenario_start = mini(scenario_start, scenarios.size())
+	scenario_end = clampi(scenario_end, scenario_start, scenarios.size())
+	print("BALANCE_SIMULATION_RANGE %d..%d/%d" % [scenario_start, scenario_end, scenarios.size()])
+
 	var state = CampaignStateScript.new()
 	root.add_child(state)
-	for scenario in scenarios:
+	for scenario_index in range(scenario_start, scenario_end):
+		var scenario: Dictionary = scenarios[scenario_index]
 		var world_id := str(scenario.get("world", "large"))
 		var difficulty_id := str(scenario.get("difficulty", "standard"))
 		var requested_turns := maxi(1, int(scenario.get("turns", 80)))
@@ -252,54 +264,57 @@ func _run() -> void:
 			"%s/%s reports non-negative AI stores and force counts" % [world_id, difficulty_id]
 		)
 
-	# Compare the three difficulty profiles at the same world size after the
-	# identical 80-turn horizon. Metrics are retained in the CI log as JSON lines.
-	var standard_world_cases: Array[Dictionary] = []
-	for report_value in _reports:
-		var report: Dictionary = report_value
-		if str(report.get("world_size", "")) == "standard" and int(report.get("requested_turns", 0)) == 80:
-			standard_world_cases.append(report)
-	_check(standard_world_cases.size() == 3, "standard-size Story, Standard and Veteran reports are available at the same 80-turn horizon")
-	var extended_world_sizes: Dictionary = {}
-	var seed_world_matrix: Dictionary = {}
-	var compact_standard_seeds: Dictionary = {}
-	for report_value in _reports:
-		var report: Dictionary = report_value
-		if str(report.get("difficulty", "")) != "standard" or int(report.get("requested_turns", 0)) != 180:
-			continue
-		var report_world := str(report.get("world_size", ""))
-		var report_seed := str(report.get("seed", -1))
-		extended_world_sizes[report_world] = true
-		if not seed_world_matrix.has(report_seed):
-			seed_world_matrix[report_seed] = {}
-		var seed_worlds: Dictionary = seed_world_matrix[report_seed]
-		seed_worlds[report_world] = report
-		seed_world_matrix[report_seed] = seed_worlds
-		if report_world == "small":
-			compact_standard_seeds[report_seed] = report
-	var matched_seed_comparisons := 0
-	for seed_key in seed_world_matrix.keys():
-		var seed_worlds: Dictionary = seed_world_matrix[seed_key]
-		if seed_worlds.size() == 3:
-			matched_seed_comparisons += 1
-	_check(extended_world_sizes.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
-	_check(compact_standard_seeds.size() == 8, "compact Standard magic-victory timing is measured over eight deterministic seeds")
-	_check(matched_seed_comparisons == 8, "eight identical seeds are compared across all three world sizes")
-	if not _reports.is_empty():
-		var final_summary := {
-			"scenario_count": _reports.size(),
-			"total_simulated_turns": 0,
-			"all_worlds_valid": true,
-			"all_nine_kingdom_slots_preserved": true,
-			"all_force_caps_valid": true,
-		}
+	if scenario_start == 0 and scenario_end == scenarios.size():
+		# Compare the three difficulty profiles at the same world size after the
+		# identical 80-turn horizon. Metrics are retained in the CI log as JSON lines.
+		var standard_world_cases: Array[Dictionary] = []
 		for report_value in _reports:
 			var report: Dictionary = report_value
-			final_summary["total_simulated_turns"] = int(final_summary.get("total_simulated_turns", 0)) + int(report.get("played_turns", 0))
-			final_summary["all_worlds_valid"] = bool(final_summary.get("all_worlds_valid", true)) and bool(report.get("all_settlements_inside_world", false))
-			final_summary["all_nine_kingdom_slots_preserved"] = bool(final_summary.get("all_nine_kingdom_slots_preserved", true)) and int(report.get("kingdom_slots", 0)) == CampaignStateScript.KINGDOM_COUNT
-			final_summary["all_force_caps_valid"] = bool(final_summary.get("all_force_caps_valid", true)) and bool(report.get("all_force_caps_valid", false))
-		print("BALANCE_SIMULATION_SUMMARY " + JSON.stringify(final_summary))
+			if str(report.get("world_size", "")) == "standard" and int(report.get("requested_turns", 0)) == 80:
+				standard_world_cases.append(report)
+		_check(standard_world_cases.size() == 3, "standard-size Story, Standard and Veteran reports are available at the same 80-turn horizon")
+		var extended_world_sizes: Dictionary = {}
+		var seed_world_matrix: Dictionary = {}
+		var compact_standard_seeds: Dictionary = {}
+		for report_value in _reports:
+			var report: Dictionary = report_value
+			if str(report.get("difficulty", "")) != "standard" or int(report.get("requested_turns", 0)) != 180:
+				continue
+			var report_world := str(report.get("world_size", ""))
+			var report_seed := str(report.get("seed", -1))
+			extended_world_sizes[report_world] = true
+			if not seed_world_matrix.has(report_seed):
+				seed_world_matrix[report_seed] = {}
+			var seed_worlds: Dictionary = seed_world_matrix[report_seed]
+			seed_worlds[report_world] = report
+			seed_world_matrix[report_seed] = seed_worlds
+			if report_world == "small":
+				compact_standard_seeds[report_seed] = report
+		var matched_seed_comparisons := 0
+		for seed_key in seed_world_matrix.keys():
+			var seed_worlds: Dictionary = seed_world_matrix[seed_key]
+			if seed_worlds.size() == 3:
+				matched_seed_comparisons += 1
+		_check(extended_world_sizes.size() == 3, "compact, standard and large worlds all have 180-turn standard-difficulty reports")
+		_check(compact_standard_seeds.size() == 8, "compact Standard magic-victory timing is measured over eight deterministic seeds")
+		_check(matched_seed_comparisons == 8, "eight identical seeds are compared across all three world sizes")
+		if not _reports.is_empty():
+			var final_summary := {
+				"scenario_count": _reports.size(),
+				"total_simulated_turns": 0,
+				"all_worlds_valid": true,
+				"all_nine_kingdom_slots_preserved": true,
+				"all_force_caps_valid": true,
+			}
+			for report_value in _reports:
+				var report: Dictionary = report_value
+				final_summary["total_simulated_turns"] = int(final_summary.get("total_simulated_turns", 0)) + int(report.get("played_turns", 0))
+				final_summary["all_worlds_valid"] = bool(final_summary.get("all_worlds_valid", true)) and bool(report.get("all_settlements_inside_world", false))
+				final_summary["all_nine_kingdom_slots_preserved"] = bool(final_summary.get("all_nine_kingdom_slots_preserved", true)) and int(report.get("kingdom_slots", 0)) == CampaignStateScript.KINGDOM_COUNT
+				final_summary["all_force_caps_valid"] = bool(final_summary.get("all_force_caps_valid", true)) and bool(report.get("all_force_caps_valid", false))
+			print("BALANCE_SIMULATION_SUMMARY " + JSON.stringify(final_summary))
+	else:
+		print("BALANCE_SIMULATION_PARTIAL_SUMMARY " + JSON.stringify({"scenario_count": _reports.size(), "checks": _checks, "failures": _failures}))
 
 	state.free()
 	WorldGeneratorScript.set_active_world_radius(WorldGeneratorScript.WORLD_RADIUS)

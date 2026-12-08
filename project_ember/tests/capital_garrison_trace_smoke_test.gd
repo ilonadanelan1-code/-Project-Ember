@@ -39,6 +39,8 @@ func _run() -> void:
 	var capital_kingdom: Dictionary = state.kingdoms[0]
 	var capital_cities: Array = capital_kingdom.get("cities", [])
 	var capital: Dictionary = capital_cities[0]
+	capital_kingdom["army_cell"] = WorldGenerator.cell_to_array(state.player_cell + Vector2i(1, 0))
+	state.kingdoms[0] = capital_kingdom
 	var initial_garrison: Array = capital.get("garrison", [])
 	_log_garrison(state, "new_campaign", 0, str(capital.get("name", "Capital")), initial_garrison)
 	_check(initial_garrison.size() == 3, "new campaign diagnostic sees the Veteran three-unit garrison")
@@ -72,6 +74,11 @@ func _run() -> void:
 	_check(captured_garrison.is_empty(), "defeated city garrison is not transferred as surviving defenders")
 	_check(not bool(state.battle_in_progress), "diagnostic battle sequence returns to campaign state")
 	state.free()
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures == 0:
 		print("All four capital garrison diagnostic stages passed.")
 	else:

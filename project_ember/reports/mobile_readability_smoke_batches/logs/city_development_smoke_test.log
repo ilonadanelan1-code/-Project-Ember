@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: population five remains a settlement
+PASS: population eight unlocks city level two
+PASS: population fourteen unlocks city level three
+PASS: city levels grant one, three and five province slots
+PASS: four mutually exclusive city specializations exist
+PASS: six data-driven province improvements include the arcane conduit
+ERROR: TEST FAILED: all six existing buildings have upgrade data
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/city_development_smoke_test.gd:23)
+       [1] _run (res://tests/city_development_smoke_test.gd:33)
+PASS: city list can activate a second founded city
+PASS: city switching returns to the capital
+PASS: switching cities saves the outgoing treasury before loading the next city
+PASS: each founded city retains its independent treasury
+PASS: invalid city index is rejected without changing the active city
+PASS: map-based city selection reuses the validated quick-switch path
+PASS: new campaign starts with a settlement
+PASS: specialization remains locked below population eight
+PASS: population upgrade changes the city level label
+PASS: city can choose agriculture at level two
+PASS: city specialization cannot be replaced
+PASS: agriculture adds twenty percent to current food income
+PASS: level-two city can queue a farm upgrade
+PASS: farm upgrade charges gold and enters the production queue
+PASS: completed farm project raises building rank to two
+PASS: farm rank two and agriculture specialization combine correctly
+PASS: city finds an eligible adjacent quarry hex
+PASS: eligible province project can be queued
+PASS: province project charges gold and enters the queue
+PASS: completed province project is stored in the city record
+PASS: quarry contributes two additional production per turn
+PASS: watchtower is accepted by province improvement normalization
+PASS: watchtower adds one production per turn
+PASS: arcane conduit has a bounded gold and production cost
+PASS: arcane conduit clearly explains its magical victory contribution
+PASS: city can find an eligible province hex for an arcane conduit
+PASS: arcane conduit can be queued through the normal province workflow
+PASS: arcane conduit charges resources and enters the existing production queue
+PASS: completed arcane conduit is stored in the city province record
+PASS: starting army costs four gold per turn
+PASS: campaign turn records full army upkeep payment
+PASS: city income is collected before army upkeep is charged
+PASS: legacy city records default to no specialization
+PASS: legacy city records default building levels and province improvements
+PASS: city development does not change the campaign save schema
+PASS: building upgrades survive queue normalization
+PASS: province improvements survive queue normalization
+PASS: legacy AI cities default to an unselected specialization
+PASS: legacy AI buildings default to level one
+PASS: legacy AI cities receive an empty province list
+PASS: all nine AI kingdoms process a turn with the new city economy
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: AI city records retain all city development fields
+PASS: all stable unit role IDs define upkeep
+PASS: army upkeep remains non-negative
+PASS: city development and upkeep fields save in the existing campaign format
+PASS: campaign with city development fields reloads
+PASS: city specialization survives save and load
+PASS: building upgrade rank survives save and load
+PASS: province improvements survive save and load
+PASS: last upkeep calculation survives save and load
+ERROR: 1 of 65 checks failed.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/city_development_smoke_test.gd:149)

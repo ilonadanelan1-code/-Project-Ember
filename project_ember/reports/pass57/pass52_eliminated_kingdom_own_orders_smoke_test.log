@@ -1,0 +1,86 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AI city capture eliminates target realm
+PASS: AI capture path: war target kingdom cleared
+PASS: AI capture path: war target kind cleared
+PASS: AI capture path: war target city index cleared
+PASS: AI capture path: war target cell cleared
+PASS: AI capture path: war target key cleared
+PASS: AI capture path: independent strategic target cleared
+PASS: AI capture path: neutral target cleared
+PASS: AI capture path: route target cleared
+PASS: AI capture path: route detour flag cleared
+PASS: AI capture path: cached route cleared
+PASS: AI capture path: cached route endpoint cleared
+PASS: AI capture path: war target lock cleared
+PASS: AI capture path: movement status reset
+PASS: AI capture path: movement stall counter reset
+PASS: AI capture path: movement reason cleared
+PASS: AI capture path: last army move turn cleared
+PASS: AI capture path: siege retry target cleared
+PASS: AI capture path: siege retry cooldown cleared
+PASS: AI capture path: pending player siege cleared
+PASS: CampaignState capture eliminates target realm
+PASS: CampaignState capture path: war target kingdom cleared
+PASS: CampaignState capture path: war target kind cleared
+PASS: CampaignState capture path: war target city index cleared
+PASS: CampaignState capture path: war target cell cleared
+PASS: CampaignState capture path: war target key cleared
+PASS: CampaignState capture path: independent strategic target cleared
+PASS: CampaignState capture path: neutral target cleared
+PASS: CampaignState capture path: route target cleared
+PASS: CampaignState capture path: route detour flag cleared
+PASS: CampaignState capture path: cached route cleared
+PASS: CampaignState capture path: cached route endpoint cleared
+PASS: CampaignState capture path: war target lock cleared
+PASS: CampaignState capture path: movement status reset
+PASS: CampaignState capture path: movement stall counter reset
+PASS: CampaignState capture path: movement reason cleared
+PASS: CampaignState capture path: last army move turn cleared
+PASS: CampaignState capture path: siege retry target cleared
+PASS: CampaignState capture path: siege retry cooldown cleared
+PASS: CampaignState capture path: pending player siege cleared
+PASS: cityless realm is eliminated during turn processing
+PASS: cityless turn cleanup path: war target kingdom cleared
+PASS: cityless turn cleanup path: war target kind cleared
+PASS: cityless turn cleanup path: war target city index cleared
+PASS: cityless turn cleanup path: war target cell cleared
+PASS: cityless turn cleanup path: war target key cleared
+PASS: cityless turn cleanup path: independent strategic target cleared
+PASS: cityless turn cleanup path: neutral target cleared
+PASS: cityless turn cleanup path: route target cleared
+PASS: cityless turn cleanup path: route detour flag cleared
+PASS: cityless turn cleanup path: cached route cleared
+PASS: cityless turn cleanup path: cached route endpoint cleared
+PASS: cityless turn cleanup path: war target lock cleared
+PASS: cityless turn cleanup path: movement status reset
+PASS: cityless turn cleanup path: movement stall counter reset
+PASS: cityless turn cleanup path: movement reason cleared
+PASS: cityless turn cleanup path: last army move turn cleared
+PASS: cityless turn cleanup path: siege retry target cleared
+PASS: cityless turn cleanup path: siege retry cooldown cleared
+PASS: cityless turn cleanup path: pending player siege cleared
+PASS: legacy dead-save normalization path: war target kingdom cleared
+PASS: legacy dead-save normalization path: war target kind cleared
+PASS: legacy dead-save normalization path: war target city index cleared
+PASS: legacy dead-save normalization path: war target cell cleared
+PASS: legacy dead-save normalization path: war target key cleared
+PASS: legacy dead-save normalization path: independent strategic target cleared
+PASS: legacy dead-save normalization path: neutral target cleared
+PASS: legacy dead-save normalization path: route target cleared
+PASS: legacy dead-save normalization path: route detour flag cleared
+PASS: legacy dead-save normalization path: cached route cleared
+PASS: legacy dead-save normalization path: cached route endpoint cleared
+PASS: legacy dead-save normalization path: war target lock cleared
+PASS: legacy dead-save normalization path: movement status reset
+PASS: legacy dead-save normalization path: movement stall counter reset
+PASS: legacy dead-save normalization path: movement reason cleared
+PASS: legacy dead-save normalization path: last army move turn cleared
+PASS: legacy dead-save normalization path: siege retry target cleared
+PASS: legacy dead-save normalization path: siege retry cooldown cleared
+PASS: legacy dead-save normalization path: pending player siege cleared
+Pass52 eliminated realm own war-order checks: 79 PASS / 0 FAIL
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: new campaign capital uses a legal land cell
+PASS: test world provides a second unique land cell
+PASS: test world provides an in-bounds water cell
+PASS: out-of-bounds, duplicate, fractional, water and malformed cities are rejected
+PASS: valid cities retain stable source order
+PASS: source city indices map to compact normalized indices
+PASS: active city index follows the surviving source city
+PASS: active city falls back to the legacy active cell when its source entry was discarded
+PASS: settler origin remaps valid city ids and safely falls back for a removed origin
+PASS: trade routes referencing discarded cities are removed
+PASS: trade route references follow normalized city indices
+PASS: city-owned settler orders default to their normalized owning city
+PASS: normalized player cities have unique in-bounds land coordinates
+CITY CELL NORMALIZATION: 13 passed / 0 failed

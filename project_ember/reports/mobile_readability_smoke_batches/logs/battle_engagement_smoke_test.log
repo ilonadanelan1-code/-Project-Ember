@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: campaign starts a battle against a kingdom with a previously defeated ruler
+PASS: zero-health enemy ruler is restored to 35% health before combat
+PASS: recovered ruler health is written back into the kingdom save record
+PASS: spawned enemy commander is alive and can receive orders
+PASS: enemy commander automatically acquires the player army at battle start
+PASS: enemy commander advances instead of standing still
+PASS: player army can damage the enemy commander
+PASS: enemy commander engages and moves toward the player
+PASS: enemy commander actively attacks the player army
+PASS: player army detects the last enemy commander beyond normal detection range
+PASS: player army advances toward the last enemy commander after a physics update
+PASS: wounded enemy returns to AUTO after completing its retreat
+PASS: enemy retreat has a recovery delay that prevents immediate retreat loops
+PASS: retreated enemy reacquires and re-engages the nearby player
+PASS: retreated enemy closes distance or begins a melee strike instead of remaining idle
+All battle engagement smoke tests passed.

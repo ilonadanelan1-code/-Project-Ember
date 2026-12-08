@@ -1,0 +1,36 @@
+Project Ember v0.52.49 — Corrective QA Pass 31
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+FOCUSED TEST GROUPS
+- AI Army Chokepoint Contention: 20 PASS
+- AI Army Movement Recovery: 20 PASS
+- AI Army Route Target Revalidation: 7 PASS
+- AI Army War Order Lifecycle: 109 PASS
+- Kingdom Pathfinding / save-normalization fixture: 22 PASS
+- Strategic AI: 51 PASS
+- Live World AI Conquest: 25 PASS
+- Android Release Readiness (scene/autoload context): 31 PASS
+
+TOTAL: 285 PASS / 0 FAIL across 8 focused processes.
+All 8 processes exited with code 0. Final logs were checked for SCRIPT ERROR,
+Parse Error, TEST FAILED, ObjectDB leak warnings, and 'resources still in use';
+none were found.
+
+SCOPE
+- Added a narrow, atomic position exchange for two adjacent peaceful AI armies
+  only when each army's distinct active target proves that the other army's
+  current cell is the reciprocal next step and normal pathfinding cannot move.
+- Both armies retain their individual targets; both cached routes are cleared
+  and the second army's next-move delay is rescheduled after consuming a step.
+- Armies at war do not use the peaceful exchange. Same-direction traffic is not
+  unnecessarily swapped. No stacking is introduced.
+- Corrected the kingdom-pathfinding test fixture to serialize the full legal
+  BFS route and its current army cell. Production save validation was not
+  weakened.
+- Synchronized application / Android version to 0.52.49 / versionCode 52049.
+- Campaign and Live World SAVE_VERSION remain 1.
+
+NOT PERFORMED
+- Full project smoke-test suite and full parser sweep.
+- Long-duration autonomous world simulation.
+- Android APK export or physical-device validation.

@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: invalid forecasts are rejected without generating a battle result
+PASS: the stronger force wins the deterministic automatic resolution
+PASS: automatic victory retains the winning troops and removes the defeated roster
+PASS: survivors retain projected battle damage
+PASS: survivors receive battle experience in the same format as tactical combat
+PASS: commander health follows the winning and defeated force ratios
+PASS: the same armies and forecast always produce the same automatic result
+PASS: the weaker force loses the deterministic automatic resolution
+PASS: a defeated force is removed while the winning force survives
+PASS: the losing commander receives zero battle health
+PASS: identical forces resolve as an explicit mutual destruction
+PASS: mutual destruction leaves neither field army with survivors
+PASS: automatic resolution never mutates its source army records
+PASS: CampaignState exposes a valid adjacent field battle to auto-resolution
+PASS: CampaignState starts and completes an automatic field battle
+PASS: the shared complete_battle path closes and labels the automatic battle
+PASS: automatic battle updates campaign statistics and queues the ordinary result report
+PASS: the automatic result is applied to both campaign army records
+PASS: automatic battle preserves the campaign save schema version
+All 19 automatic battle checks passed.

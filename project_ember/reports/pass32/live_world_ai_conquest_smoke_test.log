@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: a captured settlement does not inherit siege progress from its previous owner and the previous war context
+PASS: capturing one city leaves the former owner alive when another settlement remains
+PASS: the player city-cell snapshot is rebuilt after an actual capture and preserves the reindexed remaining settlement
+PASS: legacy AI saves recover the capital by its persistent world coordinate after city-array reindexing
+PASS: legacy duplicate capital flags are repaired against the owning realm's canonical capital coordinate
+PASS: malformed city coordinates are rejected instead of being coerced into a false capital at the fallback coordinate
+PASS: malformed AI capital coordinates fall back to the validated template capital
+PASS: malformed AI army coordinates fall back to the validated template army position
+PASS: recapturing the owning realm's original capital restores its capital flag by the saved world coordinate
+PASS: an unguarded-city capture is recognized for high-priority action summaries
+PASS: player-city capture wording is recognized case-insensitively
+PASS: a failed assault is not misclassified as a city capture
+PASS: fixture finds a free land starting hex with a valid route to the defender capital
+PASS: the land route starts with a distinct traversable step toward the enemy city
+PASS: the AI attacker marches across the map and receives the enemy capital through the normal turn processor
+PASS: capturing an enemy capital does not transfer its capital flag to the attacker or create a second capital
+PASS: the army advances from its distant starting hex toward the target city
+PASS: the movement record exposes the exact city target used by AI navigation and the map overlay
+PASS: the defeated realm loses its last city
+PASS: the cityless defender is eliminated
+PASS: the attacker records a readable city-capture action
+PASS: eliminating the defender clears the obsolete war treaty
+PASS: the captured city is included in the world event stream
+PASS: the captured settlement retains its original world-map coordinates
+PASS: the victorious siege emits a structured battle report with casualties for the Live World tactical viewer
+All Live World AI conquest smoke tests passed. Checks: 25.

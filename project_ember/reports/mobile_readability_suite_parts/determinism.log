@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Project Ember · headless simulation regression suite
+Godot: 4.7.2-stable (official)
+Режим: --headless --script; сцена не загружается
+
+[1/5] Детерминизм: 50 ходов, seed 104729
+PASS · Детерминизм / kingdoms SHA-256
+PASS · Детерминизм / cities SHA-256
+PASS · Детерминизм / armies SHA-256
+PASS · Детерминизм / общий результат
+
+ИТОГ: PASS 4 · FAIL 0 · SKIP 0
+Отчёт: /mnt/data/Project-Ember-v0.52.18-Mobile-Readability-Executed/reports/mobile_readability_suite_parts/determinism.md

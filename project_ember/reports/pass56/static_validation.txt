@@ -1,0 +1,15 @@
+Project Ember v0.52.74 — Static validation results
+
+Main static QA: 553/553
+GDScript cleanup: 27/27
+Persistence / structure: 39/39
+Android input / lifecycle: 65/65
+Simulation audit: 34/34
+City siege validation: 69/69
+Memory / resource audit: 19/19
+Live World notifications: 41/41
+Visual atlas validation: 145/145
+Python QA py_compile: success
+Godot clean project import: exit code 0
+
+The .godot editor/import cache was removed before packaging.

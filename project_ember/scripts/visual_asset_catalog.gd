@@ -18,16 +18,19 @@ static func _get_data() -> Dictionary:
 		return _data
 	_loaded = true
 	if not FileAccess.file_exists(DATA_PATH):
+		EmberDiagnostics.record_warning_once("visual-atlas-metadata-missing", "Не найдены данные дополнительного атласа иллюстраций. Игра продолжит работу без части декоративных значков.", "VisualAssetCatalog._get_data", true)
 		push_warning("VisualAssetCatalog: runtime visual atlas metadata is missing.")
 		return _data
 	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
 	if file == null:
+		EmberDiagnostics.record_warning_once("visual-atlas-metadata-open", "Не удалось прочитать данные дополнительного атласа иллюстраций. Будут пропущены только зависимые от него значки.", "VisualAssetCatalog._get_data", true)
 		push_warning("VisualAssetCatalog: unable to read runtime visual atlas metadata.")
 		return _data
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if parsed is Dictionary:
 		_data = parsed
 	else:
+		EmberDiagnostics.record_warning_once("visual-atlas-metadata-invalid", "Файл данных дополнительного атласа повреждён. Игра продолжит работу без зависимых от него значков.", "VisualAssetCatalog._get_data", true)
 		push_warning("VisualAssetCatalog: runtime visual atlas JSON is invalid.")
 	return _data
 
@@ -46,15 +49,18 @@ static func _get_texture() -> Texture2D:
 	# Decode WebP from the source bytes instead of preloading it as a Resource.
 	# This keeps script parsing independent from the editor's WebP import cache.
 	if not FileAccess.file_exists(ATLAS_PATH):
+		EmberDiagnostics.record_warning_once("visual-atlas-missing", "Не найден дополнительный атлас иллюстраций. Основная карта и симуляция останутся доступны.", "VisualAssetCatalog._get_texture", true)
 		push_warning("VisualAssetCatalog: runtime visual atlas file is missing.")
 		return null
 	var file := FileAccess.open(ATLAS_PATH, FileAccess.READ)
 	if file == null:
+		EmberDiagnostics.record_warning_once("visual-atlas-open", "Не удалось открыть дополнительный атлас иллюстраций. Основная карта останется доступна.", "VisualAssetCatalog._get_texture", true)
 		push_warning("VisualAssetCatalog: unable to open the runtime visual atlas.")
 		return null
 	var image := Image.new()
 	var decode_error := image.load_webp_from_buffer(file.get_buffer(file.get_length()))
 	if decode_error != OK or image.is_empty():
+		EmberDiagnostics.record_warning_once("visual-atlas-decode", "Дополнительный атлас иллюстраций повреждён и не может быть прочитан. Основная игра продолжит работу.", "VisualAssetCatalog._get_texture", true)
 		push_warning("VisualAssetCatalog: WebP atlas decode failed: %s." % error_string(decode_error))
 		return null
 	_atlas_texture = ImageTexture.create_from_image(image)

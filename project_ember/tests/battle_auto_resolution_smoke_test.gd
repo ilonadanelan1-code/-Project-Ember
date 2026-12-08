@@ -126,6 +126,12 @@ func _run() -> void:
 		_check(state.player_units.size() > 0 and applied_enemy_army.is_empty(), "the automatic result is applied to both campaign army records")
 		_check(CampaignStateScript.SAVE_VERSION == 1, "automatic battle preserves the campaign save schema version")
 	state.queue_free()
+	await process_frame
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 
 	if _failures == 0:
 		print("All %d automatic battle checks passed." % _checks)

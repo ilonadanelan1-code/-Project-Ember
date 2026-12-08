@@ -1,0 +1,29 @@
+Project Ember v0.52.52 — Corrective QA Pass 34
+Engine: Godot 4.7.2 Stable
+Date: 2026-12-08
+
+FOCUSED TEST RESULTS
+- ai_simultaneous_settlement_capture_army_split_smoke_test: 20 PASS
+- campaign_capture_war_order_remap_smoke_test: 17 PASS
+- live_world_ai_conquest_smoke_test: 25 PASS
+- strategic_ai_smoke_test: 51 PASS
+- settlement_economy_smoke_test: 35 PASS
+- balance_ai_settlement_cap_smoke_test: 5 PASS
+- player_army_smoke_test: 58 PASS
+- conquest_stage_1b_smoke_test: 36 PASS
+- android_release_readiness_smoke_test: 31 PASS
+
+TOTAL: 278 PASS / 0 FAIL across 9 focused processes.
+All processes exited with code 0. Final logs contain no parser/test errors, ObjectDB leak warnings, or resources-still-in-use warnings.
+
+No production gameplay logic, AI selection, army movement, economy, siege, combat, or balance formulas were modified in this pass. Added a regression test and synchronized release metadata.
+
+Application version: 0.52.52
+Android versionCode: 52052
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+APK exported: NO
+Full project test suite: DEFERRED until user instruction.
+Physical Android test: NOT RUN.
+
+Production scripts/: 90 GDScript files; 44,010 non-empty lines excluding full-line comments; 49,518 physical lines including comments and blanks.

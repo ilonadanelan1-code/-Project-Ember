@@ -1,0 +1,28 @@
+Project Ember v0.52.74 — Corrective QA Pass56
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+RUNTIME TESTS — 11 PROCESSES, ALL EXIT CODE 0
+
+1. pass56_manual_defense_capture_smoke_test.gd — 13 PASS / 0 FAIL
+2. campaign_capture_city_state_transfer_smoke_test.gd — 10 PASS / 0 FAIL
+3. campaign_capture_war_order_remap_smoke_test.gd — 21 PASS / 0 FAIL
+4. ai_simultaneous_settlement_capture_army_split_smoke_test.gd — 20 PASS / 0 FAIL
+5. campaign_repeated_city_attack_after_peace_smoke_test.gd — 31 PASS / 0 FAIL
+6. live_world_ai_conquest_smoke_test.gd — 25 PASS / 0 FAIL
+7. campaign_battle_entry_guards_smoke_test.gd — 33 PASS / 0 FAIL
+8. pass52_eliminated_kingdom_own_orders_smoke_test.gd — 79 PASS / 0 FAIL
+9. pass53_dead_kingdom_diplomacy_load_cleanup_smoke_test.gd — 9 PASS / 0 FAIL
+10. pass54_eliminated_kingdom_owned_entities_load_cleanup_smoke_test.gd — 10 PASS / 0 FAIL
+11. android_release_readiness_smoke_test.tscn — 31 PASS / 0 FAIL
+
+TOTAL: 282 PASS / 0 FAIL across 11 processes.
+
+BASELINE REPRODUCTION
+- On unpatched v0.52.73: 12 PASS / 1 FAIL / 13 checks.
+- Failing assertion: transferred city clears obsolete siege_state.
+- On patched v0.52.74: 13 PASS / 0 FAIL.
+
+KNOWN PROCESS-EXIT WARNINGS
+- These four test processes reported 4 ObjectDB instances and 2 resources still in use at process exit: manual-defense capture, city-state transfer, Pass53 diplomacy cleanup, Pass54 entity cleanup.
+- All four processes returned exit code 0 and all assertions passed.
+- No SCRIPT ERROR, Parse Error or TEST FAILED markers were present in any of the 11 process logs.

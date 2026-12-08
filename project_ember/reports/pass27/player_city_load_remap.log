@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test campaign provides a connected land route
+PASS: test campaign creates one real trade route
+PASS: test campaign writes an atomic save
+PASS: test save can be parsed before corruption injection
+PASS: corrupt coordinate fixture is written
+PASS: campaign loads after filtering malformed city records
+PASS: load keeps both unique valid cities
+PASS: active city remains the original selected city after compacting indices
+PASS: settler origin follows the remapped source city
+PASS: trade route endpoints follow remapped city indices
+PASS: all-invalid city fixture with a valid legacy cell is written
+PASS: all-invalid city list recovers from a valid legacy active city
+PASS: legacy fallback preserves the active city's cell and display name
+PASS: unrecoverable city fixture is written
+PASS: unrecoverable city data aborts loading
+PASS: failed city recovery does not overwrite the source save
+CITY LOAD REMAP: 16 passed / 0 failed

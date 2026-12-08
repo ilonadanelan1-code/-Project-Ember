@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: production tactical scene spawns the player commander
+PASS: production tactical scene spawns the enemy commander
+PASS: both commanders use the production COMMANDER unit role
+PASS: both commanders enter the battle alive
+PASS: commanders receive dedicated hero health rather than infantry health
+PASS: commander owns the normal selection and health UI nodes
+PASS: tactical commander health matches campaign hero statistics
+PASS: tactical commander attack matches campaign hero statistics
+PASS: player commander can be selected and highlights normally
+PASS: commander supports focused-target highlighting
+PASS: commander accepts movement orders
+PASS: commander accepts Hold orders
+PASS: enemy field army provides a commander attack target
+PASS: commander accepts a direct attack order against an enemy unit
+PASS: commander receives mitigated combat damage
+PASS: commander damage contributes to battle statistics
+PASS: battle result path reads the living enemy commander's actual health
+PASS: commanders remain separate from ordinary army survivor records
+PASS: commander can be defeated by ordinary battle damage
+PASS: defeated commander enters the existing corpse/death presentation
+PASS: defeated commander is removed from the live battle roster
+All 21 commander gameplay checks passed.

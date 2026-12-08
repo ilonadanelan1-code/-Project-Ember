@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+
+PASS: the capital can enter the existing manual-defense battle
+PASS: losing the original capital records capital loss
+PASS: capital loss ends the campaign even while the field army survives
+PASS: city garrison management is unavailable after defeat
+PASS: turn processing stops after the capital has been lost
+PASS: a non-capital settlement can be attacked
+PASS: losing a non-capital settlement does not end the campaign
+PASS: automatic capture of the capital triggers defeat during AI turn processing
+PASS: automatic capital defeat prevents all later turn advancement
+PASS: an empty capital garrison is captured without starting a tactical battle
+PASS: empty-garrison capital capture still ends the campaign
+PASS: a defeated campaign can be safely saved
+PASS: capital-loss state is present in the campaign save
+PASS: a saved campaign with an already-lost capital can be loaded
+PASS: loading a Stage 1b capital-loss save completes the defeat migration
+PASS: capital defeat retains campaign save version one
+All Conquest Stage 1c tests passed. Checks: 16.

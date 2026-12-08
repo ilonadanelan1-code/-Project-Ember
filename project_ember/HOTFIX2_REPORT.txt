@@ -1,0 +1,91 @@
+PROJECT EMBER v0.52.0 — HOTFIX 2 REPORT
+Base: Project-Ember-v0_52_0-API-Hotfix1
+Target: Godot 4.7.2-stable / GL Compatibility; Android
+Artifact: source project ZIP (not an APK)
+
+IMPLEMENTED
+1. Live World PerfOverlay touch routing
+- Added get_touch_ui_controls() -> Array[Control] returning the expanded panel and the FPS restore button.
+- Both controls use MOUSE_FILTER_STOP. The strategy map registers them with TouchGestureRouter.add_ui_root() immediately after creating the router.
+- The router's existing visibility and STOP-filter checks mean the hidden FPS control does not block map input; when restored, it is recognized as UI.
+- Added regression assertions for Copy Report, Hide and FPS restore UI hit-testing.
+
+2. Performance measurements
+- Added timing around the existing complete Live World turn update.
+- PerfOverlay and copied report include last turn time and maximum turn time in a rolling five-second sample window.
+- Renamed the former CPU readout to Engine frame time (TIME_PROCESS). TIME_PROCESS is an engine frame-time monitor, not CPU utilization, and may update with a delay of up to one second. Frame delta is reported separately.
+
+3. Political ownership fill and visible line caches
+- Replaced per-cell ownership polygon commands with an RGBA8 axial ownership ImageTexture sampled by one nearest-filtered Sprite2D shader quad.
+- A texel is stored per axial coordinate; water and out-of-world areas remain transparent.
+- The fill texture is regenerated from ownership/layer data signatures, not from camera movement.
+- Territory borders, settlement/trade roads and coastlines are generated for the active camera coverage plus safety margin and retained in line layers.
+- Corrected ownership-cache invalidation so a no-op ownership notification does not rebuild the border/fill cache.
+
+FILES CHANGED OR ADDED
+Modified:
+- BUILD_INFO.txt
+- CHANGELOG.md
+- PACKAGE_INFO.txt
+- QA_RESULTS.txt
+- STATIC_VALIDATION.txt
+- VERSION.txt
+- scripts/live_world.gd
+- scripts/live_world_cached_map_layer.gd
+- scripts/perf_overlay.gd
+- scripts/performance_report.gd
+- scripts/strategy_map.gd
+- tests/live_world_camera_performance_smoke_test.gd
+- tests/live_world_layer_visuals_smoke_test.gd
+- tests/performance_report_smoke_test.gd
+- tools/qa/static_validate.py
+Added:
+- HOTFIX2_REPORT.txt
+- VISUAL_ASSET_VALIDATION.txt
+
+CHECKS EXECUTED
+- tools/qa/static_validate.py: PASS, 425/425.
+- tools/qa/validate_visual_assets.py: PASS, 145/145.
+- Byte comparison against the supplied API-Hotfix1 archive: PASS, zero files changed under assets/.
+- Campaign SAVE_VERSION: 1 (unchanged).
+- Live World observer SAVE_VERSION: 1 (unchanged).
+- Archive integrity: ZIP test passed after final packaging.
+
+NOT EXECUTED / NOT VERIFIED
+- Godot GDScript parser/import: NOT RUN; no Godot executable is installed in this environment.
+- Scene-based smoke tests and four-layer runtime rendering: NOT RUN for the same reason. Updated regression scenes are included but are not claimed to have executed.
+- Live Android touch verification for the PerfOverlay: NOT RUN.
+- Infinix after-build performance measurement: NOT RUN.
+- Global draw-call target below 500: NOT VERIFIED. The ownership fill is implemented as one Sprite2D draw call by construction, but total global draw calls also include terrain, buildings, markers, UI and other rendering.
+- Lag is NOT declared fixed.
+
+INFINIX BASELINE (USER SCREENSHOTS, BEFORE HOTFIX 2)
+Sample A:
+- FPS 19; average FPS 21.1.
+- Current frame 41.22 ms; five-second minimum/maximum 31.86 / 144.29 ms.
+- Global draw calls 3158.
+- Reported polygons/cells 20947.
+- Full map draw 15.39 ms.
+Sample B:
+- FPS 26; average FPS 26.9.
+- Current frame 38.32 ms; five-second minimum/maximum 19.90 / 148.48 ms.
+- Global draw calls 2112.
+- Reported polygons/cells 20947.
+- Full map draw 22.06 ms.
+
+These are pre-Hotfix2 values; no after values are available. Do not compare the code-level one-draw ownership fill estimate with the total global draw-call value as though they were the same metric.
+
+PROTECTED SCOPE
+- No assets, terrain textures, buildings, map markers or artistic style changed.
+- No save schema, save logic, diplomacy rules, autobattle rules or tactical combat logic changed.
+- No chunks, new LOD, worker threads or graphics presets were introduced.
+- Simulation change is measurement-only around the existing turn update.
+
+DEVICE ACCEPTANCE CHECKLIST
+1. Open Live World and tap Copy Report; verify that text is copied.
+2. Tap Hide, then FPS; verify that the panel can be collapsed and restored.
+3. Drag, pinch and double-tap the map; verify map gestures still work outside the overlay.
+4. Check political, military, diplomatic and economic layers; change owner/capital and confirm fill/borders update.
+5. Copy the report during a stable view and during a busy turn. Record FPS, frame time, TIME_PROCESS, turn time, global draw calls, fill draw calls, visible cache cells, RAM and GPU memory.
+
+HOTFIX3: perf overlay collapsed by default and buttons fire on press with lag-proof hit test; cached map lines no longer re-tessellated on every pinch tick (no AA); live-world turn pacing adaptive (max ~30% of time), 1 turn/frame.

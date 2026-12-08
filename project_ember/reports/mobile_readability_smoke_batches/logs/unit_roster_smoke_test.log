@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: unit catalog contains four stable role identifiers
+PASS: archers remain locked before an archery range is built
+PASS: cavalry remains locked before a stable is built
+PASS: swordsmen require completed barracks
+PASS: spearmen require completed barracks
+PASS: archery range requires barracks
+PASS: stable requires barracks
+PASS: barracks can be queued
+PASS: barracks unlock prerequisite is applied on completion
+PASS: completed barracks unlock swordsmen
+PASS: completed barracks unlock spearmen
+PASS: archery range can be queued after barracks
+PASS: stable can be queued after barracks
+PASS: archery range is constructed
+PASS: stable is constructed
+PASS: archery range unlocks archers
+PASS: stable unlocks cavalry
+PASS: city accepts recruitment: melee
+PASS: city accepts recruitment: ranged
+PASS: city accepts recruitment: spear
+PASS: city accepts recruitment: cavalry
+PASS: all four new recruit orders create army records
+PASS: save validation preserves melee units
+PASS: save validation preserves ranged units
+PASS: save validation preserves spearmen
+PASS: save validation preserves cavalry
+PASS: campaign persists the expanded four-role army
+PASS: campaign reloads the expanded army
+PASS: save/load round-trip preserves spearmen
+PASS: save/load round-trip preserves cavalry
+PASS: spearman receives its role-specific health
+PASS: spearman has an extended melee reach
+PASS: spearman receives armor
+PASS: cavalry is the fastest unit role
+PASS: cavalry receives a charge damage bonus
+PASS: cavalry deals normal damage without a charge
+PASS: cavalry gets its charge multiplier after a running approach
+PASS: spearmen deal bonus damage against cavalry
+PASS: unit armor reduces incoming damage
+All unit roster smoke tests passed.

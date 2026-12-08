@@ -1,0 +1,112 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test fixture has four AI kingdoms
+PASS: AI capture fixture finds an additional land cell
+PASS: captured city is removed from its former owner
+PASS: capturing army releases its captured-city order — target kingdom cleared
+PASS: capturing army releases its captured-city order — target kind cleared
+PASS: capturing army releases its captured-city order — city index cleared
+PASS: capturing army releases its captured-city order — war key cleared
+PASS: capturing army releases its captured-city order — route key cleared
+PASS: capturing army releases its captured-city order — pathfinding cache deactivated
+PASS: capturing army releases its captured-city order — route cells cleared
+PASS: capturing army releases its captured-city order — route target cell cleared
+PASS: capturing army releases its captured-city order — strategic kingdom target cleared
+PASS: another army targeting the captured city is released — target kingdom cleared
+PASS: another army targeting the captured city is released — target kind cleared
+PASS: another army targeting the captured city is released — city index cleared
+PASS: another army targeting the captured city is released — war key cleared
+PASS: another army targeting the captured city is released — route key cleared
+PASS: another army targeting the captured city is released — pathfinding cache deactivated
+PASS: another army targeting the captured city is released — route cells cleared
+PASS: another army targeting the captured city is released — route target cell cleared
+PASS: another army targeting the captured city is released — strategic kingdom target cleared
+PASS: orders to a later surviving city are decremented after removal
+PASS: remapped city order keeps the same destination cell
+PASS: remapped city order drops route cached under the old index
+PASS: remapped city order receives the canonical new key
+PASS: captured player city is removed from player city list
+PASS: AI releases an order targeting the captured player city — target kingdom cleared
+PASS: AI releases an order targeting the captured player city — target kind cleared
+PASS: AI releases an order targeting the captured player city — city index cleared
+PASS: AI releases an order targeting the captured player city — war key cleared
+PASS: AI releases an order targeting the captured player city — route key cleared
+PASS: AI releases an order targeting the captured player city — pathfinding cache deactivated
+PASS: AI releases an order targeting the captured player city — route cells cleared
+PASS: AI releases an order targeting the captured player city — route target cell cleared
+PASS: AI releases an order targeting the captured player city — strategic kingdom target cleared
+PASS: AI target index follows player city compaction
+PASS: pending manual siege index follows player city compaction
+PASS: pending siege keeps the same surviving city cell
+PASS: pending siege against the captured city is removed
+PASS: destroyed field army order is cleared — target kingdom cleared
+PASS: destroyed field army order is cleared — target kind cleared
+PASS: destroyed field army order is cleared — city index cleared
+PASS: destroyed field army order is cleared — war key cleared
+PASS: destroyed field army order is cleared — route key cleared
+PASS: destroyed field army order is cleared — pathfinding cache deactivated
+PASS: destroyed field army order is cleared — route cells cleared
+PASS: destroyed field army order is cleared — route target cell cleared
+PASS: destroyed field army order is cleared — strategic kingdom target cleared
+PASS: other army pursuit of the destroyed force is cleared — target kingdom cleared
+PASS: other army pursuit of the destroyed force is cleared — target kind cleared
+PASS: other army pursuit of the destroyed force is cleared — city index cleared
+PASS: other army pursuit of the destroyed force is cleared — war key cleared
+PASS: other army pursuit of the destroyed force is cleared — route key cleared
+PASS: other army pursuit of the destroyed force is cleared — pathfinding cache deactivated
+PASS: other army pursuit of the destroyed force is cleared — route cells cleared
+PASS: other army pursuit of the destroyed force is cleared — route target cell cleared
+PASS: other army pursuit of the destroyed force is cleared — strategic kingdom target cleared
+PASS: destroying a field army preserves a still-valid city objective
+PASS: AI pair peace clears first side's war order — target kingdom cleared
+PASS: AI pair peace clears first side's war order — target kind cleared
+PASS: AI pair peace clears first side's war order — city index cleared
+PASS: AI pair peace clears first side's war order — war key cleared
+PASS: AI pair peace clears first side's war order — route key cleared
+PASS: AI pair peace clears first side's war order — pathfinding cache deactivated
+PASS: AI pair peace clears first side's war order — route cells cleared
+PASS: AI pair peace clears first side's war order — route target cell cleared
+PASS: AI pair peace clears first side's war order — strategic kingdom target cleared
+PASS: AI pair peace clears second side's war order — target kingdom cleared
+PASS: AI pair peace clears second side's war order — target kind cleared
+PASS: AI pair peace clears second side's war order — city index cleared
+PASS: AI pair peace clears second side's war order — war key cleared
+PASS: AI pair peace clears second side's war order — route key cleared
+PASS: AI pair peace clears second side's war order — pathfinding cache deactivated
+PASS: AI pair peace clears second side's war order — route cells cleared
+PASS: AI pair peace clears second side's war order — route target cell cleared
+PASS: AI pair peace clears second side's war order — strategic kingdom target cleared
+PASS: accepted peace clears only that AI realm's order against player — target kingdom cleared
+PASS: accepted peace clears only that AI realm's order against player — target kind cleared
+PASS: accepted peace clears only that AI realm's order against player — city index cleared
+PASS: accepted peace clears only that AI realm's order against player — war key cleared
+PASS: accepted peace clears only that AI realm's order against player — route key cleared
+PASS: accepted peace clears only that AI realm's order against player — pathfinding cache deactivated
+PASS: accepted peace clears only that AI realm's order against player — route cells cleared
+PASS: accepted peace clears only that AI realm's order against player — route target cell cleared
+PASS: accepted peace clears only that AI realm's order against player — strategic kingdom target cleared
+PASS: accepted peace clears a stale strategic pointer without a detailed war order
+PASS: clearing a stale player pointer preserves an unrelated active war order
+PASS: peace with one AI preserves another active player's war
+PASS: peace with player does not clear unrelated AI-versus-AI orders
+PASS: eliminated realm clears field-army references — target kingdom cleared
+PASS: eliminated realm clears field-army references — target kind cleared
+PASS: eliminated realm clears field-army references — city index cleared
+PASS: eliminated realm clears field-army references — war key cleared
+PASS: eliminated realm clears field-army references — route key cleared
+PASS: eliminated realm clears field-army references — pathfinding cache deactivated
+PASS: eliminated realm clears field-army references — route cells cleared
+PASS: eliminated realm clears field-army references — route target cell cleared
+PASS: eliminated realm clears field-army references — strategic kingdom target cleared
+PASS: eliminated realm clears city references — target kingdom cleared
+PASS: eliminated realm clears city references — target kind cleared
+PASS: eliminated realm clears city references — city index cleared
+PASS: eliminated realm clears city references — war key cleared
+PASS: eliminated realm clears city references — route key cleared
+PASS: eliminated realm clears city references — pathfinding cache deactivated
+PASS: eliminated realm clears city references — route cells cleared
+PASS: eliminated realm clears city references — route target cell cleared
+PASS: eliminated realm clears city references — strategic kingdom target cleared
+PASS: clearing a stale eliminated-realm pointer preserves an unrelated live war order
+PASS: eliminated realm clears stale strategic target pointers without an active war order
+All AI army war order lifecycle tests passed: 109 checks.

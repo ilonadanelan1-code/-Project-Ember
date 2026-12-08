@@ -3,6 +3,7 @@ extends SceneTree
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
 const ItemCatalogScript = preload("res://scripts/item_catalog.gd")
 const BattleUnitScript = preload("res://scripts/battle_unit.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 var _failures: int = 0
 
@@ -95,7 +96,10 @@ func _run() -> void:
 	var repeat_reward_b := ItemCatalogScript.get_deterministic_battle_reward(12345, 7, 3, "kingdom", "2", hero_id)
 	_check(repeat_reward_a == repeat_reward_b, "battle loot is deterministic for identical campaign inputs")
 
-	_check(state.begin_battle(), "campaign battle can begin for loot integration testing")
+	var battle_target: Dictionary = state.kingdoms[0]
+	battle_target["army_cell"] = WorldGeneratorScript.cell_to_array(state.player_cell + Vector2i(1, 0))
+	state.kingdoms[0] = battle_target
+	_check(state.begin_battle("", 0), "campaign battle can begin for loot integration testing against an adjacent army")
 	if state.battle_in_progress:
 		var reward_sequence := 1
 		var expected_reward := ""
@@ -127,6 +131,11 @@ func _run() -> void:
 		_check(state.get_hero_inventory_item_ids(hero_id).has(expected_reward), "battle victory adds the reward to the assigned commander inventory")
 
 	state.free()
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Equipment smoke tests failed: %d" % _failures)
 		quit(1)

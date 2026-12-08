@@ -83,6 +83,14 @@ func _run() -> void:
 	_touch(router, 0, Vector2(300.0, 190.0), false)
 	_check(_drag_started_count == 1 and _drag_ended_count == 1, "movement beyond 10 dp emits drag start and end")
 
+	var drag_ends_before_pinch := _drag_ended_count
+	_touch(router, 0, Vector2(260.0, 210.0), true)
+	_drag(router, 0, Vector2(290.0, 210.0))
+	_touch(router, 1, Vector2(390.0, 210.0), true)
+	_check(_drag_ended_count == drag_ends_before_pinch + 1, "starting multitouch terminates the prior one-finger drag")
+	_touch(router, 0, Vector2(290.0, 210.0), false)
+	_touch(router, 1, Vector2(390.0, 210.0), false)
+
 	var taps_before_multi := _tap_count
 	_touch(router, 0, Vector2(310.0, 180.0), true)
 	_touch(router, 1, Vector2(410.0, 180.0), true)
@@ -125,6 +133,32 @@ func _run() -> void:
 	router.call("_unhandled_input", mouse_up)
 	await create_timer(0.34).timeout
 	_check(_tap_count == taps_before_dedup + 1, "emulated mouse events inside the raw-touch window do not duplicate a gesture")
+
+	var pinch_before_ui_multitouch := _pinch_count
+	var pan_before_ui_multitouch := _two_finger_pan_count
+	_touch(router, 0, Vector2(220.0, 250.0), true)
+	_touch(router, 1, Vector2(40.0, 40.0), true)
+	_check(router._is_touch_over_ui(1) and router._has_active_ui_touch(), "router remembers which finger began on a UI control")
+	_drag(router, 0, Vector2(260.0, 250.0))
+	_check(_pinch_count == pinch_before_ui_multitouch and _two_finger_pan_count == pan_before_ui_multitouch, "a UI finger suppresses world pinch and two-finger pan")
+	_touch(router, 0, Vector2(260.0, 250.0), false)
+	_touch(router, 1, Vector2(40.0, 40.0), false)
+	_check(router.get_active_touch_count() == 0 and router.gesture_state == RouterScript.GestureState.IDLE, "mixed UI/world multitouch returns to idle only after all fingers release")
+
+	_touch(router, 2, Vector2(210.0, 260.0), true)
+	var cancelled_touch := InputEventScreenTouch.new()
+	cancelled_touch.index = 2
+	cancelled_touch.position = Vector2(210.0, 260.0)
+	cancelled_touch.canceled = true
+	router.handle_touch_event(cancelled_touch)
+	_check(router.get_active_touch_count() == 0 and router.gesture_state == RouterScript.GestureState.IDLE, "OS-cancelled touch clears active fingers and gesture state")
+
+	var tap_count_before_reset := _tap_count
+	_touch(router, 3, Vector2(205.0, 260.0), true)
+	_touch(router, 3, Vector2(205.0, 260.0), false)
+	router.reset_gesture_state()
+	await create_timer(0.34).timeout
+	_check(_tap_count == tap_count_before_reset, "reset during the double-tap window cannot leak a delayed tap")
 
 	router.queue_free()
 	ui_root.queue_free()

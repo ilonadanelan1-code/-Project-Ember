@@ -83,6 +83,10 @@ func _run() -> void:
 	state._advance_arcane_victory_race()
 	_check(state.arcane_victory_progress == 9, "player progress advances from controlled sites, conduits and affinity")
 	_check(state.last_arcane_power_gain == 9, "campaign records the player's per-turn arcane income")
+	var player_race_status: Dictionary = state.get_arcane_victory_race_status()
+	_check(int(player_race_status.get("leader_id", -2)) == DiplomacyCatalogScript.PLAYER_ID, "player is shown as the magical leader when its progress is highest")
+	_check(int(player_race_status.get("leader_progress", -1)) == 9 and int(player_race_status.get("victory_threshold", 0)) == 120, "race status exposes current leader progress and the 120-point victory threshold")
+	_check(str(player_race_status.get("containment_hint", "")).contains("72/120"), "race status explains when containment pressure begins")
 
 	var leader: Dictionary = state.kingdoms[0]
 	leader["arcane_victory_progress"] = 71
@@ -91,6 +95,11 @@ func _run() -> void:
 	state.turn_number = 3
 	state._advance_arcane_victory_race()
 	_check(int(state.kingdoms[0].get("arcane_victory_progress", 0)) >= 72, "AI kingdoms accumulate magical power from captured nexus sites")
+	var ai_race_status: Dictionary = state.get_arcane_victory_race_status()
+	_check(int(ai_race_status.get("leader_id", -2)) == 0, "AI kingdom is shown as the magical leader when it overtakes the player")
+	_check(bool(ai_race_status.get("containment_active", false)) and int(ai_race_status.get("player_gap", 0)) >= 18, "race status exposes the active containment threshold and lead margin")
+	_check(bool(ai_race_status.get("player_containment_claim_active", false)), "race status identifies the player's active containment claim against the AI leader")
+	_check(str(ai_race_status.get("containment_hint", "")).contains("повод к войне"), "race status explains the actionable containment response")
 	var containment_record: Dictionary = state.get_diplomacy_record(0)
 	_check(
 		DiplomacyCatalogScript.has_active_casus_belli(containment_record, state.turn_number, DiplomacyCatalogScript.PLAYER_ID),
@@ -135,6 +144,9 @@ func _run() -> void:
 	player_winner._advance_arcane_victory_race()
 	_check(player_winner.arcane_victory_progress == ArcaneVictoryScript.VICTORY_THRESHOLD, "player can complete the magical ascension race")
 	_check(player_winner.campaign_winner_id == DiplomacyCatalogScript.PLAYER_ID, "player victory is stored as the campaign winner")
+	var completed_race_status: Dictionary = player_winner.get_arcane_victory_race_status()
+	_check(int(completed_race_status.get("leader_progress", 0)) == ArcaneVictoryScript.VICTORY_THRESHOLD, "race panel status reaches the final victory threshold")
+	_check(str(completed_race_status.get("containment_hint", "")).contains("Порог магической победы достигнут"), "race panel replaces containment guidance after victory")
 	var finished_turn: int = player_winner.turn_number
 	player_winner.advance_campaign_turn()
 	_check(player_winner.turn_number == finished_turn, "campaign turns stop after a magical victory")

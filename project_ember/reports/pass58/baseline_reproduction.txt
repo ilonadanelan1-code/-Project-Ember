@@ -1,0 +1,18 @@
+Project Ember v0.52.75 — Pass58 baseline reproduction
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Test: tests/pass58_territory_capital_flag_smoke_test.gd
+
+A complete rollback of both Pass58 production changes was applied temporarily to the Pass57 working copy, then the final four-assertion test was run before restoring the patch.
+
+Before production fixes on v0.52.75: 4 FAIL / 4 checks.
+1. CampaignState did not mark a reindexed non-capital from the saved historic capital coordinate.
+2. A surviving non-capital at array index zero inherited the extra capital influence radius.
+3. A retained capital lost its bonus after shifting to a later city-array index.
+4. An AI non-capital at array index zero inherited the same false capital influence radius.
+
+After restoring both production fixes: 4 PASS / 4 checks; process exit code 0. The final replay log is reports/pass58/territory_capital_final_replay.log.
+
+Root cause: scripts/territory_catalog.gd previously passed the mutable city array index directly to SettlementCatalog.get_city_influence_power() and get_city_influence_radius(). Those existing functions award a capital bonus for index zero. Capturing/removing the historical capital compacts the array and changes the identity of the city at index zero. Player city records also lacked an explicit is_capital field.
+
+Fix: territory influence now follows city.is_capital; old records with no field retain the compatible city_index == 0 fallback. CampaignState writes is_capital from player_capital_cell in the shared city-record constructor, including legacy city records reconstructed during load.

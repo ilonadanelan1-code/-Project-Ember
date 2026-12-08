@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: four starter peoples are available
+PASS: four starter cultures are available
+PASS: at least six selectable faction traits are available
+PASS: default faction has one people, one culture and two different traits
+PASS: valid faction selection survives normalization
+PASS: saves without faction data receive a neutral legacy identity
+PASS: Riverfolk and Agrarian combine their farm bonuses additively
+PASS: Riverfolk starting food bonus is data-driven
+PASS: Veteran Cadre starting unit experience is data-driven
+PASS: farm income includes people, culture and public granary bonuses
+PASS: Steppe Clans provide a focused cavalry recruitment discount
+PASS: Steppe Clans provide a focused cavalry upkeep discount
+PASS: combined recruitment bonuses respect the 25 percent discount cap
+PASS: new campaign waits for faction confirmation
+PASS: valid faction can be confirmed
+PASS: faction confirmation releases the campaign setup gate
+PASS: starting faction bonuses cannot be applied a second time
+PASS: one-time starting resource bonus is applied exactly once
+PASS: starting unit experience is applied to the initial army
+PASS: player faction summary reflects the selected people and culture
+PASS: campaign city income applies selected faction effects
+PASS: legacy faction has the original province slot count
+PASS: Provincial Charters add one province slot without a new resource
+PASS: optional faction fields do not require a save schema version bump
+PASS: all nine AI kingdoms receive valid data-driven faction identities
+PASS: AI kingdoms use multiple people and culture combinations
+PASS: Stoneborn AI capital receives its one-time starting production bonus
+PASS: AI kingdoms apply the Veteran Cadre starting experience trait
+PASS: legacy AI kingdom saves inherit a stable fallback faction identity
+All 29 faction setup checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

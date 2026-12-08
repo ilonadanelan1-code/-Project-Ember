@@ -1,0 +1,77 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: observer realm receives a stable tenth kingdom ID
+PASS: observer realm has its own kingdom identity
+PASS: observer realm starts with the player's capital
+PASS: observer realm inherits the initial field army
+PASS: observer realm gets an AI diplomacy profile
+PASS: combined observer world contains all nine AI kingdoms plus the autonomous player realm
+PASS: settlement development emits a city milestone when population reaches level two
+PASS: settlement development emits a metropolis milestone when population reaches level three
+PASS: initial diplomacy contains relationships between all ten realms
+PASS: the autonomous world advances a complete turn
+PASS: worker turn reports diplomacy, kingdom AI and finalization timings separately
+PASS: observer turn counter advances once
+PASS: the nine standard kingdoms remain in the campaign's normal slots
+PASS: observer realm survives as an independent tenth record
+PASS: observer realm city records are synchronized back to the map
+PASS: observer realm army records are synchronized back to the map
+PASS: observer mode keeps the full world visible without mutating fog data
+PASS: live-world simulation keeps the normal campaign save protected
+PASS: the tenth realm remains autonomous across consecutive turns
+PASS: a new observer session starts simulating without any map interaction
+ERROR: TEST FAILED: Live World records campaign-state bootstrap time before terrain rendering begins
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:89)
+PASS: the default simulation interval is fixed by the selected game speed, not worker processing time
+PASS: slow worker processing does not silently stretch the selected simulation speed
+PASS: x2 speed halves the requested world-turn interval
+PASS: x4 speed quarters the requested world-turn interval
+ERROR: TEST FAILED: Live World opens the existing strategic map in observer mode
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:99)
+ERROR: TEST FAILED: Live World incrementally bakes a visible terrain window and a zoom-appropriate LOD
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:114)
+PASS: observer visibility does not convert the normal campaign fog data into a permanent full-map reveal
+ERROR: TEST FAILED: Live World adds its own observer HUD instead of the campaign HUD
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:121)
+ERROR: TEST FAILED: Live World exposes pause, speed and map-zoom controls
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:122)
+ERROR: TEST FAILED: Live World exposes the event feed
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:123)
+ERROR: TEST FAILED: the active observer scene enables the full-map read-only mode
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:124)
+ERROR: TEST FAILED: Live World zoom uses the reduced-detail camera-motion path
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:127)
+PASS: leaving Live World clears its runtime-only observer flags
+PASS: leaving Live World restores the previous campaign turn
+PASS: leaving Live World restores the normal campaign save protection state
+ERROR: TEST FAILED: Live World writes an independent observer save on exit
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_simulation_smoke_test.gd:20)
+       [1] _run (res://tests/live_world_simulation_smoke_test.gd:134)
+PASS: Live World leaves the regular campaign save byte-for-byte unchanged
+Live World simulation tests failed: 9

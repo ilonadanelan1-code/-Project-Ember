@@ -1,0 +1,17 @@
+Project Ember v0.52.40 — Corrective QA Pass 22
+Godot: 4.7.2.stable.official.ed1daf0bf; headless; Dummy audio driver
+
+Music jingle pending-priority regression: 12 PASS / 0 FAIL
+Music lazy loading: 13 PASS / 0 FAIL
+Peaceful music playlist: 32 PASS / 0 FAIL
+Music streaming/state transitions: 37 PASS / 0 FAIL
+Android release readiness: 31 PASS / 0 FAIL
+TOTAL: 125 PASS / 0 FAIL across 5 focused processes
+
+All five final processes exited with code 0. Final logs contain no warnings about ObjectDB leaks, resources still in use, or script/parse errors.
+The regression reproduces: Victory Theme is requested asynchronously, then an already-cached Defeat Theme is played immediately; when the older Victory load completes, it must not replace Defeat.
+Dictionary review: event cooldown/variant dictionaries are keyed by AudioCatalog.EVENTS; playlist history dictionaries are keyed by static playlist states; resume cache keys are bounded by AudioCatalog.MUSIC_TRACKS. No unbounded key-growth defect was found in these maps.
+Application version 0.52.40; Android version/name 0.52.40; versionCode 52040. Confirm Play Console versionCode history before publication.
+Campaign SAVE_VERSION and Live World SAVE_VERSION remain 1.
+Production scripts/ GDScript: 90 files; 43,348 nonblank lines not beginning with a full-line comment; 48,796 physical lines including comments and blanks.
+Full project parser/full smoke suite, APK export, and physical Android testing were not run.

@@ -1,0 +1,20 @@
+PROJECT EMBER v0.52.18 — WEAPON CLANG QA
+Engine: Godot 4.7.2 Stable
+
+weapon_clang_audio_smoke_test.gd: 30 PASS, 0 FAIL, Exit 0
+audio_smoke_test.gd: 23 PASS, 0 FAIL, Exit 0
+audio_runtime_bootstrap_smoke_test.tscn: 12 PASS, 0 FAIL, Exit 0
+combat_effects_smoke_test.gd: 26 PASS, 0 FAIL, Exit 0
+Total across four audio suites: 91 PASS, 0 FAIL
+Headless editor import: Exit 0
+Main scene startup (headless): Exit 0
+
+Notes:
+- weapon OGG files decoded successfully as AudioStreamOggVorbis.
+- Global map combat cooldown rejects a repeat inside 0.4 seconds.
+- Map combat cue alternates weapon_clang and battle_strike.
+- Random weapon-clang variants do not repeat consecutively.
+- Existing 10-player AudioManager pool unchanged.
+- SAVE_VERSION = 1.
+- Android physical-device FPS/audio playback not measured in this environment.
+- Headless AudioManager tests print shutdown resource-retention warnings; processes still exit with code 0.

@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: archers prefer cavalry over an equally distant infantry target
+PASS: spearmen strongly prioritize cavalry
+PASS: cavalry prioritize ranged units
+PASS: AI mildly prefers a wounded target of the same role
+PASS: AI still prefers a closer target when role preference is equal
+PASS: playable test unit receives its pixel-art sprite without a fallback action mesh
+PASS: attack animation timer advances independently of visual asset availability
+PASS: attack lock clears independently of visual assets so combat can continue
+PASS: critically wounded AI unit performs its one automatic retreat
+PASS: AI retreat returns to AUTO after reaching the rear line
+PASS: AI re-engages instead of retreating repeatedly at critical health
+All battle AI tactics smoke tests passed.

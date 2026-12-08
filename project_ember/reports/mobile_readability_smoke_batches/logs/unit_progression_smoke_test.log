@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: new recruits start as rank-zero recruits
+PASS: 40 experience promotes a unit to trained
+PASS: 100 experience promotes a unit to veteran
+PASS: 180 experience promotes a unit to elite
+PASS: surviving units receive participation experience
+PASS: battle experience rewards two kills and damage
+PASS: battle experience formula rewards kills and damage
+PASS: battle experience is capped at 30 per survivor
+PASS: legacy unit records default to zero experience
+PASS: upgrade is locked until its required barracks are built
+PASS: barracks unlock the melee equipment upgrade
+PASS: city can purchase the first melee upgrade
+PASS: first army upgrade rank is stored
+PASS: first melee upgrade spends the catalogued gold cost
+PASS: archer upgrade requires the archery range
+PASS: city can purchase the second melee upgrade
+PASS: second army upgrade rank is stored
+PASS: army upgrade cannot exceed rank two
+PASS: unit experience and army upgrades save successfully
+PASS: campaign with unit progression loads successfully
+PASS: individual unit experience survives save/load
+PASS: army-wide upgrade rank survives save/load
+PASS: missing legacy upgrade fields default to rank zero
+PASS: legacy saves without the army upgrade dictionary default every role to zero
+PASS: AI kingdom normalization preserves unit experience
+PASS: elite veterancy adds ten percent base attack damage
+PASS: elite veterancy and rank-two shield upgrade add four armour
+PASS: cavalry rank two improves the charge multiplier by the catalog value
+PASS: archer upgrade values are data-driven
+PASS: rank-one archer equipment changes actual tactical projectile damage
+PASS: rank-two spear equipment changes the actual anti-cavalry multiplier
+PASS: rank-two cavalry equipment changes the actual charge multiplier
+PASS: progression integration test can begin a campaign battle
+PASS: battle completion records survivor XP
+PASS: battle completion records a veterancy promotion
+PASS: battle completion retains the cumulative XP supplied by the combat result
+All unit progression smoke tests passed.

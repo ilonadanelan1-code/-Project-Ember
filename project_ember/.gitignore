@@ -11,3 +11,8 @@ assets/combat/commanders/*.png
 assets/combat/commanders/*.png.import
 __pycache__/
 *.py[cod]
+build/
+*.apk
+*.aab
+*.keystore
+*.jks

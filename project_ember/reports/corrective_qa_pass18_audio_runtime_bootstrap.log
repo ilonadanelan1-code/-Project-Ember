@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: runtime script loads: res://scripts/audio_catalog.gd
+PASS: runtime script loads: res://scripts/audio_manager.gd
+PASS: runtime script loads: res://scripts/game_settings.gd
+PASS: runtime script loads: res://scripts/settings_panel.gd
+PASS: runtime script loads: res://scripts/live_world.gd
+PASS: runtime script loads: res://scripts/strategy_map.gd
+PASS: runtime script loads: res://scripts/toast_manager.gd
+PASS: runtime script loads: res://scripts/combat_effects.gd
+PASS: AudioManager autoload exists in full project runtime
+PASS: fixed audio pool has ten players
+PASS: unknown audio event is safely ignored
+PASS: zero-volume SFX is safely skipped
+PASS: zero-volume SFX does not acquire or retain a player
+PASS: GameSettings autoload is available before gameplay
+PASS: Music bus is available before audio shutdown
+PASS: AudioManager has a valid music low-pass filter
+PASS: AudioManager filter is attached to the Music bus
+PASS: AudioManager releases only the music filter it owns
+AUDIO_RUNTIME_BOOTSTRAP_RESULT: PASS
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

@@ -1,0 +1,156 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: compressed licensed visual atlas payload is available
+PASS: Pixel Castle sprite resolves: castle_tower
+PASS: Pixel Castle sprite resolves: castle_gate
+PASS: Pixel Castle sprite resolves: cottage
+PASS: Pixel Castle sprite resolves: market_stall
+PASS: Pixel Castle sprite resolves: windmill
+PASS: Pixel Castle sprite resolves: stone_well
+PASS: Pixel Castle sprite resolves: signpost
+PASS: Pixel Castle sprite resolves: campfire
+PASS: Pixel Castle sprite resolves: gravestone
+PASS: Pixel Castle sprite resolves: statue
+PASS: Pixel Castle sprite resolves: torch
+PASS: Pixel Castle sprite resolves: banner_blue
+PASS: Pixel Castle sprite resolves: banner_red
+PASS: Pixel Castle sprite resolves: knight
+PASS: Pixel Castle sprite resolves: king
+PASS: Pixel Castle sprite resolves: archer
+PASS: Pixel Castle sprite resolves: guard
+PASS: Pixel Castle sprite resolves: wizard
+PASS: Pixel Castle sprite resolves: merchant
+PASS: Pixel Castle sprite resolves: blacksmith
+PASS: Pixel Castle sprite resolves: horse
+PASS: Pixel Castle sprite resolves: dragon
+PASS: Pixel Castle sprite resolves: oak_tree
+PASS: Pixel Castle sprite resolves: pine_tree
+PASS: Pixel Castle sprite resolves: rock
+PASS: Pixel Castle sprite resolves: wood_fence
+PASS: Pixel Castle sprite resolves: barrel
+PASS: Pixel Castle sprite resolves: crate
+PASS: faction heraldry banner 0 resolves
+PASS: faction heraldry banner 1 resolves
+PASS: faction heraldry banner 2 resolves
+PASS: faction heraldry banner 3 resolves
+PASS: faction heraldry banner 4 resolves
+PASS: faction heraldry banner 5 resolves
+PASS: faction heraldry banner 6 resolves
+PASS: faction heraldry banner 7 resolves
+PASS: faction heraldry banner 8 resolves
+PASS: faction heraldry banner 9 resolves
+PASS: faction heraldry banner 10 resolves
+PASS: faction heraldry banner 11 resolves
+PASS: faction heraldry banner 12 resolves
+PASS: faction heraldry banner 13 resolves
+PASS: faction heraldry banner 14 resolves
+PASS: monster SpriteFrames load: bat
+PASS: monster idle/attack animation frames are complete: bat
+PASS: monster SpriteFrames load: eyeball
+PASS: monster idle/attack animation frames are complete: eyeball
+PASS: monster SpriteFrames load: ghost
+PASS: monster idle/attack animation frames are complete: ghost
+PASS: monster SpriteFrames load: goblin
+PASS: monster idle/attack animation frames are complete: goblin
+PASS: monster SpriteFrames load: golem
+PASS: monster idle/attack animation frames are complete: golem
+PASS: monster SpriteFrames load: imp
+PASS: monster idle/attack animation frames are complete: imp
+PASS: monster SpriteFrames load: mushroom
+PASS: monster idle/attack animation frames are complete: mushroom
+PASS: monster SpriteFrames load: pumpkin
+PASS: monster idle/attack animation frames are complete: pumpkin
+PASS: monster SpriteFrames load: skeleton
+PASS: monster idle/attack animation frames are complete: skeleton
+PASS: monster SpriteFrames load: slime_blue
+PASS: monster idle/attack animation frames are complete: slime_blue
+PASS: monster SpriteFrames load: slime_green
+PASS: monster idle/attack animation frames are complete: slime_green
+PASS: monster SpriteFrames load: slime_red
+PASS: monster idle/attack animation frames are complete: slime_red
+PASS: monster SpriteFrames load: snake
+PASS: monster idle/attack animation frames are complete: snake
+PASS: monster SpriteFrames load: spider
+PASS: monster idle/attack animation frames are complete: spider
+PASS: monster SpriteFrames load: wyrm
+PASS: monster idle/attack animation frames are complete: wyrm
+PASS: monster SpriteFrames load: boar
+PASS: monster idle/attack animation frames are complete: boar
+PASS: monster SpriteFrames load: dark_knight
+PASS: monster idle/attack animation frames are complete: dark_knight
+PASS: monster SpriteFrames load: demon
+PASS: monster idle/attack animation frames are complete: demon
+PASS: monster SpriteFrames load: fire_elemental
+PASS: monster idle/attack animation frames are complete: fire_elemental
+PASS: monster SpriteFrames load: ice_elemental
+PASS: monster idle/attack animation frames are complete: ice_elemental
+PASS: monster SpriteFrames load: lich
+PASS: monster idle/attack animation frames are complete: lich
+PASS: monster SpriteFrames load: mimic
+PASS: monster idle/attack animation frames are complete: mimic
+PASS: monster SpriteFrames load: mummy
+PASS: monster idle/attack animation frames are complete: mummy
+PASS: monster SpriteFrames load: orc
+PASS: monster idle/attack animation frames are complete: orc
+PASS: monster SpriteFrames load: scorpion
+PASS: monster idle/attack animation frames are complete: scorpion
+PASS: monster SpriteFrames load: storm_elemental
+PASS: monster idle/attack animation frames are complete: storm_elemental
+PASS: monster SpriteFrames load: vampire
+PASS: monster idle/attack animation frames are complete: vampire
+PASS: monster SpriteFrames load: water_elemental
+PASS: monster idle/attack animation frames are complete: water_elemental
+PASS: monster SpriteFrames load: wolf
+PASS: monster idle/attack animation frames are complete: wolf
+PASS: monster SpriteFrames load: zombie
+PASS: monster idle/attack animation frames are complete: zombie
+PASS: medieval red knight SpriteFrames load
+PASS: red knight idle, run and attack animations use the expected frame counts
+PASS: neutral location marker resolves: ancient_ruins
+PASS: neutral location has a themed guard roster: ancient_ruins
+PASS: site guard visual resolves: skeleton
+PASS: site guard visual resolves: mummy
+PASS: site guard visual resolves: zombie
+PASS: site guard visual resolves: lich
+PASS: neutral site guardian visual resolves: ancient_ruins
+PASS: neutral location marker resolves: monster_lair
+PASS: neutral location has a themed guard roster: monster_lair
+PASS: site guard visual resolves: goblin
+PASS: site guard visual resolves: spider
+PASS: site guard visual resolves: demon
+PASS: site guard visual resolves: wyrm
+PASS: site guard visual resolves: imp
+PASS: neutral site guardian visual resolves: monster_lair
+PASS: neutral location marker resolves: abandoned_mine
+PASS: neutral location has a themed guard roster: abandoned_mine
+PASS: site guard visual resolves: golem
+PASS: site guard visual resolves: orc
+PASS: site guard visual resolves: scorpion
+PASS: site guard visual resolves: boar
+PASS: neutral site guardian visual resolves: abandoned_mine
+PASS: neutral location marker resolves: forgotten_shrine
+PASS: neutral location has a themed guard roster: forgotten_shrine
+PASS: site guard visual resolves: ghost
+PASS: site guard visual resolves: lich
+PASS: site guard visual resolves: vampire
+PASS: site guard visual resolves: mummy
+PASS: neutral site guardian visual resolves: forgotten_shrine
+PASS: neutral location marker resolves: mercenary_camp
+PASS: neutral location has a themed guard roster: mercenary_camp
+PASS: site guard visual resolves: dark_knight
+PASS: red knight guard visual resolves
+PASS: mercenary camp guardian visual resolves
+PASS: neutral location marker resolves: leyline_nexus
+PASS: neutral location has a themed guard roster: leyline_nexus
+PASS: site guard visual resolves: fire_elemental
+PASS: site guard visual resolves: ice_elemental
+PASS: site guard visual resolves: storm_elemental
+PASS: site guard visual resolves: water_elemental
+PASS: neutral site guardian visual resolves: leyline_nexus
+
+Visual asset checks: 147 passed / 0 failed / 147 total
+All 147 passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

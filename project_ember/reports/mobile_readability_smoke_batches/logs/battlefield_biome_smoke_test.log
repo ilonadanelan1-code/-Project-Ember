@@ -1,0 +1,311 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: four tactical biome profiles are registered
+PASS: strategic terrain resolves deterministically for (-5, 0)
+PASS: strategic terrain resolves deterministically for (-5, 1)
+PASS: strategic terrain resolves deterministically for (-5, 2)
+PASS: strategic terrain resolves deterministically for (-5, 3)
+PASS: strategic terrain resolves deterministically for (-5, 4)
+PASS: strategic terrain resolves deterministically for (-5, 5)
+PASS: strategic terrain resolves deterministically for (-4, -1)
+PASS: strategic terrain resolves deterministically for (-4, 0)
+PASS: strategic terrain resolves deterministically for (-4, 1)
+PASS: strategic terrain resolves deterministically for (-4, 2)
+PASS: strategic terrain resolves deterministically for (-4, 3)
+PASS: strategic terrain resolves deterministically for (-4, 4)
+PASS: strategic terrain resolves deterministically for (-4, 5)
+PASS: strategic terrain resolves deterministically for (-3, -2)
+PASS: strategic terrain resolves deterministically for (-3, -1)
+PASS: strategic terrain resolves deterministically for (-3, 0)
+PASS: strategic terrain resolves deterministically for (-3, 1)
+PASS: strategic terrain resolves deterministically for (-3, 2)
+PASS: strategic terrain resolves deterministically for (-3, 3)
+PASS: strategic terrain resolves deterministically for (-3, 4)
+PASS: strategic terrain resolves deterministically for (-3, 5)
+PASS: strategic terrain resolves deterministically for (-2, -3)
+PASS: strategic terrain resolves deterministically for (-2, -2)
+PASS: strategic terrain resolves deterministically for (-2, -1)
+PASS: strategic terrain resolves deterministically for (-2, 0)
+PASS: strategic terrain resolves deterministically for (-2, 1)
+PASS: strategic terrain resolves deterministically for (-2, 2)
+PASS: strategic terrain resolves deterministically for (-2, 3)
+PASS: strategic terrain resolves deterministically for (-2, 4)
+PASS: strategic terrain resolves deterministically for (-2, 5)
+PASS: strategic terrain resolves deterministically for (-1, -4)
+PASS: strategic terrain resolves deterministically for (-1, -3)
+PASS: strategic terrain resolves deterministically for (-1, -2)
+PASS: strategic terrain resolves deterministically for (-1, -1)
+PASS: strategic terrain resolves deterministically for (-1, 0)
+PASS: strategic terrain resolves deterministically for (-1, 1)
+PASS: strategic terrain resolves deterministically for (-1, 2)
+PASS: strategic terrain resolves deterministically for (-1, 3)
+PASS: strategic terrain resolves deterministically for (-1, 4)
+PASS: strategic terrain resolves deterministically for (-1, 5)
+PASS: strategic terrain resolves deterministically for (0, -5)
+PASS: strategic terrain resolves deterministically for (0, -4)
+PASS: strategic terrain resolves deterministically for (0, -3)
+PASS: strategic terrain resolves deterministically for (0, -2)
+PASS: strategic terrain resolves deterministically for (0, -1)
+PASS: strategic terrain resolves deterministically for (0, 0)
+PASS: strategic terrain resolves deterministically for (0, 1)
+PASS: strategic terrain resolves deterministically for (0, 2)
+PASS: strategic terrain resolves deterministically for (0, 3)
+PASS: strategic terrain resolves deterministically for (0, 4)
+PASS: strategic terrain resolves deterministically for (0, 5)
+PASS: strategic terrain resolves deterministically for (1, -5)
+PASS: strategic terrain resolves deterministically for (1, -4)
+PASS: strategic terrain resolves deterministically for (1, -3)
+PASS: strategic terrain resolves deterministically for (1, -2)
+PASS: strategic terrain resolves deterministically for (1, -1)
+PASS: strategic terrain resolves deterministically for (1, 0)
+PASS: strategic terrain resolves deterministically for (1, 1)
+PASS: strategic terrain resolves deterministically for (1, 2)
+PASS: strategic terrain resolves deterministically for (1, 3)
+PASS: strategic terrain resolves deterministically for (1, 4)
+PASS: strategic terrain resolves deterministically for (2, -5)
+PASS: strategic terrain resolves deterministically for (2, -4)
+PASS: strategic terrain resolves deterministically for (2, -3)
+PASS: strategic terrain resolves deterministically for (2, -2)
+PASS: strategic terrain resolves deterministically for (2, -1)
+PASS: strategic terrain resolves deterministically for (2, 0)
+PASS: strategic terrain resolves deterministically for (2, 1)
+PASS: strategic terrain resolves deterministically for (2, 2)
+PASS: strategic terrain resolves deterministically for (2, 3)
+PASS: strategic terrain resolves deterministically for (3, -5)
+PASS: strategic terrain resolves deterministically for (3, -4)
+PASS: strategic terrain resolves deterministically for (3, -3)
+PASS: strategic terrain resolves deterministically for (3, -2)
+PASS: strategic terrain resolves deterministically for (3, -1)
+PASS: strategic terrain resolves deterministically for (3, 0)
+PASS: strategic terrain resolves deterministically for (3, 1)
+PASS: strategic terrain resolves deterministically for (3, 2)
+PASS: strategic terrain resolves deterministically for (4, -5)
+PASS: strategic terrain resolves deterministically for (4, -4)
+PASS: strategic terrain resolves deterministically for (4, -3)
+PASS: strategic terrain resolves deterministically for (4, -2)
+PASS: strategic terrain resolves deterministically for (4, -1)
+PASS: strategic terrain resolves deterministically for (4, 0)
+PASS: strategic terrain resolves deterministically for (4, 1)
+PASS: strategic terrain resolves deterministically for (5, -5)
+PASS: strategic terrain resolves deterministically for (5, -4)
+PASS: strategic terrain resolves deterministically for (5, -3)
+PASS: strategic terrain resolves deterministically for (5, -2)
+PASS: strategic terrain resolves deterministically for (5, -1)
+PASS: strategic terrain resolves deterministically for (5, 0)
+PASS: the strategic map can produce all four tactical biomes
+PASS: marsh hex maps to a marsh tactical battlefield
+PASS: farmland hex maps to a grassland tactical battlefield
+PASS: live strategic terrain transfers plain into the matching battlefield biome
+PASS: live strategic terrain transfers forest into the matching battlefield biome
+PASS: live strategic terrain transfers hills into the matching battlefield biome
+PASS: live strategic terrain transfers water into the matching battlefield biome
+PASS: live strategic terrain transfers farmland into the matching battlefield biome
+PASS: live strategic terrain transfers marsh into the matching battlefield biome
+PASS: woodland uses a distinct ground palette
+PASS: highlands use a distinct ground palette
+PASS: marsh uses a distinct ground palette
+PASS: battle dressing seed is stable for the same strategic cell
+PASS: different strategic cells receive different dressing seeds
+PASS: grassland builder reports its selected biome
+PASS: grassland builder provides a localized terrain name
+PASS: grassland retains the tactical camera
+PASS: grassland uses the Mythryl pixel-isometric terrain renderer
+PASS: grassland receives pixel-art nature and cliff dressing
+PASS: grassland reports the expected count of gameplay terrain zones
+PASS: grassland retains the flat base battlefield surface
+PASS: grassland creates a batched isometric pixel ground mesh
+PASS: grassland paints the full battlefield with isometric terrain tiles
+PASS: grassland uses a standard isometric atlas material
+PASS: grassland ground atlas texture is loaded
+PASS: grassland ground atlas uses nearest pixel filtering
+PASS: grassland keeps transparent tile corners crisp
+PASS: grassland retains the ground collision body
+PASS: grassland preserves the ground collision layers
+PASS: grassland uses the original box ground collider
+PASS: grassland keeps the original flat battlefield bounds
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: grassland creates billboard pixel-art props
+PASS: grassland adds no blocking prop colliders
+PASS: grassland reports visual-only cliff blocks
+PASS: woodland builder reports its selected biome
+PASS: woodland builder provides a localized terrain name
+PASS: woodland retains the tactical camera
+PASS: woodland uses the Mythryl pixel-isometric terrain renderer
+PASS: woodland receives pixel-art nature and cliff dressing
+PASS: woodland reports the expected count of gameplay terrain zones
+PASS: woodland retains the flat base battlefield surface
+PASS: woodland creates a batched isometric pixel ground mesh
+PASS: woodland paints the full battlefield with isometric terrain tiles
+PASS: woodland uses a standard isometric atlas material
+PASS: woodland ground atlas texture is loaded
+PASS: woodland ground atlas uses nearest pixel filtering
+PASS: woodland keeps transparent tile corners crisp
+PASS: woodland retains the ground collision body
+PASS: woodland preserves the ground collision layers
+PASS: woodland uses the original box ground collider
+PASS: woodland keeps the original flat battlefield bounds
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: woodland creates billboard pixel-art props
+PASS: woodland adds no blocking prop colliders
+PASS: woodland reports visual-only cliff blocks
+PASS: highlands builder reports its selected biome
+PASS: highlands builder provides a localized terrain name
+PASS: highlands retains the tactical camera
+PASS: highlands uses the Mythryl pixel-isometric terrain renderer
+PASS: highlands receives pixel-art nature and cliff dressing
+PASS: highlands reports the expected count of gameplay terrain zones
+PASS: highlands retains the flat base battlefield surface
+PASS: highlands creates a batched isometric pixel ground mesh
+PASS: highlands paints the full battlefield with isometric terrain tiles
+PASS: highlands uses a standard isometric atlas material
+PASS: highlands ground atlas texture is loaded
+PASS: highlands ground atlas uses nearest pixel filtering
+PASS: highlands keeps transparent tile corners crisp
+PASS: highlands retains the ground collision body
+PASS: highlands preserves the ground collision layers
+PASS: highlands uses the original box ground collider
+PASS: highlands keeps the original flat battlefield bounds
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: highlands creates billboard pixel-art props
+PASS: highlands adds no blocking prop colliders
+PASS: highlands reports visual-only cliff blocks
+PASS: marsh builder reports its selected biome
+PASS: marsh builder provides a localized terrain name
+PASS: marsh retains the tactical camera
+PASS: marsh uses the Mythryl pixel-isometric terrain renderer
+PASS: marsh receives pixel-art nature and cliff dressing
+PASS: marsh reports the expected count of gameplay terrain zones
+PASS: marsh retains the flat base battlefield surface
+PASS: marsh creates a batched isometric pixel ground mesh
+PASS: marsh paints the full battlefield with isometric terrain tiles
+PASS: marsh uses a standard isometric atlas material
+PASS: marsh ground atlas texture is loaded
+PASS: marsh ground atlas uses nearest pixel filtering
+PASS: marsh keeps transparent tile corners crisp
+PASS: marsh retains the ground collision body
+PASS: marsh preserves the ground collision layers
+PASS: marsh uses the original box ground collider
+PASS: marsh keeps the original flat battlefield bounds
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh pixel-art props use the BaseMaterial3D nearest filter enum
+PASS: marsh creates billboard pixel-art props
+PASS: marsh adds no blocking prop colliders
+PASS: marsh reports visual-only cliff blocks
+PASS: all four battle biomes build their own terrain layout
+PASS: batched ground and visual dressing stay within a compact scene-node budget
+All battlefield biome smoke tests passed.

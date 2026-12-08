@@ -1,0 +1,35 @@
+PASS: shared save validator exists and has no scene/autoload dependency
+PASS: JSON recursion has depth and total-value caps
+PASS: JSON recursion rejects non-finite floats
+PASS: JSON recursion rejects non-string dictionary keys and unsupported variants
+PASS: numeric validation distinguishes integer-valued finite numbers
+PASS: cell validation rejects invalid/non-integral/out-of-range coordinates
+PASS: optional missing fields remain permitted while present wrong types are rejected
+PASS: every serialized campaign field has an explicit type family or coordinate validator
+PASS: Campaign validates record, string and integer array element types
+PASS: campaign and Live World save versions remain 1
+PASS: Campaign validates raw save dictionaries before writing and after reading
+PASS: campaign writer verifies the temporary file through the same reader
+PASS: campaign writer keeps previous save as backup and has rollback path
+PASS: Campaign does not delete the only backup when primary is absent
+PASS: campaign reader falls back to backup and preserves damaged primary
+PASS: Live World schema validates nested containers, target ID ranges and integer history arrays
+PASS: Live World writer enforces fixed SAVE_VERSION before serializing
+PASS: Live World writer validates original and parsed temporary snapshot
+PASS: Live World preserves the only backup when primary is absent
+PASS: Live World reader continues to try primary then backup
+PASS: campaign trade routes discard missing-city references
+PASS: campaign armies reassign missing hero references
+PASS: pending diplomacy offers discard missing kingdom references
+PASS: AI normalizer clears out-of-range war targets and invalid siege city indices
+PASS: campaign and Live World histories/queues remain bounded
+PASS: known campaign compatibility duplicates are retained in schema
+PASS: role IDs are aliases to the single UnitCatalog source
+PASS: map geometry hex-size constant is shared while local API aliases remain
+PASS: save validation smoke test covers Campaign and Live World worker round-trips, defaults, corruption, references and NaN/Inf
+PASS: determinism smoke test runs the same seed for exactly twenty turns twice
+PASS: empty-world smoke test checks Live World, AI and empty city paths
+PASS: CLI runner uses an isolated temporary project/user-data directory before all four smoke tests
+PASS: module split plan exists and keeps extraction outside this patch
+
+Persistence/structure audit: 33/33 checks passed

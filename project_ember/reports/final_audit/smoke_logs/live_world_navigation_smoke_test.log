@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: legacy Live World saves without navigation_bookmarks receive an empty list
+PASS: bookmark normalization keeps valid map coordinates and drops out-of-world entries
+PASS: empty bookmark labels receive a safe localized fallback
+PASS: bookmark colors are restricted to the configured palette
+PASS: bookmark catalog enforces the hard limit of eight entries
+PASS: navigation smoke test uses the production Live World map
+PASS: compact Live World navigation panel is created
+PASS: navigation panel starts collapsed behind its compact toolbar icon
+PASS: legacy navigation restore control remains hidden; toolbar is the active entry point
+PASS: bookmark list starts collapsed to keep the map visible
+PASS: navigation overlay and TouchGestureRouter exist
+PASS: all navigation controls are registered as UI and cannot trigger map gestures
+PASS: collapsed navigation toolbar touch is classified as UI
+PASS: long-press map gesture is connected to bookmark creation
+PASS: navigation panel expands from its compact toolbar entry point
+PASS: navigation panel collapses back to its toolbar icon
+PASS: opening event feed automatically closes navigation
+PASS: opening legend automatically closes the event feed
+PASS: tapping the active legend icon closes its panel
+PASS: long-press destination opens the bookmark editor
+PASS: bookmark editor exposes a touch-friendly name field
+PASS: adding a bookmark appends one persistent record
+PASS: bookmark name is saved
+PASS: bookmark color is saved
+PASS: bookmark stores the selected map cell
+PASS: bookmark can be renamed
+PASS: bookmark can be recolored
+PASS: bookmark can be deleted
+PASS: Live World SAVE_VERSION remains one
+PASS: map exposes an additive smooth camera navigation method
+PASS: camera flight has a transform-only retained-layer path
+PASS: legacy camera layer update entry point remains available
+PASS: camera flight is advanced by the map process loop
+PASS: camera flight accepts a valid map destination
+PASS: camera flight duration clamps to the 0.30 second minimum
+PASS: camera flight target zoom remains within the Live World maximum
+PASS: camera flight remains active before its minimum duration at variable frame time
+PASS: map cache rebuild state does not change during the camera flight cooldown
+PASS: camera flight completes by accumulated delta time rather than frame count
+PASS: camera flight duration clamps to the 0.60 second maximum
+PASS: maximum camera flight duration also completes from elapsed time
+PASS: UI refuses a ninth bookmark without modifying the saved list
+All 42 Live World navigation smoke checks passed.
+ERROR: Invalid Task ID
+   at: wait_for_task_completion (core/object/worker_thread_pool.cpp:408)
+   GDScript backtrace (most recent call first):
+       [0] _join_startup_worker_tasks (res://scripts/campaign_state.gd:475)
+       [1] _exit_tree (res://scripts/campaign_state.gd:465)
+WARNING: 3 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

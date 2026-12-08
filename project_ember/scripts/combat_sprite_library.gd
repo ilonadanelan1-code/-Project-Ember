@@ -44,7 +44,8 @@ static func get_frames(team: int, role: int) -> SpriteFrames:
 		return _get_cavalry_frames(safe_team)
 	if not has_assets():
 		if not _missing_asset_warning_printed:
-			push_warning("CombatSpriteLibrary: required Tiny Swords pixel-art atlas is missing. This source-only checkout is not a playable release; No low-poly substitute will be rendered.")
+			EmberDiagnostics.record_warning_once("combat-sprite-atlas-missing", "Не найден основной атлас пиксельных бойцов. Битва останется доступной, но часть бойцов может быть невидима.", "CombatSpriteLibrary.get_frames", true)
+			push_warning("CombatSpriteLibrary: required Tiny Swords pixel-art atlas is missing. No low-poly substitute will be rendered.")
 			_missing_asset_warning_printed = true
 		return null
 	var cache_key := "%d:%d" % [safe_team, safe_role]
@@ -53,6 +54,7 @@ static func get_frames(team: int, role: int) -> SpriteFrames:
 	if not is_instance_valid(_atlas):
 		_atlas = load(ATLAS_PATH) as Texture2D
 	if not is_instance_valid(_atlas):
+		EmberDiagnostics.record_warning_once("combat-sprite-atlas-load-failed", "Не удалось прочитать атлас пиксельных бойцов. Битва продолжится без отсутствующих спрайтов.", "CombatSpriteLibrary.get_frames", true)
 		push_warning("CombatSpriteLibrary: unable to load the required pixel-art atlas. No low-poly substitute will be rendered.")
 		return null
 

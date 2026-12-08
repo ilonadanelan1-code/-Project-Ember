@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Live World resolves a full observer turn with an active AI war
+PASS: the AI combat resolver returns structured battle reports
+PASS: battle reports identify the encounter type
+PASS: battle reports identify both combatants
+PASS: battle reports preserve attacker survivor counts
+PASS: battle reports preserve defender survivor counts
+PASS: battle reports include non-negative losses for both sides
+PASS: AI battle reports preserve exact pre-battle troop records for tactical viewing
+PASS: tactical snapshots preserve both exact starting force sizes
+PASS: a newly opened Live World starts in autonomous running state
+PASS: observer map can draw unvisited cells without editing saved exploration
+PASS: observer pinch zoom reaches the detail range without an unbounded zoom
+PASS: observer capitals gain readable labels at detail zoom
+PASS: Overview control restores the complete-world map framing
+PASS: a detected battle opens a battle summary notification
+PASS: a battle notification does not pause autonomous world simulation
+PASS: battle notification keeps the map visible and does not block touches outside its card
+PASS: Live World registers its separate CanvasLayer HUD as a touch UI root
+PASS: battle-card touches are classified as UI, not map gestures
+PASS: map touch input remains available outside the battle card
+PASS: battle overlay shows a clear encounter heading
+PASS: battle overlay shows attacker and defender details
+PASS: battle overlay offers a real tactical watch option when exact forces are available
+PASS: active battle state is saved with the independent observer world
+PASS: observer autosave preserves the active battle and the queued encounter
+PASS: observer autosave persists exact attacker and defender rosters for later tactical viewing
+PASS: battle card advertises and queues the next encounter
+PASS: the next queued battle replaces the previous summary without closing the overlay
+PASS: queued encounters retain the tactical watch option
+PASS: watch action opens the production 3D tactical battle scene
+PASS: opened scene enters isolated Live World observer mode
+PASS: tactical battle replaces the map and report overlay while it is being watched
+PASS: exact battle snapshot is passed to the tactical scene through temporary session data
+PASS: tactical scene spawns the recorded attacker and defender troop counts
+PASS: both sides are running the live tactical AI instead of a static battle illustration
+PASS: observer HUD keeps pause and speed controls but hides manual command controls
+PASS: observer pause actually freezes tactical unit movement
+PASS: tactical units exchange attacks and reduce health during the watched battle
+PASS: autonomous world simulation continues while the separate tactical replay is open
+PASS: tactical replay does not replace the authoritative strategic battle state
+PASS: return action removes the tactical scene cleanly
+PASS: return action restores the observer map and battle report
+PASS: aborting a watch clears temporary data without changing the authoritative battle result
+PASS: watching or returning from a tactical preview does not stop a running world
+ERROR: TEST FAILED: dismissing the battle report leaves the world running
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_battle_panel_smoke_test.gd:24)
+       [1] _run (res://tests/live_world_battle_panel_smoke_test.gd:246)
+PASS: battle notifications respect an explicit player pause
+PASS: dismissing a notification never overrides the player's pause choice
+Live World battle panel tests failed: 1 / 47

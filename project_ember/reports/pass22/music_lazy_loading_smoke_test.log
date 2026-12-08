@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: updated regression test parses: res://tests/music_streaming_smoke_test.gd
+PASS: updated regression test parses: res://tests/peaceful_music_playlist_smoke_test.gd
+PASS: startup requests only the active menu track
+PASS: menu playlist remains active at startup
+PASS: startup does not load the complete music catalog
+PASS: battle state selects the battlefield track
+PASS: battle state requests only its selected track
+PASS: battlefield stream starts after its on-demand load
+PASS: victory jingle is accepted before its stream is loaded
+PASS: jingle request loads only the jingle in addition to active tracks
+PASS: victory jingle starts after its on-demand stream load
+PASS: shutdown releases cached music streams
+PASS: shutdown releases SFX player pool references
+MUSIC LAZY LOADING: 13 PASS, 0 FAIL

@@ -1,0 +1,33 @@
+Project Ember v0.52.48 — Corrective QA Pass 30
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Focused checks only; the full project suite was not run.
+- AI army movement recovery: 20 PASS
+- AI army route target revalidation: 7 PASS
+- AI army war-order lifecycle: 109 PASS
+- Strategic AI: 51 PASS
+- Android Release Readiness: 31 PASS
+
+Total: 218 PASS / 0 FAIL across 5 focused processes.
+All five processes exited with code 0.
+Final logs contain no parser errors, ObjectDB leak warnings, or "resources still in use" warnings.
+
+Audit conclusion:
+- Cached movement reaches a valid cell adjacent to the target.
+- A blocked cached step is not entered; the route is recalculated.
+- If all exits are blocked, the army stays put and pathfinding remains active.
+- When a route reopens, BFS finds a new route on the next attempt.
+- Destroyed field armies are released as saved targets; a new field army can be reacquired at its current position.
+- No production gameplay code changes were needed; one regression test was added.
+
+SAVE_VERSION: 1 (campaign and Live World)
+Application version: 0.52.48
+Android versionCode: 52048
+APK export: NOT performed
+Physical Android test: NOT performed
+Full project test suite/parser sweep: deferred by user request
+
+Production GDScript count under scripts/:
+- 90 files
+- 43,923 non-empty lines excluding full-line comments
+- 49,427 physical lines including blank lines and comments

@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: grassland has no special terrain zones
+PASS: woodland creates four gameplay zones
+PASS: woodland zone placement regenerates deterministically after cache replacement
+PASS: woodland zone layout is symmetric for both armies
+PASS: highlands creates four gameplay zones
+PASS: highlands zone placement regenerates deterministically after cache replacement
+PASS: highlands zone layout is symmetric for both armies
+PASS: marsh creates four gameplay zones
+PASS: marsh zone placement regenerates deterministically after cache replacement
+PASS: marsh zone layout is symmetric for both armies
+PASS: forest reduces movement speed by ten percent
+PASS: forest cover reduces incoming ranged damage by eighteen percent
+PASS: archers on high ground deal ten percent more damage
+PASS: high ground reduces incoming ranged damage by eight percent
+PASS: marsh reduces infantry movement by eighteen percent
+PASS: marsh reduces cavalry movement by thirty-five percent
+PASS: cavalry charge is disabled inside marsh zones
+PASS: units outside zones receive neutral terrain effects
+PASS: open ground preserves original movement speed
+All battlefield rules smoke tests passed.

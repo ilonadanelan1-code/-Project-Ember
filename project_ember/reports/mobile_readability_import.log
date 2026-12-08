@@ -1,0 +1,75 @@
+WorkerThreadPool: 3 threads, 2 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: /home/oai/.config/godot/editor_settings-4.7.tres remapped: /home/oai/.config/godot/editor_settings-4.7.tres
+Completed load for: '/home/oai/.config/godot/editor_settings-4.7.tres' remapped '/home/oai/.config/godot/editor_settings-4.7.tres' at thread -1
+EditorSettings: Load OK!
+EditorTheme: Generating new theme for the config '3810048042'.
+EditorTheme: Generating new icons.
+EditorTheme: Generating new fonts.
+EditorTheme: Generating new styles.
+Loading resource: /home/oai/.cache/godot/editor_doc_cache-4.7.res remapped: /home/oai/.cache/godot/editor_doc_cache-4.7.res
+Loaded system CA certificates
+Completed load for: '/home/oai/.cache/godot/editor_doc_cache-4.7.res' remapped '/home/oai/.cache/godot/editor_doc_cache-4.7.res' at thread -1
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+Loading resource: res://scripts/app_session.gd remapped: res://scripts/app_session.gd
+Completed load for: 'res://scripts/app_session.gd' remapped 'res://scripts/app_session.gd' at thread -1
+Loading resource: res://scripts/game_settings.gd remapped: res://scripts/game_settings.gd
+Completed load for: 'res://scripts/game_settings.gd' remapped 'res://scripts/game_settings.gd' at thread -1
+Loading resource: res://scripts/campaign_state.gd remapped: res://scripts/campaign_state.gd
+Completed load for: 'res://scripts/campaign_state.gd' remapped 'res://scripts/campaign_state.gd' at thread -1
+Loading resource: res://scripts/ui_metrics.gd remapped: res://scripts/ui_metrics.gd
+Completed load for: 'res://scripts/ui_metrics.gd' remapped 'res://scripts/ui_metrics.gd' at thread -1
+Loading resource: res://scripts/haptics.gd remapped: res://scripts/haptics.gd
+Completed load for: 'res://scripts/haptics.gd' remapped 'res://scripts/haptics.gd' at thread -1
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (9 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | LiveWorldArmyMotionLayer[39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | LiveWorldCachedMapLayer[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | LiveWorldMapVisualCatalog[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | PerfOverlay[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | SafeAreaContainer[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | ToastManager[39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | UiTheme[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Loading resource: res://scenes/strategy_map.tscn remapped: res://scenes/strategy_map.tscn
+Loading resource: res://scripts/strategy_map.gd remapped: res://scripts/strategy_map.gd
+SCRIPT ERROR: Parse Error: Expected end of statement after expression, found ":" instead.
+          at: GDScript::reload (res://scripts/strategy_map.gd:939)
+ERROR: Failed to load script "res://scripts/strategy_map.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+Completed load for: 'res://scripts/strategy_map.gd' remapped 'res://scripts/strategy_map.gd' at thread -1
+Completed load for: 'res://scenes/strategy_map.tscn' remapped 'res://scenes/strategy_map.tscn' at thread -1
+Script docs haven't been properly loaded or regenerated, so don't save them to disk.
+EditorSettings: Save OK!
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Orphan StringName: Node (static: 3, total: 4)
+StringName: 1 unclaimed string names at exit.

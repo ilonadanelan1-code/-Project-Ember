@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: TEST FAILED: CampaignState marks a reindexed non-capital by its saved historical capital coordinate
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass58_territory_capital_flag_smoke_test.gd:20)
+       [1] _run (res://tests/pass58_territory_capital_flag_smoke_test.gd:32)
+ERROR: TEST FAILED: the surviving non-capital at array index zero does not inherit the lost capital's extra influence radius
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass58_territory_capital_flag_smoke_test.gd:20)
+       [1] _run (res://tests/pass58_territory_capital_flag_smoke_test.gd:40)
+ERROR: TEST FAILED: an explicitly flagged capital keeps its extra influence radius after its city index shifts
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass58_territory_capital_flag_smoke_test.gd:20)
+       [1] _run (res://tests/pass58_territory_capital_flag_smoke_test.gd:55)
+ERROR: TEST FAILED: AI realm's surviving non-capital at array index zero does not gain a false capital influence radius
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass58_territory_capital_flag_smoke_test.gd:20)
+       [1] _run (res://tests/pass58_territory_capital_flag_smoke_test.gd:71)
+Pass58 territorial capital flag smoke test failed: 4 / 4.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

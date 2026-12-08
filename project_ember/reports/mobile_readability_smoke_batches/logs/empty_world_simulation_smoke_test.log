@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: empty Live World returns a structured result
+PASS: empty Live World is rejected cleanly instead of entering a partial turn
+PASS: empty Live World exposes a stable Russian diagnostic
+PASS: Kingdom AI handles an empty kingdom list without indexing errors
+PASS: campaign city loader accepts an empty city list
+PASS: empty city state receives safe zeroed values
+All empty-world simulation smoke tests passed.

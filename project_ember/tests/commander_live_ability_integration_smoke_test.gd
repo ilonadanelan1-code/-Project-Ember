@@ -83,6 +83,11 @@ func _run() -> void:
 	if is_instance_valid(combat):
 		combat.queue_free()
 	await get_tree().process_frame
+	var audio_manager := get_tree().root.get_node_or_null("AudioManager")
+	if audio_manager != null:
+		audio_manager.call("_shutdown_audio")
+		await get_tree().process_frame
+		await get_tree().create_timer(0.15).timeout
 	GameSettings.set_hero_abilities_enabled(original_enabled)
 	ProjectSettings.set_setting(Catalog.FEATURE_SETTING, original_project_gate)
 	if _failures == 0:

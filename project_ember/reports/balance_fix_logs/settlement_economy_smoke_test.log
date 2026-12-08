@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: first settler uses the centralized base cost
+PASS: settler gold price scales with total settlements
+PASS: settler production price scales with total settlements
+PASS: outpost influence remains above the strongest field army
+PASS: even a level-one city remains stronger than an outpost
+PASS: an outpost retains one net gold per turn after its own upkeep
+PASS: player outpost claims its foundation hex
+PASS: outpost influence reaches its configured radius
+PASS: outpost influence stops at its configured radius
+PASS: settlement additions preserve campaign save version one
+PASS: campaign preview uses the initial settler price
+PASS: at least one legal nearby outpost foundation cell is available
+PASS: settler can establish an outpost through the campaign API
+PASS: outpost foundation consumes the settler and stores a separate record
+PASS: campaign price responds to a newly established outpost
+PASS: outpost receives its catalogued passive income
+PASS: campaign save writes a state containing an outpost
+PASS: campaign save containing an outpost can be loaded again
+PASS: outpost coordinates and record survive a v1 save round-trip
+PASS: existing city records remain intact after outpost save migration
+PASS: outpost stock can be collected into the nearest city
+PASS: collected outpost gold reaches the city treasury
+PASS: collected outpost stock is not duplicated
+PASS: nearby outpost can be annexed when city resources and province capacity allow it
+PASS: outpost annexation merges its treasury into the nearest city
+PASS: annexed outpost is removed from the map state
+PASS: annexation deducts the price and transfers outpost gold
+PASS: annexation transfers stored production after the fee
+PASS: annexation transfers outpost food to the city
+PASS: outpost upkeep disappears after its annexation
+PASS: old AI kingdom records load without an outposts field
+PASS: old campaign saves load safely when outposts are absent
+PASS: AI annexes a nearby outpost when treasury and distance allow it
+PASS: AI annexation pays the configured fee and transfers outpost reserves
+PASS: AI refuses to found an outpost when doing so would break its gold reserve
+All 35 settlement economy checks passed.

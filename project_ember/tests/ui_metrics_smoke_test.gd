@@ -20,13 +20,28 @@ func _check(condition: bool, description: String) -> void:
 
 
 func _run() -> void:
+	var autoload_path := str(ProjectSettings.get_setting("autoload/UiMetrics", ""))
+	_check(autoload_path == "*res://scripts/ui_metrics.gd", "UiMetrics is registered as the metrics autoload")
+	var autoload_metrics := root.get_node_or_null("UiMetrics") as UiMetricsService
+	_check(is_instance_valid(autoload_metrics), "UiMetrics autoload instance exists")
+	_check(autoload_metrics != null and autoload_metrics.has_method("dp"), "UiMetrics exposes dp() on its instance")
+	_check(autoload_metrics != null and autoload_metrics.has_method("dp_vector"), "UiMetrics exposes dp_vector() on its instance")
+	var live_world_source := FileAccess.get_file_as_string("res://scripts/live_world.gd")
+	_check(live_world_source.contains("UiMetrics.dp(320.0)"), "Live World loading panel uses the UiMetrics autoload")
+	_check(live_world_source.contains("UiMetrics.dp(152.0)"), "Live World loading panel height uses the UiMetrics autoload")
+	_check(live_world_source.contains("UiMetrics.dp(260.0)"), "Live World progress bar uses the UiMetrics autoload")
+	_check(not live_world_source.contains("UiMetricsScript.dp(") and not live_world_source.contains("UiMetricsService.dp("), "Live World never calls dp() through the preloaded class")
 	if root.get_node_or_null("GameSettings") == null:
 		var settings := GameSettingsScript.new()
 		settings.name = "GameSettings"
 		root.add_child(settings)
-	var metrics := UiMetricsScript.new()
-	metrics.name = "UiMetrics"
-	root.add_child(metrics)
+	var metrics: UiMetricsService = autoload_metrics
+	var created_metrics := false
+	if metrics == null:
+		metrics = UiMetricsScript.new() as UiMetricsService
+		metrics.name = "UiMetrics"
+		root.add_child(metrics)
+		created_metrics = true
 
 	metrics.configure_for_test(420.0, 720.0, 1080.0, 1.0)
 	_check(is_equal_approx(metrics.real_px_per_dp, 2.625), "420 dpi resolves to 2.625 physical pixels per dp")
@@ -51,7 +66,8 @@ func _run() -> void:
 	_check(is_instance_valid(safe_area.get_content_root()), "safe area creates a content root")
 	_check(safe_area.get_content_root().mouse_filter == Control.MOUSE_FILTER_IGNORE, "safe content does not block world input")
 	safe_area.queue_free()
-	metrics.queue_free()
+	if created_metrics:
+		metrics.queue_free()
 	await process_frame
 
 	if _failures > 0:

@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: quality 0 creates the expected bounded effect pool
+PASS: quality 0 creates the expected bounded audio pool
+PASS: quality 0 generates all seven short combat sounds
+PASS: quality 0 creates no extra effect or audio nodes
+PASS: generated sound 'melee' contains PCM samples
+PASS: generated sound 'spear' contains PCM samples
+PASS: generated sound 'cavalry' contains PCM samples
+PASS: generated sound 'bow' contains PCM samples
+PASS: generated sound 'arrow_impact' contains PCM samples
+PASS: generated sound 'death' contains PCM samples
+PASS: generated sound 'rally' contains PCM samples
+PASS: effect bursts never exceed the fixed pool
+PASS: burst overflow reuses the existing effect slots
+PASS: repeated bursts allocate no additional child nodes
+PASS: quality 1 creates the expected bounded effect pool
+PASS: quality 1 creates the expected bounded audio pool
+PASS: quality 1 generates all seven short combat sounds
+PASS: quality 1 creates no extra effect or audio nodes
+PASS: generated sound 'melee' contains PCM samples
+PASS: generated sound 'spear' contains PCM samples
+PASS: generated sound 'cavalry' contains PCM samples
+PASS: generated sound 'bow' contains PCM samples
+PASS: generated sound 'arrow_impact' contains PCM samples
+PASS: generated sound 'death' contains PCM samples
+PASS: generated sound 'rally' contains PCM samples
+PASS: effect bursts never exceed the fixed pool
+PASS: burst overflow reuses the existing effect slots
+PASS: repeated bursts allocate no additional child nodes
+PASS: quality 2 creates the expected bounded effect pool
+PASS: quality 2 creates the expected bounded audio pool
+PASS: quality 2 generates all seven short combat sounds
+PASS: quality 2 creates no extra effect or audio nodes
+PASS: generated sound 'melee' contains PCM samples
+PASS: generated sound 'spear' contains PCM samples
+PASS: generated sound 'cavalry' contains PCM samples
+PASS: generated sound 'bow' contains PCM samples
+PASS: generated sound 'arrow_impact' contains PCM samples
+PASS: generated sound 'death' contains PCM samples
+PASS: generated sound 'rally' contains PCM samples
+PASS: effect bursts never exceed the fixed pool
+PASS: burst overflow reuses the existing effect slots
+PASS: repeated bursts allocate no additional child nodes
+All combat effects smoke tests passed.

@@ -1,0 +1,8 @@
+campaign_city_assault_world_bounds_smoke_test: 15 PASS / 0 FAIL
+campaign_battle_entry_guards_smoke_test: 33 PASS / 0 FAIL
+campaign_repeated_city_attack_after_peace_smoke_test: 31 PASS / 0 FAIL
+player_army_smoke_test: 58 PASS / 0 FAIL
+conquest_stage_1b_smoke_test: 36 PASS / 0 FAIL
+conquest_stage_1c_smoke_test: 16 PASS / 0 FAIL
+android_release_readiness_smoke_test: 31 PASS / 0 FAIL
+TOTAL: 220 PASS / 0 FAIL across 7 processes

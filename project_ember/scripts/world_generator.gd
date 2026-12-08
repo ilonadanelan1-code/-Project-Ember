@@ -13,6 +13,23 @@ const WORLD_GENERATION_VERSION := 4
 # encoding and atlas UVs. The active radius changes per campaign profile.
 static var active_world_radius: int = WORLD_RADIUS
 
+# Deterministic terrain memoization: one byte per cell in the fixed atlas envelope.
+static var _terrain_cache_mutex: Mutex = Mutex.new()
+static var _terrain_cache_seed: int = -2147483648
+static var _terrain_cache_generation: int = -1
+static var _terrain_cache_radius: int = -1
+static var _terrain_cache: PackedByteArray = PackedByteArray()
+
+# Shared read-only capital cells; terrain generation must not allocate this array per query.
+static var _capital_cache_mutex: Mutex = Mutex.new()
+static var _capital_cache_radius: int = -1
+static var _capital_cache: Array[Vector2i] = []
+const BASE_CAPITAL_CELLS: Array[Vector2i] = [
+	Vector2i(3, 0), Vector2i(54, -12), Vector2i(30, 42),
+	Vector2i(-22, 57), Vector2i(-57, 8), Vector2i(-42, -30),
+	Vector2i(15, -59), Vector2i(71, 17), Vector2i(-66, -21),
+]
+
 
 static func set_active_world_radius(radius: int) -> void:
 	active_world_radius = clampi(radius, 1, WORLD_RADIUS)
@@ -28,25 +45,22 @@ static func get_active_world_hex_count() -> int:
 
 
 static func kingdom_capital_cells() -> Array[Vector2i]:
-	var base_cells: Array[Vector2i] = [
-		Vector2i(3, 0),
-		Vector2i(54, -12),
-		Vector2i(30, 42),
-		Vector2i(-22, 57),
-		Vector2i(-57, 8),
-		Vector2i(-42, -30),
-		Vector2i(15, -59),
-		Vector2i(71, 17),
-		Vector2i(-66, -21),
-	]
 	var radius := get_active_world_radius()
-	if radius >= WORLD_RADIUS:
-		return base_cells
-	var scale_factor := float(radius) / float(WORLD_RADIUS)
-	var scaled: Array[Vector2i] = []
-	for cell in base_cells:
-		scaled.append(Vector2i(roundi(float(cell.x) * scale_factor), roundi(float(cell.y) * scale_factor)))
-	return scaled
+	_capital_cache_mutex.lock()
+	if _capital_cache_radius != radius or _capital_cache.is_empty():
+		_capital_cache.clear()
+		if radius >= WORLD_RADIUS:
+			_capital_cache.append_array(BASE_CAPITAL_CELLS)
+		else:
+			var scale_factor := float(radius) / float(WORLD_RADIUS)
+			for cell in BASE_CAPITAL_CELLS:
+				_capital_cache.append(Vector2i(
+					roundi(float(cell.x) * scale_factor),
+					roundi(float(cell.y) * scale_factor)
+				))
+		_capital_cache_radius = radius
+	_capital_cache_mutex.unlock()
+	return _capital_cache
 
 
 static func is_inside_world(cell: Vector2i) -> bool:
@@ -64,11 +78,70 @@ static func terrain_at(
 ) -> String:
 	if not is_inside_world(cell):
 		return "void"
+	var radius := get_active_world_radius()
+	var cache_width := WORLD_RADIUS * 2 + 1
+	var cache_index := (cell.x + WORLD_RADIUS) * cache_width + cell.y + WORLD_RADIUS
+	_terrain_cache_mutex.lock()
+	if (
+		_terrain_cache_seed != seed_value
+		or _terrain_cache_generation != generation_version
+		or _terrain_cache_radius != radius
+		or _terrain_cache.size() != cache_width * cache_width
+	):
+		_terrain_cache.resize(cache_width * cache_width)
+		_terrain_cache.fill(0)
+		_terrain_cache_seed = seed_value
+		_terrain_cache_generation = generation_version
+		_terrain_cache_radius = radius
+	var cached_id := int(_terrain_cache[cache_index])
+	_terrain_cache_mutex.unlock()
+	if cached_id > 0:
+		return _terrain_from_cache_id(cached_id)
+
+	# Noise sampling is done outside the lock. The worker and the map builder can
+	# miss the same cell concurrently; duplicate pure calculations are safer than
+	# making the main thread wait for a long terrain-generation critical section.
+	var terrain := _terrain_at_uncached(cell, seed_value, generation_version)
+	var terrain_id := _terrain_to_cache_id(terrain)
+	_terrain_cache_mutex.lock()
+	if _terrain_cache_seed == seed_value and _terrain_cache_generation == generation_version and _terrain_cache_radius == radius:
+		var current_id := int(_terrain_cache[cache_index])
+		if current_id == 0:
+			_terrain_cache[cache_index] = terrain_id
+		elif current_id > 0:
+			terrain = _terrain_from_cache_id(current_id)
+	_terrain_cache_mutex.unlock()
+	return terrain
+
+
+static func _terrain_at_uncached(cell: Vector2i, seed_value: int, generation_version: int) -> String:
 	if generation_version < 2:
 		return _legacy_terrain_at(cell, seed_value)
 	if generation_version < 3:
 		return _coherent_terrain_at(cell, seed_value)
 	return _coherent_terrain_v3_at(cell, seed_value)
+
+
+static func _terrain_to_cache_id(terrain: String) -> int:
+	match terrain:
+		"plain": return 1
+		"water": return 2
+		"forest": return 3
+		"hills": return 4
+		"marsh": return 5
+		"farmland": return 6
+	return 1
+
+
+static func _terrain_from_cache_id(cache_id: int) -> String:
+	match cache_id:
+		1: return "plain"
+		2: return "water"
+		3: return "forest"
+		4: return "hills"
+		5: return "marsh"
+		6: return "farmland"
+	return "plain"
 
 
 static func _legacy_terrain_at(cell: Vector2i, seed_value: int) -> String:

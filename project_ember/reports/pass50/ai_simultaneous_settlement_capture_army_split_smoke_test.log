@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds two distant, valid land city/army pairs
+PASS: both independent fronts establish siege state in the same turn
+PASS: two different AI armies can capture both settlements of one defender in the same campaign turn
+PASS: both attackers receive their separately captured settlement
+PASS: captured city IDs remain contiguous for both attackers
+PASS: first attacker receives the first city's original map cell
+PASS: second attacker follows the remapped second city and captures its original map cell
+PASS: first captured city receives the capped garrison from its survivors
+PASS: second captured city receives the capped garrison from its survivors
+PASS: surviving units beyond the garrison capacity remain in each field army
+PASS: first capture preserves every surviving unit exactly once across garrison and field army
+PASS: second capture preserves every surviving unit exactly once across garrison and field army
+PASS: eliminating the defender clears the second attacker's now-obsolete city order
+PASS: elimination clears both wars after the same-turn captures
+PASS: the multi-turn event stream includes both captures
+PASS: first attacker keeps its field survivors and releases the eliminated defender's front
+PASS: fixture finds a free neighboring cell for a second enemy front
+PASS: after taking one front, the surviving field army selects a different active enemy city
+PASS: retasking between fronts preserves every surviving field unit
+PASS: second-front fixture is an immediate neighboring strategic target
+AI simultaneous settlement capture / army split passed: 20 checks.

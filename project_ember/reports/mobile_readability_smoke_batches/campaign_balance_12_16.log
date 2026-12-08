@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BALANCE_SIMULATION_RANGE 12..16/33
+PASS: standard/standard campaign setup is accepted
+BALANCE_SIMULATION {"ai_arcane_leader_id":-2,"ai_arcane_leader_progress":0,"ai_cities":9,"ai_expanded_realms":0,"ai_field_units":44,"ai_food":9554,"ai_garrison_units":18,"ai_gold":265,"ai_outposts":0,"alive_ai":9,"all_force_caps_valid":true,"all_settlements_inside_world":true,"arcane_victory_progress":0,"cityless_living_ai":0,"controlled_nexuses_by_owner":{},"difficulty":"standard","end_reason":"","end_state":"ongoing","kingdom_slots":9,"leyline_nexus_total":2,"played_turns":80,"player_cities":1,"player_food":0,"player_gold":360,"player_units":5,"radius":81,"requested_turns":80,"seed":842173,"winner_id":-2,"winner_name":"","winning_arcane_progress":0,"world_size":"standard"}
+PASS: standard/standard keeps all nine stable AI slots after 80 turns
+PASS: standard/standard keeps player and AI armies, cities and outposts inside the selected world
+PASS: standard/standard respects field-army and city-garrison capacity limits
+PASS: standard/standard never leaves a living AI kingdom without a city
+PASS: standard/standard respects aggregate player field-army capacity
+PASS: standard/standard reports non-negative AI stores and force counts
+PASS: standard/standard campaign setup is accepted
+BALANCE_SIMULATION {"ai_arcane_leader_id":-2,"ai_arcane_leader_progress":0,"ai_cities":23,"ai_expanded_realms":6,"ai_field_units":88,"ai_food":35179,"ai_garrison_units":32,"ai_gold":1218,"ai_outposts":0,"alive_ai":9,"all_force_caps_valid":true,"all_settlements_inside_world":true,"arcane_victory_progress":0,"cityless_living_ai":0,"controlled_nexuses_by_owner":{},"difficulty":"standard","end_reason":"","end_state":"ongoing","kingdom_slots":9,"leyline_nexus_total":2,"played_turns":180,"player_cities":1,"player_food":200,"player_gold":420,"player_units":5,"radius":81,"requested_turns":180,"seed":842173,"winner_id":-2,"winner_name":"","winning_arcane_progress":0,"world_size":"standard"}
+PASS: standard/standard keeps all nine stable AI slots after 180 turns
+PASS: standard/standard keeps player and AI armies, cities and outposts inside the selected world
+PASS: standard/standard respects field-army and city-garrison capacity limits
+PASS: standard/standard never leaves a living AI kingdom without a city
+PASS: standard/standard respects aggregate player field-army capacity
+PASS: standard/standard reports non-negative AI stores and force counts
+PASS: standard/standard campaign setup is accepted
+BALANCE_SIMULATION {"ai_arcane_leader_id":-2,"ai_arcane_leader_progress":0,"ai_cities":28,"ai_expanded_realms":8,"ai_field_units":108,"ai_food":37163,"ai_garrison_units":37,"ai_gold":732,"ai_outposts":0,"alive_ai":9,"all_force_caps_valid":true,"all_settlements_inside_world":true,"arcane_victory_progress":0,"cityless_living_ai":0,"controlled_nexuses_by_owner":{},"difficulty":"standard","end_reason":"","end_state":"ongoing","kingdom_slots":9,"leyline_nexus_total":2,"played_turns":180,"player_cities":1,"player_food":200,"player_gold":500,"player_units":5,"radius":81,"requested_turns":180,"seed":1,"winner_id":-2,"winner_name":"","winning_arcane_progress":0,"world_size":"standard"}
+PASS: standard/standard keeps all nine stable AI slots after 180 turns
+PASS: standard/standard keeps player and AI armies, cities and outposts inside the selected world
+PASS: standard/standard respects field-army and city-garrison capacity limits
+PASS: standard/standard never leaves a living AI kingdom without a city
+PASS: standard/standard respects aggregate player field-army capacity
+PASS: standard/standard reports non-negative AI stores and force counts
+PASS: standard/standard campaign setup is accepted
+BALANCE_SIMULATION {"ai_arcane_leader_id":-2,"ai_arcane_leader_progress":0,"ai_cities":25,"ai_expanded_realms":7,"ai_field_units":100,"ai_food":38670,"ai_garrison_units":34,"ai_gold":1581,"ai_outposts":0,"alive_ai":9,"all_force_caps_valid":true,"all_settlements_inside_world":true,"arcane_victory_progress":0,"cityless_living_ai":0,"controlled_nexuses_by_owner":{},"difficulty":"standard","end_reason":"","end_state":"ongoing","kingdom_slots":9,"leyline_nexus_total":5,"played_turns":180,"player_cities":1,"player_food":200,"player_gold":480,"player_units":5,"radius":81,"requested_turns":180,"seed":17,"winner_id":-2,"winner_name":"","winning_arcane_progress":0,"world_size":"standard"}
+PASS: standard/standard keeps all nine stable AI slots after 180 turns
+PASS: standard/standard keeps player and AI armies, cities and outposts inside the selected world
+PASS: standard/standard respects field-army and city-garrison capacity limits
+PASS: standard/standard never leaves a living AI kingdom without a city
+PASS: standard/standard respects aggregate player field-army capacity
+PASS: standard/standard reports non-negative AI stores and force counts
+BALANCE_SIMULATION_PARTIAL_SUMMARY {"checks":28,"failures":0,"scenario_count":4}
+All 28 campaign balance simulation checks passed.

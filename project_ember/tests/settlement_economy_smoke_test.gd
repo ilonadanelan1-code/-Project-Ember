@@ -146,6 +146,11 @@ func _run() -> void:
 	_check(ai_foundation_event.is_empty() and low_reserve_kingdom["outposts"].is_empty(), "AI refuses to found an outpost when doing so would break its gold reserve")
 
 	state.queue_free()
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	await process_frame
 	if _failures == 0:
 		print("All %d settlement economy checks passed." % _checks)

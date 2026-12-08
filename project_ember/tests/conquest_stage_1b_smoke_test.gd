@@ -6,6 +6,8 @@ const Planner = preload("res://scripts/strategic_ai_planner.gd")
 const Diplomacy = preload("res://scripts/diplomacy_catalog.gd")
 const UnitCatalog = preload("res://scripts/unit_catalog.gd")
 const World = preload("res://scripts/world_generator.gd")
+const CitySiegeCatalog = preload("res://scripts/city_siege_catalog.gd")
+const CityDevelopmentCatalog = preload("res://scripts/city_development_catalog.gd")
 
 var _checks := 0
 var _failures := 0
@@ -76,13 +78,20 @@ func _run() -> void:
 	Diplomacy.set_treaty(manual_relations, Diplomacy.PLAYER_ID, 0, "war", 12)
 	var manual_city_record: Dictionary = player_city_records[0].duplicate(true)
 	manual_city_record["garrison"] = _force(2)
+	manual_city_record["gold"] = 0 # Prevent the separate tribute outcome in this siege-only fixture.
 	var manual_player_cities: Array[Dictionary] = [manual_city_record]
-	var manual_move := KingdomAI._move_army(
-		manual_attacker, manual_kingdoms, player_cell, player_city_cells,
-		86124, World.WORLD_GENERATION_VERSION, [], manual_relations, [], 12,
-		manual_player_cities, "manual"
-	)
-	_check(manual_move.contains("ожидает ручную оборону"), "manual mode pauses an AI siege and reports the pending player defense")
+	var manual_move := ""
+	for siege_turn in range(12, 12 + CitySiegeCatalog.SIEGE_MAX_TICKS + 1):
+		manual_attacker = manual_kingdoms[0]
+		manual_move = KingdomAI._move_army(
+			manual_attacker, manual_kingdoms, player_cell, player_city_cells,
+			86124, World.WORLD_GENERATION_VERSION, [], manual_relations, [], siege_turn,
+			manual_player_cities, "manual"
+		)
+		var pending_value: Variant = manual_kingdoms[0].get("pending_player_siege", {})
+		if pending_value is Dictionary and not pending_value.is_empty():
+			break
+	_check(manual_move.contains("ожидается ручной штурм"), "manual mode pauses an AI siege after full multi-turn progress and reports the pending player defense")
 	_check(manual_kingdoms[0].get("pending_player_siege", {}) is Dictionary and not manual_kingdoms[0].get("pending_player_siege", {}).is_empty(), "manual siege target is persisted in the attacking kingdom record")
 
 	# Automatic mode deterministically resolves the same siege without requiring
@@ -96,14 +105,60 @@ func _run() -> void:
 	Diplomacy.set_treaty(auto_relations, Diplomacy.PLAYER_ID, 0, "war", 12)
 	var auto_city: Dictionary = player_city_records[0].duplicate(true)
 	auto_city["garrison"] = _force(1)
+	auto_city["gold"] = 0 # Keep tribute from masking the automatic assault path.
 	var auto_player_cities: Array[Dictionary] = [auto_city]
-	var auto_move := KingdomAI._move_army(
-		auto_attacker, auto_kingdoms, player_cell, player_city_cells,
-		86125, World.WORLD_GENERATION_VERSION, [], auto_relations, [], 12,
-		auto_player_cities, "auto"
-	)
-	_check(auto_player_cities.is_empty() and auto_kingdoms[0].get("cities", []).size() > 1, "automatic siege captures an undefended or defeated player city without a tactical battle")
-	_check(auto_move.contains("захватил город игрока"), "automatic siege records the city capture result")
+	var auto_move := ""
+	for siege_turn in range(12, 12 + CitySiegeCatalog.SIEGE_MAX_TICKS + 1):
+		auto_attacker = auto_kingdoms[0]
+		auto_move = KingdomAI._move_army(
+			auto_attacker, auto_kingdoms, player_cell, player_city_cells,
+			86125, World.WORLD_GENERATION_VERSION, [], auto_relations, [], siege_turn,
+			auto_player_cities, "auto"
+		)
+		if auto_player_cities.is_empty():
+			break
+	_check(auto_player_cities.is_empty() and auto_kingdoms[0].get("cities", []).size() > 1, "automatic siege captures the defeated player city after multi-turn progress without a tactical battle")
+	_check(KingdomAI._is_city_capture_action(auto_move) or KingdomAI._is_city_capture_action(str(auto_kingdoms[0].get("last_action", ""))), "automatic siege records the city capture result")
+
+	# A fully occupied ring must report a blocked route instead of silently
+	# leaving the army marker stationary with no explanation.
+	var blocked_kingdoms: Array[Dictionary] = KingdomAI.create_initial_kingdoms(86126)
+	var blocked_attacker: Dictionary = blocked_kingdoms[0]
+	var blocked_defender: Dictionary = blocked_kingdoms[1]
+	var blocked_target_cell := World.array_to_cell(blocked_defender["cities"][0].get("cell", []))
+	var blocked_start := Vector2i(9999, 9999)
+	var blocked_offsets: Array[Vector2i] = [Vector2i(-8, 0), Vector2i(8, 0), Vector2i(0, -8), Vector2i(0, 8), Vector2i(-6, 6), Vector2i(6, -6)]
+	for blocked_offset in blocked_offsets:
+		var candidate := blocked_target_cell + blocked_offset
+		if not World.is_inside_world(candidate) or World.hex_distance(candidate, blocked_target_cell) < 3:
+			continue
+		if World.terrain_at(candidate, 86126, World.WORLD_GENERATION_VERSION) == "water":
+			continue
+		if KingdomAI._cell_occupied(candidate, blocked_kingdoms, Vector2i(9999, 9999), [], []):
+			continue
+		blocked_start = candidate
+		break
+	_check(blocked_start != Vector2i(9999, 9999), "blocked-route fixture finds a free land starting hex")
+	if blocked_start != Vector2i(9999, 9999):
+		blocked_attacker["army"] = _force(10)
+		blocked_attacker["army_cell"] = World.cell_to_array(blocked_start)
+		blocked_attacker["next_move_turn"] = 1
+		blocked_defender["army"] = []
+		blocked_kingdoms[0] = blocked_attacker
+		blocked_kingdoms[1] = blocked_defender
+		var blocked_relations: Dictionary = {}
+		Diplomacy.set_treaty(blocked_relations, 0, 1, "war", 1)
+		var occupied_ring: Array[Vector2i] = []
+		for neighbor_offset in World.neighbors():
+			occupied_ring.append(blocked_start + neighbor_offset)
+		var blocked_result := KingdomAI._move_army(
+			blocked_attacker, blocked_kingdoms, Vector2i(9999, 9999), occupied_ring,
+			86126, World.WORLD_GENERATION_VERSION, [], blocked_relations, [], 12
+		)
+		var blocked_record: Dictionary = blocked_kingdoms[0]
+		_check(str(blocked_record.get("war_movement_status", "")) == "blocked", "a fully occupied movement ring records a blocked navigation status")
+		_check(int(blocked_record.get("war_stall_count", 0)) == 1 and not str(blocked_record.get("war_movement_reason", "")).is_empty(), "a blocked route increments diagnostics and stores a readable reason")
+		_check(blocked_result.contains("маршрут"), "the first blocked movement emits one readable event to the Live World log")
 
 	# Manual defense uses the city's garrison as the player side and does not
 	# overwrite the selected field army.
@@ -120,7 +175,8 @@ func _run() -> void:
 	defense_kingdom["army_cell"] = World.cell_to_array(defense_state.city_cell + Vector2i(1, 0))
 	defense_kingdom["pending_player_siege"] = {"city_index": 0, "turn": defense_state.turn_number}
 	defense_state.kingdoms[0] = defense_kingdom
-	_check(defense_state.resume_pending_player_city_defense_battle(), "manual defense opens the existing tactical battle scene for a besieged city")
+	Diplomacy.set_treaty(defense_state.diplomacy_relations, Diplomacy.PLAYER_ID, 0, "war", defense_state.turn_number)
+	_check(defense_state.resume_pending_player_city_defense_battle(), "manual defense opens the existing tactical battle scene for a besieged city during war")
 	_check(defense_state.battle_target_type == "player_city_defense" and defense_state.get_battle_player_units().size() == 2, "manual city defense spawns the city's garrison rather than the field army")
 	_check(defense_state.player_units.size() == field_army_before.size(), "starting a city defense battle leaves the field army untouched")
 	_check(defense_state.kingdoms[0].has("pending_player_siege"), "an unfinished manual siege remains saved while its tactical battle is active")
@@ -137,19 +193,31 @@ func _run() -> void:
 	var lost_state := CampaignStateScript.new()
 	root.add_child(lost_state)
 	lost_state.new_campaign(true)
+	var legacy_player_capital_record: Dictionary = lost_state.cities[0].duplicate(true)
+	legacy_player_capital_record["is_capital"] = true
+	lost_state.cities[0] = legacy_player_capital_record
 	lost_state.city_garrison = _force(1)
 	lost_state._save_active_city()
+	var expected_lost_city_level := CityDevelopmentCatalog.get_city_level(int(lost_state.cities[0].get("population", 2)))
 	var field_units_before: Array[Dictionary] = lost_state._copy_unit_records(lost_state.player_units)
 	var siege_kingdom: Dictionary = lost_state.kingdoms[0]
 	siege_kingdom["army"] = _force(3)
 	siege_kingdom["army_cell"] = World.cell_to_array(lost_state.city_cell + Vector2i(1, 0))
 	lost_state.kingdoms[0] = siege_kingdom
-	_check(lost_state.begin_player_city_defense_battle(0, 0), "a player city with defenders can begin a manual siege battle")
+	Diplomacy.set_treaty(lost_state.diplomacy_relations, Diplomacy.PLAYER_ID, 0, "war", lost_state.turn_number)
+	_check(lost_state.begin_player_city_defense_battle(0, 0), "a player city with defenders can begin a manual siege battle during war")
 	var no_player_defenders: Array[Dictionary] = []
 	var enemy_survivors := _force(2)
 	lost_state.complete_battle(no_player_defenders, enemy_survivors, false, {"enemy_kills": 1, "enemy_damage": 20.0})
 	_check(lost_state.cities.is_empty() and lost_state.player_capital_lost, "losing the capital removes the city and records capital loss for the next stage")
 	_check(lost_state.kingdoms[0].get("cities", []).size() > 0, "victorious AI attackers receive the captured city and its surviving garrison")
+	var manual_capture_cities: Array = lost_state.kingdoms[0].get("cities", [])
+	_check(
+		not manual_capture_cities.is_empty() and not bool(manual_capture_cities.back().get("is_capital", true)),
+		"manual AI city capture does not inherit the player's capital flag when the city is not the attacker's own capital coordinate"
+	)
+	_check(bool(lost_state.last_battle_result.get("captured_city_is_capital", false)), "player city-defense loss records the captured capital in the battle report")
+	_check(int(lost_state.last_battle_result.get("captured_city_level", 0)) == expected_lost_city_level, "player city-defense loss records the captured city development level")
 	_check(lost_state.player_units.size() == field_units_before.size(), "losing a city defense does not destroy or overwrite the separate field army")
 	_check(lost_state.campaign_lost, "losing the original capital ends the campaign even when field forces survive")
 
@@ -183,6 +251,11 @@ func _run() -> void:
 	defense_state.queue_free()
 	lost_state.queue_free()
 	await process_frame
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager) and audio_manager.has_method("_shutdown_audio"):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Conquest Stage 1b smoke tests failed: %d/%d" % [_failures, _checks])
 		quit(1)

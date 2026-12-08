@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: pixel battlefield preserves its ground collision body
+PASS: pixel battlefield creates the tactical camera
+PASS: combat sprite availability reflects the integrated licensed atlas
+PASS: active BattleUnit runtime never calls the procedural 3D model builder
+PASS: all 50 live BattleUnit instances stay at or below eight nodes
+PASS: every available combat atlas frame is rendered by nearest-filtered pixel sprites
+PASS: source-only checkout never substitutes low-poly meshes when licensed pixel art is absent
+PASS: damage updates unit health in sprite and source-only builds
+PASS: pixel-sprite hit feedback starts when the licensed atlas is present
+PASS: repeated hit feedback does not create per-unit materials
+PASS: hit feedback adds at most one shared material to the cache
+PASS: health bar becomes visible after damage
+PASS: selection is represented by one cached ring mesh
+PASS: selection and target states do not exceed the eight-node budget
+PASS: role-specific attack animation triggers without a Tween node
+PASS: pixel attack animation starts on the animated sprite
+PASS: visual hit reaction does not alter combat damage
+PASS: defeated units leave the combat group immediately
+PASS: defeated units remain as short-lived battle corpses
+All pixel-art visual and 50-unit budget tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

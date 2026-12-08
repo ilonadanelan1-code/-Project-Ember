@@ -1,0 +1,48 @@
+PROJECT EMBER v0.52.5 — TERRAIN LAYER VISIBILITY FIX
+QA record for the candidate source package
+Date: 2026-12-02
+
+SOURCE BASELINE
+- Materialized source archive: Project-Ember-v0.52.4-Terrain-Viewport-Streaming-Hotfix.zip
+- Source archive SHA-256: 1a69cadf961eaa0b981ceb3c70d7fc0970de1f4a47f2ad136033d54b2f97469d
+- v0.52.5 is based on that exact v0.52.4 source tree.
+- v0.52.4 itself carries the camera-window terrain streaming and LOD caches; v0.52.3 simulation/performance changes remain included.
+
+MOTIVATING ANDROID REPORT
+- Build: v0.52.4 candidate, captured 2026-12-02 07:13:02 on Android / Godot 4.8-rc1.
+- FPS: 9 current / 13.2 average / 6 minimum / 30 maximum.
+- Draw calls: 2,713; render objects: 47,097.
+- Terrain: 5,184 source cells, 5,184 ground tiles, two cached LOD windows.
+- Last window bake: 22,885.5 ms; rebuilding true; current viewport coverage false.
+- User observed that after zooming, political borders followed camera transforms but terrain/water textures remained at an old scale and position, creating a small-map-on-zoomed-background effect.
+
+ROOT CAUSE
+- v0.52.4 retains completed LOD TileMapLayers in `_terrain_lod_window_cache` so they can be reused.
+- When activating a cached tier, the old active layer was hidden. However, after a newly baked tier was installed, the previous layer was intentionally retained if it belonged to the cache and was not hidden first.
+- Camera transforms are applied only to the active ground/feature layer pair. A retained but still-visible layer therefore kept its old transform and rendered as a frozen terrain backdrop underneath/around the active map.
+
+CHANGES IN v0.52.5
+- Added `_sync_active_lod_visibility()` to enforce a single visible terrain ground layer.
+- The matching feature layer is visible only while 1x LOD is active and the zoom meets the existing feature threshold.
+- Every other cached or staging TileMapLayer is hidden but cached layers remain resident for reuse.
+- The visibility synchronizer runs on camera updates, cached-window activation and immediately after a new staging layer is installed.
+- Performance reports now include visible ground/feature/total TileMapLayer counts and active/requested LOD.
+- Camera smoke tests cover 4x, 2x, 1x and cached-tier reactivation, asserting that stale layers never remain visible.
+- No terrain data, tile atlas, visual asset, coordinate mapping, gameplay rule, world generation or save schema was modified.
+
+AUTOMATED CHECKS EXECUTED
+- Static QA: 454/454 checks passed.
+- Visual asset validation: 145/145 checks passed.
+- Python static-validator compilation: passed.
+- Asset comparison: all 1,298 files under assets/ are byte-identical to the v0.52.4 source.
+- Campaign SAVE_VERSION remains 1; Live World observer SAVE_VERSION remains 1.
+- Full and changed-only ZIP archives pass zipfile.testzip() with no corrupt entries.
+- Full package: 1,756 entries; changed-only package: 13 entries.
+
+NOT EXECUTED — DO NOT ASSUME PASS
+- Godot GDScript parser or editor import: not run; no Godot executable is installed in the preparation environment.
+- Godot scene/runtime smoke tests and in-engine visual captures: not run.
+- Android FPS, draw calls, terrain bake duration and zoom/pan acceptance: not run; these require the target phone.
+
+ACCEPTANCE WARNING
+This ZIP is a source candidate, not an APK or Android-accepted release. The code-level diagnosis matches the described frozen-backdrop behavior, but the fix must still be confirmed in the Godot Android Editor. The next report should show exactly one visible ground TileMapLayer at 4x/2x, and one ground plus one feature TileMapLayer at close 1x zoom. Repeat zooming must not leave additional visible cached terrain layers.

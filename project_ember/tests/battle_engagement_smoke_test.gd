@@ -2,6 +2,7 @@ extends SceneTree
 
 const BattleUnitScript = preload("res://scripts/battle_unit.gd")
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 var _failures: int = 0
 
@@ -35,6 +36,7 @@ func _run() -> void:
 	campaign_state.new_campaign(false)
 
 	var first_kingdom: Dictionary = campaign_state.kingdoms[0]
+	first_kingdom["army_cell"] = WorldGeneratorScript.cell_to_array(campaign_state.player_cell + Vector2i(1, 0))
 	var stored_hero: Dictionary = first_kingdom.get("hero", {})
 	stored_hero["health"] = 0.0
 	stored_hero["wounded_turns"] = 2
@@ -133,6 +135,11 @@ func _run() -> void:
 	arena.queue_free()
 	campaign_state.free()
 	await process_frame
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Battle engagement smoke tests failed: %d" % _failures)
 		quit(1)

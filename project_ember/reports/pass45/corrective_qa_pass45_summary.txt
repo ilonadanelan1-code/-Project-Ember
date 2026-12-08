@@ -1,0 +1,22 @@
+Project Ember v0.52.63 — Corrective QA Pass45
+
+Defect class: out-of-world positions and malformed location coordinates were accepted by range-only interaction checks.
+
+Fixed production methods in scripts/campaign_state.gd:
+1. move_selected_player_army(): rejects a player-army origin outside the active world.
+2. capture_kingdom_city(): requires both the player army and source city to be inside the world.
+3. begin_location_battle(): validates both the player position and neutral location; missing location coordinates use an invalid sentinel rather than Vector2i.ZERO.
+4. get_leyline_nexus_assault_block_reason(): rejects invalid player or nexus coordinates before distance checks, casus belli consumption or war declaration.
+5. can_manage_active_city_garrison(): validates both army and active city positions.
+6. can_manage_leyline_garrison(): validates both army and nexus positions.
+
+New regression suite: campaign_location_battle_bounds_smoke_test.gd — 52 checks. It covers off-map army positions, off-map/missing target coordinates, neutral battles, leyline battles, no-war/no-claim-consumption guarantees, direct city capture, army movement, both directions of city/leyline garrison transfer, and valid in-world positive controls.
+
+Runtime verification: 342 PASS / 0 FAIL across nine focused processes. Static QA: 525/525.
+
+Version: application 0.52.63; Android versionName 0.52.63; Android versionCode 52063. Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.
+
+Production scripts/: 90 GDScript files; 44,145 nonblank noncomment lines; 49,677 physical lines.
+All GDScript in source tree: 245 files; 65,080 nonblank noncomment lines; 73,341 physical lines.
+
+The full parser, full smoke suite, long-duration Live World simulation, APK export and physical-device validation were not performed.

@@ -1,0 +1,26 @@
+{
+  "start": 30,
+  "end": 45,
+  "timeout_seconds": 110,
+  "total": 15,
+  "passed": [
+    "early_rush_telemetry_smoke_test",
+    "empty_world_simulation_smoke_test",
+    "equipment_smoke_test",
+    "faction_setup_smoke_test",
+    "foundation_smoke_test",
+    "hero_ability_battle_policy_smoke_test",
+    "hero_ability_catalog_smoke_test",
+    "hero_ability_combat_smoke_test",
+    "hero_ability_feature_flag_smoke_test",
+    "hero_ability_layout_smoke_test",
+    "hero_ability_live_ai_smoke_test",
+    "hero_ability_save_compatibility_smoke_test",
+    "hero_ability_settings_smoke_test",
+    "hero_ability_system_smoke_test",
+    "hero_progression_smoke_test"
+  ],
+  "failed": [],
+  "timed_out": [],
+  "partitioned": []
+}

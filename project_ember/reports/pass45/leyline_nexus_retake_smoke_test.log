@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test campaign contains an AI-owned leyline nexus
+PASS: nexus assault requires an adjacent field army
+PASS: recently captured nexus has a derived protection window
+PASS: the nexus remains protected throughout the third full turn after capture
+PASS: peace-time assault is blocked after the three-full-turn protection expires
+PASS: existing war authorizes an adjacent nexus assault
+PASS: AI nexus assault starts through the production battle entry point
+PASS: nexus battle retains its location and owner identity
+PASS: tactical enemy force is loaded from the stored nexus garrison
+PASS: attacker defeat leaves the original AI owner unchanged
+PASS: attacker defeat persists the surviving enemy garrison
+PASS: surviving defender health is preserved after a lost assault
+PASS: failed assault does not restart the ownership protection timer
+PASS: the defending kingdom ruler's remaining health is persisted
+PASS: remaining enemy garrison can be challenged again while the war continues
+PASS: victory transfers nexus ownership to the player
+PASS: captured nexus does not retain the defeated AI garrison
+PASS: successful capture starts its protection window from the current turn
+PASS: nexus recapture does not award repeatable battle equipment
+PASS: nexus recapture does not reuse the neutral-site reward route
+PASS: nexus recapture grants no repeatable city resources
+PASS: nexus recapture does not advance the deterministic loot counter
+PASS: battle report records a successful nexus ownership transfer
+PASS: nexus recapture does not change the campaign save version
+PASS: a player-owned nexus cannot be attacked by its current owner
+PASS: recaptured nexus campaign saves successfully
+PASS: recaptured nexus campaign loads successfully
+PASS: save/load round trip retains the recaptured nexus record
+PASS: save/load round trip preserves player ownership of the recaptured nexus
+PASS: save/load round trip does not recreate the defeated AI garrison
+PASS: save/load round trip preserves the recapture protection turn
+PASS: recapture persistence retains SAVE_VERSION 1
+PASS: second test campaign contains an AI-owned nexus for claim validation
+PASS: test creates an active victory-race casus belli
+PASS: active victory-race claim authorizes the adjacent assault
+PASS: victory-race claim can start the nexus battle
+PASS: using the claim declares a correctly attributed war
+PASS: the temporary victory-race claim is consumed when the assault begins
+All 38 leyline nexus retake checks passed.

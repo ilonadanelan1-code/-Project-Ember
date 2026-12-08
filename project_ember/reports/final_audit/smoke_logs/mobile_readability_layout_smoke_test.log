@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS · 11 гербовых узоров имеют разные идентификаторы
+PASS · бирюзовая и розовая державы имеют разные узоры
+PASS · все 11 гербовых значков содержат видимые линии
+PASS · все 11 гербовых значков геометрически различаются
+PASS · узор розовой державы отображает четыре раздельных точечных ромба
+PASS · подробные значки и флаги городов скрыты на дальнем масштабе
+PASS · армейские флаги и буквы скрыты до порога среднего зума
+PASS · малые заставы и значки событий скрыты на дальнем масштабе
+PASS · мелкие объекты провинций скрыты на дальнем масштабе
+PASS · крупной считается армия от четырёх отрядов
+PASS · reindexed ordinary AI settlement does not become a capital
+PASS · AI capital remains identified after its city index changes
+PASS · legacy AI records without a capital flag retain the first-city fallback until normalized
+PASS · ordinary player settlement is not mislabeled after the original capital is lost
+PASS · player capital is identified by its saved world coordinate, not array order
+PASS · player capital resolver accepts an already-typed Vector2i cell
+PASS · missing player capital cell does not promote the first surviving settlement
+PASS · столица имеет приоритет над городом игрока и обычным городом
+PASS · город игрока имеет приоритет над более развитым чужим городом
+PASS · при равных остальных условиях приоритет у города более высокого уровня
+PASS · непересекающиеся подписи остаются видимыми
+PASS · лента событий и легенда не пересекаются при 16.0:9
+PASS · легенда не перекрывает HUD на пропорции 16.0:9
+PASS · легенда не перекрывает раскрытый HUD на пропорции 16.0:9
+PASS · лента событий и легенда не пересекаются при 19.5:9
+PASS · легенда не перекрывает HUD на пропорции 19.5:9
+PASS · легенда не перекрывает раскрытый HUD на пропорции 19.5:9
+PASS · лента событий и легенда не пересекаются при 20.0:9
+PASS · легенда не перекрывает HUD на пропорции 20.0:9
+PASS · легенда не перекрывает раскрытый HUD на пропорции 20.0:9
+PASS · легенда уходит из-под расширенной панели навигации
+PASS · перемещённая легенда не перекрывает ленту событий
+PASS · легенда не перекрывает обычную панель навигации
+PASS · легенда помещается между панелями на компактном ландшафтном 16:9
+PASS · Safe Area возвращает непустую область
+PASS · Safe Area находится внутри viewport
+PASS · учтён отступ от скруглённых углов
+PASS · маска узоров использует существующий один Sprite2D/draw call
+PASS · заливка остаётся одним спрайтом с материалом
+PASS · шейдер получил включённую маску узора
+MOBILE READABILITY SMOKE TEST: 40 checks passed / 0 failed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

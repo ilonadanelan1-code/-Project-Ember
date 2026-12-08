@@ -23,9 +23,11 @@ func _ready() -> void:
 	if is_instance_valid(viewport) and not viewport.size_changed.is_connected(refresh_metrics):
 		viewport.size_changed.connect(refresh_metrics)
 	if has_node("/root/GameSettings"):
-		var settings := get_node("/root/GameSettings")
-		if settings.has_signal("settings_changed") and not settings.settings_changed.is_connected(refresh_metrics):
-			settings.settings_changed.connect(refresh_metrics)
+		var settings: Node = get_node("/root/GameSettings")
+		if settings.has_signal("settings_changed"):
+			var settings_changed: Signal = Signal(settings, &"settings_changed")
+			if not settings_changed.is_connected(refresh_metrics):
+				settings_changed.connect(refresh_metrics)
 	refresh_metrics()
 
 

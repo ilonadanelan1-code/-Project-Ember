@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: catalog contains at least twelve world events
+PASS: every event defines conditions, weight, duration, five modifiers and Russian feed text
+PASS: legacy saves receive safe random-event defaults
+PASS: new event state starts with deterministic sequence zero
+PASS: same simulation seed and input produce identical event records
+PASS: same simulation seed and input produce identical event director state
+PASS: one turn creates no more than three event records, including spread
+PASS: a city never retains more than one negative active event
+PASS: disease spread link strength decreases with distance
+PASS: border epidemic crosses a nearby political frontier
+PASS: plague follows sufficiently friendly cross-realm trade links
+PASS: plague does not cross a hostile non-trading frontier
+PASS: border epidemic does not spread inside the same realm
+PASS: event resource deltas apply separately to existing city economy
+PASS: event loyalty modifier changes the independent loyalty value
+PASS: integer event loyalty changes leave a zero fractional remainder
+PASS: fractional loyalty modifier accumulates instead of rounding away
+PASS: event population growth is stored in a separate progress accumulator
+PASS: positive event army modifier accelerates the next movement interval
+PASS: negative event army modifier delays the next movement interval
+PASS: new negative event immediately delays an already scheduled army move
+PASS: unchanged active event does not repeatedly rescale the army timer
+PASS: world event probability rises after eventless turns
+PASS: world event probability respects the configured upper bound
+All random event smoke tests passed. Checks: 24.

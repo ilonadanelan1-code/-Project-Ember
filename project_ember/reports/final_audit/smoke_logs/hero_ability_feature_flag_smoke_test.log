@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: feature flag is false
+PASS: feature-off battle creates no ability dock or buttons
+PASS: feature-off battle creates no ability-system instance
+PASS: test battle has a living commander
+PASS: test battle has a living ally
+PASS: feature-off Rally retains the legacy cooldown
+PASS: feature-off Rally retains legacy combat bonuses
+PASS: feature-off Rally retains legacy healing pulse
+PASS: legacy Rally does not use B1 effect modifiers
+PASS: feature-off combat multipliers remain neutral as in v0.42-rc3
+PASS: feature-off system rejects activation
+PASS: feature-off activation returns false
+PASS: feature-off activation spends no resource
+PASS: feature-off system does not regenerate resource
+PASS: strategic ability overview is also hidden by this flag
+All hero ability feature flag tests passed.

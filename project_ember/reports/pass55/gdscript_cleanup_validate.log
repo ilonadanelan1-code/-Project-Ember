@@ -1,0 +1,33 @@
+PASS  Live World SAVE_VERSION remains 1
+PASS  Campaign SAVE_VERSION remains 1
+PASS  no local or parameter named seed shadows the global seed() function
+PASS  Node2D/Node3D scale property is not shadowed by local drawing/camera variables
+PASS  CanvasItem visible property is not shadowed in ToastManager
+PASS  CampaignState city_cell member is not shadowed by a local variable
+PASS  unused compatibility parameter is explicitly handled: scripts/campaign_state.gd (@warning_ignore("unused_parameter")
+func prepare_new_campaign()
+PASS  unused compatibility parameter is explicitly handled: scripts/hex_map_batch_renderer.gd (@warning_ignore("unused_parameter")
+static func surface_variant_for_cell()
+PASS  unused compatibility parameter is explicitly handled: scripts/kingdom_ai.gd (@warning_ignore("unused_parameter")
+static func _should_recall_siege_for_rear_threat()
+PASS  unused compatibility parameter is explicitly handled: scripts/strategy_map.gd (@warning_ignore("unused_parameter")
+func _draw_neutral_location_marker()
+PASS  unused compatibility parameter is explicitly handled: scripts/ui_theme.gd (static func _panel_style(background: Color, _scale: float))
+PASS  no invalid standalone underscore assignment remains in GDScript
+PASS  LiveWorld _process has typed signature and interval
+PASS  StrategyMap _draw has typed signature and hot-path locals
+PASS  StrategyMap _process has typed state flags
+PASS  Live World simulation entry point and fixed-shape locals are typed
+PASS  Kingdom AI hot loop has typed inputs and numeric multipliers
+PASS  Touch input and gesture timing use explicit event and elapsed types
+PASS  ToastManager uses a concrete type and direct typed method calls
+PASS  Live World signal connections use Signal.connect with duplicate guards
+PASS  ToastManager outward signals are guarded against duplicate connections
+PASS  all map gesture signal connections are guarded against duplicates
+PASS  safe-area and UI metrics access known services/signals through explicit types
+PASS  no deprecated string-based signal connection calls remain in scripts
+PASS  all 38 await continuations revalidate self before resuming node work
+PASS  no yield, OS.get_ticks or pre-Godot-4 Pool*Array APIs remain
+PASS  GDScript indentation is tabs except the required four-space cached map layer
+
+GDScript cleanup validation: 27/27 checks passed

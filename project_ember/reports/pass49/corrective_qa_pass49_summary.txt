@@ -1,0 +1,23 @@
+Project Ember v0.52.67 — Corrective QA Pass 49
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Runtime: 375 PASS / 0 FAIL across 13 completed processes.
+Static QA: 535/535.
+Android input/lifecycle static QA: 65/65.
+Android Release Readiness: 31/31.
+
+Defect fixed:
+A second AI army could attack an AI defender that had already participated in a field battle during the same turn. The defender-side last_field_battle_turn marker is now checked before the second engagement. The second attacker waits without applying casualties and can engage normally on the next turn.
+
+New regression: ai_army_defender_single_battle_per_turn_smoke_test.gd — 12 PASS / 0 FAIL.
+Pre-fix reproduction on v0.52.66: 3 FAIL / 10 checks.
+
+Changed production file: scripts/kingdom_ai.gd.
+Added test: tests/ai_army_defender_single_battle_per_turn_smoke_test.gd.
+Updated static validator and release metadata.
+Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.
+Application version 0.52.67; Android versionCode 52067.
+
+Known warning: campaign_determinism_100_turns_smoke_test reports 4 ObjectDB instances and 2 resources still in use at process exit; all 3 assertions pass and exit code is 0.
+
+Not performed: full project parser/full smoke suite, long-duration autonomous Live World simulation, APK export, physical Android-device test.

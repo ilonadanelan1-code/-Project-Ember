@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: the same material cache key returns the same resource
+PASS: material cache stores one resource per key
+PASS: the same mesh cache key returns the same resource
+PASS: mesh cache stores one resource per key
+PASS: Theme has a normal button style
+PASS: Theme has a hover button style
+PASS: Theme has a pressed button style
+PASS: Theme has a disabled button style
+PASS: Theme has a focus button style
+PASS: Theme has a shared panel style
+PASS: Theme has a progress bar fill style
+PASS: Theme provides a positive default font size after dp conversion
+PASS: settings are written to a separate ConfigFile
+PASS: settings file loads successfully
+PASS: graphics quality persists
+PASS: master volume persists
+PASS: UI scale persists
+PASS: debug overlay preference persists
+All Foundation smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

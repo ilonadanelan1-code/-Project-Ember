@@ -124,8 +124,12 @@ static func _append_city_sources(sources: Array[Dictionary], city_value: Variant
 			continue
 		var population := clampi(int(city.get("population", 1)), 1, 20)
 		var specialization := str(city.get("specialization", ""))
-		var power := SettlementCatalogScript.get_city_influence_power(population, city_index, specialization)
-		var radius := SettlementCatalogScript.get_city_influence_radius(population, city_index, specialization)
+		# A city can shift to array index zero after its former capital is captured.
+		# Capital influence follows the settlement's persistent flag, not its new index.
+		var is_capital := bool(city.get("is_capital", city_index == 0))
+		var influence_city_index := 0 if is_capital else 1
+		var power := SettlementCatalogScript.get_city_influence_power(population, influence_city_index, specialization)
+		var radius := SettlementCatalogScript.get_city_influence_radius(population, influence_city_index, specialization)
 		sources.append({
 			"cell": center,
 			"owner": owner_id,

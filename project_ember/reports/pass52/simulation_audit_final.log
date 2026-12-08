@@ -1,0 +1,36 @@
+PASS  all seven requested source files exist
+PASS  Campaign SAVE_VERSION remains 1
+PASS  Live World SAVE_VERSION remains 1 through the simulator schema constant
+PASS  battle report cap is 24
+PASS  all new battle reports pass through the bounded queue helper
+PASS  queue helper enforces the cap
+PASS  restored queue trims to the same cap
+PASS  empty army clears its old war destination
+PASS  empty-army cleanup writes the record back
+PASS  field combat stamps both armies with the same turn
+PASS  True
+PASS  field battle turn-lock has a dedicated regression test
+PASS  save normalization preserves only a valid optional battle turn
+PASS  AI detour route state is additive and backward-compatible
+PASS  AI detour paths are cached as bounded, validated cell IDs
+PASS  AI movement reuses a valid cached BFS step and replans after target/blocker changes
+PASS  AI movement builds a full BFS path only when the cache is missing or invalid
+PASS  empty army records are excluded from movement occupancy
+PASS  dedicated pathfinding regression covers cache reuse, invalidation, persistence and empty-army occupancy
+PASS  shared save validator exists
+PASS  sync loader uses the shared validator
+PASS  background loader uses the shared validator
+PASS  validator checks kingdom nested container shapes
+PASS  empty route caches are validated without indexing path[0]
+PASS  Live World save regressions cover ordinary empty and blocked empty route caches
+PASS  city capture clears siege progress owned by the previous realm
+PASS  player city-cell snapshots refresh after an AI capture in the same turn
+PASS  validator checks diplomacy nested container shapes
+PASS  validator rejects fractional/non-finite version and observer IDs before conversion
+PASS  Live World save writer enforces the fixed schema version
+PASS  old saves may omit optional arrays (safe empty defaults)
+PASS  no global unseeded RNG calls in the seven audited files
+PASS  WorkerThreadPool save result remains mutex-protected
+PASS  cached map layer is not modified with this audit
+
+RESULT: 34/34 passed

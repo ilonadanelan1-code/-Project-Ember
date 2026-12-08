@@ -94,10 +94,16 @@ var _safe_area: SafeAreaContainer
 var _gesture_router: TouchGestureRouter
 var _toast_manager: ToastManager
 var _commands_panel: PanelContainer
+var _live_world_preview_mode: bool = false
+var _live_world_preview_data: Dictionary = {}
+var _live_world_result: Dictionary = {}
 var _commands_button: Button
 
 
 func _ready() -> void:
+	var preview_value: Variant = AppSession.live_world_battle_preview
+	_live_world_preview_mode = AppSession.live_world_mode and preview_value is Dictionary and not preview_value.is_empty() and bool(preview_value.get("active", false))
+	_live_world_preview_data = preview_value.duplicate(true) if _live_world_preview_mode else {}
 	var viewport := get_viewport()
 	if not viewport.size_changed.is_connected(_on_camera_viewport_size_changed):
 		viewport.size_changed.connect(_on_camera_viewport_size_changed)
@@ -110,13 +116,23 @@ func _ready() -> void:
 	add_child(combat_effects)
 	_spawn_armies()
 	if HeroAbilityCatalogScript.is_feature_enabled():
-		_hero_ability_system = HeroAbilitySystemScript.new()
-		_hero_ability_system.begin_battle(CampaignState.player_hero if CampaignState.player_hero is Dictionary else {})
-		_enemy_hero_ability_system = HeroAbilitySystemScript.new()
-		_enemy_hero_ability_system.begin_battle(HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(CampaignState.enemy_hero if CampaignState.enemy_hero is Dictionary else {}, CampaignState.turn_number))
+		var player_ability_hero: Dictionary = _live_world_preview_data.get("attacker_leader", {}).duplicate(true) if _live_world_preview_mode else (CampaignState.player_hero.duplicate(true) if CampaignState.player_hero is Dictionary else {})
+		var enemy_ability_hero: Dictionary = _live_world_preview_data.get("defender_leader", {}).duplicate(true) if _live_world_preview_mode else (CampaignState.enemy_hero.duplicate(true) if CampaignState.enemy_hero is Dictionary else {})
+		if not player_ability_hero.is_empty():
+			_hero_ability_system = HeroAbilitySystemScript.new()
+			_hero_ability_system.begin_battle(player_ability_hero)
+		if not enemy_ability_hero.is_empty():
+			_enemy_hero_ability_system = HeroAbilitySystemScript.new()
+			_enemy_hero_ability_system.begin_battle(HeroAbilityBattlePolicyScript.build_enemy_battle_hero_record(enemy_ability_hero, CampaignState.turn_number))
 	call_deferred("_fit_camera_to_armies")
 	_create_ui()
-	add_child(PerfOverlayScript.new())
+	var perf_overlay := PerfOverlayScript.new()
+	perf_overlay.name = "BattlePerformanceOverlay"
+	add_child(perf_overlay)
+	if is_instance_valid(_gesture_router) and perf_overlay.has_method("get_touch_ui_controls"):
+		var overlay_controls: Array[Control] = perf_overlay.call("get_touch_ui_controls")
+		for overlay_control in overlay_controls:
+			_gesture_router.add_ui_root(overlay_control)
 	_refresh_ui()
 
 
@@ -139,8 +155,8 @@ func _process(delta: float) -> void:
 
 
 func _create_environment() -> void:
-	var biome_id := CampaignState.battlefield_biome_id if CampaignState.battle_in_progress else "grassland"
-	var biome_seed := CampaignState.battlefield_seed if CampaignState.battle_in_progress else 841207
+	var biome_id := str(_live_world_preview_data.get("biome_id", "grassland")) if _live_world_preview_mode else (CampaignState.battlefield_biome_id if CampaignState.battle_in_progress else "grassland")
+	var biome_seed := int(_live_world_preview_data.get("battle_seed", 841207)) if _live_world_preview_mode else (CampaignState.battlefield_seed if CampaignState.battle_in_progress else 841207)
 	var visual_data: Dictionary = BattlefieldVisualsScript.create(
 		self,
 		FIELD_SIZE,
@@ -204,6 +220,33 @@ func _on_camera_viewport_size_changed() -> void:
 
 func _spawn_armies() -> void:
 	var location_guardian_visual := ""
+	if _live_world_preview_mode:
+		var attacker_force := _live_world_preview_data.get("attacker_force", []) as Array
+		var defender_force := _live_world_preview_data.get("defender_force", []) as Array
+		_spawn_army_from_records(PLAYER_TEAM, _copy_preview_force(attacker_force))
+		var enemy_visual_ids: Array[String] = []
+		var battle_type := str(_live_world_preview_data.get("battle_type", "field"))
+		if battle_type == "neutral":
+			var location_type := str(_live_world_preview_data.get("location_type", "ancient_ruins"))
+			enemy_visual_ids = WorldLocationCatalogScript.get_guard_visual_ids(location_type)
+			location_guardian_visual = WorldLocationCatalogScript.get_guardian_visual_id(location_type)
+		_spawn_army_from_records(ENEMY_TEAM, _copy_preview_force(defender_force), enemy_visual_ids)
+		var attacker_leader_value: Variant = _live_world_preview_data.get("attacker_leader", {})
+		if attacker_leader_value is Dictionary and not attacker_leader_value.is_empty():
+			_spawn_commander(PLAYER_TEAM, attacker_leader_value, Vector3(-10.0, 0.0, 0.0))
+		var defender_leader_value: Variant = _live_world_preview_data.get("defender_leader", {})
+		if defender_leader_value is Dictionary and not defender_leader_value.is_empty():
+			_spawn_commander(ENEMY_TEAM, defender_leader_value, Vector3(10.0, 0.0, 0.0))
+		elif battle_type == "neutral" and float(_live_world_preview_data.get("guardian_health", 0.0)) > 0.0:
+			var guardian_record := {
+				"name": "Страж объекта",
+				"level": 1,
+				"health": minf(210.0, float(_live_world_preview_data.get("guardian_health", 95.0))),
+				"skills": {"leadership": 0, "tactics": 0, "might": 0},
+			}
+			_spawn_commander(ENEMY_TEAM, guardian_record, Vector3(10.0, 0.0, 0.0), location_guardian_visual)
+		_initial_team_counts = [_count_team(PLAYER_TEAM), _count_team(ENEMY_TEAM)]
+		return
 	if CampaignState.battle_in_progress:
 		_spawn_army_from_records(PLAYER_TEAM, CampaignState.get_battle_player_units())
 		var enemy_visual_ids: Array[String] = []
@@ -229,6 +272,25 @@ func _spawn_armies() -> void:
 	_spawn_commander(PLAYER_TEAM, CampaignState.player_hero, Vector3(-10.0, 0.0, 0.0))
 	_spawn_commander(ENEMY_TEAM, CampaignState.enemy_hero, Vector3(10.0, 0.0, 0.0), location_guardian_visual)
 	_initial_team_counts = [_count_team(PLAYER_TEAM), _count_team(ENEMY_TEAM)]
+
+
+func _copy_preview_force(value: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for record_value in value:
+		if not record_value is Dictionary:
+			continue
+		var role := str(record_value.get("role", CampaignState.ROLE_MELEE))
+		if not UnitCatalogScript.is_valid_role(role):
+			continue
+		var maximum := UnitCatalogScript.get_max_health(role)
+		result.append({
+			"role": role,
+			"health": clampf(float(record_value.get("health", maximum)), 1.0, maximum),
+			"experience": clampi(int(record_value.get("experience", 0)), 0, 999999),
+		})
+		if result.size() >= 24:
+			break
+	return result
 
 
 func _spawn_army_from_records(team: int, records: Array[Dictionary], visual_ids: Array[String] = []) -> void:
@@ -266,6 +328,11 @@ func _spawn_army_from_records(team: int, records: Array[Dictionary], visual_ids:
 		var lateral_offset := (float(index) - float(count - 1) * 0.5) * safe_spacing
 		var spawn_position := Vector3(row_x, 0.0, lateral_offset)
 		var upgrade_rank := CampaignState.get_army_upgrade_rank(role_name) if team == PLAYER_TEAM else 0
+		if _live_world_preview_mode:
+			var upgrades_key := "attacker_upgrades" if team == PLAYER_TEAM else "defender_upgrades"
+			var upgrades_value: Variant = _live_world_preview_data.get(upgrades_key, {})
+			if upgrades_value is Dictionary:
+				upgrade_rank = clampi(int(upgrades_value.get(role_name, 0)), 0, 2)
 		var visual_id := ""
 		if not visual_ids.is_empty():
 			visual_id = visual_ids[posmod(visual_index, visual_ids.size())]
@@ -297,7 +364,14 @@ func _spawn_commander(team: int, hero_record: Dictionary, spawn_position: Vector
 	unit.team = team
 	unit.role = BattleUnit.UnitRole.COMMANDER
 	unit.visual_override_id = visual_override_id
-	unit.territory_armor_bonus = CampaignState.battle_territory_armor_bonus if team == PLAYER_TEAM else 0.0
+	if _live_world_preview_mode:
+		unit.territory_armor_bonus = 0.0
+	elif team == PLAYER_TEAM:
+		unit.territory_armor_bonus = CampaignState.battle_territory_armor_bonus
+	elif team == ENEMY_TEAM and CampaignState.battle_target_type == "city":
+		unit.territory_armor_bonus = CampaignState.battle_enemy_territory_armor_bonus
+	else:
+		unit.territory_armor_bonus = 0.0
 	unit.commander_level = clampi(int(hero_record.get("level", 1)), 1, 30)
 	var skills_value: Variant = hero_record.get("skills", {})
 	var skills: Dictionary = skills_value if skills_value is Dictionary else {}
@@ -443,7 +517,14 @@ func _spawn_unit(
 	unit.team = team
 	unit.role = unit_role
 	unit.visual_override_id = visual_override_id
-	unit.territory_armor_bonus = CampaignState.battle_territory_armor_bonus if team == PLAYER_TEAM else 0.0
+	if _live_world_preview_mode:
+		unit.territory_armor_bonus = 0.0
+	elif team == PLAYER_TEAM:
+		unit.territory_armor_bonus = CampaignState.battle_territory_armor_bonus
+	elif team == ENEMY_TEAM and CampaignState.battle_target_type == "city":
+		unit.territory_armor_bonus = CampaignState.battle_enemy_territory_armor_bonus
+	else:
+		unit.territory_armor_bonus = 0.0
 	unit.starting_health = unit_health
 	unit.experience = clampi(unit_experience, 0, 999999)
 	unit.army_upgrade_rank = clampi(upgrade_rank, 0, 2)
@@ -484,7 +565,7 @@ func _create_ui() -> void:
 	top_panel.offset_left = UiMetrics.dp(10.0)
 	top_panel.offset_top = UiMetrics.dp(8.0)
 	top_panel.offset_right = -UiMetrics.dp(10.0)
-	top_panel.offset_bottom = UiMetrics.dp(62.0)
+	top_panel.offset_bottom = UiMetrics.dp(62.0 if not _live_world_preview_mode else 86.0)
 	root.add_child(top_panel)
 
 	var top_box := VBoxContainer.new()
@@ -494,15 +575,15 @@ func _create_ui() -> void:
 	_status_label = Label.new()
 	_status_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(15))
 	_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
-	_status_label.clip_text = true
-	_status_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_status_label.clip_text = not _live_world_preview_mode
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _live_world_preview_mode else TextServer.AUTOWRAP_OFF
 	top_box.add_child(_status_label)
 
 	_help_label = Label.new()
 	_help_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
 	_help_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
-	_help_label.clip_text = true
-	_help_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_help_label.clip_text = not _live_world_preview_mode
+	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _live_world_preview_mode else TextServer.AUTOWRAP_OFF
 	top_box.add_child(_help_label)
 
 	_commands_panel = PanelContainer.new()
@@ -593,8 +674,20 @@ func _create_ui() -> void:
 	_pause_button = _add_action_button(quick_row, "ПАУЗА", _toggle_pause)
 	_combat_buttons.append(_pause_button)
 	_commands_button = _add_action_button(quick_row, "КОМАНДЫ", _toggle_commands_panel)
+	if _live_world_preview_mode:
+		select_all_button.visible = false
+		_mode_button.visible = false
+		_commands_button.visible = false
+		if is_instance_valid(_speed_button):
+			_speed_button.visible = false
+		_speed_button = _add_action_button(quick_row, "СКОРОСТЬ: 1x", _cycle_speed)
+		_add_action_button(quick_row, "ЗУМ +", _zoom_in)
+		_add_action_button(quick_row, "ЗУМ −", _zoom_out)
+		_add_action_button(quick_row, "В МИР", _return_to_strategy_map)
 	if HeroAbilityCatalogScript.is_feature_enabled():
 		_create_ability_dock(root)
+		if _live_world_preview_mode and is_instance_valid(_ability_dock):
+			_ability_dock.visible = false
 	_create_result_panel(root)
 	_settings_panel = SettingsPanelScript.new()
 	_settings_panel.pause_game_on_open = true
@@ -660,7 +753,7 @@ func _create_result_panel(parent: Control) -> void:
 	_result_details.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
 	_result_details_scroll.add_child(_result_details)
 
-	var return_button := _add_action_button(content, "НА КАРТУ", _return_to_strategy_map)
+	var return_button := _add_action_button(content, "В ЖИВОЙ МИР" if _live_world_preview_mode else "НА КАРТУ", _return_to_strategy_map)
 	return_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(54.0))
 	return_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -717,6 +810,7 @@ func _create_ability_dock(parent: Control) -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.custom_minimum_size = UiMetrics.dp_vector(Vector2(48.0, 48.0))
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.add_theme_font_size_override("font_size", UiThemeScript.font_size(10))
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.10, 0.12, 0.14, 0.78)
@@ -849,6 +943,7 @@ func _add_action_button(parent: Container, title: String, callback: Callable) ->
 	button.text = title
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(56.0))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -870,6 +965,11 @@ func _create_selection_marquee(parent: Control) -> void:
 	style.border_width_bottom = 2
 	_selection_marquee.add_theme_stylebox_override("panel", style)
 	parent.add_child(_selection_marquee)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.is_canceled():
+		_cancel_active_touch_interaction()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -894,11 +994,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pan_camera(event.relative)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
-		# The second finger pans the battlefield on touch screens. The first finger
-		# remains available for taps and drag-box selection via mouse emulation.
-		if event.index > 0:
-			_pan_camera(event.relative)
-			get_viewport().set_input_as_handled()
+		# A second world touch pans the battlefield. Touches that started on a
+		# Control, or coexist with a UI touch, must remain inside the GUI layer.
+		if event.index > 0 and is_instance_valid(_gesture_router):
+			if not _gesture_router._is_touch_over_ui(event.index) and not _gesture_router._has_active_ui_touch():
+				_pan_camera(event.relative)
+				get_viewport().set_input_as_handled()
 	elif event is InputEventMagnifyGesture:
 		_set_camera_zoom(_camera.size / maxf(event.factor, 0.1))
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -984,10 +1085,10 @@ func _select_units_in_rectangle(rectangle: Rect2, add_to_selection: bool) -> voi
 func _pan_camera(screen_delta: Vector2) -> void:
 	if not is_instance_valid(_camera):
 		return
-	var scale := _camera.size / maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	var camera_scale := _camera.size / maxf(get_viewport().get_visible_rect().size.y, 1.0)
 	var camera_speed := GameSettings.camera_speed
-	_camera.position.x = clampf(_camera.position.x - screen_delta.x * scale * camera_speed, -20.0, 20.0)
-	_camera.position.z = clampf(_camera.position.z + screen_delta.y * scale * camera_speed, 5.0, 30.0)
+	_camera.position.x = clampf(_camera.position.x - screen_delta.x * camera_scale * camera_speed, -20.0, 20.0)
+	_camera.position.z = clampf(_camera.position.z + screen_delta.y * camera_scale * camera_speed, 5.0, 30.0)
 
 
 func _set_camera_zoom(new_size: float) -> void:
@@ -1280,11 +1381,12 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if is_instance_valid(_settings_panel) and _settings_panel.visible:
 			_settings_panel.close_panel()
-		elif not _game_over:
-			if not _paused:
-				_toggle_pause()
-			else:
-				_toggle_pause()
+		elif is_instance_valid(_commands_panel) and _commands_panel.visible:
+			_toggle_commands_panel()
+		elif _game_over or (is_instance_valid(_result_panel) and _result_panel.visible):
+			_return_to_strategy_map()
+		else:
+			_toggle_pause()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_pause_for_background()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
@@ -1293,6 +1395,9 @@ func _notification(what: int) -> void:
 
 
 func _pause_for_background() -> void:
+	_cancel_active_touch_interaction()
+	if is_instance_valid(_settings_panel) and _settings_panel.visible:
+		_settings_panel._release_pause_ownership()
 	if _game_over:
 		return
 	if not _paused:
@@ -1302,6 +1407,15 @@ func _pause_for_background() -> void:
 		_pause_button.text = "ПРОДОЛЖИТЬ"
 	# CampaignState.save_campaign() intentionally refuses to write during a
 	# tactical battle, preserving the last safe strategic save and battle result.
+
+
+func _cancel_active_touch_interaction() -> void:
+	_selection_dragging = false
+	_camera_dragging = false
+	if is_instance_valid(_selection_marquee):
+		_selection_marquee.visible = false
+	if is_instance_valid(_gesture_router):
+		_gesture_router.reset_gesture_state()
 
 
 
@@ -1466,6 +1580,14 @@ func _check_battle_result() -> void:
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		var victory := enemy_count == 0 and player_count > 0
+		_live_world_result = {
+			"victory": victory,
+			"player_losses": _initial_team_counts[PLAYER_TEAM] - player_count,
+			"enemy_losses": _initial_team_counts[ENEMY_TEAM] - enemy_count,
+			"player_survivors": player_count,
+			"enemy_survivors": enemy_count,
+			"duration": _battle_time,
+		}
 		_result_title.text = "ПОБЕДА!" if victory else "ПОРАЖЕНИЕ"
 		var elapsed := _format_battle_time(_battle_time)
 		var player_losses := _initial_team_counts[PLAYER_TEAM] - player_count
@@ -1506,7 +1628,9 @@ func _check_battle_result() -> void:
 			int(progression_summary.get("xp_awarded", 0)),
 			int(progression_summary.get("promotions", 0)),
 		]
-		if CampaignState.battle_in_progress:
+		if _live_world_preview_mode:
+			_result_details.text += "\n\nЭто тактический просмотр состава армий. Стратегический исход и потери Live World остаются зафиксированными по расчёту мира."
+		if CampaignState.battle_in_progress and not _live_world_preview_mode:
 			var stats := {
 				"duration": _battle_time,
 				"player_losses": player_losses,
@@ -1591,6 +1715,17 @@ func _get_progression_summary(survivors: Array[Dictionary]) -> Dictionary:
 func _return_to_strategy_map() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
+	if _live_world_preview_mode:
+		if not _game_over:
+			_live_world_result = {"aborted": true, "duration": _battle_time}
+		var live_world_parent := get_parent()
+		AppSession.live_world_battle_preview.clear()
+		if is_instance_valid(live_world_parent) and live_world_parent.has_method("on_live_world_tactical_battle_finished"):
+			live_world_parent.call("on_live_world_tactical_battle_finished", _live_world_result)
+		else:
+			push_error("Live World tactical battle lost its observer parent; the observer save was not modified.")
+		queue_free()
+		return
 	get_tree().change_scene_to_file("res://scenes/strategy_map.tscn")
 
 
@@ -1659,20 +1794,33 @@ func _refresh_ui() -> void:
 		_status_label.text = _result_title.text
 		_help_label.text = "Сражение завершено · выбери новое сражение"
 	else:
-		_status_label.text = "СИНИЕ %d    КРАСНЫЕ %d    ВЫБРАНО %d    ВРЕМЯ %s" % [
-			_count_team(PLAYER_TEAM),
-			_count_team(ENEMY_TEAM),
-			_selected_units.size(),
-			_format_battle_time(_battle_time),
-		]
-		var target_text := "ЦЕЛЬ: враг отмечен" if is_instance_valid(_focused_target) else "ЦЕЛЬ: не выбрана"
-		var terrain_summary := BattlefieldRulesScript.get_biome_summary(_battlefield_biome_id)
-		_help_label.text = "%s · %s · %s · ЗУМ %.0f" % [
-			_battlefield_biome_name,
-			terrain_summary,
-			target_text,
-			_camera.size,
-		]
+		if _live_world_preview_mode:
+			_status_label.text = "%s %d  VS  %s %d" % [
+				str(_live_world_preview_data.get("attacker_name", "АТАКУЮЩИЕ")),
+				_count_team(PLAYER_TEAM),
+				str(_live_world_preview_data.get("defender_name", "ЗАЩИТНИКИ")),
+				_count_team(ENEMY_TEAM),
+			]
+			_help_label.text = "НАБЛЮДЕНИЕ · %s · ВРЕМЯ %s · ЗУМ %.0f · В МИР — выход" % [
+				_battlefield_biome_name,
+				_format_battle_time(_battle_time),
+				_camera.size,
+			]
+		else:
+			_status_label.text = "СИНИЕ %d    КРАСНЫЕ %d    ВЫБРАНО %d    ВРЕМЯ %s" % [
+				_count_team(PLAYER_TEAM),
+				_count_team(ENEMY_TEAM),
+				_selected_units.size(),
+				_format_battle_time(_battle_time),
+			]
+			var target_text := "ЦЕЛЬ: враг отмечен" if is_instance_valid(_focused_target) else "ЦЕЛЬ: не выбрана"
+			var terrain_summary := BattlefieldRulesScript.get_biome_summary(_battlefield_biome_id)
+			_help_label.text = "%s · %s · %s · ЗУМ %.0f" % [
+				_battlefield_biome_name,
+				terrain_summary,
+				target_text,
+				_camera.size,
+			]
 	if is_instance_valid(_mode_button):
 		_mode_button.text = "МАРШ ВКЛ" if _attack_move_enabled else "МАРШ"
 	if is_instance_valid(_add_button):

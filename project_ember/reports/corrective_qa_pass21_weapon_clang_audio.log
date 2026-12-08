@@ -1,0 +1,382 @@
+WorkerThreadPool: 3 threads, 1 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tests/weapon_clang_audio_smoke_test.gd remapped: res://tests/weapon_clang_audio_smoke_test.gd
+Completed load for: 'res://tests/weapon_clang_audio_smoke_test.gd' remapped 'res://tests/weapon_clang_audio_smoke_test.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://scripts/error_journal.gd remapped: res://scripts/error_journal.gd
+Completed load for: 'res://scripts/error_journal.gd' remapped 'res://scripts/error_journal.gd' at thread -1
+Loading resource: res://scripts/app_session.gd remapped: res://scripts/app_session.gd
+Completed load for: 'res://scripts/app_session.gd' remapped 'res://scripts/app_session.gd' at thread -1
+Loading resource: res://scripts/game_settings.gd remapped: res://scripts/game_settings.gd
+Completed load for: 'res://scripts/game_settings.gd' remapped 'res://scripts/game_settings.gd' at thread -1
+Loading resource: res://scripts/audio_manager.gd remapped: res://scripts/audio_manager.gd
+Completed load for: 'res://scripts/audio_manager.gd' remapped 'res://scripts/audio_manager.gd' at thread -1
+Loading resource: res://scripts/campaign_state.gd remapped: res://scripts/campaign_state.gd
+Completed load for: 'res://scripts/campaign_state.gd' remapped 'res://scripts/campaign_state.gd' at thread -1
+Loading resource: res://scripts/ui_metrics.gd remapped: res://scripts/ui_metrics.gd
+Completed load for: 'res://scripts/ui_metrics.gd' remapped 'res://scripts/ui_metrics.gd' at thread -1
+Loading resource: res://scripts/haptics.gd remapped: res://scripts/haptics.gd
+Completed load for: 'res://scripts/haptics.gd' remapped 'res://scripts/haptics.gd' at thread -1
+Loaded system CA certificates
+Loading resource: res://assets/audio/sfx/ui/click_01.ogg remapped: res://assets/audio/sfx/ui/click_01.ogg
+Loading resource: res://.godot/imported/click_01.ogg-1a4c67b364a1dc07c0a4857ba592fd53.oggvorbisstr remapped: res://.godot/imported/click_01.ogg-1a4c67b364a1dc07c0a4857ba592fd53.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/click_01.ogg' remapped 'res://assets/audio/sfx/ui/click_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/click_02.ogg remapped: res://assets/audio/sfx/ui/click_02.ogg
+Loading resource: res://.godot/imported/click_02.ogg-97ff735afc7b26a1ab6d230822d3380a.oggvorbisstr remapped: res://.godot/imported/click_02.ogg-97ff735afc7b26a1ab6d230822d3380a.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/click_02.ogg' remapped 'res://assets/audio/sfx/ui/click_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/click_03.ogg remapped: res://assets/audio/sfx/ui/click_03.ogg
+Loading resource: res://.godot/imported/click_03.ogg-11aeb443db71f11a0ae1e39b10058e7f.oggvorbisstr remapped: res://.godot/imported/click_03.ogg-11aeb443db71f11a0ae1e39b10058e7f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/click_03.ogg' remapped 'res://assets/audio/sfx/ui/click_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/click_04.ogg remapped: res://assets/audio/sfx/ui/click_04.ogg
+Loading resource: res://.godot/imported/click_04.ogg-7f50df0563cff7610e9ead2d1a66fb37.oggvorbisstr remapped: res://.godot/imported/click_04.ogg-7f50df0563cff7610e9ead2d1a66fb37.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/click_04.ogg' remapped 'res://assets/audio/sfx/ui/click_04.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/open.ogg remapped: res://assets/audio/sfx/ui/open.ogg
+Loading resource: res://.godot/imported/open.ogg-10ad744617afb3724aa0c75b54d9f5cc.oggvorbisstr remapped: res://.godot/imported/open.ogg-10ad744617afb3724aa0c75b54d9f5cc.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/open.ogg' remapped 'res://assets/audio/sfx/ui/open.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/close.ogg remapped: res://assets/audio/sfx/ui/close.ogg
+Loading resource: res://.godot/imported/close.ogg-6591dd6da26de0447975719300a5e325.oggvorbisstr remapped: res://.godot/imported/close.ogg-6591dd6da26de0447975719300a5e325.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/close.ogg' remapped 'res://assets/audio/sfx/ui/close.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/back.ogg remapped: res://assets/audio/sfx/ui/back.ogg
+Loading resource: res://.godot/imported/back.ogg-bc6f171973070c6cc19d6c1505c1876b.oggvorbisstr remapped: res://.godot/imported/back.ogg-bc6f171973070c6cc19d6c1505c1876b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/back.ogg' remapped 'res://assets/audio/sfx/ui/back.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/toggle.ogg remapped: res://assets/audio/sfx/ui/toggle.ogg
+Loading resource: res://.godot/imported/toggle.ogg-0b91eb52e39d2a8e19a9cd4488b937db.oggvorbisstr remapped: res://.godot/imported/toggle.ogg-0b91eb52e39d2a8e19a9cd4488b937db.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/toggle.ogg' remapped 'res://assets/audio/sfx/ui/toggle.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/scroll.ogg remapped: res://assets/audio/sfx/ui/scroll.ogg
+Loading resource: res://.godot/imported/scroll.ogg-1411d9c9b526734b4afe8d8df081af8a.oggvorbisstr remapped: res://.godot/imported/scroll.ogg-1411d9c9b526734b4afe8d8df081af8a.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/scroll.ogg' remapped 'res://assets/audio/sfx/ui/scroll.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/minimize.ogg remapped: res://assets/audio/sfx/ui/minimize.ogg
+Loading resource: res://.godot/imported/minimize.ogg-8d06d6cf53ea4b11c489b399a21c9013.oggvorbisstr remapped: res://.godot/imported/minimize.ogg-8d06d6cf53ea4b11c489b399a21c9013.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/minimize.ogg' remapped 'res://assets/audio/sfx/ui/minimize.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/maximize.ogg remapped: res://assets/audio/sfx/ui/maximize.ogg
+Loading resource: res://.godot/imported/maximize.ogg-4416e73e0f51e731a3b44edd30a09dc7.oggvorbisstr remapped: res://.godot/imported/maximize.ogg-4416e73e0f51e731a3b44edd30a09dc7.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/maximize.ogg' remapped 'res://assets/audio/sfx/ui/maximize.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/error.ogg remapped: res://assets/audio/sfx/ui/error.ogg
+Loading resource: res://.godot/imported/error.ogg-23ff0e00ba38628361ba9b81f109e62d.oggvorbisstr remapped: res://.godot/imported/error.ogg-23ff0e00ba38628361ba9b81f109e62d.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/error.ogg' remapped 'res://assets/audio/sfx/ui/error.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/confirmation.ogg remapped: res://assets/audio/sfx/ui/confirmation.ogg
+Loading resource: res://.godot/imported/confirmation.ogg-14e2c02afcb093a14ff94fb4d0c88c9e.oggvorbisstr remapped: res://.godot/imported/confirmation.ogg-14e2c02afcb093a14ff94fb4d0c88c9e.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/confirmation.ogg' remapped 'res://assets/audio/sfx/ui/confirmation.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/pluck.ogg remapped: res://assets/audio/sfx/ui/pluck.ogg
+Loading resource: res://.godot/imported/pluck.ogg-5aefcdc7239fda2497d3b7ec95b10335.oggvorbisstr remapped: res://.godot/imported/pluck.ogg-5aefcdc7239fda2497d3b7ec95b10335.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/pluck.ogg' remapped 'res://assets/audio/sfx/ui/pluck.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/question.ogg remapped: res://assets/audio/sfx/ui/question.ogg
+Loading resource: res://.godot/imported/question.ogg-95bebd901d836051d569bf8d16c348c8.oggvorbisstr remapped: res://.godot/imported/question.ogg-95bebd901d836051d569bf8d16c348c8.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/question.ogg' remapped 'res://assets/audio/sfx/ui/question.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/bong.ogg remapped: res://assets/audio/sfx/ui/bong.ogg
+Loading resource: res://.godot/imported/bong.ogg-4c90fbdd200b7fc7bb968108a65aade1.oggvorbisstr remapped: res://.godot/imported/bong.ogg-4c90fbdd200b7fc7bb968108a65aade1.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/bong.ogg' remapped 'res://assets/audio/sfx/ui/bong.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/drop.ogg remapped: res://assets/audio/sfx/ui/drop.ogg
+Loading resource: res://.godot/imported/drop.ogg-79a88879a215804f391a19a5ab37a7fc.oggvorbisstr remapped: res://.godot/imported/drop.ogg-79a88879a215804f391a19a5ab37a7fc.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/drop.ogg' remapped 'res://assets/audio/sfx/ui/drop.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/scratch.ogg remapped: res://assets/audio/sfx/ui/scratch.ogg
+Loading resource: res://.godot/imported/scratch.ogg-d9ef154189fb1fbb2e5dfc377d625f01.oggvorbisstr remapped: res://.godot/imported/scratch.ogg-d9ef154189fb1fbb2e5dfc377d625f01.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/scratch.ogg' remapped 'res://assets/audio/sfx/ui/scratch.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/ui/select.ogg remapped: res://assets/audio/sfx/ui/select.ogg
+Loading resource: res://.godot/imported/select.ogg-978bad518c00b02e541074ff3c87ab5b.oggvorbisstr remapped: res://.godot/imported/select.ogg-978bad518c00b02e541074ff3c87ab5b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/ui/select.ogg' remapped 'res://assets/audio/sfx/ui/select.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/map/cloth.ogg remapped: res://assets/audio/sfx/map/cloth.ogg
+Loading resource: res://.godot/imported/cloth.ogg-12927d4b45dd19abb8ec2b138f947639.oggvorbisstr remapped: res://.godot/imported/cloth.ogg-12927d4b45dd19abb8ec2b138f947639.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/map/cloth.ogg' remapped 'res://assets/audio/sfx/map/cloth.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/book_flip_01.ogg remapped: res://assets/audio/sfx/events/book_flip_01.ogg
+Loading resource: res://.godot/imported/book_flip_01.ogg-9915e876af989d0e7598b18a9577d923.oggvorbisstr remapped: res://.godot/imported/book_flip_01.ogg-9915e876af989d0e7598b18a9577d923.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/book_flip_01.ogg' remapped 'res://assets/audio/sfx/events/book_flip_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/book_flip_02.ogg remapped: res://assets/audio/sfx/events/book_flip_02.ogg
+Loading resource: res://.godot/imported/book_flip_02.ogg-cf1da1af941447d6a0d11df19b1298c4.oggvorbisstr remapped: res://.godot/imported/book_flip_02.ogg-cf1da1af941447d6a0d11df19b1298c4.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/book_flip_02.ogg' remapped 'res://assets/audio/sfx/events/book_flip_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/book_flip_03.ogg remapped: res://assets/audio/sfx/events/book_flip_03.ogg
+Loading resource: res://.godot/imported/book_flip_03.ogg-38f34754237d4dfb117bcd2dc0c2685b.oggvorbisstr remapped: res://.godot/imported/book_flip_03.ogg-38f34754237d4dfb117bcd2dc0c2685b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/book_flip_03.ogg' remapped 'res://assets/audio/sfx/events/book_flip_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/metal_pot.ogg remapped: res://assets/audio/sfx/events/metal_pot.ogg
+Loading resource: res://.godot/imported/metal_pot.ogg-6d57151f025d29bf338d8a15fd19f8c4.oggvorbisstr remapped: res://.godot/imported/metal_pot.ogg-6d57151f025d29bf338d8a15fd19f8c4.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/metal_pot.ogg' remapped 'res://assets/audio/sfx/events/metal_pot.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/coin.ogg remapped: res://assets/audio/sfx/events/coin.ogg
+Loading resource: res://.godot/imported/coin.ogg-a1ca4ea1f797832645b043edc0151b31.oggvorbisstr remapped: res://.godot/imported/coin.ogg-a1ca4ea1f797832645b043edc0151b31.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/coin.ogg' remapped 'res://assets/audio/sfx/events/coin.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/handle_coins.ogg remapped: res://assets/audio/sfx/events/handle_coins.ogg
+Loading resource: res://.godot/imported/handle_coins.ogg-b6e662c6dd056e94abd677bfc94f2d09.oggvorbisstr remapped: res://.godot/imported/handle_coins.ogg-b6e662c6dd056e94abd677bfc94f2d09.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/handle_coins.ogg' remapped 'res://assets/audio/sfx/events/handle_coins.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/handle_coins_02.ogg remapped: res://assets/audio/sfx/events/handle_coins_02.ogg
+Loading resource: res://.godot/imported/handle_coins_02.ogg-6eb12f2aa1c6f6b58b8b16e600a6e1cb.oggvorbisstr remapped: res://.godot/imported/handle_coins_02.ogg-6eb12f2aa1c6f6b58b8b16e600a6e1cb.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/handle_coins_02.ogg' remapped 'res://assets/audio/sfx/events/handle_coins_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/handle_small_leather.ogg remapped: res://assets/audio/sfx/events/handle_small_leather.ogg
+Loading resource: res://.godot/imported/handle_small_leather.ogg-54cc7db43d0a3087c648a52f3caf7878.oggvorbisstr remapped: res://.godot/imported/handle_small_leather.ogg-54cc7db43d0a3087c648a52f3caf7878.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/handle_small_leather.ogg' remapped 'res://assets/audio/sfx/events/handle_small_leather.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/handle_small_leather_02.ogg remapped: res://assets/audio/sfx/events/handle_small_leather_02.ogg
+Loading resource: res://.godot/imported/handle_small_leather_02.ogg-9b093437ccf3998d65f1260e7905742c.oggvorbisstr remapped: res://.godot/imported/handle_small_leather_02.ogg-9b093437ccf3998d65f1260e7905742c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/handle_small_leather_02.ogg' remapped 'res://assets/audio/sfx/events/handle_small_leather_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/creak_01.ogg remapped: res://assets/audio/sfx/events/creak_01.ogg
+Loading resource: res://.godot/imported/creak_01.ogg-8b4f6016c556a5f07600a15887e28ab5.oggvorbisstr remapped: res://.godot/imported/creak_01.ogg-8b4f6016c556a5f07600a15887e28ab5.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/creak_01.ogg' remapped 'res://assets/audio/sfx/events/creak_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/creak_02.ogg remapped: res://assets/audio/sfx/events/creak_02.ogg
+Loading resource: res://.godot/imported/creak_02.ogg-09940cdfaaa6f24509926ec8e095586f.oggvorbisstr remapped: res://.godot/imported/creak_02.ogg-09940cdfaaa6f24509926ec8e095586f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/creak_02.ogg' remapped 'res://assets/audio/sfx/events/creak_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/glitch.ogg remapped: res://assets/audio/sfx/events/glitch.ogg
+Loading resource: res://.godot/imported/glitch.ogg-f899e89455f234e12782929d0bccb29f.oggvorbisstr remapped: res://.godot/imported/glitch.ogg-f899e89455f234e12782929d0bccb29f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/glitch.ogg' remapped 'res://assets/audio/sfx/events/glitch.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/war_horn_01.ogg remapped: res://assets/audio/sfx/events/war_horn_01.ogg
+Loading resource: res://.godot/imported/war_horn_01.ogg-488ec0b1f7921423e111ede99daca891.oggvorbisstr remapped: res://.godot/imported/war_horn_01.ogg-488ec0b1f7921423e111ede99daca891.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/war_horn_01.ogg' remapped 'res://assets/audio/sfx/events/war_horn_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/war_horn_02.ogg remapped: res://assets/audio/sfx/events/war_horn_02.ogg
+Loading resource: res://.godot/imported/war_horn_02.ogg-a17405797c8e2a7b29996e33cfdc1aac.oggvorbisstr remapped: res://.godot/imported/war_horn_02.ogg-a17405797c8e2a7b29996e33cfdc1aac.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/war_horn_02.ogg' remapped 'res://assets/audio/sfx/events/war_horn_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/war_horn_03.ogg remapped: res://assets/audio/sfx/events/war_horn_03.ogg
+Loading resource: res://.godot/imported/war_horn_03.ogg-a004fd4cf76167bb81caaf803916fb10.oggvorbisstr remapped: res://.godot/imported/war_horn_03.ogg-a004fd4cf76167bb81caaf803916fb10.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/war_horn_03.ogg' remapped 'res://assets/audio/sfx/events/war_horn_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/war_horn_04.ogg remapped: res://assets/audio/sfx/events/war_horn_04.ogg
+Loading resource: res://.godot/imported/war_horn_04.ogg-5ccf4cf2fefa1ad44bc171b5ccbc7cba.oggvorbisstr remapped: res://.godot/imported/war_horn_04.ogg-5ccf4cf2fefa1ad44bc171b5ccbc7cba.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/war_horn_04.ogg' remapped 'res://assets/audio/sfx/events/war_horn_04.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/war_horn_05.ogg remapped: res://assets/audio/sfx/events/war_horn_05.ogg
+Loading resource: res://.godot/imported/war_horn_05.ogg-86ba77705c887631b37478a976a6c078.oggvorbisstr remapped: res://.godot/imported/war_horn_05.ogg-86ba77705c887631b37478a976a6c078.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/war_horn_05.ogg' remapped 'res://assets/audio/sfx/events/war_horn_05.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_unsheathe.ogg remapped: res://assets/audio/sfx/battle/sword_unsheathe.ogg
+Loading resource: res://.godot/imported/sword_unsheathe.ogg-80ca81e3c780e2ededec6671a3bc41a0.oggvorbisstr remapped: res://.godot/imported/sword_unsheathe.ogg-80ca81e3c780e2ededec6671a3bc41a0.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_unsheathe.ogg' remapped 'res://assets/audio/sfx/battle/sword_unsheathe.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/door_close.ogg remapped: res://assets/audio/sfx/world/door_close.ogg
+Loading resource: res://.godot/imported/door_close.ogg-5e3a721fd8880b685a5c90f13e93d3c6.oggvorbisstr remapped: res://.godot/imported/door_close.ogg-5e3a721fd8880b685a5c90f13e93d3c6.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/door_close.ogg' remapped 'res://assets/audio/sfx/world/door_close.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_12_mace_dagger.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_12_mace_dagger.ogg
+Loading resource: res://.godot/imported/weapon_clang_12_mace_dagger.ogg-de68d279f995856e35218e0ec294d1b5.oggvorbisstr remapped: res://.godot/imported/weapon_clang_12_mace_dagger.ogg-de68d279f995856e35218e0ec294d1b5.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_12_mace_dagger.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_12_mace_dagger.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_13_mace_norse_sword.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_13_mace_norse_sword.ogg
+Loading resource: res://.godot/imported/weapon_clang_13_mace_norse_sword.ogg-3f507ff5af82e4dd4a0aadca36c8ba15.oggvorbisstr remapped: res://.godot/imported/weapon_clang_13_mace_norse_sword.ogg-3f507ff5af82e4dd4a0aadca36c8ba15.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_13_mace_norse_sword.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_13_mace_norse_sword.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_14_mace_spear.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_14_mace_spear.ogg
+Loading resource: res://.godot/imported/weapon_clang_14_mace_spear.ogg-163ec288960f8c18c4104af3f5844448.oggvorbisstr remapped: res://.godot/imported/weapon_clang_14_mace_spear.ogg-163ec288960f8c18c4104af3f5844448.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_14_mace_spear.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_14_mace_spear.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_01.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_01.ogg
+Loading resource: res://.godot/imported/wood_impact_01.ogg-a083aa80879850f0bea604c67bc988d4.oggvorbisstr remapped: res://.godot/imported/wood_impact_01.ogg-a083aa80879850f0bea604c67bc988d4.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_01.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_02.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_02.ogg
+Loading resource: res://.godot/imported/wood_impact_02.ogg-75240bdd74cb460b4b05770d0a6856da.oggvorbisstr remapped: res://.godot/imported/wood_impact_02.ogg-75240bdd74cb460b4b05770d0a6856da.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_02.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_03.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_03.ogg
+Loading resource: res://.godot/imported/wood_impact_03.ogg-aa67ccdf0dc642a8e516961b80ea46d0.oggvorbisstr remapped: res://.godot/imported/wood_impact_03.ogg-aa67ccdf0dc642a8e516961b80ea46d0.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_03.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_04.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_04.ogg
+Loading resource: res://.godot/imported/wood_impact_04.ogg-9218aea6be69b533be0fcb16511951b4.oggvorbisstr remapped: res://.godot/imported/wood_impact_04.ogg-9218aea6be69b533be0fcb16511951b4.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_04.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_04.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_05.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_05.ogg
+Loading resource: res://.godot/imported/wood_impact_05.ogg-47c47f21e3ce4ae6e0f53d094c76a6c6.oggvorbisstr remapped: res://.godot/imported/wood_impact_05.ogg-47c47f21e3ce4ae6e0f53d094c76a6c6.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_05.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_05.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_06.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_06.ogg
+Loading resource: res://.godot/imported/wood_impact_06.ogg-b5a24029aa8154609065ac2677bc7a11.oggvorbisstr remapped: res://.godot/imported/wood_impact_06.ogg-b5a24029aa8154609065ac2677bc7a11.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_06.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_06.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_07.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_07.ogg
+Loading resource: res://.godot/imported/wood_impact_07.ogg-6a22fb98e5f1221ff7b15ecfa6e84778.oggvorbisstr remapped: res://.godot/imported/wood_impact_07.ogg-6a22fb98e5f1221ff7b15ecfa6e84778.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_07.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_07.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_08.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_08.ogg
+Loading resource: res://.godot/imported/wood_impact_08.ogg-5e559e5e1bbd64318dea97c2d12403e1.oggvorbisstr remapped: res://.godot/imported/wood_impact_08.ogg-5e559e5e1bbd64318dea97c2d12403e1.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_08.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_08.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_09.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_09.ogg
+Loading resource: res://.godot/imported/wood_impact_09.ogg-81788031a7905069d1bf4f72e7703669.oggvorbisstr remapped: res://.godot/imported/wood_impact_09.ogg-81788031a7905069d1bf4f72e7703669.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_09.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_09.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_10.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_10.ogg
+Loading resource: res://.godot/imported/wood_impact_10.ogg-d084511e13e10f7a59b2388e20a9b477.oggvorbisstr remapped: res://.godot/imported/wood_impact_10.ogg-d084511e13e10f7a59b2388e20a9b477.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_10.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_10.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_11.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_11.ogg
+Loading resource: res://.godot/imported/wood_impact_11.ogg-e5953ca2eaa23fa38e4d6d3335b779df.oggvorbisstr remapped: res://.godot/imported/wood_impact_11.ogg-e5953ca2eaa23fa38e4d6d3335b779df.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_11.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_11.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/wood/wood_impact_12.ogg remapped: res://assets/audio/sfx/world/wood/wood_impact_12.ogg
+Loading resource: res://.godot/imported/wood_impact_12.ogg-67aca0cc5c83c351423c72a2a89c213c.oggvorbisstr remapped: res://.godot/imported/wood_impact_12.ogg-67aca0cc5c83c351423c72a2a89c213c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/wood/wood_impact_12.ogg' remapped 'res://assets/audio/sfx/world/wood/wood_impact_12.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_01_axe_norse_sword.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_01_axe_norse_sword.ogg
+Loading resource: res://.godot/imported/weapon_clang_01_axe_norse_sword.ogg-3b51bfb9e0d14b721d9c50fa6d306010.oggvorbisstr remapped: res://.godot/imported/weapon_clang_01_axe_norse_sword.ogg-3b51bfb9e0d14b721d9c50fa6d306010.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_01_axe_norse_sword.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_01_axe_norse_sword.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_02_axe_sabre_hilt.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_02_axe_sabre_hilt.ogg
+Loading resource: res://.godot/imported/weapon_clang_02_axe_sabre_hilt.ogg-1d9a3d5663a0abf3b66c81bc02730ac2.oggvorbisstr remapped: res://.godot/imported/weapon_clang_02_axe_sabre_hilt.ogg-1d9a3d5663a0abf3b66c81bc02730ac2.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_02_axe_sabre_hilt.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_02_axe_sabre_hilt.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_03_axe_sabre_haft.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_03_axe_sabre_haft.ogg
+Loading resource: res://.godot/imported/weapon_clang_03_axe_sabre_haft.ogg-ef82e300f8fd3381d5c57fa1b654d9e1.oggvorbisstr remapped: res://.godot/imported/weapon_clang_03_axe_sabre_haft.ogg-ef82e300f8fd3381d5c57fa1b654d9e1.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_03_axe_sabre_haft.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_03_axe_sabre_haft.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_04_axe_hilt.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_04_axe_hilt.ogg
+Loading resource: res://.godot/imported/weapon_clang_04_axe_hilt.ogg-bdfd11db20bc6c98f6899099353cf80f.oggvorbisstr remapped: res://.godot/imported/weapon_clang_04_axe_hilt.ogg-bdfd11db20bc6c98f6899099353cf80f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_04_axe_hilt.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_04_axe_hilt.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_05_axe_spear_blades.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_05_axe_spear_blades.ogg
+Loading resource: res://.godot/imported/weapon_clang_05_axe_spear_blades.ogg-8f4725971332277952506e0b20b5f87f.oggvorbisstr remapped: res://.godot/imported/weapon_clang_05_axe_spear_blades.ogg-8f4725971332277952506e0b20b5f87f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_05_axe_spear_blades.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_05_axe_spear_blades.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_06_axe_spear_hafts.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_06_axe_spear_hafts.ogg
+Loading resource: res://.godot/imported/weapon_clang_06_axe_spear_hafts.ogg-1d17e498b5862611a2440aea50907a36.oggvorbisstr remapped: res://.godot/imported/weapon_clang_06_axe_spear_hafts.ogg-1d17e498b5862611a2440aea50907a36.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_06_axe_spear_hafts.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_06_axe_spear_hafts.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_07_dagger_axe.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_07_dagger_axe.ogg
+Loading resource: res://.godot/imported/weapon_clang_07_dagger_axe.ogg-760de636864e09ea2f8e32b3d83c3a4c.oggvorbisstr remapped: res://.godot/imported/weapon_clang_07_dagger_axe.ogg-760de636864e09ea2f8e32b3d83c3a4c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_07_dagger_axe.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_07_dagger_axe.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_08_dagger_katana.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_08_dagger_katana.ogg
+Loading resource: res://.godot/imported/weapon_clang_08_dagger_katana.ogg-b7f117aed6974ed51de6ef4eaa379363.oggvorbisstr remapped: res://.godot/imported/weapon_clang_08_dagger_katana.ogg-b7f117aed6974ed51de6ef4eaa379363.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_08_dagger_katana.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_08_dagger_katana.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_09_dagger_norse_sword.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_09_dagger_norse_sword.ogg
+Loading resource: res://.godot/imported/weapon_clang_09_dagger_norse_sword.ogg-502909f227d169a0a3dfcbcbedafdea6.oggvorbisstr remapped: res://.godot/imported/weapon_clang_09_dagger_norse_sword.ogg-502909f227d169a0a3dfcbcbedafdea6.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_09_dagger_norse_sword.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_09_dagger_norse_sword.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_10_dagger_spear.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_10_dagger_spear.ogg
+Loading resource: res://.godot/imported/weapon_clang_10_dagger_spear.ogg-1ea6c51e1cb1b1f0de3549e753f719db.oggvorbisstr remapped: res://.godot/imported/weapon_clang_10_dagger_spear.ogg-1ea6c51e1cb1b1f0de3549e753f719db.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_10_dagger_spear.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_10_dagger_spear.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/weapon_clang_11_dagger_spear_haft.ogg remapped: res://assets/audio/sfx/battle/weapon_clang_11_dagger_spear_haft.ogg
+Loading resource: res://.godot/imported/weapon_clang_11_dagger_spear_haft.ogg-0e8a7d940491db2d9f1e8e734717607a.oggvorbisstr remapped: res://.godot/imported/weapon_clang_11_dagger_spear_haft.ogg-0e8a7d940491db2d9f1e8e734717607a.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/weapon_clang_11_dagger_spear_haft.ogg' remapped 'res://assets/audio/sfx/battle/weapon_clang_11_dagger_spear_haft.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/crowd_shouting_01.ogg remapped: res://assets/audio/sfx/voices/crowd_shouting_01.ogg
+Loading resource: res://.godot/imported/crowd_shouting_01.ogg-0237a4ddb2e0471384510aaa1c2b186a.oggvorbisstr remapped: res://.godot/imported/crowd_shouting_01.ogg-0237a4ddb2e0471384510aaa1c2b186a.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/crowd_shouting_01.ogg' remapped 'res://assets/audio/sfx/voices/crowd_shouting_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/crowd_shouting_02.ogg remapped: res://assets/audio/sfx/voices/crowd_shouting_02.ogg
+Loading resource: res://.godot/imported/crowd_shouting_02.ogg-2aa0ed9379dc4812bad12e5193368e3a.oggvorbisstr remapped: res://.godot/imported/crowd_shouting_02.ogg-2aa0ed9379dc4812bad12e5193368e3a.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/crowd_shouting_02.ogg' remapped 'res://assets/audio/sfx/voices/crowd_shouting_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/crowd_shouting_03.ogg remapped: res://assets/audio/sfx/voices/crowd_shouting_03.ogg
+Loading resource: res://.godot/imported/crowd_shouting_03.ogg-b60431df18967d186f969f5f74eba42d.oggvorbisstr remapped: res://.godot/imported/crowd_shouting_03.ogg-b60431df18967d186f969f5f74eba42d.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/crowd_shouting_03.ogg' remapped 'res://assets/audio/sfx/voices/crowd_shouting_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/crowd_shouting_04.ogg remapped: res://assets/audio/sfx/voices/crowd_shouting_04.ogg
+Loading resource: res://.godot/imported/crowd_shouting_04.ogg-cd891e8a416b181f9d3c19210ae8419e.oggvorbisstr remapped: res://.godot/imported/crowd_shouting_04.ogg-cd891e8a416b181f9d3c19210ae8419e.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/crowd_shouting_04.ogg' remapped 'res://assets/audio/sfx/voices/crowd_shouting_04.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/metal_clang.ogg remapped: res://assets/audio/sfx/battle/metal_clang.ogg
+Loading resource: res://.godot/imported/metal_clang.ogg-c6218b16436827294a3511c61ae73d5d.oggvorbisstr remapped: res://.godot/imported/metal_clang.ogg-c6218b16436827294a3511c61ae73d5d.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/metal_clang.ogg' remapped 'res://assets/audio/sfx/battle/metal_clang.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_01.ogg remapped: res://assets/audio/sfx/battle/sword_01.ogg
+Loading resource: res://.godot/imported/sword_01.ogg-7ba888248e9cf7b9c4446a611aebf8aa.oggvorbisstr remapped: res://.godot/imported/sword_01.ogg-7ba888248e9cf7b9c4446a611aebf8aa.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_01.ogg' remapped 'res://assets/audio/sfx/battle/sword_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_02.ogg remapped: res://assets/audio/sfx/battle/sword_02.ogg
+Loading resource: res://.godot/imported/sword_02.ogg-d6e298520b6fc75aeb1d78c15d8667e1.oggvorbisstr remapped: res://.godot/imported/sword_02.ogg-d6e298520b6fc75aeb1d78c15d8667e1.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_02.ogg' remapped 'res://assets/audio/sfx/battle/sword_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_03.ogg remapped: res://assets/audio/sfx/battle/sword_03.ogg
+Loading resource: res://.godot/imported/sword_03.ogg-2761e09ab083f6875a81fb813479da85.oggvorbisstr remapped: res://.godot/imported/sword_03.ogg-2761e09ab083f6875a81fb813479da85.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_03.ogg' remapped 'res://assets/audio/sfx/battle/sword_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_04.ogg remapped: res://assets/audio/sfx/battle/sword_04.ogg
+Loading resource: res://.godot/imported/sword_04.ogg-38e9c2f14b341804d77d32b6228fb2cc.oggvorbisstr remapped: res://.godot/imported/sword_04.ogg-38e9c2f14b341804d77d32b6228fb2cc.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_04.ogg' remapped 'res://assets/audio/sfx/battle/sword_04.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_05.ogg remapped: res://assets/audio/sfx/battle/sword_05.ogg
+Loading resource: res://.godot/imported/sword_05.ogg-ce7ecbc3b585219ae2e8bd10d779b0bd.oggvorbisstr remapped: res://.godot/imported/sword_05.ogg-ce7ecbc3b585219ae2e8bd10d779b0bd.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_05.ogg' remapped 'res://assets/audio/sfx/battle/sword_05.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_06.ogg remapped: res://assets/audio/sfx/battle/sword_06.ogg
+Loading resource: res://.godot/imported/sword_06.ogg-f3531e129f947a2138c4878fcd02e4d5.oggvorbisstr remapped: res://.godot/imported/sword_06.ogg-f3531e129f947a2138c4878fcd02e4d5.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_06.ogg' remapped 'res://assets/audio/sfx/battle/sword_06.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_07.ogg remapped: res://assets/audio/sfx/battle/sword_07.ogg
+Loading resource: res://.godot/imported/sword_07.ogg-fb5305654ef346533a39553a2fbfdcdc.oggvorbisstr remapped: res://.godot/imported/sword_07.ogg-fb5305654ef346533a39553a2fbfdcdc.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_07.ogg' remapped 'res://assets/audio/sfx/battle/sword_07.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_08.ogg remapped: res://assets/audio/sfx/battle/sword_08.ogg
+Loading resource: res://.godot/imported/sword_08.ogg-17876fa40c9b0baec854747cba006232.oggvorbisstr remapped: res://.godot/imported/sword_08.ogg-17876fa40c9b0baec854747cba006232.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_08.ogg' remapped 'res://assets/audio/sfx/battle/sword_08.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_09.ogg remapped: res://assets/audio/sfx/battle/sword_09.ogg
+Loading resource: res://.godot/imported/sword_09.ogg-32d4545af4dcb60f045221acaa6bd360.oggvorbisstr remapped: res://.godot/imported/sword_09.ogg-32d4545af4dcb60f045221acaa6bd360.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_09.ogg' remapped 'res://assets/audio/sfx/battle/sword_09.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/sword_10.ogg remapped: res://assets/audio/sfx/battle/sword_10.ogg
+Loading resource: res://.godot/imported/sword_10.ogg-a19f1eb19a9db389522aa9d5b0fdd683.oggvorbisstr remapped: res://.godot/imported/sword_10.ogg-a19f1eb19a9db389522aa9d5b0fdd683.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/sword_10.ogg' remapped 'res://assets/audio/sfx/battle/sword_10.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/swing.ogg remapped: res://assets/audio/sfx/battle/swing.ogg
+Loading resource: res://.godot/imported/swing.ogg-de8ffee83810172d785e38b87bea9ac7.oggvorbisstr remapped: res://.godot/imported/swing.ogg-de8ffee83810172d785e38b87bea9ac7.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/swing.ogg' remapped 'res://assets/audio/sfx/battle/swing.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/battle/chop.ogg remapped: res://assets/audio/sfx/battle/chop.ogg
+Loading resource: res://.godot/imported/chop.ogg-673c3d197de008ebf7509828b58c5435.oggvorbisstr remapped: res://.godot/imported/chop.ogg-673c3d197de008ebf7509828b58c5435.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/battle/chop.ogg' remapped 'res://assets/audio/sfx/battle/chop.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/door.ogg remapped: res://assets/audio/sfx/world/door.ogg
+Loading resource: res://.godot/imported/door.ogg-3e193cecc5db24116eb7d9d6774262d2.oggvorbisstr remapped: res://.godot/imported/door.ogg-3e193cecc5db24116eb7d9d6774262d2.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/door.ogg' remapped 'res://assets/audio/sfx/world/door.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/events/book_close.ogg remapped: res://assets/audio/sfx/events/book_close.ogg
+Loading resource: res://.godot/imported/book_close.ogg-ae390e38548b60f6c30b0b9283515f5c.oggvorbisstr remapped: res://.godot/imported/book_close.ogg-ae390e38548b60f6c30b0b9283515f5c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/events/book_close.ogg' remapped 'res://assets/audio/sfx/events/book_close.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/drop_leather.ogg remapped: res://assets/audio/sfx/world/drop_leather.ogg
+Loading resource: res://.godot/imported/drop_leather.ogg-42755089fbe83dd20d6d13be556863ae.oggvorbisstr remapped: res://.godot/imported/drop_leather.ogg-42755089fbe83dd20d6d13be556863ae.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/drop_leather.ogg' remapped 'res://assets/audio/sfx/world/drop_leather.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/footstep_01.ogg remapped: res://assets/audio/sfx/world/footstep_01.ogg
+Loading resource: res://.godot/imported/footstep_01.ogg-5ed63a7048db41eccb1c92dfbbd9c498.oggvorbisstr remapped: res://.godot/imported/footstep_01.ogg-5ed63a7048db41eccb1c92dfbbd9c498.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/footstep_01.ogg' remapped 'res://assets/audio/sfx/world/footstep_01.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/footstep_02.ogg remapped: res://assets/audio/sfx/world/footstep_02.ogg
+Loading resource: res://.godot/imported/footstep_02.ogg-956cf2eaf766ca29ad91b4fd864b677f.oggvorbisstr remapped: res://.godot/imported/footstep_02.ogg-956cf2eaf766ca29ad91b4fd864b677f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/footstep_02.ogg' remapped 'res://assets/audio/sfx/world/footstep_02.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/footstep_03.ogg remapped: res://assets/audio/sfx/world/footstep_03.ogg
+Loading resource: res://.godot/imported/footstep_03.ogg-40540149ea7d226de09cbeec6efb6e90.oggvorbisstr remapped: res://.godot/imported/footstep_03.ogg-40540149ea7d226de09cbeec6efb6e90.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/footstep_03.ogg' remapped 'res://assets/audio/sfx/world/footstep_03.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/world/footstep_04.ogg remapped: res://assets/audio/sfx/world/footstep_04.ogg
+Loading resource: res://.godot/imported/footstep_04.ogg-84c136b64d35867b208fe1f1c68c7369.oggvorbisstr remapped: res://.godot/imported/footstep_04.ogg-84c136b64d35867b208fe1f1c68c7369.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/world/footstep_04.ogg' remapped 'res://assets/audio/sfx/world/footstep_04.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_grunt_1.ogg remapped: res://assets/audio/sfx/voices/orc_grunt_1.ogg
+Loading resource: res://.godot/imported/orc_grunt_1.ogg-6d941568688264065337d6a3c19a15a1.oggvorbisstr remapped: res://.godot/imported/orc_grunt_1.ogg-6d941568688264065337d6a3c19a15a1.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_grunt_1.ogg' remapped 'res://assets/audio/sfx/voices/orc_grunt_1.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_grunt_2.ogg remapped: res://assets/audio/sfx/voices/orc_grunt_2.ogg
+Loading resource: res://.godot/imported/orc_grunt_2.ogg-bc6bab2da98a6c024256a16c3e370883.oggvorbisstr remapped: res://.godot/imported/orc_grunt_2.ogg-bc6bab2da98a6c024256a16c3e370883.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_grunt_2.ogg' remapped 'res://assets/audio/sfx/voices/orc_grunt_2.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_grunt_3.ogg remapped: res://assets/audio/sfx/voices/orc_grunt_3.ogg
+Loading resource: res://.godot/imported/orc_grunt_3.ogg-724e6dbfb765e455831ec282f6fc32f0.oggvorbisstr remapped: res://.godot/imported/orc_grunt_3.ogg-724e6dbfb765e455831ec282f6fc32f0.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_grunt_3.ogg' remapped 'res://assets/audio/sfx/voices/orc_grunt_3.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_grunt_4.ogg remapped: res://assets/audio/sfx/voices/orc_grunt_4.ogg
+Loading resource: res://.godot/imported/orc_grunt_4.ogg-48f42fbf8060729e7d053eda32b33b33.oggvorbisstr remapped: res://.godot/imported/orc_grunt_4.ogg-48f42fbf8060729e7d053eda32b33b33.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_grunt_4.ogg' remapped 'res://assets/audio/sfx/voices/orc_grunt_4.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_grunt_5.ogg remapped: res://assets/audio/sfx/voices/orc_grunt_5.ogg
+Loading resource: res://.godot/imported/orc_grunt_5.ogg-376b1091298fd238f521d417dfffec78.oggvorbisstr remapped: res://.godot/imported/orc_grunt_5.ogg-376b1091298fd238f521d417dfffec78.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_grunt_5.ogg' remapped 'res://assets/audio/sfx/voices/orc_grunt_5.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_growl.ogg remapped: res://assets/audio/sfx/voices/orc_growl.ogg
+Loading resource: res://.godot/imported/orc_growl.ogg-2218c5f1b881c93b693fc3ab45eaec38.oggvorbisstr remapped: res://.godot/imported/orc_growl.ogg-2218c5f1b881c93b693fc3ab45eaec38.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_growl.ogg' remapped 'res://assets/audio/sfx/voices/orc_growl.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_growl_2.ogg remapped: res://assets/audio/sfx/voices/orc_growl_2.ogg
+Loading resource: res://.godot/imported/orc_growl_2.ogg-af47be7f31ef16a67bbaa1f787d494c4.oggvorbisstr remapped: res://.godot/imported/orc_growl_2.ogg-af47be7f31ef16a67bbaa1f787d494c4.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_growl_2.ogg' remapped 'res://assets/audio/sfx/voices/orc_growl_2.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_fight.ogg remapped: res://assets/audio/sfx/voices/orc_fight.ogg
+Loading resource: res://.godot/imported/orc_fight.ogg-d644d654016839b076fec99f7103bdc1.oggvorbisstr remapped: res://.godot/imported/orc_fight.ogg-d644d654016839b076fec99f7103bdc1.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_fight.ogg' remapped 'res://assets/audio/sfx/voices/orc_fight.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_fight_2.ogg remapped: res://assets/audio/sfx/voices/orc_fight_2.ogg
+Loading resource: res://.godot/imported/orc_fight_2.ogg-b7b8606c611199ee88d78cca92e26550.oggvorbisstr remapped: res://.godot/imported/orc_fight_2.ogg-b7b8606c611199ee88d78cca92e26550.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_fight_2.ogg' remapped 'res://assets/audio/sfx/voices/orc_fight_2.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_fight_3.ogg remapped: res://assets/audio/sfx/voices/orc_fight_3.ogg
+Loading resource: res://.godot/imported/orc_fight_3.ogg-de394f98a4ed0585edb0c5eb5b19e91c.oggvorbisstr remapped: res://.godot/imported/orc_fight_3.ogg-de394f98a4ed0585edb0c5eb5b19e91c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_fight_3.ogg' remapped 'res://assets/audio/sfx/voices/orc_fight_3.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_dies.ogg remapped: res://assets/audio/sfx/voices/orc_dies.ogg
+Loading resource: res://.godot/imported/orc_dies.ogg-380b24b64b2966257ac0518bc35529d0.oggvorbisstr remapped: res://.godot/imported/orc_dies.ogg-380b24b64b2966257ac0518bc35529d0.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_dies.ogg' remapped 'res://assets/audio/sfx/voices/orc_dies.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/voices/orc_laugh.ogg remapped: res://assets/audio/sfx/voices/orc_laugh.ogg
+Loading resource: res://.godot/imported/orc_laugh.ogg-9c398122bbfea7146a641523404d7916.oggvorbisstr remapped: res://.godot/imported/orc_laugh.ogg-9c398122bbfea7146a641523404d7916.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/voices/orc_laugh.ogg' remapped 'res://assets/audio/sfx/voices/orc_laugh.ogg' at thread -1
+Loading resource: res://assets/audio/music/menu_bards_tale.ogg remapped: res://assets/audio/music/menu_bards_tale.ogg
+Loading resource: res://.godot/imported/menu_bards_tale.ogg-0b1b7db96ef7f447488994ea90c38880.oggvorbisstr remapped: res://.godot/imported/menu_bards_tale.ogg-0b1b7db96ef7f447488994ea90c38880.oggvorbisstr
+Completed load for: 'res://assets/audio/music/menu_bards_tale.ogg' remapped 'res://assets/audio/music/menu_bards_tale.ogg' at thread 0
+PASS: AudioManager autoload exists
+PASS: weapon-clang event contains fourteen selected variants
+PASS: weapon-clang event stays below the twenty-file cap
+PASS: weapon-clang event has a 0.4-second per-event cooldown
+PASS: random weapon-clang variants do not repeat consecutively
+PASS: weapon impact decodes: weapon_clang_01_axe_norse_sword.ogg
+PASS: weapon impact decodes: weapon_clang_02_axe_sabre_hilt.ogg
+PASS: weapon impact decodes: weapon_clang_03_axe_sabre_haft.ogg
+PASS: weapon impact decodes: weapon_clang_04_axe_hilt.ogg
+PASS: weapon impact decodes: weapon_clang_05_axe_spear_blades.ogg
+PASS: weapon impact decodes: weapon_clang_06_axe_spear_hafts.ogg
+PASS: weapon impact decodes: weapon_clang_07_dagger_axe.ogg
+PASS: weapon impact decodes: weapon_clang_08_dagger_katana.ogg
+PASS: weapon impact decodes: weapon_clang_09_dagger_norse_sword.ogg
+PASS: weapon impact decodes: weapon_clang_10_dagger_spear.ogg
+PASS: weapon impact decodes: weapon_clang_11_dagger_spear_haft.ogg
+PASS: weapon impact decodes: weapon_clang_12_mace_dagger.ogg
+PASS: weapon impact decodes: weapon_clang_13_mace_norse_sword.ogg
+PASS: weapon impact decodes: weapon_clang_14_mace_spear.ogg
+PASS: siege wood event contains twelve selected variants
+PASS: wood impacts use a 1.2-second global cooldown
+PASS: wood impact decodes: wood_impact_01.ogg
+PASS: wood impact decodes: wood_impact_02.ogg
+PASS: wood impact decodes: wood_impact_03.ogg
+PASS: wood impact decodes: wood_impact_04.ogg
+PASS: wood impact decodes: wood_impact_05.ogg
+PASS: wood impact decodes: wood_impact_06.ogg
+PASS: wood impact decodes: wood_impact_07.ogg
+PASS: wood impact decodes: wood_impact_08.ogg
+PASS: wood impact decodes: wood_impact_09.ogg
+PASS: wood impact decodes: wood_impact_10.ogg
+PASS: wood impact decodes: wood_impact_11.ogg
+PASS: wood impact decodes: wood_impact_12.ogg
+PASS: siege event has three heavy mace-impact variants
+PASS: existing sword/swing/chop combat event remains
+PASS: city-capture heavy impact event remains
+PASS: existing ten-player pool is unchanged
+PASS: first map combat cue starts
+PASS: first combat cue uses weapon-clang event
+PASS: global map battle cue rejects a repeat inside 0.4 seconds
+PASS: second map combat cue starts after the global interval
+PASS: second combat cue alternates to sword/swing/chop event
+PASS: alternation returns to weapon clang after two cues
+PASS: save version remains 1
+All weapon clang smoke tests passed.
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"

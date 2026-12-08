@@ -1,0 +1,142 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+
+PASS: CampaignState startup workers finish before the Live World performance fixture
+PASS: performance test uses the production Live World map
+PASS: production map owns the native terrain TileMap renderer
+PASS: terrain renderer finishes its asynchronous TileSet resource load
+PASS: six terrain sources share two mobile-safe runtime atlas pages without generating six padded copies
+PASS: Live World presents an initial coarse terrain preview before baking requested detail
+PASS: initial terrain preview uses the lowest-cost existing 4x TileMap LOD
+PASS: time to first terrain preview is measured from renderer startup
+PASS: startup preview is a persistent full-world 4x terrain safety layer
+PASS: requested zoom LOD replaces the coarse startup preview without a blank map
+PASS: time to requested terrain LOD is tracked separately from first preview
+PASS: world-space static cache completes in bounded per-frame slices
+PASS: city, outpost and location detail cache completes in bounded per-frame slices
+PASS: Live World installs its performance overlay
+PASS: Live World profiler exposes the 60-second benchmark button
+PASS: Live World profiler exposes the benchmark result panel
+PASS: Live World profiler starts collapsed so it does not cover the event feed
+PASS: overlay benchmark button starts the 60-second harness
+PASS: overlay benchmark button cancels and restores the current session
+PASS: profiler returns to its compact state after benchmark cancellation
+PASS: expanded profiler uses a scroll container for long diagnostics
+PASS: Live World profiler has a restore control
+PASS: profiler exposes panel and restore control to touch routing
+PASS: touch router registers both profiler UI roots
+PASS: profiler panel blocks map gesture routing
+PASS: FPS restore button is configured to receive touch input
+PASS: copy report button receives touch input
+PASS: hide button receives touch input
+PASS: profiler expands from the compact FPS control
+PASS: copy report touch is classified as UI, not map input
+PASS: collapse action is classified as UI, not map input
+PASS: profiler can be collapsed without disabling sampling
+PASS: FPS restore button remains excluded from map gestures
+PASS: profiler can be restored
+PASS: FPS restore button is hidden while the full panel occupies its former slot
+PASS: LiveWorldPoliticalFillCache retained layer exists
+PASS: LiveWorldCoastlineCache retained layer exists
+PASS: LiveWorldRoadCache retained layer exists
+PASS: LiveWorldDiplomacyCache retained layer exists
+PASS: LiveWorldTerritoryBorderCache retained layer exists
+PASS: full-world visual ownership cache is populated
+PASS: ownership cache covers every active-world cell (24031 / 24031)
+PASS: political ownership no longer emits per-cell polygons
+PASS: political texture records painted land cells
+PASS: political fill is rendered by one Sprite2D draw call
+PASS: political fill texture has an initial cache revision
+PASS: retained lines are cached in world coordinates, not only inside the viewport
+PASS: political fill is stored in one GPU-ready ImageTexture
+PASS: ownership texture uses one axial texel per possible hex
+PASS: water cells remain transparent in the ownership texture
+PASS: observer capital keeps its owner after cache optimization
+PASS: nearest-capital ownership remains correct for at least six AI capitals
+PASS: far overview switches to 4x coarse terrain without clearing the previous layer first
+PASS: 4x LOD reduces far-view ground cells by more than ten times
+PASS: 4x terrain window fully covers the overview viewport
+PASS: far overview has no decorative feature tiles
+PASS: far LOD keeps exactly one ground TileMap visible
+PASS: far LOD hides every stale cached terrain layer
+PASS: far overview keeps settlement dots and suppresses detailed outpost markers
+PASS: overview visible-cell sampling remains bounded (397 cells)
+PASS: medium zoom switches to 2x coarse terrain
+PASS: 2x LOD reduces medium-view ground cells by at least three times
+PASS: 2x terrain bake samples a camera window, not the full generated world
+PASS: 2x terrain window covers the current medium-zoom viewport
+PASS: medium zoom suppresses decorative feature tiles
+PASS: medium LOD keeps exactly one ground TileMap visible
+PASS: medium LOD hides stale cached terrain backdrops
+PASS: medium LOD retains its local window plus the persistent world overview
+PASS: pan callback does not mutate camera state synchronously
+PASS: pending pan is applied during _process
+PASS: camera movement is recorded without rebuilding static map geometry
+PASS: city, outpost and location detail records remain present during camera motion
+PASS: fast _draw performs zero political cell polygon draws
+PASS: TileMap cache bake does not start while the pan gesture is active
+PASS: pan keeps the previous TileMap LOD and only changes its transform
+PASS: pan coalesces one deferred terrain-cache request until camera settle
+PASS: camera motion does not rebuild static map caches
+PASS: camera motion reuses the same ownership texture without re-upload
+PASS: camera input is coalesced into per-frame transform updates
+PASS: settling the camera never rebuilds the full-world ownership texture
+PASS: settled line caches continue to cover the full world independent of camera coverage
+PASS: repeating the settled line-cache refresh performs no redundant rebuild
+PASS: close zoom restores full-resolution terrain
+PASS: 1x LOD draws full-resolution terrain for every source cell in its camera window
+PASS: 1x terrain bake remains bounded to the close-zoom camera window
+PASS: 1x terrain window fully covers the maximum-zoom viewport
+PASS: close zoom restores deterministic decorative features
+PASS: camera-window terrain layers use 256-cell render batches
+PASS: close LOD keeps exactly one ground TileMap visible
+PASS: close LOD exposes only its matching feature layer
+PASS: close LOD renders one ground and one feature layer, never stale LODs
+PASS: test relocation moves beyond the local 1x cache
+PASS: hard camera pan immediately switches to the persistent world overview
+PASS: hard camera pan keeps exactly one terrain ground layer visible
+PASS: direct camera refresh also switches to the persistent overview before a local rebuild
+PASS: returning to cached territory immediately restores the sharp local LOD
+PASS: returning from hard pan never shows overlapping terrain layers
+PASS: small pan inside the pre-baked 1x window does not start another terrain bake
+PASS: medium zoom rebuilds its LOD after the previous tier was released
+PASS: released LOD tier is rebuilt only after camera settle
+PASS: 2x local cache remains allocated alongside the persistent world overview
+PASS: 2x LOD uses exactly one visible ground layer
+PASS: close zoom rebuilds its LOD after the previous tier was released
+PASS: released 1x LOD is rebuilt only after camera settle
+PASS: 1x local cache remains allocated alongside the persistent world overview
+PASS: 1x LOD uses one ground and one feature layer
+PASS: maximum-zoom fast draw also visits zero political cells
+PASS: maximum-zoom pan does not rebuild or re-upload the ownership texture
+PASS: profiler reports visible cells at maximum zoom
+PASS: maximum-zoom camera motion uses the same fast path
+PASS: screen-to-cell remains valid after camera movement
+PASS: cell selection updates after camera movement
+PASS: entity hit-testing matches the moved camera transform
+PASS: army animation begins at its previous authoritative hex
+PASS: army marker moves smoothly between hexes during the turn interval
+PASS: army marker settles exactly on the committed destination hex
+PASS: completed army animations release their per-frame redraw work
+PASS: test enters a pending camera gesture before submitting a turn
+PASS: WorkerThreadPool accepts a simulation turn while the camera is moving
+PASS: WorkerThreadPool completes and commits a Live World turn without waiting for camera input
+PASS: Live World records completed simulation-turn samples
+PASS: Live World reports measured turn-processing milliseconds
+PASS: Live World reports the WorkerThreadPool execution time
+PASS: Live World reports main-thread capture_turn_state plus detached campaign-container setup time
+PASS: Live World reports cumulative result-application CPU time on the main thread
+PASS: Live World reports the maximum result-application slice in one frame
+PASS: Live World reports main-thread blocking at least as large as its maximum commit slice
+PASS: five-second turn maximum includes the most recent turn
+PASS: a committed turn invalidates the dynamic map immediately without requiring a camera gesture
+LIVE_WORLD_TOP5_FINAL=[{ "name": "Симуляция · WorkerThreadPool", "peak_ms": 28.29, "average_ms": 28.29, "last_ms": 28.29, "samples": 1 }, { "name": "Симуляция · ИИ держав", "peak_ms": 15.881, "average_ms": 15.881, "last_ms": 15.881, "samples": 1 }, { "name": "Симуляция · дипломатия", "peak_ms": 7.708, "average_ms": 7.708, "last_ms": 7.708, "samples": 1 }, { "name": "Симуляция · _process", "peak_ms": 7.445, "average_ms": 0.03014, "last_ms": 7.445, "samples": 300 }, { "name": "Симуляция · применение результата", "peak_ms": 5.947, "average_ms": 3.706, "last_ms": 5.947, "samples": 2 }]
+LIVE_WORLD_TOP20_FINAL=[{ "name": "Симуляция · WorkerThreadPool", "peak_ms": 28.29, "average_ms": 28.29, "last_ms": 28.29, "samples": 1 }, { "name": "Симуляция · ИИ держав", "peak_ms": 15.881, "average_ms": 15.881, "last_ms": 15.881, "samples": 1 }, { "name": "Симуляция · дипломатия", "peak_ms": 7.708, "average_ms": 7.708, "last_ms": 7.708, "samples": 1 }, { "name": "Симуляция · _process", "peak_ms": 7.445, "average_ms": 0.03014, "last_ms": 7.445, "samples": 300 }, { "name": "Симуляция · применение результата", "peak_ms": 5.947, "average_ms": 3.706, "last_ms": 5.947, "samples": 2 }, { "name": "tilemap_set_cells_terrain_connect", "peak_ms": 3.597, "average_ms": 0.99261688311688, "last_ms": 0.887, "samples": 462 }, { "name": "PerfOverlay._process", "peak_ms": 1.416, "average_ms": 0.039, "last_ms": 0.008, "samples": 300 }, { "name": "Симуляция · магия и синхронизация", "peak_ms": 1.388, "average_ms": 1.388, "last_ms": 1.388, "samples": 1 }, { "name": "UI · оверлей и отчёт", "peak_ms": 1.388, "average_ms": 1.08333333333333, "last_ms": 1.388, "samples": 9 }, { "name": "Карта · _process", "peak_ms": 0.827, "average_ms": 0.04988235294118, "last_ms": 0.02, "samples": 34 }, { "name": "Карта · _draw", "peak_ms": 0.528, "average_ms": 0.3585, "last_ms": 0.17, "samples": 4 }, { "name": "UI · журнал событий", "peak_ms": 0.368, "average_ms": 0.257875, "last_ms": 0.241, "samples": 8 }, { "name": "Карта · маркеры городов и армий", "peak_ms": 0.253, "average_ms": 0.2045, "last_ms": 0.143, "samples": 4 }, { "name": "Карта · нейтральные объекты", "peak_ms": 0.245, "average_ms": 0.2405, "last_ms": 0.245, "samples": 2 }, { "name": "Симуляция · снимок состояния", "peak_ms": 0.206, "average_ms": 0.206, "last_ms": 0.206, "samples": 1 }, { "name": "tilemap_window_apply_batch", "peak_ms": 0.143, "average_ms": 0.00452, "last_ms": 0.002, "samples": 600 }, { "name": "tilemap_feature_set_cell", "peak_ms": 0.036, "average_ms": 0.00121497584541, "last_ms": 0.001, "samples": 414 }, { "name": "Карта · улучшения провинций", "peak_ms": 0.006, "average_ms": 0.005, "last_ms": 0.006, "samples": 2 }, { "name": "tilemap_ground_set_cell_precomputed", "peak_ms": 0.004, "average_ms": 0.00047666666667, "last_ms": 0.0, "samples": 600 }, { "name": "Карта · подписи держав", "peak_ms": 0.002, "average_ms": 0.002, "last_ms": 0.002, "samples": 2 }]
+LIVE_WORLD_DRAW_COUNTERS_FINAL={ "fast_motion_draw_count": 9, "full_draw_count": 26, "last_draw_usec": 169, "last_full_draw_usec": 0, "last_cache_rebuild_usec": 0, "fill_draw_calls": 1 }
+All Live World camera performance tests passed. Checks: 129.
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds two valid additional settlements for the defending AI realm
+PASS: first loss removes the historic capital but the defender remains alive
+PASS: two losses in one campaign turn leave the realm alive with exactly one city
+PASS: the final surviving city is reindexed to zero
+PASS: the lost historic capital is not falsely reassigned to the remaining settlement
+PASS: the remaining city is the original third settlement, not a stale array entry
+PASS: the near-eliminated realm can retain its city even after losing its field army
+PASS: the surviving city's existing garrison is not consumed by losses elsewhere
+PASS: both attackers receive their separately conquered settlements
+PASS: first attacker receives the normal capped occupation garrison
+PASS: second attacker receives the normal capped occupation garrison
+PASS: survivors beyond the garrison cap stay in their field armies
+PASS: the surviving one-city realm detects active war and a genuine field threat
+PASS: the weak nearby enemy remains the nearest threat
+PASS: a stronger second front is included in the military threat assessment
+PASS: a one-city realm does not expand while its field strength is below the strongest nearby enemy
+PASS: the surviving realm is allowed to rebuild its field army
+PASS: the remaining city accepts a replacement-army order
+PASS: the threatened last city prioritizes recruitment instead of another expansion order
+PASS: the AI realm survives another turn after losing two cities
+PASS: the surviving city completes recruitment and restores a field unit
+PASS: formal wars remain recorded after all nearby field armies are lost
+PASS: empty enemy field armies do not create false physical threats
+AI_MULTI_CITY_LOSS_RECOVERY_SUMMARY checks=23 failures=0

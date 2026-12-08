@@ -37,7 +37,7 @@ func _run() -> void:
 	_check(map_source.contains('_toggle_map_commands()'), "strategy drawer is reachable from the map controls")
 	_check(map_source.contains('if is_instance_valid(_map_more_panel) and _map_more_panel.visible:'), "Android Back can close the strategy drawer")
 
-	_check(battle_source.contains('top_panel.offset_bottom = UiMetrics.dp(62.0)'), "battle top bar uses the compact height")
+	_check(battle_source.contains('top_panel.offset_bottom = UiMetrics.dp(62.0 if not _live_world_preview_mode else 86.0)'), "battle top bar uses compact height normally and reserves extra room in Live World preview")
 	_check(battle_source.contains('bottom_panel.offset_top = -UiMetrics.dp(86.0)'), "battle quick dock has a compact height budget")
 	_check(battle_source.contains('bottom_panel.name = "BattleHudQuickDock"'), "battle quick dock is present")
 	_check(battle_source.contains('_commands_panel.visible = false'), "battle secondary commands start collapsed")

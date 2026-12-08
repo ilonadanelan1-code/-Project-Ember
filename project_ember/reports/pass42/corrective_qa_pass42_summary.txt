@@ -1,0 +1,36 @@
+Project Ember v0.52.60 — Corrective QA Pass 42
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Focused runtime verification (12 processes): 353 PASS / 0 FAIL
+Android Release Readiness scene (1 process): 31 PASS / 0 FAIL
+Combined assertions: 384 PASS / 0 FAIL across 13 processes.
+
+Runtime groups:
+- campaign_battle_entry_guards_smoke_test: 31
+- battle_engagement_smoke_test: 15
+- battle_auto_resolution_smoke_test: 19
+- player_army_smoke_test: 58
+- hero_progression_smoke_test: 49
+- equipment_smoke_test: 42
+- unit_progression_smoke_test: 36
+- capital_garrison_trace_smoke_test: 8
+- conquest_stage_1b_smoke_test: 36
+- conquest_stage_1c_smoke_test: 16
+- campaign_repeated_city_attack_after_peace_smoke_test: 31
+- campaign_player_peace_clears_ai_siege_smoke_test: 12
+- android_release_readiness_smoke_test scene: 31
+
+Final log scan: no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak or resources-still-in-use warning markers.
+
+Production changes:
+- CampaignState.begin_battle() validates target kingdom existence/alive state, non-empty field army, valid on-map army and player coordinates, and adjacency before war declaration or battle start.
+- get_battle_estimate() uses the same defensive coordinate validation, so battle estimate and automatic battle reject malformed saved positions consistently.
+- begin_player_city_defense_battle() requires an active war treaty.
+- Peace cleanup removes stale pending_player_siege handoffs even when a damaged legacy save has lost the matching detailed war-order fields.
+- _begin_pending_player_city_defense_battle() discards stale defense handoffs when the treaty is no longer war.
+
+Save compatibility: Campaign SAVE_VERSION=1; Live World SAVE_VERSION=1.
+Release metadata: app version 0.52.60; Android versionCode 52060; ARM64 profile configured.
+
+Not performed: full project smoke suite, full project-context parser suite, long-duration autonomous Live World simulation, APK export, physical Android-device test.
+Android Release Readiness validates project/export-profile settings only; it is not an APK build or device test. Android build-tools were unavailable, so no APK was produced.

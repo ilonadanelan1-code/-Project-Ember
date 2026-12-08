@@ -1,0 +1,2 @@
+Visual asset validation: 145/145 checks passed.
+Asset comparison against the supplied v0.52.0 API-Hotfix1 project ZIP: zero files changed under assets/.

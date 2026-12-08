@@ -92,7 +92,8 @@ func _run() -> void:
 		)
 
 	var state := CampaignStateScript.new()
-	root.add_child(state)
+	# Keep this isolated fixture detached: adding it to the SceneTree starts the
+	# production asynchronous startup loader and races the synchronous setup assertions.
 	state.prepare_new_campaign(false, "small", "story")
 	_check(state.world_size_id == "small" and state.difficulty_id == "story", "new campaign stores both selected setup options")
 	_check(WorldGeneratorScript.get_active_world_radius() == 72, "selected world size is applied before campaign generation")
@@ -121,7 +122,8 @@ func _run() -> void:
 	state._prevent_save_overwrite = false
 	_check(state.save_campaign(), "campaign setup and tutorial completion save successfully")
 	var restored := CampaignStateScript.new()
-	root.add_child(restored)
+	var restored_load_ok := restored.load_campaign()
+	_check(restored_load_ok, "campaign setup save can be loaded by a detached state fixture")
 	_check(
 		restored.world_size_id == "small"
 		and restored.difficulty_id == "story"

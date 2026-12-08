@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: city hex is owned by its kingdom
+PASS: city influence claims land beyond the immediate province ring
+PASS: city influence has a deterministic outer limit
+PASS: frontier watchtower projects control beyond the city influence radius
+PASS: watchtower count comes from existing province records
+PASS: friendly watchtower grants one armour near a defended position
+PASS: unfortified friendly territory receives no watchtower armour bonus
+PASS: overlapping rival influence creates a disputed border
+PASS: AI city projects its kingdom ownership
+PASS: field army projects temporary control around its position
+PASS: army influence fades beyond its bounded radius
+PASS: player outpost owns its foundation hex
+PASS: outpost influence reaches exactly its configured outer ring
+PASS: outpost control is bounded by its configured radius
+PASS: AI outposts project ownership for their kingdom index
+PASS: outpost influence is stronger than a full field army
+PASS: even a level-one city is stronger than an outpost
+PASS: watchtower survives improvement normalization
+PASS: watchtower adds one production per turn
+PASS: campaign state delegates ownership to the territory catalog
+PASS: territory control keeps the existing campaign save schema
+All 21 territorial control checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

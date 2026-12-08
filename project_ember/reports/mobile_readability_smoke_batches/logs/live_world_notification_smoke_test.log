@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: old saves default to visible critical notifications
+PASS: old saves default to visible important notifications
+PASS: background notifications default to hidden to avoid turn spam
+PASS: critical vibration defaults to enabled
+PASS: observer hero death is critical
+PASS: observer city siege is critical
+PASS: explicit attack on the player is critical
+PASS: city growth is important
+PASS: battle defending the observer realm is critical
+PASS: observer-initiated battle is not misclassified as an incoming attack
+PASS: named incoming attack on the observer realm is critical
+PASS: treaties are important
+PASS: ordinary turn reports are background
+PASS: repeated siege progress shares one notification key
+PASS: ToastManager does no idle per-frame work when no toasts are visible
+PASS: critical notification is accepted
+PASS: critical notification remains until tapped
+PASS: critical overflow is queued instead of deleting a persistent alert
+PASS: no more than three notification cards are visible
+PASS: tapping a critical card dismisses it and reveals the queued alert
+PASS: disabling a category removes its pending notifications
+PASS: disabled categories reject new notifications
+PASS: critical alerts are promoted above important alerts
+PASS: notifications beyond the three visible cards remain queued
+PASS: queued and visible non-critical notifications both expire after six seconds
+PASS: duplicate notifications merge into one card
+PASS: merged notification displays its event counter
+PASS: non-critical notifications expire after six seconds
+PASS: production Live World scene can be instantiated
+PASS: Live World SAVE_VERSION remains one
+PASS: notification click is wired to Live World navigation and event cards
+PASS: notification preferences are persisted through Live World save flow
+All 32 Live World notification smoke checks passed.

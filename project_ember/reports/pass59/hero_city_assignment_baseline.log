@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+
+PASS: AI fixture finds two additional valid city cells
+ERROR: TEST FAILED: AI capture decrements the assigned city index when an earlier city is removed
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass59_hero_city_assignment_capture_smoke_test.gd:23)
+       [1] _run (res://tests/pass59_hero_city_assignment_capture_smoke_test.gd:89)
+PASS: AI capture preserves the hero's assigned surviving city identity
+ERROR: TEST FAILED: hero assigned to the captured city moves to the surviving field army
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass59_hero_city_assignment_capture_smoke_test.gd:23)
+       [1] _run (res://tests/pass59_hero_city_assignment_capture_smoke_test.gd:105)
+PASS: CampaignState fixture finds an adjacent land cell
+PASS: CampaignState city capture succeeds with a living multi-city defender
+ERROR: TEST FAILED: player capture remaps the AI hero's surviving city index
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/pass59_hero_city_assignment_capture_smoke_test.gd:23)
+       [1] _run (res://tests/pass59_hero_city_assignment_capture_smoke_test.gd:134)
+PASS: player capture keeps the hero attached to the same surviving city
+Pass59 hero city assignment capture checks: 5 PASS / 3 FAIL
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

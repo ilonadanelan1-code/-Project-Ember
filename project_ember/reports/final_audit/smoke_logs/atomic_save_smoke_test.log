@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: first campaign state is written atomically
+PASS: second save rotates previous primary into .bak
+PASS: the last known-good campaign save exists in .bak
+WARNING: Project Ember: unreadable save preserved as user://project_ember_campaign.json.corrupt before starting a fresh campaign.
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _preserve_unreadable_save (res://scripts/campaign_state.gd:746)
+         [1] load_campaign (res://scripts/campaign_state.gd:6348)
+         [2] _run (res://tests/atomic_save_smoke_test.gd:73)
+PASS: load recovers from malformed primary JSON through .bak
+PASS: backup recovery restores the last known-good economy state
+PASS: recovery restores primary and preserves backup
+PASS: successful recovery leaves no .tmp file
+PASS: damaged primary is preserved in the existing .corrupt archive flow
+PASS: existing campaign JSON keys remain present
+PASS: campaign save schema gains no battle-state field
+PASS: campaign writes remain blocked during an unfinished tactical battle
+PASS: a background save during battle cannot overwrite the strategic checkpoint
+All atomic save smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

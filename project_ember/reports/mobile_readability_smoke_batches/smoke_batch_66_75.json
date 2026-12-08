@@ -1,0 +1,30 @@
+{
+  "start": 65,
+  "end": 75,
+  "timeout_seconds": 110,
+  "total": 10,
+  "passed": [
+    "mobile_readability_layout_smoke_test",
+    "new_campaign_confirm_smoke_test",
+    "player_army_smoke_test",
+    "save_load_validation_smoke_test",
+    "settlement_economy_smoke_test",
+    "strategic_ai_smoke_test",
+    "strategic_map_art_smoke_test",
+    "territory_control_smoke_test"
+  ],
+  "failed": [
+    {
+      "name": "performance_report_smoke_test",
+      "exit": 1,
+      "tail": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nERROR: Performance report is missing: RAM static: 100.0 MB\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _initialize (res://tests/performance_report_smoke_test.gd:88)\n"
+    },
+    {
+      "name": "rc3_ui_smoke_test",
+      "exit": 1,
+      "tail": "plains the 12-food growth threshold\nPASS: food-growth hint is shown or hidden by the city panel state\nPASS: food hint handles zero food income without inventing growth\nPASS: battle result summary is built by a dedicated formatter\nPASS: battle summary labels player and enemy casualties unambiguously\nPASS: battle result summary retains survivors and duration\nPASS: full battle statistics can be expanded and collapsed\nERROR: TEST FAILED: battle results return with the requested map button label\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/rc3_ui_smoke_test.gd:19)\n       [1] _run (res://tests/rc3_ui_smoke_test.gd:43)\nPASS: city panel identifies the selected army commander, not a city ruler\nPASS: city panel identifies which field army the commander leads\nPASS: commander panel does not display a potentially unrelated ruler title\nPASS: commander roster lists names and levels without city-ruler titles\nPASS: camera fit stays within its lower zoom bound in landscape\nPASS: camera fit reserves enough vertical space for the narrow 9:20 portrait viewport\nPASS: 20:9 landscape uses its wider viewport instead of portrait sizing\nPASS: manual zoom factor is applied after landscape auto-fit\nPASS: manual zoom factor survives portrait auto-fit after rotation\nPASS: camera refits when the phone orientation changes\nPASS: orientation refit preserves the user's manual zoom multiplier\nPASS: tactical camera automatically fits both deployed armies\nPASS: camera fit uses projected army bounds rather than a fixed zoom\nERROR: rc3 UI smoke test failed: 1/22\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _run (res://tests/rc3_ui_smoke_test.gd:69)\n"
+    }
+  ],
+  "timed_out": [],
+  "partitioned": []
+}

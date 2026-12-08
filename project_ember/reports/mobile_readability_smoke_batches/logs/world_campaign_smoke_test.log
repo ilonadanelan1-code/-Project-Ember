@@ -1,0 +1,123 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: world radius is 89 hexes
+PASS: hex count is exactly 24,031
+PASS: a new campaign creates nine independent AI kingdoms
+PASS: new campaign preserves the player's starting army position
+PASS: new campaigns use the coherent biome generator
+PASS: new campaign preserves the player's capital
+PASS: kingdom 1 capital lies inside the world
+PASS: kingdom 1 army lies inside the world
+PASS: kingdom 1 has a unique army position
+PASS: kingdom 1 begins with a field army
+PASS: kingdom 1 has a name
+PASS: kingdom 2 capital lies inside the world
+PASS: kingdom 2 army lies inside the world
+PASS: kingdom 2 has a unique army position
+PASS: kingdom 2 begins with a field army
+PASS: kingdom 2 has a name
+PASS: kingdom 3 capital lies inside the world
+PASS: kingdom 3 army lies inside the world
+PASS: kingdom 3 has a unique army position
+PASS: kingdom 3 begins with a field army
+PASS: kingdom 3 has a name
+PASS: kingdom 4 capital lies inside the world
+PASS: kingdom 4 army lies inside the world
+PASS: kingdom 4 has a unique army position
+PASS: kingdom 4 begins with a field army
+PASS: kingdom 4 has a name
+PASS: kingdom 5 capital lies inside the world
+PASS: kingdom 5 army lies inside the world
+PASS: kingdom 5 has a unique army position
+PASS: kingdom 5 begins with a field army
+PASS: kingdom 5 has a name
+PASS: kingdom 6 capital lies inside the world
+PASS: kingdom 6 army lies inside the world
+PASS: kingdom 6 has a unique army position
+PASS: kingdom 6 begins with a field army
+PASS: kingdom 6 has a name
+PASS: kingdom 7 capital lies inside the world
+PASS: kingdom 7 army lies inside the world
+PASS: kingdom 7 has a unique army position
+PASS: kingdom 7 begins with a field army
+PASS: kingdom 7 has a name
+PASS: kingdom 8 capital lies inside the world
+PASS: kingdom 8 army lies inside the world
+PASS: kingdom 8 has a unique army position
+PASS: kingdom 8 begins with a field army
+PASS: kingdom 8 has a name
+PASS: kingdom 9 capital lies inside the world
+PASS: kingdom 9 army lies inside the world
+PASS: kingdom 9 has a unique army position
+PASS: kingdom 9 begins with a field army
+PASS: kingdom 9 has a name
+PASS: total enemy army strength aggregates all kingdoms
+PASS: army lookup identifies the first kingdom
+PASS: starting conflict corridor is passable
+PASS: new campaign contains a visible starter lake outside the opening corridor
+PASS: coordinates outside the world are rejected
+PASS: procedural terrain is deterministic
+PASS: legacy generation keeps the original playable corridor
+PASS: generator v2 remains stable for existing coherent-world saves
+PASS: generator v3 reshapes the opening region without changing the outer world
+PASS: opening region has broad traversable meadow zones
+PASS: opening region has visible cultivated field belts
+PASS: opening region contains substantial forest pockets
+PASS: opening region avoids the previous mountain-heavy starting view
+PASS: new world contains substantial farmland regions
+PASS: new world contains marsh regions
+PASS: adjacent hexes form coherent biome regions instead of random noise
+PASS: generator v3 differs materially while versions 1 and 2 remain available for old saves
+PASS: fog cell coordinates encode and decode safely
+PASS: player army has active vision around its current position
+PASS: current player position is permanently explored
+PASS: distant terrain starts hidden by fog of war
+PASS: initial vision reveals only a compact local region
+PASS: campaign turn advances
+PASS: peaceful AI kingdom does not pursue a war target without a war treaty
+PASS: AI army advances toward the player after a war treaty becomes active
+PASS: moving the army reveals newly visible terrain
+PASS: previously discovered terrain remains remembered
+PASS: remembered terrain is no longer currently visible
+PASS: unvisited distant terrain remains hidden
+PASS: kingdom 1 performs an AI turn
+PASS: kingdom 1 retains at least one city
+PASS: kingdom 1 begins autonomous development
+PASS: kingdom 2 performs an AI turn
+PASS: kingdom 2 retains at least one city
+PASS: kingdom 2 begins autonomous development
+PASS: kingdom 3 performs an AI turn
+PASS: kingdom 3 retains at least one city
+PASS: kingdom 3 begins autonomous development
+PASS: kingdom 4 performs an AI turn
+PASS: kingdom 4 retains at least one city
+PASS: kingdom 4 begins autonomous development
+PASS: kingdom 5 performs an AI turn
+PASS: kingdom 5 retains at least one city
+PASS: kingdom 5 begins autonomous development
+PASS: kingdom 6 performs an AI turn
+PASS: kingdom 6 retains at least one city
+PASS: kingdom 6 begins autonomous development
+PASS: kingdom 7 performs an AI turn
+PASS: kingdom 7 retains at least one city
+PASS: kingdom 7 begins autonomous development
+PASS: kingdom 8 performs an AI turn
+PASS: kingdom 8 retains at least one city
+PASS: kingdom 8 begins autonomous development
+PASS: kingdom 9 performs an AI turn
+PASS: kingdom 9 retains at least one city
+PASS: kingdom 9 begins autonomous development
+PASS: AI economy and development progress over repeated turns
+PASS: AI kingdoms do not lose field or garrison units during development and city captures
+PASS: AI kingdoms construct buildings and/or found additional cities
+PASS: expanded world and all kingdoms save successfully
+PASS: expanded campaign reloads successfully
+PASS: save/load preserves kingdom identities
+PASS: save/load preserves all nine AI kingdoms
+PASS: save/load preserves the coherent terrain generation version
+PASS: save/load preserves AI field armies and city garrisons
+PASS: save/load preserves previously explored fog cells
+PASS: save/load restores current player vision
+PASS: save/load does not mark distant memories as currently visible
+PASS: save/load keeps unknown terrain hidden
+All world campaign smoke tests passed.

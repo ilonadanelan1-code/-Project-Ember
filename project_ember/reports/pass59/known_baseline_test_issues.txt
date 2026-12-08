@@ -1,0 +1,13 @@
+Known pre-existing Live World hero progression smoke test failures
+
+The complete live_world_hero_progression_smoke_test.tscn reports 50 PASS / 3 FAIL on v0.52.77.
+The identical test and production catalog were run from a clean copy of v0.52.76 and produced the same 50 PASS / 3 FAIL.
+
+Failing assertions:
+- a captive hero can escape when their home kingdom has been eliminated and cannot pay ransom
+- ransom falls back to the first surviving city after the historical capital is lost
+- a malformed self-captor reference releases the hero instead of trapping them
+
+The test source and scripts/live_world_hero_progression_catalog.gd are byte-for-byte identical between Pass58 and Pass59. These failures are not caused by Pass59 changes and were not counted as Pass59 regression results.
+
+A separate campaign_ai_kingdom_reference_normalization_smoke_test.gd process exceeded the 120-second limit before emitting assertions; it was excluded from runtime totals.

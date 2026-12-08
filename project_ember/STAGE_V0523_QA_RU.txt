@@ -1,0 +1,39 @@
+PROJECT EMBER v0.52.3 — PERFORMANCE & LOADING HOTFIX
+QA record for the candidate source package
+Date: 2026-12-02
+
+SOURCE BASELINE
+- Restored archive: Project-Ember-v0.52.2-RESTORE-Stage2.zip
+- National Borders Stage II archive SHA-256:
+  c7e06ed0710b87366c23d883c7b5cf9ba30d60c5077ee4a0fd9aa3fb0dbce9cf
+- Restored archive SHA-256 matches the National Borders Stage II archive exactly.
+- The working copy was created from the restored Stage II source, not from the rejected v0.53.0 Stage III.
+
+CHANGES IN THIS CANDIDATE
+- Live World game-turn scheduling follows x1/x2/x4 and no longer adds a processing-time-derived cooldown.
+- Battle result notifications do not pause or reset autonomous simulation.
+- A saved Live World starts running after it is loaded.
+- The optional tactical replay preserves the previous pause choice; a running strategic world continues behind the separate view.
+- Startup terrain uses a sampled full-map 4x preview before the requested LOD is atomically installed.
+- AI and player army markers interpolate between committed logical hex positions.
+- The report includes world-state bootstrap, first terrain preview, requested LOD readiness and active army visual transitions.
+- Regression checks verify that the existing separate Live World HUD root is registered with TouchGestureRouter, battle-card touches are UI, and map input remains available outside the card.
+
+AUTOMATED CHECKS EXECUTED
+- Static QA: 452/452 checks passed, including startup preview, army interpolation, non-blocking reports, Live World HUD touch routing and bootstrap diagnostics.
+- Visual asset validation: 145/145 checks passed.
+- Python static-validator compilation: passed.
+- Packaging script asset checks: passed (1152x2304 RGBA combat atlas; manifest and commander fallback checks).
+- ZIP integrity: passed (unzip -t).
+- Exact source comparison: 14 pre-existing files changed and 2 new technical/QA documents added; no files under assets/ changed.
+- All 1,298 files under assets/ have identical SHA-256 values to the restored v0.52.2 source.
+- Campaign SAVE_VERSION remains 1; Live World observer SAVE_VERSION remains 1.
+
+NOT EXECUTED — DO NOT ASSUME PASS
+- Godot 4.7.2 editor import or GDScript parser: not run. No Godot executable is installed in the preparation environment.
+- Godot runtime smoke scenes: not run for the same reason.
+- In-engine visual captures: not run.
+- Android FPS, loading time, touch interaction, zoom/LOD transition and long-session test: not run; requires the target phone.
+
+ACCEPTANCE WARNING
+This ZIP is a source candidate, not an APK and not an Android-accepted release. Static QA verifies source contracts and asset integrity but cannot prove GDScript parser/runtime correctness or that the FPS issue is fixed. The next acceptance step is to open this full project in Godot Android Editor and copy the performance report after 2–3 minutes of hands-off Live World observation.

@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: a short touch emits one tap after the double-tap window
+PASS: two close taps emit double_tap
+PASS: a stationary hold reaches the 400 ms threshold
+PASS: movement beyond 10 dp emits drag start and end
+PASS: starting multitouch terminates the prior one-finger drag
+PASS: two changing touch points emit pinch
+PASS: two-finger movement emits two_finger_pan
+PASS: a multitouch gesture cancels the pending single tap
+PASS: a touch starting on a Button is not routed into the world
+PASS: UI hit testing uses control rectangles instead of hover events
+PASS: emulated mouse events inside the raw-touch window do not duplicate a gesture
+PASS: router remembers which finger began on a UI control
+PASS: a UI finger suppresses world pinch and two-finger pan
+PASS: mixed UI/world multitouch returns to idle only after all fingers release
+PASS: OS-cancelled touch clears active fingers and gesture state
+PASS: reset during the double-tap window cannot leak a delayed tap
+All touch gesture router smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

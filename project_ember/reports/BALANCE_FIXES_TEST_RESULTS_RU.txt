@@ -1,0 +1,25 @@
+PROJECT EMBER v0.52.18 — BALANCE REGRESSION RESULTS
+Godot 4.7.2 Stable, headless
+
+NEW REQUESTED TESTS
+- balance_ai_settlement_cap_smoke_test.gd: 5 PASS / 0 FAIL
+- balance_treasury_soft_cap_smoke_test.gd: 12 PASS / 0 FAIL
+- balance_forced_truce_smoke_test.gd: 22 PASS / 0 FAIL
+
+REGRESSION TESTS
+- live_world_diplomacy_smoke_test.gd: 20 PASS / 0 FAIL
+- settlement_economy_smoke_test.gd: 35 PASS / 0 FAIL
+- diplomacy_smoke_test.gd: 98 PASS / 0 FAIL
+- campaign_determinism_20_turns_smoke_test.gd: 3 PASS / 0 FAIL
+- save_load_validation_smoke_test.gd: 58 PASS / 0 FAIL (separate rerun exit code 0)
+
+TOTAL: 253 PASS / 0 FAIL
+GDSCRIPT PARSER: 209 checked / 0 failed
+SAVE_VERSION: 1
+
+500-TURN TREASURY TEST DATA
+- Player city income simulation: 960 gold after 500 turns; stable plateau.
+- Four-city AI treasury helper simulation: 4723 gold after 500 turns; stable plateau.
+- Actual KingdomAI.process_turns integration: bounded after 500 turns and after 100 additional turns; 3813 gold at end of turn 600.
+
+All logs in this folder are from the final source revision.

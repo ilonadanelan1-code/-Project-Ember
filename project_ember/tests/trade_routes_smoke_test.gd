@@ -114,6 +114,11 @@ func _run() -> void:
 
 	state.queue_free()
 	restored.queue_free()
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	await process_frame
 	if _failures == 0:
 		print("All %d trade route checks passed." % _checks)

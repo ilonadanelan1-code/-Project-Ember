@@ -1,0 +1,47 @@
+Project Ember v0.52.65 — Corrective QA Pass 47
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Production fix:
+- Live World saves are captured on the main thread as immutable/detached snapshots and then written asynchronously while the simulation may continue.
+- Previously, a successful disk-write completion unconditionally reset _turns_since_save to zero. Turns that advanced after the snapshot was captured but before IO completed were therefore forgotten, potentially extending the next autosave interval.
+- The scene now records _save_snapshot_turn_number when the snapshot task is created. On successful disk write, it restores the pending counter from current CampaignState.turn_number minus that saved snapshot turn, capped at AUTOSAVE_TURN_INTERVAL. Failed snapshot/write paths clear the marker and keep the existing retry behavior.
+- Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.
+
+Focused runtime verification (Godot 4.7.2):
+- Live World autosave cadence regression: 7 PASS / 0 FAIL, process exit 0.
+- Live World simulation scene: 46 PASS / 0 FAIL, process exit 0.
+- Campaign and Live World save/load validation: 77 PASS / 0 FAIL, process exit 0.
+- Combined completed runtime tests: 130 PASS / 0 FAIL across three processes.
+- Android Release Readiness emitted 31 PASS / 0 FAIL assertions, but the process did not return from teardown within the tool execution limit. It is not counted in the 130 completed runtime tests.
+
+Static verification:
+- Dependency-free project static validation: 532/532, exit 0.
+- Android input/lifecycle static validation: 65/65, exit 0.
+
+Known shutdown warnings:
+- Live World simulation smoke test exits with 6 ObjectDB instances and 2 resources still in use, as seen in Pass46.
+- Save/load validation exits with 4 ObjectDB instances and 2 resources still in use, as seen in Pass46.
+- Autosave cadence smoke test exits with 4 ObjectDB instances and 2 resources still in use due to the project autoload teardown. All assertions pass and process exit is 0.
+- Android Release Readiness prints all 31 passing assertions but its process teardown did not complete within the available execution window; no exit code is claimed.
+
+Release metadata:
+- Application version: 0.52.65.
+- Android versionName: 0.52.65.
+- Android versionCode: 52065 (verify actual Play Console versionCode history before publication).
+- APK path configured: build/Project-Ember-v0.52.65-arm64.apk.
+- APK was not exported. The Android SDK/build-tools availability was not revalidated in this pass.
+
+Compatibility/scope:
+- Campaign SAVE_VERSION remains 1.
+- Live World SAVE_VERSION remains 1.
+- No combat, economy, population, AI scoring or balance formulas were changed.
+- No production simulation scheduling or worker-thread ownership behavior was changed; only autosave progress accounting after successful IO is corrected.
+
+Not performed:
+- Full project-context GDScript parser or full smoke suite.
+- Long-duration autonomous world simulation.
+- APK export or physical Android-device validation.
+
+Code count (physical .gd files, excluding .godot/.git):
+- Production scripts/: 90 files; 44,203 non-empty non-comment lines; 49,750 physical lines.
+- Entire project GDScript: 247 files; 65,455 non-empty non-comment lines; 73,785 physical lines.

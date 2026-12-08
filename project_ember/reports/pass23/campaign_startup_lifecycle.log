@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: CampaignState startup coroutine is present
+PASS: Startup exits before scheduling campaign read when detached
+PASS: Startup exits before scheduling world prewarm after interrupted campaign read
+PASS: Successful-load UI continuation checks the node after await
+PASS: Startup exits before preparing new campaign after interrupted world prewarm
+PASS: Startup exits before hiding UI after its final await
+All CampaignState startup lifecycle smoke tests passed.

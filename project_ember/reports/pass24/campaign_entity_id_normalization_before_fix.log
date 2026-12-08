@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: hero roster keeps all valid records while repairing duplicate IDs
+ERROR: TEST FAILED: hero roster IDs remain unique even when legacy fallback ID is already occupied
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/campaign_entity_id_normalization_smoke_test.gd:19)
+       [1] _run (res://tests/campaign_entity_id_normalization_smoke_test.gd:44)
+PASS: first hero keeps its original ID and identity
+PASS: second hero is retained after duplicate-ID repair
+PASS: army loader retains all valid army records
+ERROR: TEST FAILED: army IDs remain unique even when fallback ID is already occupied
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/campaign_entity_id_normalization_smoke_test.gd:19)
+       [1] _run (res://tests/campaign_entity_id_normalization_smoke_test.gd:65)
+PASS: first army keeps its original record
+PASS: second army is retained after duplicate-ID repair
+PASS: stable primary army ID remains unchanged
+ERROR: Campaign entity ID normalization failed: 2/9
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/campaign_entity_id_normalization_smoke_test.gd:79)

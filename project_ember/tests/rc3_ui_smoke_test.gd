@@ -40,7 +40,10 @@ func _run() -> void:
 	_check(combat_source.contains("Твои потери: %d из %d") and combat_source.contains("Потери врага: %d из %d"), "battle summary labels player and enemy casualties unambiguously")
 	_check(combat_source.contains("Выжившие: ты — %d · враг — %d · время: %s"), "battle result summary retains survivors and duration")
 	_check(combat_source.contains("ПОДРОБНАЯ СТАТИСТИКА") and combat_source.contains("_result_details_scroll.visible = _result_details_expanded"), "full battle statistics can be expanded and collapsed")
-	_check(combat_source.contains("_add_action_button(content, \"НА КАРТУ\""), "battle results return with the requested map button label")
+	_check(
+		combat_source.contains('_add_action_button(content, "В ЖИВОЙ МИР" if _live_world_preview_mode else "НА КАРТУ", _return_to_strategy_map)'),
+		"battle results return with the requested context-specific destination label"
+	)
 	_check(strategy_source.contains("КОМАНДИР ВЫБРАННОЙ АРМИИ"), "city panel identifies the selected army commander, not a city ruler")
 	_check(strategy_source.contains("selected_army_name") and strategy_source.contains("Армия: %s"), "city panel identifies which field army the commander leads")
 	_check(strategy_source.contains("Армия: %s\\n%s · Командир"), "commander panel does not display a potentially unrelated ruler title")

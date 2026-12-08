@@ -1,0 +1,67 @@
+PASS: source exists: scripts/touch_gesture_router.gd
+PASS: source exists: scripts/strategy_map.gd
+PASS: source exists: scripts/live_world.gd
+PASS: source exists: scripts/campaign_state.gd
+PASS: source exists: scripts/combat_test.gd
+PASS: source exists: scripts/safe_area_container.gd
+PASS: source exists: scripts/ui_theme.gd
+PASS: source exists: scripts/bottom_sheet.gd
+PASS: source exists: scripts/confirm_dialog.gd
+PASS: source exists: scripts/toast_manager.gd
+PASS: source exists: scripts/settings_panel.gd
+PASS: source exists: scripts/perf_overlay.gd
+PASS: source exists: project.godot
+PASS: source exists: tests/touch_gesture_router_smoke_test.gd
+PASS: router explicitly handles cancelled input before state updates
+PASS: router resets gesture state on app pause and focus loss
+PASS: router reuses its world-position buffer instead of allocating per drag
+PASS: router marks UI-origin touch IDs
+PASS: router exposes active UI touch guard for mixed multitouch
+PASS: router consumes only nearby emulated mouse echoes of world touches
+PASS: smoke test covers canceled touch and UI/world multitouch
+PASS: bottom sheet tracks a single touch ID and honors canceled release
+PASS: bottom sheet clears drag state on app interruption
+PASS: battle camera ignores UI fingers and any active UI touch
+PASS: battle clears selection/camera state when Android cancels a screen touch
+PASS: battle background pause resets camera, selection, marquee and router
+PASS: closing settings cannot unpause a battle after Android background pause
+PASS: battle Android Back has deterministic panel/pause/result handling
+PASS: live world installs SafeAreaContainer for overlay controls
+PASS: safe area reacts to window, viewport, UI scale and physical orientation
+PASS: safe area is recalculated after Android returns from background
+PASS: safe area is click-through outside its children
+PASS: Live World handles Android Back and closes stacked overlays
+PASS: Live World pauses simulation and resets map gestures on background
+PASS: Live World saves and flushes on lifecycle close/pause
+PASS: Live World does not resume a background-paused simulation after visual battle
+PASS: StrategyMap does not overwrite CampaignState with Live World observer state
+PASS: campaign saves on OS close without saving during Live World or battle
+PASS: campaign lifecycle save is deduplicated across focus-out and app-paused notifications
+PASS: StrategyMap Back closes diplomacy, garrison, outpost, city and kingdoms panels
+PASS: Back behavior remains configured for in-game handling
+PASS: app remains sensor-landscape as an explicit existing design constraint
+PASS: shared UI touch target helper enforces a 48 dp minimum
+PASS: campaign, battle and Live World all use safe-area roots
+PASS: live-world generated buttons have 48 dp minimum touch height
+PASS: notification badge and settings controls are at least 48 dp
+PASS: notification-settings badge no longer overlaps the first toast card
+PASS: battle action buttons and hero ability targets are at least 48 dp
+PASS: performance overlay touch controls are at least 48 dp
+PASS: Campaign and battle routers exclude the separate PerfOverlay CanvasLayer from map input
+PASS: PerfOverlay touch-control getter has valid nested indentation
+PASS: settings and confirmation controls define touch focus and text overrun
+PASS: destructive hold is cancelled when focus or app is interrupted
+PASS: confirmation dialog shields the full screen without changing its appearance
+PASS: settings panel blocks interaction with the game below while open
+PASS: long Russian button labels use explicit ellipsis
+PASS: signal connects in SafeAreaContainer are guarded against duplicates
+PASS: SAVE_VERSION remains one
+PASS: CampaignState tracks both startup WorkerThreadPool tasks
+PASS: CampaignState joins startup workers on node exit
+PASS: CampaignState claims and clears task IDs before joining and releases worker references
+PASS: Live World retains IDs for all three bootstrap workers
+PASS: Live World joins bootstrap workers before campaign restoration
+PASS: Live World initialization join waits for every tracked task
+PASS: Live World does not save partially initialized state on close
+
+Android input/lifecycle static validation: 65/65 checks passed

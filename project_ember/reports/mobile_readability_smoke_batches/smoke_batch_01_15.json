@@ -1,0 +1,27 @@
+{
+  "start": 0,
+  "end": 15,
+  "timeout_seconds": 110,
+  "total": 15,
+  "passed": [
+    "app_session_smoke_test",
+    "arcane_victory_smoke_test",
+    "atomic_save_smoke_test",
+    "battle_ai_tactics_smoke_test",
+    "battle_auto_resolution_smoke_test",
+    "battle_engagement_smoke_test",
+    "battle_estimator_smoke_test",
+    "battle_flanking_smoke_test",
+    "battle_v043_parity_smoke_test",
+    "battlefield_biome_smoke_test",
+    "battlefield_rules_smoke_test",
+    "campaign_determinism_20_turns_smoke_test",
+    "campaign_end_smoke_test",
+    "campaign_setup_smoke_test"
+  ],
+  "failed": [],
+  "timed_out": [],
+  "partitioned": [
+    "campaign_balance_simulation_smoke_test"
+  ]
+}

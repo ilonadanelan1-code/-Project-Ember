@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AudioManager autoload exists
+PASS: weapon-clang event contains fourteen selected variants
+PASS: weapon-clang event stays below the twenty-file cap
+PASS: weapon-clang event has a 0.4-second per-event cooldown
+PASS: random weapon-clang variants do not repeat consecutively
+PASS: weapon impact decodes: weapon_clang_01_axe_norse_sword.ogg
+PASS: weapon impact decodes: weapon_clang_02_axe_sabre_hilt.ogg
+PASS: weapon impact decodes: weapon_clang_03_axe_sabre_haft.ogg
+PASS: weapon impact decodes: weapon_clang_04_axe_hilt.ogg
+PASS: weapon impact decodes: weapon_clang_05_axe_spear_blades.ogg
+PASS: weapon impact decodes: weapon_clang_06_axe_spear_hafts.ogg
+PASS: weapon impact decodes: weapon_clang_07_dagger_axe.ogg
+PASS: weapon impact decodes: weapon_clang_08_dagger_katana.ogg
+PASS: weapon impact decodes: weapon_clang_09_dagger_norse_sword.ogg
+PASS: weapon impact decodes: weapon_clang_10_dagger_spear.ogg
+PASS: weapon impact decodes: weapon_clang_11_dagger_spear_haft.ogg
+PASS: weapon impact decodes: weapon_clang_12_mace_dagger.ogg
+PASS: weapon impact decodes: weapon_clang_13_mace_norse_sword.ogg
+PASS: weapon impact decodes: weapon_clang_14_mace_spear.ogg
+PASS: siege wood event contains twelve selected variants
+PASS: wood impacts use a 1.2-second global cooldown
+PASS: wood impact decodes: wood_impact_01.ogg
+PASS: wood impact decodes: wood_impact_02.ogg
+PASS: wood impact decodes: wood_impact_03.ogg
+PASS: wood impact decodes: wood_impact_04.ogg
+PASS: wood impact decodes: wood_impact_05.ogg
+PASS: wood impact decodes: wood_impact_06.ogg
+PASS: wood impact decodes: wood_impact_07.ogg
+PASS: wood impact decodes: wood_impact_08.ogg
+PASS: wood impact decodes: wood_impact_09.ogg
+PASS: wood impact decodes: wood_impact_10.ogg
+PASS: wood impact decodes: wood_impact_11.ogg
+PASS: wood impact decodes: wood_impact_12.ogg
+PASS: siege event has three heavy mace-impact variants
+PASS: existing sword/swing/chop combat event remains
+PASS: city-capture heavy impact event remains
+PASS: existing ten-player pool is unchanged
+PASS: first map combat cue starts
+PASS: first combat cue uses weapon-clang event
+PASS: global map battle cue rejects a repeat inside 0.4 seconds
+PASS: second map combat cue starts after the global interval
+PASS: second combat cue alternates to sword/swing/chop event
+PASS: alternation returns to weapon clang after two cues
+PASS: save version remains 1
+All weapon clang smoke tests passed.

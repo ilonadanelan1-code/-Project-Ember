@@ -1,0 +1,32 @@
+Project Ember v0.52.70 — Corrective QA Pass52
+Godot 4.7.2.stable.official.ed1daf0bf
+
+Runtime: 497 PASS / 0 FAIL across 9 processes.
+- Eliminated kingdom outgoing-order cleanup: 79/79.
+- Campaign capture war-order remap: 21/21.
+- Simultaneous settlement capture and army split: 20/20.
+- AI war-order lifecycle: 109/109.
+- Campaign kingdom-reference normalization: 35/35.
+- Diplomacy: 109/109.
+- Save/load validation: 77/77.
+- Campaign city-load remap: 16/16.
+- Android Release Readiness: 31/31.
+
+Static:
+- Main static QA: 549/549.
+- GDScript cleanup: 27/27.
+- Persistence/structure: 39/39.
+- Android input/lifecycle: 65/65.
+- Simulation audit: 34/34.
+- Siege validation: 69/69.
+- Memory/resource audit: 19/19.
+- Live World notifications: 41/41.
+- Python QA compile: PASS.
+
+Fix: eliminated kingdoms now clear outgoing war orders, independent strategic targets, neutral targets, cached routes, movement timestamps, siege retry state and pending player siege data across all elimination/load-normalization paths.
+
+Save compatibility: Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.
+App version: 0.52.70; Android versionCode: 52070.
+Source project files (excluding caches): 2,831.
+APK was not exported. Full project parser/full smoke suite, long simulation and physical Android test were not run.
+Known teardown warnings: the new elimination cleanup test and existing save/load test each log 4 ObjectDB instances and 2 resources still in use at process exit; each process exits 0 with all assertions passing.

@@ -162,16 +162,19 @@ static func _get_faction_map_data() -> Dictionary:
 		return _faction_map_data
 	_faction_map_data_loaded = true
 	if not FileAccess.file_exists(_FACTION_MAP_MANIFEST_PATH):
+		EmberDiagnostics.record_warning_once("faction-map-manifest-missing", "Не найдены данные гербов и значков фракций. Для отсутствующих значков будут использованы штатные пустые состояния.", "GameIconCatalog._get_faction_map_data", true)
 		push_warning("GameIconCatalog: faction map manifest is missing.")
 		return _faction_map_data
 	var file := FileAccess.open(_FACTION_MAP_MANIFEST_PATH, FileAccess.READ)
 	if file == null:
+		EmberDiagnostics.record_warning_once("faction-map-manifest-open", "Не удалось прочитать данные гербов фракций. Игра продолжит работу без соответствующих значков.", "GameIconCatalog._get_faction_map_data", true)
 		push_warning("GameIconCatalog: faction map manifest could not be opened.")
 		return _faction_map_data
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if parsed is Dictionary:
 		_faction_map_data = parsed
 	else:
+		EmberDiagnostics.record_warning_once("faction-map-manifest-invalid", "Файл данных гербов фракций повреждён. Игра продолжит работу без соответствующих значков.", "GameIconCatalog._get_faction_map_data", true)
 		push_warning("GameIconCatalog: faction map manifest contains invalid JSON.")
 	return _faction_map_data
 
@@ -182,6 +185,7 @@ static func _get_faction_map_sprite(sprite_id: String) -> Texture2D:
 	if _faction_map_sprite_cache.has(sprite_id):
 		return _faction_map_sprite_cache[sprite_id] as Texture2D
 	if not is_instance_valid(_FACTION_MAP_ATLAS):
+		EmberDiagnostics.record_warning_once("faction-map-atlas-missing", "Не удалось загрузить атлас значков фракций. Карта и игровые правила останутся доступны.", "GameIconCatalog._get_faction_map_sprite", true)
 		push_warning("GameIconCatalog: faction map atlas failed to load.")
 		return null
 	var sprites_value: Variant = _get_faction_map_data().get("sprites", {})

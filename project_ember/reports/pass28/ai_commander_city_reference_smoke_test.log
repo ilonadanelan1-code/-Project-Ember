@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: invalid city record is removed before hero references are resolved
+PASS: commander city reference is remapped after an earlier city is filtered
+PASS: commander location name follows the remapped city
+PASS: city remap table exposes the source-to-normalized index
+PASS: missing commander city falls back to the field army when one exists
+PASS: field-army fallback uses the canonical location ID
+PASS: commander falls back to the first surviving city when no army exists
+PASS: commander receives the no-garrison sentinel when no city or army remains
+PASS: prisoner state is not rewritten as an active city assignment
+PASS: repeated movement route cells are rejected instead of replaying a movement loop
+PASS: cached movement route must end adjacent to its declared strategic target
+PASS: cached route target cell must match the saved war target cell
+All AI commander city reference tests passed: 12 checks.

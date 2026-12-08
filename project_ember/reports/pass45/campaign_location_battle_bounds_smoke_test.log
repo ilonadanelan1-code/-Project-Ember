@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: neutral location fixture is inside the world
+PASS: player army fixture is outside the world
+PASS: invalid player cell appears adjacent to the edge location
+PASS: neutral battle rejects an out-of-world player army despite apparent adjacency
+PASS: rejected out-of-world position does not open a neutral battle
+PASS: rejected neutral battle leaves the location uncleared
+PASS: player army fixture is inside the world
+PASS: neutral location fixture is outside the world
+PASS: invalid neutral location appears adjacent to the edge army
+PASS: neutral battle rejects an out-of-world location coordinate
+PASS: invalid neutral location never opens a battle
+PASS: neutral battle rejects a location record with a missing cell coordinate
+PASS: missing neutral location coordinate does not initialize a battle at the world origin
+PASS: test campaign contains a leyline nexus
+PASS: leyline boundary fixture has an active victory-race claim
+PASS: leyline assault blocks a player army outside the world
+PASS: leyline assault entry rejects an out-of-world player army
+PASS: rejected leyline assault does not open a battle
+PASS: rejected leyline assault does not declare war
+PASS: rejected leyline assault does not consume its casus belli
+PASS: leyline assault blocks a nexus coordinate outside the world
+PASS: leyline assault entry rejects an out-of-world nexus coordinate
+PASS: invalid nexus coordinate cannot trigger a declaration of war
+PASS: leyline assault rejects a nexus record with a missing cell coordinate
+PASS: missing leyline coordinate cannot start a battle at the world origin
+PASS: city capture fixture has a living kingdom with a city
+PASS: city capture fixture puts the army outside the world
+PASS: city capture fixture keeps the target city inside the world
+PASS: direct city capture rejects an out-of-world player army despite apparent adjacency
+PASS: rejected out-of-world capture does not add a player settlement
+PASS: rejected out-of-world capture preserves the source kingdom city
+PASS: city garrison management rejects an active city outside the world
+PASS: city garrison management rejects an out-of-world player army
+PASS: out-of-world army cannot transfer units into a city garrison
+PASS: out-of-world army cannot withdraw units from a city garrison
+PASS: adjacent in-world army retains city garrison access
+PASS: garrison fixture contains a leyline nexus
+PASS: leyline garrison management rejects a nexus outside the world
+PASS: leyline garrison management rejects a nexus with a missing cell coordinate
+PASS: leyline garrison management rejects an out-of-world player army
+PASS: out-of-world army cannot transfer units into a leyline garrison
+PASS: out-of-world army cannot withdraw units from a leyline garrison
+PASS: blocked garrison transfers preserve the field army size
+PASS: blocked garrison transfers preserve the leyline garrison
+PASS: adjacent in-world army retains leyline garrison access
+PASS: movement fixture finds an empty traversable edge hex
+PASS: army movement rejects an out-of-world origin even when the target is adjacent
+PASS: rejected movement preserves the invalid origin for save recovery
+PASS: rejected movement does not consume movement points
+PASS: positive-control army position is inside the world
+PASS: valid adjacent army still starts a neutral location battle
+PASS: valid neutral battle initializes the expected target type
+CAMPAIGN_LOCATION_BATTLE_BOUNDS checks=52 failures=0

@@ -1,0 +1,24 @@
+Project Ember v0.52.64 — Corrective QA Pass 46
+Godot 4.7.2.stable.official.ed1daf0bf
+
+Production fixes:
+1. LiveWorldSimulator save validation derives coordinate bounds from the saved world_size_id, not mutable global world state.
+2. Validates kingdom capitals/armies/war targets, cities, outposts, neutral locations, observer realm, cached route steps and route targets.
+3. Restricts the empty-array sentinel to an absent optional war_target_cell; required present positions reject empty/malformed/off-map values.
+4. Save worker rejects invalid snapshots before writing or replacing primary/temp/backup files.
+5. CampaignState startup worker task IDs are claimed and cleared before wait_for_task_completion, removing the Invalid Task ID shutdown error.
+
+Verification:
+- 186 PASS / 0 FAIL across five focused Godot processes.
+- 529/529 dependency-free static checks.
+- 65/65 Android input/lifecycle static checks.
+- Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.
+- Android versionName 0.52.64 / versionCode 52064.
+
+Known warnings: save/load exits with 4 ObjectDB instances and 2 resources still in use; Live World scene exits with 6 ObjectDB instances and 2 resources still in use. Both test processes exit 0 with all assertions passing.
+
+Not performed: full project parser/full smoke suite, long-duration autonomous simulation, APK export, physical Android-device test. Godot editor import reported unavailable Android build-tools. A separate world_location_smoke_test.gd attempt exceeded execution limit without usable assertions and is not included in pass totals.
+
+Code count:
+- scripts/: 90 production GDScript files; 44,190 non-empty non-comment lines; 49,732 physical lines.
+- All project GDScript excluding cache folders: 246 files; 65,419 non-empty non-comment lines; 73,738 physical lines.

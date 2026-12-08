@@ -1,0 +1,147 @@
+PASS: native Godot WebP visual atlas exists
+PASS: lossless WebP atlas payload is complete
+PASS: atlas file has a valid RIFF/WebP signature
+PASS: visual atlas metadata is valid JSON
+PASS: runtime sprite metadata resource exists
+PASS: runtime atlas uses the expected 1024x960 canvas
+PASS: monsters atlas region is present and correctly placed
+PASS: monsters atlas region stays inside the texture
+PASS: castle atlas region is present and correctly placed
+PASS: castle atlas region stays inside the texture
+PASS: factions atlas region is present and correctly placed
+PASS: factions atlas region stays inside the texture
+PASS: red_knight atlas region is present and correctly placed
+PASS: red_knight atlas region stays inside the texture
+PASS: all 30 monster sprites are indexed
+PASS: all monster sprite rows fit the 30-row atlas
+PASS: all required Pixel Castle buildings, props and unit portraits are indexed
+PASS: Pixel Castle frame rectangles stay inside their atlas
+PASS: all 15 unique faction banners are indexed
+PASS: red knight animation metadata matches the 71x54 frame sheet
+PASS: runtime atlas loader is wired into the game
+PASS: game icon integration is wired into the game
+PASS: strategic map faction and neutral-site visual integration is wired into the game
+PASS: battle unit visual overrides is wired into the game
+PASS: neutral encounter sprite assignment is wired into the game
+PASS: neutral site visual catalog is wired into the game
+PASS: visual asset runtime smoke test is included
+PASS: visual integration leaves campaign save version 1 unchanged
+PASS: visual asset creators and licence notes are credited
+PASS: unlicensed heraldry archives are documented as excluded
+PASS: faction-specific map atlas exists
+PASS: faction map atlas has a valid WebP signature
+PASS: faction map atlas manifest is valid JSON
+PASS: faction map atlas is exactly 512x512
+PASS: faction map atlas checksum matches the manifest
+PASS: all 33 faction and map sprites are indexed
+PASS: steppe_clans_capital remains inside the faction atlas
+PASS: steppe_clans_capital keeps native source dimensions
+PASS: stoneborn_capital remains inside the faction atlas
+PASS: stoneborn_capital keeps native source dimensions
+PASS: woodland_kin_capital remains inside the faction atlas
+PASS: woodland_kin_capital keeps native source dimensions
+PASS: stoneborn_town remains inside the faction atlas
+PASS: stoneborn_town keeps native source dimensions
+PASS: riverfolk_capital remains inside the faction atlas
+PASS: riverfolk_capital keeps native source dimensions
+PASS: steppe_clans_town remains inside the faction atlas
+PASS: steppe_clans_town keeps native source dimensions
+PASS: improvement_watchtower remains inside the faction atlas
+PASS: improvement_watchtower keeps native source dimensions
+PASS: riverfolk_town remains inside the faction atlas
+PASS: riverfolk_town keeps native source dimensions
+PASS: improvement_woodland_camp remains inside the faction atlas
+PASS: improvement_woodland_camp keeps native source dimensions
+PASS: woodland_kin_town remains inside the faction atlas
+PASS: woodland_kin_town keeps native source dimensions
+PASS: improvement_arcane_conduit remains inside the faction atlas
+PASS: improvement_arcane_conduit keeps native source dimensions
+PASS: improvement_farm_plot remains inside the faction atlas
+PASS: improvement_farm_plot keeps native source dimensions
+PASS: improvement_trade_post remains inside the faction atlas
+PASS: improvement_trade_post keeps native source dimensions
+PASS: poi_abandoned_mine remains inside the faction atlas
+PASS: poi_abandoned_mine keeps native source dimensions
+PASS: poi_ancient_ruins remains inside the faction atlas
+PASS: poi_ancient_ruins keeps native source dimensions
+PASS: poi_forgotten_shrine remains inside the faction atlas
+PASS: poi_forgotten_shrine keeps native source dimensions
+PASS: poi_leyline_nexus remains inside the faction atlas
+PASS: poi_leyline_nexus keeps native source dimensions
+PASS: poi_mercenary_camp remains inside the faction atlas
+PASS: poi_mercenary_camp keeps native source dimensions
+PASS: poi_monster_lair remains inside the faction atlas
+PASS: poi_monster_lair keeps native source dimensions
+PASS: kingdom_banner_00 remains inside the faction atlas
+PASS: kingdom_banner_00 keeps native source dimensions
+PASS: kingdom_banner_01 remains inside the faction atlas
+PASS: kingdom_banner_01 keeps native source dimensions
+PASS: kingdom_banner_02 remains inside the faction atlas
+PASS: kingdom_banner_02 keeps native source dimensions
+PASS: kingdom_banner_03 remains inside the faction atlas
+PASS: kingdom_banner_03 keeps native source dimensions
+PASS: kingdom_banner_04 remains inside the faction atlas
+PASS: kingdom_banner_04 keeps native source dimensions
+PASS: kingdom_banner_05 remains inside the faction atlas
+PASS: kingdom_banner_05 keeps native source dimensions
+PASS: kingdom_banner_06 remains inside the faction atlas
+PASS: kingdom_banner_06 keeps native source dimensions
+PASS: kingdom_banner_07 remains inside the faction atlas
+PASS: kingdom_banner_07 keeps native source dimensions
+PASS: kingdom_banner_08 remains inside the faction atlas
+PASS: kingdom_banner_08 keeps native source dimensions
+PASS: riverfolk_banner remains inside the faction atlas
+PASS: riverfolk_banner keeps native source dimensions
+PASS: steppe_clans_banner remains inside the faction atlas
+PASS: steppe_clans_banner keeps native source dimensions
+PASS: stoneborn_banner remains inside the faction atlas
+PASS: stoneborn_banner keeps native source dimensions
+PASS: woodland_kin_banner remains inside the faction atlas
+PASS: woodland_kin_banner keeps native source dimensions
+PASS: improvement_stone_quarry remains inside the faction atlas
+PASS: improvement_stone_quarry keeps native source dimensions
+PASS: four playable peoples have faction-specific building sets
+PASS: riverfolk capital sprite is packed into the atlas
+PASS: riverfolk town sprite is packed into the atlas
+PASS: riverfolk banner sprite is packed into the atlas
+PASS: stoneborn capital sprite is packed into the atlas
+PASS: stoneborn town sprite is packed into the atlas
+PASS: stoneborn banner sprite is packed into the atlas
+PASS: steppe_clans capital sprite is packed into the atlas
+PASS: steppe_clans town sprite is packed into the atlas
+PASS: steppe_clans banner sprite is packed into the atlas
+PASS: woodland_kin capital sprite is packed into the atlas
+PASS: woodland_kin town sprite is packed into the atlas
+PASS: woodland_kin banner sprite is packed into the atlas
+PASS: nine AI kingdom banners are indexed
+PASS: 13 player and AI banners use unique sprite entries
+PASS: riverfolk_banner retains native 16x32 heraldry ratio
+PASS: stoneborn_banner retains native 16x32 heraldry ratio
+PASS: steppe_clans_banner retains native 16x32 heraldry ratio
+PASS: woodland_kin_banner retains native 16x32 heraldry ratio
+PASS: kingdom_banner_00 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_01 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_02 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_03 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_04 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_05 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_06 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_07 retains native 16x32 heraldry ratio
+PASS: kingdom_banner_08 retains native 16x32 heraldry ratio
+PASS: world_locations native dimensions are correct for ancient_ruins
+PASS: world_locations native dimensions are correct for monster_lair
+PASS: world_locations native dimensions are correct for abandoned_mine
+PASS: world_locations native dimensions are correct for forgotten_shrine
+PASS: world_locations native dimensions are correct for mercenary_camp
+PASS: world_locations native dimensions are correct for leyline_nexus
+PASS: province_improvements native dimensions are correct for farm_plot
+PASS: province_improvements native dimensions are correct for trade_post
+PASS: province_improvements native dimensions are correct for woodland_camp
+PASS: province_improvements native dimensions are correct for stone_quarry
+PASS: province_improvements native dimensions are correct for watchtower
+PASS: province_improvements native dimensions are correct for arcane_conduit
+PASS: faction graphics use nearest filtering and aspect-preserving sizing
+PASS: faction map atlas loads through cached native Godot AtlasTexture regions
+PASS: new faction atlas ships both upstream licences and asset credits
+
+Visual atlas validation: 145/145 checks passed

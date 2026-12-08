@@ -302,3 +302,36 @@ The strategic planner now evaluates a nearby rival before the relationship becom
 - Defensive warning does not change the treaty, consume a claim, declare war or create a movement destination. `select_war_target` still accepts only actual `war` treaties.
 - The score and defensive posture are transient planner output. No campaign save fields, resource IDs or `SAVE_VERSION` changes are required.
 - Regression coverage includes hostile and neutral neighbors, incoming claims, alliance exclusion, pre-war recruitment, expansion holds and the guarantee that a peace-time alert does not create an attack target.
+
+## 11. Дополнительные правила автономного Live World
+
+Эти правила включаются только вызовом `process_turn(..., autonomous_world = true)` из `LiveWorldSimulator`. Обычная кампания игрока продолжает использовать исходное локальное пограничное напряжение и прежние пороги.
+
+| Параметр | Автономный Live World |
+|---|---:|
+| Радиус стратегического соперничества | 58 гексов между ближайшими городами |
+| Характеры, создающие военное давление | `aggressor`, `expansionist` |
+| Частота проверки соперничества | 4 хода |
+| Порог претензии | отношение `<= -30` |
+| Порог объявления войны | отношение `<= -48` |
+| Одновременные войны на одну державу | не более 1 |
+| Прирост усталости войны | +1/ход |
+| Минимальная длительность войны | `clamp(distance × 3 + 12, 48, 180)` ходов |
+| Перемирие после мира | существующее значение `TRUCE_DURATION` (4 хода) |
+
+Военное давление рассчитывается детерминированно. Оно увеличивается при более агрессивном характере, меньшем расстоянии между державами и уже отрицательном отношении. После достижения порога создаётся стандартная претензия `border_encroachment`; претензия сама по себе не запускает войну без одновременного выполнения порога отношений, планового хода проверки, отсутствия перемирия и свободного военного фронта у обеих сторон.
+
+После объявления войны стратегический ИИ выбирает только действительного противника по активному договору `war`. Если прямой ход не приближает армию к цели из-за воды или занятой клетки, `KingdomAI` использует поиск пути по проходимой суше. В поиск также передаются нейтральные точки, города и аванпосты как препятствия. Если проходимого маршрута нет, армия безопасно остаётся на месте.
+
+Успешная осада не использует отдельную новую механику: город и гарнизон передаются через существующий `_capture_city_for_kingdom`. Если у обороняющейся державы не осталось городов, вызывается стандартная очистка договоров и устранение державы через `eliminate_kingdom`.
+
+В записи пары отношений дополнительно сохраняются необязательные `war_started_turn` и `war_initial_distance`. Их отсутствие в старом сейве безопасно нормализуется; `SAVE_VERSION` остаётся `1`.
+
+
+
+### Stage A validation
+
+- Five deterministic seeds verify autonomous AI war onset by turn 120, one active front per realm, minimum war duration, eventual peace and post-war truce.
+- A ten-realm observer simulation (seed `470046`) ran for 120 turns: the first AI war began on turn 57; both sides received the correct war target; the maximum number of simultaneous wars in the world was three.
+- A separate AI-vs-AI route-and-conquest test begins at least eight hexes from an enemy capital and verifies movement through `KingdomAI.process_turns`, a victorious city siege with a structured casualty report, city transfer, cityless-realm elimination and treaty cleanup (11/11 assertions).
+- A 401-turn full observer run was not certified in this QA pass; it exceeded the available test execution window.

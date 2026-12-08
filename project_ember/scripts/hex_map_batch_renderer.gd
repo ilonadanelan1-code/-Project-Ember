@@ -5,8 +5,9 @@ class_name HexMapBatchRenderer
 ## shared axial world coordinates, avoiding the tiled-stamp look.
 
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const MapGeometryCatalogScript = preload("res://scripts/map_geometry_catalog.gd")
 const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS
-const HEX_SIZE := 30.0
+const HEX_SIZE := MapGeometryCatalogScript.HEX_SIZE
 const BASE_QUAD_SIZE := Vector2(63.6948, 70.4895)
 const TERRAIN_FAMILY_COUNT := 6
 const LOD_FAMILY := 6
@@ -23,7 +24,6 @@ const SURFACE_VARIANTS_PER_FAMILY := 4
 const LOD_SURFACE_VARIANT := 24
 const BIOME_BLEND_WIDTH := 17.0
 const SURFACE_ATLAS_PATH := "res://assets/map/world_surface_atlas.png"
-const SURFACE_ATLAS_RESOURCE: Texture2D = preload("res://assets/map/world_surface_atlas.png")
 
 const TERRAIN_SHADER_CODE := """
 shader_type canvas_item;
@@ -204,296 +204,317 @@ var _last_texture_families: PackedInt32Array = PackedInt32Array()
 
 
 func _ready() -> void:
-    z_index = -1
-    add_to_group("map_batch_renderer")
-    _quad = QuadMesh.new()
-    _quad.size = Vector2.ONE
+	z_index = -1
+	add_to_group("map_batch_renderer")
+	_quad = QuadMesh.new()
+	_quad.size = Vector2.ONE
 
-    _multimesh = MultiMesh.new()
-    _multimesh.transform_format = MultiMesh.TRANSFORM_2D
-    _multimesh.use_colors = true
-    _multimesh.mesh = _quad
-    _multimesh.instance_count = 0
+	_multimesh = MultiMesh.new()
+	_multimesh.transform_format = MultiMesh.TRANSFORM_2D
+	_multimesh.use_colors = true
+	_multimesh.mesh = _quad
+	_multimesh.instance_count = 0
 
-    _instance = MultiMeshInstance2D.new()
-    _instance.name = "BatchedHexes"
-    _instance.multimesh = _multimesh
-    _surface_texture = _load_surface_texture()
-    if _surface_texture == null:
-        push_error("Continuous world surface atlas could not be loaded; terrain renderer remains disabled.")
-        return
-    _instance.texture = _surface_texture
-    _instance.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-    _terrain_material = ShaderMaterial.new()
-    var terrain_shader := Shader.new()
-    terrain_shader.code = TERRAIN_SHADER_CODE
-    _terrain_material.shader = terrain_shader
-    _terrain_material.set_shader_parameter("surface_atlas", _surface_texture)
-    _terrain_material.set_shader_parameter("quad_size", BASE_QUAD_SIZE)
-    _terrain_material.set_shader_parameter("texture_period", WORLD_TEXTURE_PERIOD)
-    _terrain_material.set_shader_parameter("biome_blend_width", BIOME_BLEND_WIDTH)
-    refresh_biome_mask()
-    _instance.material = _terrain_material
-    add_child(_instance)
+	_instance = MultiMeshInstance2D.new()
+	_instance.name = "BatchedHexes"
+	_instance.multimesh = _multimesh
+	_surface_texture = _load_surface_texture()
+	if _surface_texture == null:
+		push_error("Continuous world surface atlas could not be loaded; terrain renderer remains disabled.")
+		return
+	_instance.texture = _surface_texture
+	_instance.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_terrain_material = ShaderMaterial.new()
+	var terrain_shader := Shader.new()
+	terrain_shader.code = TERRAIN_SHADER_CODE
+	_terrain_material.shader = terrain_shader
+	_terrain_material.set_shader_parameter("surface_atlas", _surface_texture)
+	_terrain_material.set_shader_parameter("quad_size", BASE_QUAD_SIZE)
+	_terrain_material.set_shader_parameter("texture_period", WORLD_TEXTURE_PERIOD)
+	_terrain_material.set_shader_parameter("biome_blend_width", BIOME_BLEND_WIDTH)
+	refresh_biome_mask()
+	_instance.material = _terrain_material
+	add_child(_instance)
 
 
 func refresh_biome_mask() -> void:
-    if not is_instance_valid(_terrain_material):
-        return
-    var signature := "%d:%d:%s" % [CampaignState.world_seed, CampaignState.world_generation_version, CampaignState.world_size_id]
-    if signature == _biome_mask_signature and is_instance_valid(_biome_mask_texture):
-        return
-    var mask_image := Image.create(BIOME_MASK_SIZE, BIOME_MASK_SIZE, false, Image.FORMAT_RGBA8)
-    # A one-cell water ring lets the shader blend the world's outer coast safely.
-    mask_image.fill(Color8(12, 0, 0, 255))
-    for q in range(-BIOME_MASK_RADIUS, BIOME_MASK_RADIUS + 1):
-        for r in range(-BIOME_MASK_RADIUS, BIOME_MASK_RADIUS + 1):
-            var cell := Vector2i(q, r)
-            if not WorldGeneratorScript.is_inside_world(cell):
-                continue
-            var terrain_kind := CampaignState.get_world_terrain(cell)
-            var variant := surface_variant_for_cell(cell, terrain_kind, CampaignState.world_seed)
-            mask_image.set_pixel(q + BIOME_MASK_RADIUS, r + BIOME_MASK_RADIUS, Color8(variant, 0, 0, 255))
-    _biome_mask_texture = ImageTexture.create_from_image(mask_image)
-    _terrain_material.set_shader_parameter("biome_mask", _biome_mask_texture)
-    _biome_mask_signature = signature
+	if not is_instance_valid(_terrain_material):
+		return
+	var signature := "%d:%d:%s" % [CampaignState.world_seed, CampaignState.world_generation_version, CampaignState.world_size_id]
+	if signature == _biome_mask_signature and is_instance_valid(_biome_mask_texture):
+		return
+	var mask_image := Image.create(BIOME_MASK_SIZE, BIOME_MASK_SIZE, false, Image.FORMAT_RGBA8)
+	# A one-cell water ring lets the shader blend the world's outer coast safely.
+	mask_image.fill(Color8(12, 0, 0, 255))
+	for q in range(-BIOME_MASK_RADIUS, BIOME_MASK_RADIUS + 1):
+		for r in range(-BIOME_MASK_RADIUS, BIOME_MASK_RADIUS + 1):
+			var cell := Vector2i(q, r)
+			if not WorldGeneratorScript.is_inside_world(cell):
+				continue
+			var terrain_kind := CampaignState.get_world_terrain(cell)
+			var variant := surface_variant_for_cell(cell, terrain_kind, CampaignState.world_seed)
+			mask_image.set_pixel(q + BIOME_MASK_RADIUS, r + BIOME_MASK_RADIUS, Color8(variant, 0, 0, 255))
+	_biome_mask_texture = ImageTexture.create_from_image(mask_image)
+	_terrain_material.set_shader_parameter("biome_mask", _biome_mask_texture)
+	_biome_mask_signature = signature
 
 
 func get_biome_mask_texture() -> Texture2D:
-    return _biome_mask_texture
+	return _biome_mask_texture
 
 
 func get_texture_period() -> float:
-    return WORLD_TEXTURE_PERIOD
+	return WORLD_TEXTURE_PERIOD
 
 
 func _draw() -> void:
-    draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("#111710"), true)
+	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("#111710"), true)
 
 
 static func make_instance_data(cell: Vector2i, terrain_kind: String, use_lod: bool = false) -> Color:
-    return make_instance_data_from_axial(Vector2(float(cell.x), float(cell.y)), terrain_kind, use_lod)
+	return make_instance_data_from_axial(Vector2(float(cell.x), float(cell.y)), terrain_kind, use_lod)
 
 
 static func make_instance_data_from_axial(axial: Vector2, terrain_kind: String, use_lod: bool = false) -> Color:
-    var family := LOD_FAMILY if use_lod else terrain_variant_for_kind(terrain_kind)
-    var q_encoded := clampf((axial.x + float(WORLD_RADIUS)) / float(WORLD_RADIUS * 2), 0.0, 1.0)
-    var r_encoded := clampf((axial.y + float(WORLD_RADIUS)) / float(WORLD_RADIUS * 2), 0.0, 1.0)
-    var family_encoded := float(family) / float(LOD_FAMILY)
-    return Color(q_encoded, r_encoded, family_encoded, 1.0)
+	var family := LOD_FAMILY if use_lod else terrain_variant_for_kind(terrain_kind)
+	var q_encoded := clampf((axial.x + float(WORLD_RADIUS)) / float(WORLD_RADIUS * 2), 0.0, 1.0)
+	var r_encoded := clampf((axial.y + float(WORLD_RADIUS)) / float(WORLD_RADIUS * 2), 0.0, 1.0)
+	var family_encoded := float(family) / float(LOD_FAMILY)
+	return Color(q_encoded, r_encoded, family_encoded, 1.0)
 
 
+@warning_ignore("unused_parameter")
 static func surface_variant_for_cell(cell: Vector2i, terrain_kind: String, world_seed: int) -> int:
-    # One stable art variant per biome and world avoids visible 4x4 rectangular
-    # patch boundaries. World coordinates keep the painted surface continuous.
-    var family := terrain_variant_for_kind(terrain_kind)
-    var mixed := (world_seed * 1442695041) ^ (family * 1597334677)
-    return family * SURFACE_VARIANTS_PER_FAMILY + posmod(mixed, SURFACE_VARIANTS_PER_FAMILY)
+	# Coordinates are retained in the public API for future cell-specific variants;
+	# the current family-wide deterministic art choice intentionally ignores them.
+	var family := terrain_variant_for_kind(terrain_kind)
+	var mixed := (world_seed * 1442695041) ^ (family * 1597334677)
+	return family * SURFACE_VARIANTS_PER_FAMILY + posmod(mixed, SURFACE_VARIANTS_PER_FAMILY)
 
 
 static func make_landmark_instance_data(cell: Vector2i, landmark_kind: String) -> Color:
-    match landmark_kind:
-        "peak":
-            return make_instance_data(cell, "hills")
-        "elder_tree":
-            return make_instance_data(cell, "forest")
-        "islet":
-            return make_instance_data(cell, "water")
-        "standing_stone":
-            return make_instance_data(cell, "plain")
-        _:
-            return make_instance_data(cell, "plain")
+	match landmark_kind:
+		"peak":
+			return make_instance_data(cell, "hills")
+		"elder_tree":
+			return make_instance_data(cell, "forest")
+		"islet":
+			return make_instance_data(cell, "water")
+		"standing_stone":
+			return make_instance_data(cell, "plain")
+		_:
+			return make_instance_data(cell, "plain")
 
 
 static func terrain_variant_for_kind(terrain_kind: String) -> int:
-    match terrain_kind:
-        "forest":
-            return 1
-        "hills":
-            return 2
-        "water":
-            return 3
-        "farmland":
-            return 4
-        "marsh":
-            return 5
-        _:
-            return 0
+	match terrain_kind:
+		"forest":
+			return 1
+		"hills":
+			return 2
+		"water":
+			return 3
+		"farmland":
+			return 4
+		"marsh":
+			return 5
+		_:
+			return 0
 
 
 static func world_texture_uv(cell: Vector2i, local_pixel: Vector2) -> Vector2:
-    var center := Vector2(51.961524 * (float(cell.x) + 0.5 * float(cell.y)), 45.0 * float(cell.y))
-    var world_position := center + local_pixel
-    var repeat_x := fposmod(world_position.x / WORLD_TEXTURE_PERIOD, 2.0)
-    var repeat_y := fposmod(world_position.y / WORLD_TEXTURE_PERIOD, 2.0)
-    return Vector2(
-        1.0 - absf(repeat_x - 1.0),
-        1.0 - absf(repeat_y - 1.0)
-    )
+	var center := Vector2(51.961524 * (float(cell.x) + 0.5 * float(cell.y)), 45.0 * float(cell.y))
+	var world_position := center + local_pixel
+	var repeat_x := fposmod(world_position.x / WORLD_TEXTURE_PERIOD, 2.0)
+	var repeat_y := fposmod(world_position.y / WORLD_TEXTURE_PERIOD, 2.0)
+	return Vector2(
+		1.0 - absf(repeat_x - 1.0),
+		1.0 - absf(repeat_y - 1.0)
+	)
 
 
 func set_map_tiles(
-        cells: Array[Vector2i],
-        centers: PackedVector2Array,
-        colors: PackedColorArray,
-        tile_size: Vector2,
-        zoom: float,
-        terrain_data: PackedColorArray = PackedColorArray()
+		cells: Array[Vector2i],
+		centers: PackedVector2Array,
+		colors: PackedColorArray,
+		tile_size: Vector2,
+		zoom: float,
+		terrain_data: PackedColorArray = PackedColorArray()
 ) -> void:
-    refresh_biome_mask()
-    var source_count := mini(cells.size(), mini(centers.size(), colors.size()))
-    _last_source_cell_count = source_count
-    var has_terrain_data := terrain_data.size() >= source_count
-    var chunk_size := 1
-    if zoom <= 0.22:
-        chunk_size = 6
-    if chunk_size == 1:
-        var direct_centers := PackedVector2Array()
-        var direct_colors := PackedColorArray()
-        var direct_styles := PackedColorArray()
-        direct_centers.resize(source_count)
-        direct_colors.resize(source_count)
-        direct_styles.resize(source_count)
-        for index in range(source_count):
-            direct_centers[index] = centers[index]
-            direct_colors[index] = colors[index]
-            direct_styles[index] = terrain_data[index] if has_terrain_data else make_instance_data(cells[index], "plain")
-        _last_lod_chunk_size = 1
-        set_tiles(direct_centers, direct_colors, tile_size, zoom, direct_styles)
-        return
+	refresh_biome_mask()
+	var source_count := mini(cells.size(), mini(centers.size(), colors.size()))
+	_last_source_cell_count = source_count
+	var has_terrain_data := terrain_data.size() >= source_count
+	var chunk_size := 1
+	if zoom <= 0.22:
+		chunk_size = 6
+	if chunk_size == 1:
+		var direct_centers := PackedVector2Array()
+		var direct_colors := PackedColorArray()
+		var direct_styles := PackedColorArray()
+		direct_centers.resize(source_count)
+		direct_colors.resize(source_count)
+		direct_styles.resize(source_count)
+		for index in range(source_count):
+			direct_centers[index] = centers[index]
+			direct_colors[index] = colors[index]
+			direct_styles[index] = terrain_data[index] if has_terrain_data else make_instance_data(cells[index], "plain")
+		_last_lod_chunk_size = 1
+		set_tiles(direct_centers, direct_colors, tile_size, zoom, direct_styles)
+		return
 
-    var buckets: Dictionary = {}
-    for index in range(source_count):
-        var cell := cells[index]
-        var bucket_key := Vector2i(
-            floori(float(cell.x) / float(chunk_size)),
-            floori(float(cell.y) / float(chunk_size))
-        )
-        if not buckets.has(bucket_key):
-            buckets[bucket_key] = {
-                "position": Vector2.ZERO,
-                "color": Color(0.0, 0.0, 0.0, 0.0),
-                "axial": Vector2.ZERO,
-                "count": 0,
-            }
-        var bucket: Dictionary = buckets[bucket_key]
-        var bucket_position: Vector2 = bucket["position"]
-        var bucket_color: Color = bucket["color"]
-        var bucket_axial: Vector2 = bucket["axial"]
-        bucket["position"] = bucket_position + centers[index]
-        bucket["color"] = bucket_color + colors[index]
-        bucket["axial"] = bucket_axial + Vector2(float(cell.x), float(cell.y))
-        bucket["count"] = int(bucket["count"]) + 1
-        buckets[bucket_key] = bucket
+	var buckets: Dictionary = {}
+	for index in range(source_count):
+		var cell := cells[index]
+		var bucket_key := Vector2i(
+			floori(float(cell.x) / float(chunk_size)),
+			floori(float(cell.y) / float(chunk_size))
+		)
+		if not buckets.has(bucket_key):
+			buckets[bucket_key] = {
+				"position": Vector2.ZERO,
+				"color": Color(0.0, 0.0, 0.0, 0.0),
+				"axial": Vector2.ZERO,
+				"count": 0,
+			}
+		var bucket: Dictionary = buckets[bucket_key]
+		var bucket_position: Vector2 = bucket["position"]
+		var bucket_color: Color = bucket["color"]
+		var bucket_axial: Vector2 = bucket["axial"]
+		bucket["position"] = bucket_position + centers[index]
+		bucket["color"] = bucket_color + colors[index]
+		bucket["axial"] = bucket_axial + Vector2(float(cell.x), float(cell.y))
+		bucket["count"] = int(bucket["count"]) + 1
+		buckets[bucket_key] = bucket
 
-    var lod_centers := PackedVector2Array()
-    var lod_colors := PackedColorArray()
-    var lod_styles := PackedColorArray()
-    for bucket_key_value in buckets.keys():
-        var bucket: Dictionary = buckets[bucket_key_value]
-        var count := int(bucket["count"])
-        if count <= 0:
-            continue
-        var average_color: Color = bucket["color"] / float(count)
-        var average_position: Vector2 = bucket["position"] / float(count)
-        var average_axial: Vector2 = bucket["axial"] / float(count)
-        lod_centers.append(average_position)
-        lod_colors.append(average_color)
-        lod_styles.append(make_instance_data_from_axial(average_axial, "plain", true))
+	var lod_centers := PackedVector2Array()
+	var lod_colors := PackedColorArray()
+	var lod_styles := PackedColorArray()
+	for bucket_key_value in buckets.keys():
+		var bucket: Dictionary = buckets[bucket_key_value]
+		var count := int(bucket["count"])
+		if count <= 0:
+			continue
+		var average_color: Color = bucket["color"] / float(count)
+		var average_position: Vector2 = bucket["position"] / float(count)
+		var average_axial: Vector2 = bucket["axial"] / float(count)
+		lod_centers.append(average_position)
+		lod_colors.append(average_color)
+		lod_styles.append(make_instance_data_from_axial(average_axial, "plain", true))
 
-    _last_lod_chunk_size = chunk_size
-    set_tiles(lod_centers, lod_colors, tile_size * float(chunk_size), zoom, lod_styles)
+	_last_lod_chunk_size = chunk_size
+	set_tiles(lod_centers, lod_colors, tile_size * float(chunk_size), zoom, lod_styles)
 
 
 func set_tiles(
-        centers: PackedVector2Array,
-        colors: PackedColorArray,
-        tile_size: Vector2,
-        zoom: float,
-        terrain_data: PackedColorArray = PackedColorArray()
+		centers: PackedVector2Array,
+		colors: PackedColorArray,
+		tile_size: Vector2,
+		zoom: float,
+		terrain_data: PackedColorArray = PackedColorArray()
 ) -> void:
-    if not is_instance_valid(_multimesh) or not is_instance_valid(_instance):
-        return
-    var count := mini(centers.size(), colors.size())
-    if _multimesh.instance_count != count:
-        _multimesh.instance_count = count
-        _multimesh.visible_instance_count = count
-    _last_instance_count = count
-    _last_texture_families.resize(count)
-    if is_instance_valid(_terrain_material):
-        _terrain_material.set_shader_parameter("quad_size", tile_size)
-    var scaled_size := tile_size * zoom
-    for index in range(count):
-        var center := centers[index]
-        var instance_transform := Transform2D(
-            Vector2(scaled_size.x, 0.0),
-            Vector2(0.0, scaled_size.y),
-            center
-        )
-        _multimesh.set_instance_transform_2d(index, instance_transform)
-        var payload := terrain_data[index] if index < terrain_data.size() else make_instance_data(Vector2i.ZERO, "plain")
-        var map_color := colors[index]
-        var fog_brightness := clampf(minf(map_color.r, minf(map_color.g, map_color.b)), 0.20, 1.0)
-        var family := clampi(roundi(payload.b * float(LOD_FAMILY)), 0, LOD_FAMILY)
-        _multimesh.set_instance_color(index, Color(payload.r, payload.g, payload.b, fog_brightness))
-        _last_texture_families[index] = family
-    _last_zoom = zoom
+	if not is_instance_valid(_multimesh) or not is_instance_valid(_instance):
+		return
+	var count := mini(centers.size(), colors.size())
+	if _multimesh.instance_count != count:
+		_multimesh.instance_count = count
+		_multimesh.visible_instance_count = count
+	_last_instance_count = count
+	_last_texture_families.resize(count)
+	if is_instance_valid(_terrain_material):
+		_terrain_material.set_shader_parameter("quad_size", tile_size)
+	var scaled_size := tile_size * zoom
+	for index in range(count):
+		var center := centers[index]
+		var instance_transform := Transform2D(
+			Vector2(scaled_size.x, 0.0),
+			Vector2(0.0, scaled_size.y),
+			center
+		)
+		_multimesh.set_instance_transform_2d(index, instance_transform)
+		var payload := terrain_data[index] if index < terrain_data.size() else make_instance_data(Vector2i.ZERO, "plain")
+		var map_color := colors[index]
+		var fog_brightness := clampf(minf(map_color.r, minf(map_color.g, map_color.b)), 0.20, 1.0)
+		var family := clampi(roundi(payload.b * float(LOD_FAMILY)), 0, LOD_FAMILY)
+		_multimesh.set_instance_color(index, Color(payload.r, payload.g, payload.b, fog_brightness))
+		_last_texture_families[index] = family
+	_last_zoom = zoom
 
 
 func get_tile_instance_count() -> int:
-    return _last_instance_count
+	return _last_instance_count
 
 
 func get_batched_draw_count() -> int:
-    return 1 if _last_instance_count > 0 else 0
+	return 1 if _last_instance_count > 0 else 0
 
 
 func get_lod_chunk_size() -> int:
-    return _last_lod_chunk_size
+	return _last_lod_chunk_size
 
 
 func get_last_zoom() -> float:
-    return _last_zoom
+	return _last_zoom
 
 
 func get_source_cell_count() -> int:
-    return _last_source_cell_count
+	return _last_source_cell_count
 
 
 func get_texture() -> Texture2D:
-    return _surface_texture
+	return _surface_texture
 
 
 func get_terrain_family_count() -> int:
-    return TERRAIN_FAMILY_COUNT
+	return TERRAIN_FAMILY_COUNT
 
 
 func get_surface_panel_count() -> int:
-    return SURFACE_PANEL_COUNT
+	return SURFACE_PANEL_COUNT
 
 
 func get_surface_variant_count() -> int:
-    return TERRAIN_FAMILY_COUNT * SURFACE_VARIANTS_PER_FAMILY
+	return TERRAIN_FAMILY_COUNT * SURFACE_VARIANTS_PER_FAMILY
 
 
 func get_surface_panel_size() -> Vector2i:
-    return Vector2i(int(ATLAS_PANEL_SIZE), int(ATLAS_PANEL_SIZE))
+	return Vector2i(int(ATLAS_PANEL_SIZE), int(ATLAS_PANEL_SIZE))
 
 
 func get_instance_texture_family(index: int) -> int:
-    if index < 0 or index >= _last_texture_families.size():
-        return -1
-    return _last_texture_families[index]
+	if index < 0 or index >= _last_texture_families.size():
+		return -1
+	return _last_texture_families[index]
 
 
 func _load_surface_texture() -> Texture2D:
-    var expected_width := int(ATLAS_WIDTH)
-    var expected_height := int(ATLAS_HEIGHT)
-    var actual_size := SURFACE_ATLAS_RESOURCE.get_size()
-    if int(actual_size.x) != expected_width or int(actual_size.y) != expected_height:
-        push_error(
-            "World surface atlas size mismatch (%s): expected %d×%d, received %s"
-            % [SURFACE_ATLAS_PATH, expected_width, expected_height, actual_size]
-        )
-        return null
-    return SURFACE_ATLAS_RESOURCE
+	var loaded_texture := ResourceLoader.load(SURFACE_ATLAS_PATH) as Texture2D
+	if loaded_texture == null:
+		EmberDiagnostics.record_error_once(
+			"world-surface-atlas-missing",
+			"Не удалось загрузить основной атлас поверхности карты. Включена упрощённая подложка.",
+			"HexMapBatchRenderer",
+			true
+		)
+		return _create_surface_fallback_texture()
+	var expected_width := int(ATLAS_WIDTH)
+	var expected_height := int(ATLAS_HEIGHT)
+	var actual_size := loaded_texture.get_size()
+	if int(actual_size.x) != expected_width or int(actual_size.y) != expected_height:
+		EmberDiagnostics.record_error_once(
+			"world-surface-atlas-invalid-size",
+			"Размер основного атласа поверхности карты неверен. Включена упрощённая подложка.",
+			"HexMapBatchRenderer",
+			true
+		)
+		return _create_surface_fallback_texture()
+	return loaded_texture
+
+
+func _create_surface_fallback_texture() -> Texture2D:
+	var fallback_image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	if fallback_image == null:
+		return null
+	fallback_image.fill(Color("536b45"))
+	fallback_image.generate_mipmaps()
+	return ImageTexture.create_from_image(fallback_image)

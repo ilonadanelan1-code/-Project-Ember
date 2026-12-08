@@ -1,0 +1,12 @@
+Project Ember v0.52.73 — Corrective QA Pass55
+
+Fixed: player capture of an AI city no longer resets settlement loyalty and active random-event state. Transfer retains loyalty, event_growth_progress, event_loyalty_progress and active_random_events (deep copy). Values are bounded with the same limits used by campaign save/load. Former-owner garrison and siege_state remain cleared.
+
+Regression: pre-fix baseline had 4 FAIL / 10 checks; patched test has 10 PASS / 0 FAIL.
+
+Runtime: 236 PASS / 0 FAIL across 9 Godot 4.7.2 processes, all exit code 0.
+Main static QA: 552/552. Additional static validators: 27/27, 39/39, 65/65, 34/34, 69/69, 19/19, 41/41 and 145/145. Python QA compile passed.
+
+Application: 0.52.73; Android versionCode: 52073. Campaign SAVE_VERSION=1; Live World SAVE_VERSION=1.
+No economy, combat, population or balance formulas changed. APK and physical Android testing were not performed. Full parser/full smoke suite and long-duration autonomous simulation remain deferred.
+Known teardown warning from Pass53: 4 ObjectDB instances / 2 resources in use at exit; process code 0.

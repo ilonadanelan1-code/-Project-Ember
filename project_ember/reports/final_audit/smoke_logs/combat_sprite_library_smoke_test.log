@@ -1,0 +1,168 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: sprite library availability matches the actual integrated pixel-art atlas
+PASS: team 0 role 0 receives SpriteFrames
+PASS: team 0 role 0 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 0 role 0 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 0 role 0 has attack_a animation
+PASS: attack_a frame count is correct
+PASS: attack_a has a valid first atlas frame
+PASS: team 0 role 0 has attack_b animation
+PASS: attack_b frame count is correct
+PASS: attack_b has a valid first atlas frame
+PASS: team 0 role 0 has guard animation
+PASS: guard frame count is correct
+PASS: guard has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 0 role 1 receives SpriteFrames
+PASS: team 0 role 1 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 0 role 1 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 0 role 1 has shoot animation
+PASS: shoot frame count is correct
+PASS: shoot has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 0 role 2 receives SpriteFrames
+PASS: team 0 role 2 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 0 role 2 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 0 role 2 has attack animation
+PASS: attack frame count is correct
+PASS: attack has a valid first atlas frame
+PASS: team 0 role 2 has defend animation
+PASS: defend frame count is correct
+PASS: defend has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 0 role 4 receives SpriteFrames
+PASS: team 0 role 4 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 0 role 4 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 0 role 4 has attack_a animation
+PASS: attack_a frame count is correct
+PASS: attack_a has a valid first atlas frame
+PASS: team 0 role 4 has attack_b animation
+PASS: attack_b frame count is correct
+PASS: attack_b has a valid first atlas frame
+PASS: team 0 role 4 has guard animation
+PASS: guard frame count is correct
+PASS: guard has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 1 role 0 receives SpriteFrames
+PASS: team 1 role 0 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 1 role 0 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 1 role 0 has attack_a animation
+PASS: attack_a frame count is correct
+PASS: attack_a has a valid first atlas frame
+PASS: team 1 role 0 has attack_b animation
+PASS: attack_b frame count is correct
+PASS: attack_b has a valid first atlas frame
+PASS: team 1 role 0 has guard animation
+PASS: guard frame count is correct
+PASS: guard has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 1 role 1 receives SpriteFrames
+PASS: team 1 role 1 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 1 role 1 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 1 role 1 has shoot animation
+PASS: shoot frame count is correct
+PASS: shoot has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 1 role 2 receives SpriteFrames
+PASS: team 1 role 2 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 1 role 2 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 1 role 2 has attack animation
+PASS: attack frame count is correct
+PASS: attack has a valid first atlas frame
+PASS: team 1 role 2 has defend animation
+PASS: defend frame count is correct
+PASS: defend has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: team 1 role 4 receives SpriteFrames
+PASS: team 1 role 4 has idle animation
+PASS: idle frame count is correct
+PASS: idle has a valid first atlas frame
+PASS: team 1 role 4 has run animation
+PASS: run frame count is correct
+PASS: run has a valid first atlas frame
+PASS: team 1 role 4 has attack_a animation
+PASS: attack_a frame count is correct
+PASS: attack_a has a valid first atlas frame
+PASS: team 1 role 4 has attack_b animation
+PASS: attack_b frame count is correct
+PASS: attack_b has a valid first atlas frame
+PASS: team 1 role 4 has guard animation
+PASS: guard frame count is correct
+PASS: guard has a valid first atlas frame
+PASS: SpriteFrames are cached per team and role
+PASS: melee attack selects first swing
+PASS: melee attack alternates swing
+PASS: ranged attack selects shooting animation
+PASS: spear attack selects thrust animation
+PASS: attack timing is derived from animation frames
+PASS: team 0 cavalry receives mounted pixel sprites
+PASS: team 0 cavalry atlas uses the normalized 88x82 layout
+PASS: cavalry has idle animation
+PASS: cavalry idle frame count is correct
+PASS: cavalry idle frame texture is valid
+PASS: cavalry has run animation
+PASS: cavalry run frame count is correct
+PASS: cavalry run frame texture is valid
+PASS: cavalry has attack animation
+PASS: cavalry attack frame count is correct
+PASS: cavalry attack frame texture is valid
+PASS: cavalry has charge animation
+PASS: cavalry charge frame count is correct
+PASS: cavalry charge frame texture is valid
+PASS: cavalry frames are cached per team
+PASS: team 1 cavalry receives mounted pixel sprites
+PASS: team 1 cavalry atlas uses the normalized 88x82 layout
+PASS: cavalry has idle animation
+PASS: cavalry idle frame count is correct
+PASS: cavalry idle frame texture is valid
+PASS: cavalry has run animation
+PASS: cavalry run frame count is correct
+PASS: cavalry run frame texture is valid
+PASS: cavalry has attack animation
+PASS: cavalry attack frame count is correct
+PASS: cavalry attack frame texture is valid
+PASS: cavalry has charge animation
+PASS: cavalry charge frame count is correct
+PASS: cavalry charge frame texture is valid
+PASS: cavalry frames are cached per team
+PASS: cavalry uses the rearing animation for a normal attack
+PASS: cavalry uses the jump animation for a charge
+PASS: cavalry strike timing is explicitly configured
+PASS: melee contact and arrow release have explicit timings
+PASS: swordsmen recover in a guard stance
+PASS: spearmen recover in a defensive stance
+PASS: cavalry returns to mounted idle after an attack
+All combat sprite library smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

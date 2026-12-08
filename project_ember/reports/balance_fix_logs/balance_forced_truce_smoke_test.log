@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: war is forcibly ended on the turn exhaustion reaches 100
+PASS: forced peace creates the standard four-turn truce
+PASS: peace resets exhaustion and war-start fields through set_treaty
+PASS: forced truce is returned to the caller for campaign notifications
+PASS: forced truce creates a Russian event-feed entry
+PASS: forced truce is recorded in diplomatic relationship history
+PASS: attacker's army target is cleared
+PASS: siege state is cleared on the defender city
+PASS: war may continue through exactly 240 elapsed turns
+PASS: war is forcibly ended after more than 240 elapsed turns
+PASS: autonomous war preserves its existing distance-based minimum duration
+PASS: autonomous war is forced into truce once its minimum duration has passed
+PASS: autonomous war ends at exhaustion after its existing minimum duration
+PASS: autonomous forced truce is returned to the worker result
+PASS: player-versus-AI war is also forcibly ended at exhaustion 100
+PASS: AI army stops targeting the player after forced peace
+PASS: player city siege is cleared after the forced truce result is applied
+PASS: legacy war without a start field receives the safe sentinel
+PASS: legacy war does not instantly expire from an old last-change date
+PASS: legacy war duration begins at the first processing turn after load
+PASS: same seed and turn produce identical diplomatic records
+PASS: same seed and turn produce identical event feed
+All 22 forced truce checks passed.

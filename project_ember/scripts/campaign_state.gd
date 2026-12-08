@@ -4,9 +4,11 @@ extends Node
 ## Only persistent data is stored here; scene nodes and UI remain in their own scenes.
 
 const UNIT_CATALOG_SCRIPT = preload("res://scripts/unit_catalog.gd")
+const SaveDataValidatorScript = preload("res://scripts/save_data_validator.gd")
 const EarlyRushTelemetryScript = preload("res://scripts/early_rush_telemetry.gd")
 const ArmyUpgradeCatalogScript = preload("res://scripts/army_upgrade_catalog.gd")
 const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
+const CitySiegeCatalogScript = preload("res://scripts/city_siege_catalog.gd")
 const TerritoryCatalogScript = preload("res://scripts/territory_catalog.gd")
 const BattlefieldBiomesScript = preload("res://scripts/battlefield_biomes.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
@@ -14,6 +16,7 @@ const KingdomAIScript = preload("res://scripts/kingdom_ai.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const WorldEventCatalogScript = preload("res://scripts/world_event_catalog.gd")
 const WorldEventDirectorScript = preload("res://scripts/world_event_director.gd")
+const RandomEventCatalogScript = preload("res://scripts/world_random_event_catalog.gd")
 const FactionCatalogScript = preload("res://scripts/faction_catalog.gd")
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const LordCatalogScript = preload("res://scripts/lord_catalog.gd")
@@ -27,11 +30,13 @@ const HeroAbilityBattlePolicyScript = preload("res://scripts/hero_ability_battle
 const BattleAutoResolverScript = preload("res://scripts/battle_auto_resolver.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
 const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog.gd")
+const WorldLocationGenerationWorkerScript = preload("res://scripts/world_location_generation_worker.gd")
+const CampaignSaveLoadWorkerScript = preload("res://scripts/campaign_save_load_worker.gd")
 const StrategicMapDetailsScript = preload("res://scripts/strategic_map_details.gd")
-const ROLE_MELEE := "melee"
-const ROLE_RANGED := "ranged"
-const ROLE_SPEAR := "spear"
-const ROLE_CAVALRY := "cavalry"
+const ROLE_MELEE := UNIT_CATALOG_SCRIPT.ROLE_MELEE
+const ROLE_RANGED := UNIT_CATALOG_SCRIPT.ROLE_RANGED
+const ROLE_SPEAR := UNIT_CATALOG_SCRIPT.ROLE_SPEAR
+const ROLE_CAVALRY := UNIT_CATALOG_SCRIPT.ROLE_CAVALRY
 const ARMY_CAPACITY := 24
 const MAX_PLAYER_ARMIES := 4
 const PRIMARY_PLAYER_ARMY_ID := "army_primary"
@@ -39,6 +44,38 @@ const SAVE_PATH := "user://project_ember_campaign.json"
 const SAVE_TEMP_PATH := SAVE_PATH + ".tmp"
 const SAVE_BACKUP_PATH := SAVE_PATH + ".bak"
 const SAVE_VERSION := 1
+const SAVE_ARRAY_FIELDS: Array[String] = [
+	"explored_cells", "neutral_locations", "kingdoms", "pending_diplomacy_offers",
+	"player_units", "player_armies", "enemy_units", "hero_roster", "city_buildings",
+	"city_build_queue", "cities", "trade_routes", "outposts",
+]
+const SAVE_DICTIONARY_ARRAY_FIELDS: Array[String] = [
+	"neutral_locations", "kingdoms", "pending_diplomacy_offers", "player_units",
+	"player_armies", "enemy_units", "hero_roster", "city_build_queue", "cities",
+	"trade_routes", "outposts",
+]
+const SAVE_STRING_ARRAY_FIELDS: Array[String] = ["city_buildings"]
+const SAVE_INTEGER_ARRAY_FIELDS: Array[String] = ["explored_cells"]
+const SAVE_DICTIONARY_FIELDS: Array[String] = [
+	"army_upgrades", "player_hero", "player_faction", "enemy_hero",
+	"player_diplomacy_profile", "diplomacy_relations", "campaign_statistics",
+	"pending_world_event", "world_event_director_state", "last_battle_result",
+]
+const SAVE_BOOLEAN_FIELDS: Array[String] = [
+	"tutorial_completed", "enemy_present", "last_battle_report_pending", "city_founded",
+	"settler_active", "campaign_lost", "player_capital_lost",
+]
+const SAVE_STRING_FIELDS: Array[String] = [
+	"world_size_id", "difficulty_id", "campaign_end_reason", "city_defense_mode",
+	"city_name", "selected_player_army_id", "active_hero_id", "last_world_event_text",
+]
+const SAVE_INTEGER_FIELDS: Array[String] = [
+	"version", "world_seed", "world_generation_version", "battle_reward_counter",
+	"arcane_victory_progress", "last_arcane_power_gain", "campaign_winner_id", "turn_number", "world_events_resolved",
+	"player_moves_left", "army_upkeep_last_due", "army_upkeep_last_paid", "city_population",
+	"city_food", "city_gold", "city_production_bank", "active_city_id", "settler_moves_left",
+	"settler_origin_city_id", "settlement_upkeep_last_due", "settlement_upkeep_last_paid",
+]
 const WORLD_RADIUS := WorldGeneratorScript.WORLD_RADIUS
 const WORLD_HEX_COUNT := WorldGeneratorScript.WORLD_HEX_COUNT
 const KINGDOM_COUNT := WorldGeneratorScript.KINGDOM_COUNT
@@ -87,8 +124,26 @@ const CITY_BUILDINGS := {
 		"production_cost": 10,
 		"description": "Открывает найм кавалерии · нужны казармы",
 	},
+	"walls": {
+		"name": "Городские стены",
+		"gold_cost": CitySiegeCatalogScript.WALL_GOLD_COST,
+		"production_cost": CitySiegeCatalogScript.WALL_PRODUCTION_COST,
+		"description": "Замедляют осаду и повышают защиту города",
+	},
 }
 
+var _startup_loading_canvas: CanvasLayer
+var _startup_loading_label: Label
+var _startup_loading_bar: ProgressBar
+var _startup_campaign_read_worker: RefCounted
+var _startup_campaign_read_task_id: int = -1
+var _startup_world_prewarm_worker: RefCounted
+var _startup_world_prewarm_task_id: int = -1
+var _initial_world_prewarm_ms: float = -1.0
+var _initial_campaign_read_ms: float = -1.0
+var _initial_campaign_apply_ms: float = -1.0
+var _startup_campaign_preloaded_data: Dictionary = {}
+var _startup_campaign_preloaded_from_backup: bool = false
 var campaign_started: bool = false
 var campaign_lost: bool = false
 var turn_number: int = 1
@@ -136,6 +191,7 @@ var pending_world_event: Dictionary = {}
 var last_world_event_text: String = ""
 var world_events_resolved: int = 0
 var world_event_director_state: Dictionary = {}
+var live_world_random_event_state: Dictionary = {}
 var battle_kingdom_id: int = -1
 var battle_target_type: String = "kingdom"
 var battle_location_id: String = ""
@@ -146,6 +202,9 @@ var player_capital_cell: Vector2i = Vector2i(-3, 1)
 var player_capital_lost: bool = false
 var explored_cells: Dictionary = {}
 var visible_cells: Dictionary = {}
+## Shows the complete world only while the isolated Live World scene is active.
+## This flag is runtime-only and is deliberately excluded from campaign saves.
+var live_world_observer_mode: bool = false
 
 const ARMY_VISION_RADIUS := 9
 const CITY_VISION_RADIUS := 4
@@ -180,6 +239,20 @@ var settler_origin_city_id: int = -1
 var settlement_upkeep_last_due: int = 0
 var settlement_upkeep_last_paid: int = 0
 
+# Runtime-only Live World visual revisions. These counters are deliberately not
+# part of SAVE_* fields: they are rebuilt from the loaded campaign and therefore
+# do not change the save schema or SAVE_VERSION.
+var live_world_revision_cities: int = 0
+var live_world_revision_outposts: int = 0
+var live_world_revision_ownership: int = 0
+var live_world_revision_detail_geometry: int = 0
+var live_world_revision_neutral_locations: int = 0
+var live_world_revision_armies: int = 0
+var live_world_revision_diplomacy: int = 0
+var live_world_revision_trade_routes: int = 0
+var live_world_revision_economy: int = 0
+var _live_world_revision_fingerprints: Dictionary = {}
+
 var battle_in_progress: bool = false
 var battle_origin_cell: Vector2i = Vector2i.ZERO
 var battle_enemy_cell: Vector2i = Vector2i.ZERO
@@ -187,22 +260,413 @@ var battle_enemy_cell: Vector2i = Vector2i.ZERO
 var battlefield_biome_id: String = BattlefieldBiomesScript.GRASSLAND
 var battlefield_seed: int = 841207
 var battle_territory_armor_bonus: float = 0.0
+var battle_enemy_territory_armor_bonus: float = 0.0
 var battle_reward_counter: int = 0
 var last_battle_result: Dictionary = {}
 var last_battle_report_pending: bool = false
 var _prevent_save_overwrite: bool = false
 
 
+func initialize_live_world_revisions() -> void:
+	# Called after a Live World campaign has been created or loaded. Establish a
+	# baseline without reporting the initial population as a runtime mutation.
+	_live_world_revision_fingerprints = _build_live_world_revision_fingerprints({})
+
+
+func update_live_world_revisions_from_turn_state(state_values: Dictionary) -> void:
+	# The worker publishes detached containers. Compare only the compact fields
+	# used by map layers; do not stringify or deep-copy whole campaign dictionaries.
+	var next_fingerprints := _build_live_world_revision_fingerprints(state_values)
+	for revision_name in [
+		"cities", "outposts", "ownership", "detail_geometry",
+		"neutral_locations", "armies", "diplomacy", "trade_routes", "economy",
+	]:
+		var next_value := int(next_fingerprints.get(revision_name, 0))
+		var previous_value := int(_live_world_revision_fingerprints.get(revision_name, next_value))
+		if next_value == previous_value:
+			continue
+		match revision_name:
+			"cities": live_world_revision_cities += 1
+			"outposts": live_world_revision_outposts += 1
+			"ownership": live_world_revision_ownership += 1
+			"detail_geometry": live_world_revision_detail_geometry += 1
+			"neutral_locations": live_world_revision_neutral_locations += 1
+			"armies": live_world_revision_armies += 1
+			"diplomacy": live_world_revision_diplomacy += 1
+			"trade_routes": live_world_revision_trade_routes += 1
+			"economy": live_world_revision_economy += 1
+	_live_world_revision_fingerprints = next_fingerprints
+
+
+func _build_live_world_revision_fingerprints(state_values: Dictionary) -> Dictionary:
+	var next_cities: Variant = state_values.get("cities", cities)
+	var next_kingdoms: Variant = state_values.get("kingdoms", kingdoms)
+	var next_outposts: Variant = state_values.get("outposts", outposts)
+	var next_neutral: Variant = state_values.get("neutral_locations", neutral_locations)
+	var next_armies: Variant = state_values.get("player_armies", player_armies)
+	var next_relations: Variant = state_values.get("diplomacy_relations", diplomacy_relations)
+	var next_routes: Variant = state_values.get("trade_routes", trade_routes)
+	var city_parts: Array = []
+	var outpost_parts: Array = []
+	var owner_parts: Array = []
+	var geometry_parts: Array = []
+	var neutral_parts: Array = []
+	var army_parts: Array = []
+	var economy_parts: Array = []
+
+	if next_cities is Array:
+		for city_value in next_cities:
+			_append_live_world_city_revision_parts(city_parts, owner_parts, geometry_parts, economy_parts, city_value, -1)
+	if next_kingdoms is Array:
+		for kingdom_index in range(next_kingdoms.size()):
+			var kingdom_value: Variant = next_kingdoms[kingdom_index]
+			if not kingdom_value is Dictionary:
+				continue
+			var kingdom: Dictionary = kingdom_value
+			var alive := bool(kingdom.get("alive", true))
+			var faction_value: Variant = kingdom.get("faction", {})
+			var faction: Dictionary = faction_value if faction_value is Dictionary else {}
+			var people_id_hash := str(faction.get("people_id", "stoneborn")).hash()
+			owner_parts.append([kingdom_index, alive])
+			city_parts.append(["faction", kingdom_index, people_id_hash])
+			outpost_parts.append(["faction", kingdom_index, people_id_hash])
+			var kingdom_cities: Variant = kingdom.get("cities", [])
+			if kingdom_cities is Array:
+				for city_value in kingdom_cities:
+					_append_live_world_city_revision_parts(city_parts, owner_parts, geometry_parts, economy_parts, city_value, kingdom_index)
+			var kingdom_outposts: Variant = kingdom.get("outposts", [])
+			if kingdom_outposts is Array:
+				for outpost_value in kingdom_outposts:
+					_append_live_world_outpost_revision_parts(outpost_parts, geometry_parts, economy_parts, outpost_value, kingdom_index)
+			var army_value: Variant = kingdom.get("army", [])
+			army_parts.append([
+				kingdom_index, alive,
+				hash(army_value),
+				hash(kingdom.get("army_cell", [])),
+				int(kingdom.get("war_target_kingdom_id", -99)),
+				str(kingdom.get("war_target_kind", "")).hash(),
+				int(kingdom.get("war_target_city_index", -1)),
+				hash(kingdom.get("war_target_cell", [])),
+				str(kingdom.get("war_movement_status", "")).hash(),
+			])
+	if next_outposts is Array:
+		var player_faction_value: Variant = state_values.get("player_faction", player_faction)
+		var player_faction_record: Dictionary = player_faction_value if player_faction_value is Dictionary else {}
+		var player_people_id_hash := str(player_faction_record.get("people_id", "stoneborn")).hash()
+		city_parts.append(["player_faction", player_people_id_hash])
+		outpost_parts.append(["player_faction", player_people_id_hash])
+		for outpost_value in next_outposts:
+			_append_live_world_outpost_revision_parts(outpost_parts, geometry_parts, economy_parts, outpost_value, -1)
+	if next_neutral is Array:
+		for neutral_value in next_neutral:
+			if not neutral_value is Dictionary:
+				continue
+			var neutral: Dictionary = neutral_value
+			var neutral_cell := WorldGeneratorScript.array_to_cell(neutral.get("cell", []), Vector2i(9999, 9999))
+			neutral_parts.append([
+				neutral_cell.x, neutral_cell.y,
+				str(neutral.get("type", "ancient_ruins")).hash(),
+				bool(neutral.get("cleared", false)),
+				int(neutral.get("cleared_by", -2)),
+				hash(neutral.get("garrison", [])),
+			])
+			geometry_parts.append([3, neutral_cell.x, neutral_cell.y])
+	if next_armies is Array:
+		for army_value in next_armies:
+			if not army_value is Dictionary:
+				continue
+			var army: Dictionary = army_value
+			army_parts.append([
+				str(army.get("id", "")).hash(),
+				hash(army),
+			])
+
+	return {
+		"cities": hash(city_parts),
+		"outposts": hash(outpost_parts),
+		"ownership": hash(owner_parts),
+		"detail_geometry": hash(geometry_parts),
+		"neutral_locations": hash(neutral_parts),
+		"armies": hash(army_parts),
+		"diplomacy": hash(next_relations),
+		"trade_routes": hash(next_routes),
+		"economy": hash(economy_parts),
+	}
+
+
+func _append_live_world_city_revision_parts(
+		city_parts: Array,
+		owner_parts: Array,
+		geometry_parts: Array,
+		economy_parts: Array,
+		city_value: Variant,
+		owner_id: int
+) -> void:
+	if not city_value is Dictionary:
+		return
+	var city: Dictionary = city_value
+	var cell := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+	var improvements: Variant = city.get("province_improvements", [])
+	var active_events: Variant = city.get("active_random_events", [])
+	var siege: Variant = city.get("siege_state", {})
+	var building_levels: Variant = city.get("building_levels", {})
+	var buildings: Variant = city.get("buildings", [])
+	city_parts.append([
+		owner_id, cell.x, cell.y,
+		str(city.get("name", "Поселение")).hash(),
+		CityDevelopmentCatalogScript.get_city_level(int(city.get("population", 1))),
+		hash(improvements), hash(active_events), hash(buildings),
+		int(building_levels.get("walls", 0)) if building_levels is Dictionary else 0,
+		hash(siege),
+	])
+	owner_parts.append([owner_id, cell.x, cell.y])
+	geometry_parts.append([1, owner_id, cell.x, cell.y])
+	if improvements is Array:
+		for improvement_value in improvements:
+			if not improvement_value is Dictionary:
+				continue
+			var improvement: Dictionary = improvement_value
+			var improvement_cell := WorldGeneratorScript.array_to_cell(improvement.get("cell", []), cell)
+			geometry_parts.append([4, owner_id, improvement_cell.x, improvement_cell.y, str(improvement.get("id", "")).hash()])
+	_append_live_world_economy_revision_parts(economy_parts, city)
+
+
+func _append_live_world_outpost_revision_parts(
+		outpost_parts: Array,
+		geometry_parts: Array,
+		economy_parts: Array,
+		outpost_value: Variant,
+		owner_id: int
+) -> void:
+	if not outpost_value is Dictionary:
+		return
+	var outpost: Dictionary = outpost_value
+	var cell := WorldGeneratorScript.array_to_cell(outpost.get("cell", []), Vector2i(9999, 9999))
+	outpost_parts.append([owner_id, cell.x, cell.y, str(outpost.get("name", "Застава")).hash()])
+	geometry_parts.append([2, owner_id, cell.x, cell.y])
+	_append_live_world_economy_revision_parts(economy_parts, outpost)
+
+
+func _append_live_world_economy_revision_parts(target: Array, value: Variant) -> void:
+	if not value is Dictionary:
+		return
+	var record: Dictionary = value
+	var garrison: Variant = record.get("garrison", [])
+	target.append([
+		int(record.get("gold", 0)), int(record.get("food", 0)),
+		int(record.get("production_bank", 0)), int(record.get("population", 0)),
+		garrison.size() if garrison is Array else 0,
+	])
+
+
+func _exit_tree() -> void:
+	# Startup workers may still be running when the application closes. Join
+	# them before releasing their RefCounted callables and worker objects.
+	_join_startup_worker_tasks()
+
+
+func _join_startup_worker_tasks() -> void:
+	# Claim each task ID before waiting. _exit_tree() and an interrupted startup
+	# coroutine can both reach this helper in the same shutdown window; clearing
+	# the shared ID first prevents a second wait on an already-joined task.
+	var campaign_read_task_id := _startup_campaign_read_task_id
+	_startup_campaign_read_task_id = -1
+	if campaign_read_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(campaign_read_task_id)
+	var world_prewarm_task_id := _startup_world_prewarm_task_id
+	_startup_world_prewarm_task_id = -1
+	if world_prewarm_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(world_prewarm_task_id)
+	_startup_campaign_read_worker = null
+	_startup_world_prewarm_worker = null
+
+
 func _ready() -> void:
-	if load_campaign():
+	_create_startup_loading_overlay()
+	_set_startup_loading_progress(8.0, "Чтение сохранённой кампании…")
+	await get_tree().process_frame
+	if not is_inside_tree():
 		return
+	var campaign_loaded := await _load_campaign_during_startup()
+	if not is_inside_tree():
+		return
+	if campaign_loaded:
+		_set_startup_loading_progress(100.0, "Кампания загружена")
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		_hide_startup_loading_overlay()
+		return
+	var prewarm_started_usec := Time.get_ticks_usec()
+	await _warm_default_world_locations_async()
+	if not is_inside_tree():
+		return
+	_initial_world_prewarm_ms = float(Time.get_ticks_usec() - prewarm_started_usec) / 1000.0
 	if FileAccess.file_exists(SAVE_PATH) and not _preserve_unreadable_save():
+		EmberDiagnostics.record_error_once("campaign-preserve-failed", "Не удалось сохранить копию повреждённого файла кампании. Автосохранение отключено для защиты данных.", "CampaignState._ready", true)
 		push_error("Project Ember: the existing save could not be backed up; automatic saving is disabled to protect it.")
+		_set_startup_loading_progress(94.0, "Сохранение исходного файла перед запуском…")
 		prepare_new_campaign(true)
+	else:
+		_set_startup_loading_progress(94.0, "Создание начального состояния мира…")
+		prepare_new_campaign(false)
+	await get_tree().process_frame
+	if not is_inside_tree():
 		return
-	prepare_new_campaign(false)
+	_hide_startup_loading_overlay()
 
 
+func _load_campaign_during_startup() -> bool:
+	var worker := CampaignSaveLoadWorkerScript.new()
+	_startup_campaign_read_worker = worker
+	var read_started_usec := Time.get_ticks_usec()
+	_startup_campaign_read_task_id = WorkerThreadPool.add_task(
+		Callable(worker, "read_campaign_save").bind(
+			SAVE_PATH,
+			SAVE_BACKUP_PATH,
+			SAVE_VERSION,
+			SAVE_ARRAY_FIELDS,
+			SAVE_DICTIONARY_FIELDS,
+			SAVE_BOOLEAN_FIELDS,
+			SAVE_STRING_FIELDS,
+			SAVE_INTEGER_FIELDS,
+			SAVE_DICTIONARY_ARRAY_FIELDS,
+			SAVE_STRING_ARRAY_FIELDS,
+			SAVE_INTEGER_ARRAY_FIELDS
+		),
+		false,
+		"Project Ember campaign save read and validation"
+	)
+	if _startup_campaign_read_task_id < 0:
+		_startup_campaign_read_worker = null
+		return load_campaign()
+	var progress_value := 10.0
+	while not WorkerThreadPool.is_task_completed(_startup_campaign_read_task_id):
+		progress_value = minf(24.0, progress_value + 0.12)
+		_set_startup_loading_progress(progress_value, "Чтение и проверка сохранения…")
+		await get_tree().process_frame
+		if not is_inside_tree():
+			_join_startup_worker_tasks()
+			return false
+	_join_startup_worker_tasks_for_campaign_read()
+	_initial_campaign_read_ms = float(Time.get_ticks_usec() - read_started_usec) / 1000.0
+	var result := worker.take_result()
+	_startup_campaign_read_worker = null
+	if not bool(result.get("success", false)):
+		return false
+	var payload_value: Variant = result.get("payload", {})
+	if not payload_value is Dictionary:
+		return false
+	_startup_campaign_preloaded_data = payload_value
+	_startup_campaign_preloaded_from_backup = bool(result.get("loaded_from_backup", false))
+	_set_startup_loading_progress(25.0, "Применение состояния кампании…")
+	var apply_started_usec := Time.get_ticks_usec()
+	var loaded := load_campaign()
+	_initial_campaign_apply_ms = float(Time.get_ticks_usec() - apply_started_usec) / 1000.0
+	return loaded
+
+
+func _join_startup_worker_tasks_for_campaign_read() -> void:
+	var campaign_read_task_id := _startup_campaign_read_task_id
+	_startup_campaign_read_task_id = -1
+	if campaign_read_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(campaign_read_task_id)
+
+
+func get_initial_campaign_read_ms() -> float:
+	return _initial_campaign_read_ms
+
+
+func get_initial_campaign_apply_ms() -> float:
+	return _initial_campaign_apply_ms
+
+
+func _create_startup_loading_overlay() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.name = "CampaignStartupLoadingOverlay"
+	canvas.layer = 125
+	add_child(canvas)
+	_startup_loading_canvas = canvas
+	var background := ColorRect.new()
+	background.color = Color("#09131c")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.add_child(background)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(280.0, 110.0)
+	center.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 9)
+	panel.add_child(layout)
+	var title := Label.new()
+	title.text = "PROJECT EMBER"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("#e8c98a"))
+	layout.add_child(title)
+	_startup_loading_label = Label.new()
+	_startup_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_startup_loading_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(_startup_loading_label)
+	_startup_loading_bar = ProgressBar.new()
+	_startup_loading_bar.min_value = 0.0
+	_startup_loading_bar.max_value = 100.0
+	_startup_loading_bar.show_percentage = false
+	_startup_loading_bar.custom_minimum_size = Vector2(250.0, 8.0)
+	layout.add_child(_startup_loading_bar)
+
+
+func _set_startup_loading_progress(value: float, message: String) -> void:
+	if is_instance_valid(_startup_loading_label):
+		_startup_loading_label.text = message
+	if is_instance_valid(_startup_loading_bar):
+		_startup_loading_bar.value = clampf(value, 0.0, 100.0)
+
+
+func _hide_startup_loading_overlay() -> void:
+	if is_instance_valid(_startup_loading_canvas):
+		_startup_loading_canvas.queue_free()
+	_startup_loading_canvas = null
+	_startup_loading_label = null
+	_startup_loading_bar = null
+
+
+func _warm_default_world_locations_async() -> void:
+	_set_startup_loading_progress(28.0, "Подготовка рельефа и точек интереса мира…")
+	var startup_world_size := CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID
+	WorldGeneratorScript.set_active_world_radius(CampaignSetupCatalogScript.get_world_radius(startup_world_size))
+	var worker := WorldLocationGenerationWorkerScript.new()
+	_startup_world_prewarm_worker = worker
+	_startup_world_prewarm_task_id = WorkerThreadPool.add_task(
+		Callable(worker, "warm_cache").bind(WorldGeneratorScript.DEFAULT_SEED, WorldGeneratorScript.WORLD_GENERATION_VERSION),
+		false,
+		"Project Ember startup world pre-generation"
+	)
+	if _startup_world_prewarm_task_id < 0:
+		_startup_world_prewarm_worker = null
+		WorldLocationCatalogScript.generate_locations(WorldGeneratorScript.DEFAULT_SEED, WorldGeneratorScript.WORLD_GENERATION_VERSION)
+		return
+	var progress_value := 32.0
+	while not WorkerThreadPool.is_task_completed(_startup_world_prewarm_task_id):
+		progress_value = minf(88.0, progress_value + 0.18)
+		_set_startup_loading_progress(progress_value, "Формирование точек интереса…")
+		await get_tree().process_frame
+		if not is_inside_tree():
+			_join_startup_worker_tasks()
+			return
+	var world_prewarm_task_id := _startup_world_prewarm_task_id
+	_startup_world_prewarm_task_id = -1
+	if world_prewarm_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(world_prewarm_task_id)
+	_startup_world_prewarm_worker = null
+
+
+func get_initial_world_prewarm_ms() -> float:
+	return _initial_world_prewarm_ms
+
+
+@warning_ignore("unused_parameter")
 func prepare_new_campaign(
 		preserve_existing_save: bool = false,
 		selected_world_size_id: String = CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID,
@@ -275,8 +739,10 @@ func _preserve_unreadable_save() -> bool:
 	var backup_absolute := ProjectSettings.globalize_path(backup_path)
 	var copy_error: Error = DirAccess.copy_absolute(source_absolute, backup_absolute)
 	if copy_error != OK:
+		EmberDiagnostics.record_error_once("campaign-corrupt-copy", "Не удалось сохранить копию повреждённого файла кампании. Исходный файл не удалён.", "CampaignState._preserve_unreadable_save", true)
 		push_error("Project Ember: could not preserve unreadable save. Error code: %d" % int(copy_error))
 		return false
+	EmberDiagnostics.record_warning_once("campaign-corrupt-save", "Основное сохранение не прошло проверку. Его копия сохранена отдельно; данные не перезаписывались автоматически.", "CampaignState._preserve_unreadable_save", true)
 	push_warning("Project Ember: unreadable save preserved as %s before starting a fresh campaign." % backup_path)
 	return true
 
@@ -332,6 +798,14 @@ func new_campaign(persist: bool = true, selected_world_seed: int = -1) -> void:
 	last_world_event_text = ""
 	world_events_resolved = 0
 	world_event_director_state = WorldEventDirectorScript.create_state()
+	live_world_random_event_state = {
+		"seed": world_seed,
+		"events_without_trigger": 0,
+		"last_event_turn": 0,
+		"sequence": 0,
+		"last_probability": RandomEventCatalogScript.BASE_WORLD_EVENT_CHANCE,
+		"last_new_event_count": 0,
+	}
 	last_kingdom_events.clear()
 	battle_kingdom_id = -1
 	battle_target_type = "kingdom"
@@ -669,6 +1143,8 @@ func move_selected_player_army(target_cell: Vector2i) -> bool:
 	if is_campaign_finished() or battle_in_progress or player_moves_left <= 0:
 		return false
 	_sync_selected_player_army_from_legacy()
+	if not WorldGeneratorScript.is_inside_world(player_cell):
+		return false
 	if WorldGeneratorScript.hex_distance(player_cell, target_cell) != 1:
 		return false
 	if not WorldGeneratorScript.is_inside_world(target_cell) or get_world_terrain(target_cell) == "water":
@@ -688,6 +1164,15 @@ func move_selected_player_army(target_cell: Vector2i) -> bool:
 	return true
 
 
+func _make_unique_legacy_entity_id(prefix: String, preferred_index: int, seen_ids: Dictionary) -> String:
+	var serial := maxi(0, preferred_index)
+	var candidate := "%s_%d" % [prefix, serial]
+	while seen_ids.has(candidate):
+		serial += 1
+		candidate = "%s_%d" % [prefix, serial]
+	return candidate
+
+
 func _read_player_armies(value: Variant, fallback: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen_ids: Dictionary = {}
@@ -700,7 +1185,7 @@ func _read_player_armies(value: Variant, fallback: Dictionary) -> Array[Dictiona
 			var raw: Dictionary = raw_value
 			var army_id := str(raw.get("id", "")).strip_edges()
 			if army_id.is_empty() or seen_ids.has(army_id):
-				army_id = "army_legacy_%d" % index
+				army_id = _make_unique_legacy_entity_id("army_legacy", index, seen_ids)
 			seen_ids[army_id] = true
 			var fallback_cell := WorldGeneratorScript.array_to_cell(fallback.get("cell", []), player_cell)
 			var army_cell := WorldGeneratorScript.array_to_cell(raw.get("cell", []), fallback_cell)
@@ -908,7 +1393,7 @@ func _read_hero_roster(value: Variant, fallback_hero: Dictionary) -> Array[Dicti
 			var hero := _read_hero_record(raw_hero, fallback)
 			var hero_id := str(hero.get("id", "")).strip_edges()
 			if hero_id.is_empty() or seen_ids.has(hero_id):
-				hero_id = "hero_legacy_%d" % index
+				hero_id = _make_unique_legacy_entity_id("hero_legacy", index, seen_ids)
 			hero["id"] = hero_id
 			if hero_id == "hero_ruler":
 				hero["kind"] = "ruler"
@@ -1233,8 +1718,15 @@ func begin_battle(biome_id: String = "", kingdom_id: int = -1) -> bool:
 	if kingdom_id < 0 or kingdom_id >= kingdoms.size():
 		return false
 	var target_kingdom: Dictionary = kingdoms[kingdom_id]
+	if not bool(target_kingdom.get("alive", true)):
+		return false
 	var target_army: Array[Dictionary] = _read_unit_records(target_kingdom.get("army", []))
 	if target_army.is_empty():
+		return false
+	var target_cell := WorldGeneratorScript.array_to_cell(target_kingdom.get("army_cell", []), Vector2i(9999, 9999))
+	if not WorldGeneratorScript.is_inside_world(player_cell) or not WorldGeneratorScript.is_inside_world(target_cell):
+		return false
+	if WorldGeneratorScript.hex_distance(player_cell, target_cell) > 1:
 		return false
 	var diplomatic_record := DiplomacyCatalogScript.get_record(diplomacy_relations, -1, kingdom_id)
 	var current_treaty := str(diplomatic_record.get("treaty", "peace"))
@@ -1308,27 +1800,105 @@ func _ensure_war_for_city_attack(kingdom_id: int) -> bool:
 
 
 func begin_city_battle(kingdom_id: int, city_index: int) -> bool:
-	if battle_in_progress or is_campaign_finished() or player_units.is_empty() or kingdom_id < 0 or kingdom_id >= kingdoms.size():
+	_sync_selected_player_army_from_legacy()
+	if battle_in_progress or is_campaign_finished() or kingdom_id < 0 or kingdom_id >= kingdoms.size():
 		return false
 	if cities.size() >= SettlementCatalogScript.MAX_PLAYER_SETTLEMENTS:
 		return false
 	var target_kingdom: Dictionary = kingdoms[kingdom_id]
 	if not bool(target_kingdom.get("alive", true)):
 		return false
-	var target_cities: Variant = target_kingdom.get("cities", [])
-	if not target_cities is Array or city_index < 0 or city_index >= target_cities.size():
+	var target_cities_value: Variant = target_kingdom.get("cities", [])
+	if not target_cities_value is Array or city_index < 0 or city_index >= target_cities_value.size():
 		return false
 	if not _read_unit_records(target_kingdom.get("army", [])).is_empty():
 		return false
+	var target_cities: Array = target_cities_value
 	var target_city: Dictionary = target_cities[city_index]
 	var target_cell := WorldGeneratorScript.array_to_cell(target_city.get("cell", []), Vector2i(9999, 9999))
-	if WorldGeneratorScript.hex_distance(player_cell, target_cell) > 1:
+	if not WorldGeneratorScript.is_inside_world(target_cell):
 		return false
+	var siege_state := CitySiegeCatalogScript.normalize_siege_state(target_city.get("siege_state", {}))
+	if not siege_state.is_empty() and int(siege_state.get("attacker_id", -99)) != CitySiegeCatalogScript.PLAYER_ATTACKER_ID:
+		return false
+	if not siege_state.is_empty():
+		var current_besieger := _find_player_siege_army_record(siege_state, target_cell)
+		var current_besieger_id := str(current_besieger.get("id", ""))
+		if current_besieger_id.is_empty() or not _activate_player_siege_army(current_besieger_id):
+			return false
+	if not WorldGeneratorScript.is_inside_world(player_cell) or player_units.is_empty() or WorldGeneratorScript.hex_distance(player_cell, target_cell) > 1:
+		return false
+	if not siege_state.is_empty():
+		var siege_army_id := str(siege_state.get("attacker_army_id", ""))
+		if not siege_army_id.is_empty() and siege_army_id != selected_player_army_id:
+			return false
+	# Do not declare war for an assault that cannot start. All local preconditions
+	# (available army, range, and exclusive siege ownership) must pass first.
 	if not _ensure_war_for_city_attack(kingdom_id):
 		return false
+	var siege_started := siege_state.is_empty()
+	if siege_started:
+		var wall_level := CitySiegeCatalogScript.get_wall_level(target_city)
+		siege_state = CitySiegeCatalogScript.create_siege_state(CitySiegeCatalogScript.PLAYER_ATTACKER_ID, turn_number, wall_level)
+		siege_state["last_progress_turn"] = turn_number
+		siege_state["attacker_army_id"] = selected_player_army_id if not selected_player_army_id.is_empty() else PRIMARY_PLAYER_ARMY_ID
+	else:
+		if str(siege_state.get("attacker_army_id", "")).is_empty():
+			siege_state["attacker_army_id"] = selected_player_army_id if not selected_player_army_id.is_empty() else PRIMARY_PLAYER_ARMY_ID
+	target_city["siege_state"] = siege_state
+	target_cities[city_index] = target_city
+	target_kingdom["cities"] = target_cities
+	kingdoms[kingdom_id] = target_kingdom
+	if siege_started:
+		_append_city_siege_feed_event("Начата осада города «%s» твоей армией." % str(target_city.get("name", "город")))
+		EarlyRushTelemetryScript.record_event("siege_started", _build_early_rush_context(kingdom_id, city_index, "city"))
+		save_campaign()
+		return true
+	if float(siege_state.get("progress", 0.0)) < CitySiegeCatalogScript.SIEGE_SURRENDER_PROGRESS:
+		return true
+	return _begin_player_city_assault_battle(kingdom_id, city_index)
+
+
+func _begin_player_city_assault_battle(kingdom_id: int, city_index: int) -> bool:
+	if battle_in_progress or kingdom_id < 0 or kingdom_id >= kingdoms.size():
+		return false
+	var target_kingdom: Dictionary = kingdoms[kingdom_id]
+	if not bool(target_kingdom.get("alive", true)) or not _read_unit_records(target_kingdom.get("army", [])).is_empty():
+		return false
+	var target_cities_value: Variant = target_kingdom.get("cities", [])
+	if not target_cities_value is Array or city_index < 0 or city_index >= target_cities_value.size():
+		return false
+	var target_cities: Array = target_cities_value
+	var target_city: Dictionary = target_cities[city_index]
+	var target_cell := WorldGeneratorScript.array_to_cell(target_city.get("cell", []), Vector2i(9999, 9999))
+	if not WorldGeneratorScript.is_inside_world(target_cell):
+		return false
+	var siege_state := CitySiegeCatalogScript.normalize_siege_state(target_city.get("siege_state", {}))
+	if int(siege_state.get("attacker_id", -99)) != CitySiegeCatalogScript.PLAYER_ATTACKER_ID:
+		return false
+	var besieging_army := _find_player_siege_army_record(siege_state, target_cell)
+	var besieging_army_id := str(besieging_army.get("id", ""))
+	if besieging_army_id.is_empty() or not _activate_player_siege_army(besieging_army_id):
+		return false
+	if not WorldGeneratorScript.is_inside_world(player_cell) or WorldGeneratorScript.hex_distance(player_cell, target_cell) > 1:
+		return false
+	var wall_level := CitySiegeCatalogScript.get_wall_level(target_city)
+	target_city["siege_state"] = {}
+	target_cities[city_index] = target_city
+	target_kingdom["cities"] = target_cities
+	kingdoms[kingdom_id] = target_kingdom
 	var garrison := ConquestCatalogScript.normalize_garrison(target_city.get("garrison", []))
 	if garrison.is_empty():
-		return capture_kingdom_city(kingdom_id, city_index)
+		var captured := capture_kingdom_city(kingdom_id, city_index)
+		if captured:
+			_append_city_siege_feed_event("Город «%s» капитулировал после осады и перешёл под твой контроль." % str(target_city.get("name", "город")))
+			var captured_level := CityDevelopmentCatalogScript.get_city_level(clampi(int(target_city.get("population", 2)), 1, 20))
+			var captured_capital := bool(target_city.get("is_capital", int(target_city.get("id", city_index)) == 0))
+			if captured_capital or captured_level >= 3:
+				var audio_manager := get_node_or_null("/root/AudioManager")
+				if is_instance_valid(audio_manager):
+					audio_manager.call("play_music_jingle", "victory_theme")
+		return captured
 	battle_kingdom_id = kingdom_id
 	battle_city_index = city_index
 	battle_target_type = "city"
@@ -1344,6 +1914,7 @@ func begin_city_battle(kingdom_id: int, city_index: int) -> bool:
 	battle_origin_cell = player_cell
 	battle_enemy_cell = target_cell
 	battle_territory_armor_bonus = TerritoryCatalogScript.get_defensive_armor_bonus(player_cell, cities, kingdoms, outposts)
+	battle_enemy_territory_armor_bonus = float(wall_level) * CitySiegeCatalogScript.WALL_MANUAL_BATTLE_ARMOR_PER_LEVEL
 	var battle_terrain_map: Dictionary = {}
 	for offset in WorldGeneratorScript.neighbors():
 		var neighbor := player_cell + offset
@@ -1352,8 +1923,221 @@ func begin_city_battle(kingdom_id: int, city_index: int) -> bool:
 	battlefield_biome_id = generated_biome
 	battlefield_seed = BattlefieldBiomesScript.seed_for_cell(player_cell)
 	battle_in_progress = true
-	EarlyRushTelemetryScript.record_event("siege_started", _build_early_rush_context(kingdom_id, city_index, "city"))
+	_append_city_siege_feed_event("Осада города «%s» завершена. Начался штурм." % str(target_city.get("name", "город")))
 	return true
+
+
+func _append_city_siege_feed_event(message: String) -> void:
+	var siege_entries := 0
+	for event_text in last_kingdom_events:
+		var lowered := str(event_text).to_lower()
+		if lowered.contains("осад") or lowered.contains("штурм города") or lowered.contains("капитулировал") or lowered.contains("дань"):
+			siege_entries += 1
+	if siege_entries < CitySiegeCatalogScript.MAX_SIEGE_FEED_ENTRIES_PER_TURN:
+		last_kingdom_events.append(message)
+
+
+func _find_player_siege_army_record(siege_state: Dictionary, siege_city_cell: Vector2i) -> Dictionary:
+	var requested_army_id := str(siege_state.get("attacker_army_id", "")).strip_edges()
+	var fallback_record: Dictionary = {}
+	for record_value in player_armies:
+		if not record_value is Dictionary:
+			continue
+		var record: Dictionary = record_value
+		var army_id := str(record.get("id", "")).strip_edges()
+		if army_id.is_empty() or (not requested_army_id.is_empty() and army_id != requested_army_id):
+			continue
+		var army_cell := WorldGeneratorScript.array_to_cell(record.get("cell", []), Vector2i(9999, 9999))
+		if not WorldGeneratorScript.is_inside_world(army_cell) or WorldGeneratorScript.hex_distance(army_cell, siege_city_cell) > 1:
+			continue
+		var units := _read_unit_records(record.get("units", []))
+		if units.is_empty():
+			continue
+		var candidate := record.duplicate(true)
+		candidate["id"] = army_id
+		candidate["units"] = units
+		if army_id == selected_player_army_id:
+			return candidate
+		if fallback_record.is_empty():
+			fallback_record = candidate
+	if not fallback_record.is_empty():
+		return fallback_record
+	if not requested_army_id.is_empty() and not player_armies.is_empty():
+		return {}
+	var legacy_units := _read_unit_records(player_units)
+	if legacy_units.is_empty() or not WorldGeneratorScript.is_inside_world(player_cell) or WorldGeneratorScript.hex_distance(player_cell, siege_city_cell) > 1:
+		return {}
+	var legacy_id := selected_player_army_id if not selected_player_army_id.is_empty() else PRIMARY_PLAYER_ARMY_ID
+	if not requested_army_id.is_empty() and requested_army_id != legacy_id:
+		return {}
+	return {"id": legacy_id, "cell": WorldGeneratorScript.cell_to_array(player_cell), "units": legacy_units}
+
+
+func _activate_player_siege_army(army_id: String) -> bool:
+	if army_id.is_empty():
+		return false
+	_sync_selected_player_army_from_legacy()
+	if player_armies.is_empty():
+		if selected_player_army_id.is_empty():
+			selected_player_army_id = army_id
+		return selected_player_army_id == army_id and not _read_unit_records(player_units).is_empty()
+	if _get_player_army_index(army_id) < 0:
+		return false
+	if selected_player_army_id != army_id:
+		selected_player_army_id = army_id
+	return _load_selected_player_army_to_legacy()
+
+
+func _clear_player_led_sieges_against_kingdom(kingdom_id: int) -> void:
+	if kingdom_id < 0 or kingdom_id >= kingdoms.size():
+		return
+	var defender: Dictionary = kingdoms[kingdom_id]
+	var city_values: Variant = defender.get("cities", [])
+	if not city_values is Array:
+		return
+	var defender_cities: Array = city_values
+	var changed := false
+	for city_index in range(defender_cities.size()):
+		if not defender_cities[city_index] is Dictionary:
+			continue
+		var city: Dictionary = defender_cities[city_index]
+		var siege_state := CitySiegeCatalogScript.normalize_siege_state(city.get("siege_state", {}))
+		if siege_state.is_empty() or int(siege_state.get("attacker_id", -99)) != CitySiegeCatalogScript.PLAYER_ATTACKER_ID:
+			continue
+		city["siege_state"] = {}
+		defender_cities[city_index] = city
+		changed = true
+		_append_city_siege_feed_event("Осада города «%s» прекращена: с державой заключён мир." % str(city.get("name", "город")))
+	if changed:
+		defender["cities"] = defender_cities
+		kingdoms[kingdom_id] = defender
+
+
+func _clear_ai_led_sieges_from_player_cities(kingdom_id: int) -> void:
+	if kingdom_id < 0 or kingdom_id >= kingdoms.size():
+		return
+	var changed := false
+	for city_index in range(cities.size()):
+		if not cities[city_index] is Dictionary:
+			continue
+		var city: Dictionary = cities[city_index]
+		var siege_state := CitySiegeCatalogScript.normalize_siege_state(city.get("siege_state", {}))
+		if siege_state.is_empty() or int(siege_state.get("attacker_id", -999)) != kingdom_id:
+			continue
+		city["siege_state"] = {}
+		cities[city_index] = city
+		changed = true
+		_append_city_siege_feed_event("Осада города «%s» прекращена: с державой заключён мир." % str(city.get("name", "город")))
+	if changed and active_city_id >= 0 and active_city_id < cities.size():
+		_load_active_city()
+
+
+func _clear_player_ai_peace_siege_state(kingdom_id: int) -> void:
+	# Peace ends the field order and both directions of city siege ownership.
+	# Clear a stale manual-defense handoff even if a damaged legacy record no
+	# longer contains the matching detailed war order.
+	KingdomAIScript.clear_war_order_for_pair(kingdoms, kingdom_id, DiplomacyCatalogScript.PLAYER_ID)
+	if kingdom_id >= 0 and kingdom_id < kingdoms.size():
+		var attacker: Dictionary = kingdoms[kingdom_id]
+		attacker.erase("pending_player_siege")
+		kingdoms[kingdom_id] = attacker
+	_clear_player_led_sieges_against_kingdom(kingdom_id)
+	_clear_ai_led_sieges_from_player_cities(kingdom_id)
+
+
+func _advance_player_led_city_sieges() -> void:
+	_sync_selected_player_army_from_legacy()
+	for defender_id in range(kingdoms.size()):
+		var defender: Dictionary = kingdoms[defender_id]
+		if not bool(defender.get("alive", true)):
+			continue
+		var cities_value: Variant = defender.get("cities", [])
+		if not cities_value is Array:
+			continue
+		var defender_cities: Array = cities_value
+		var changed := false
+		for city_index in range(defender_cities.size()):
+			if not defender_cities[city_index] is Dictionary:
+				continue
+			var city: Dictionary = defender_cities[city_index]
+			var siege_state := CitySiegeCatalogScript.normalize_siege_state(city.get("siege_state", {}))
+			if siege_state.is_empty() or int(siege_state.get("attacker_id", -99)) != CitySiegeCatalogScript.PLAYER_ATTACKER_ID:
+				continue
+			var player_treaty := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, defender_id)
+			if str(player_treaty.get("treaty", "peace")) != "war":
+				city["siege_state"] = {}
+				defender_cities[city_index] = city
+				changed = true
+				_append_city_siege_feed_event("Осада города «%s» прекращена: с державой заключён мир." % str(city.get("name", "город")))
+				continue
+			var siege_city_cell := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+			if not WorldGeneratorScript.is_inside_world(siege_city_cell) or not bool(defender.get("alive", true)) or not _read_unit_records(defender.get("army", [])).is_empty():
+				city["siege_state"] = {}
+				defender_cities[city_index] = city
+				changed = true
+				_append_city_siege_feed_event("Осада города «%s» прекращена: подступы больше не блокируются." % str(city.get("name", "город")))
+				continue
+			var besieging_army := _find_player_siege_army_record(siege_state, siege_city_cell)
+			var besieging_army_id := str(besieging_army.get("id", ""))
+			var besieging_units := _read_unit_records(besieging_army.get("units", []))
+			var attacker_strength := CitySiegeCatalogScript.get_force_strength(besieging_units)
+			if besieging_army_id.is_empty() or attacker_strength <= 0.0:
+				city["siege_state"] = {}
+				defender_cities[city_index] = city
+				changed = true
+				_append_city_siege_feed_event("Осада города «%s» прекращена: осаждающая армия потеряла подступы или больше не существует." % str(city.get("name", "город")))
+				continue
+			if str(siege_state.get("attacker_army_id", "")).is_empty():
+				siege_state["attacker_army_id"] = besieging_army_id
+				city["siege_state"] = siege_state
+			var wall_level := CitySiegeCatalogScript.get_wall_level(city)
+			var garrison := ConquestCatalogScript.normalize_garrison(city.get("garrison", []))
+			var defender_strength := CitySiegeCatalogScript.get_force_strength(garrison)
+			var protected_defender_strength := defender_strength * (1.0 + float(wall_level) * CitySiegeCatalogScript.WALL_DEFENSE_PER_LEVEL)
+			var relief_strength := KingdomAIScript._get_siege_relief_strength(defender_id, CitySiegeCatalogScript.PLAYER_ATTACKER_ID, city, kingdoms, diplomacy_relations, turn_number)
+			var result := CitySiegeCatalogScript.advance_siege(city, CitySiegeCatalogScript.PLAYER_ATTACKER_ID, turn_number, attacker_strength, protected_defender_strength, wall_level, relief_strength)
+			var outcome := str(result.get("outcome", "active"))
+			var progress := float(result.get("progress", 0.0))
+			var ticks := int(result.get("ticks", 0))
+			if outcome == "relieved":
+				city["siege_state"] = {}
+				defender_cities[city_index] = city
+				changed = true
+				_append_city_siege_feed_event("Союзники державы «%s» сняли твою осаду города «%s»." % [str(defender.get("name", "противника")), str(city.get("name", "город"))])
+				continue
+			if outcome != "relief" and CitySiegeCatalogScript.can_accept_tribute(city, attacker_strength, protected_defender_strength, ticks, wall_level):
+				var tribute := CitySiegeCatalogScript.get_tribute_amount(city, wall_level)
+				if tribute > 0:
+					city["gold"] = maxi(0, int(city.get("gold", 0)) - tribute)
+					defender_cities[city_index] = city
+					defender["cities"] = defender_cities
+					kingdoms[defender_id] = defender
+					_capital_gold_change(cities, tribute)
+					DiplomacyCatalogScript.set_treaty(diplomacy_relations, defender_id, DiplomacyCatalogScript.PLAYER_ID, "tribute", turn_number, CitySiegeCatalogScript.SIEGE_TRIBUTE_TREATY_TURNS, DiplomacyCatalogScript.PLAYER_ID)
+					city["siege_state"] = {}
+					defender_cities[city_index] = city
+					defender["cities"] = defender_cities
+					kingdoms[defender_id] = defender
+					_append_city_siege_feed_event("Держава «%s» выплатила тебе дань %d золота и заключила соглашение на %d ходов. Осада города «%s» снята." % [str(defender.get("name", "противника")), tribute, CitySiegeCatalogScript.SIEGE_TRIBUTE_TREATY_TURNS, str(city.get("name", "город"))])
+					changed = true
+					continue
+			if outcome == "surrender":
+				var final_state: Dictionary = result.get("state", siege_state).duplicate(true)
+				final_state["progress"] = CitySiegeCatalogScript.SIEGE_SURRENDER_PROGRESS
+				city["siege_state"] = final_state
+				defender_cities[city_index] = city
+				defender["cities"] = defender_cities
+				kingdoms[defender_id] = defender
+				_append_city_siege_feed_event("Город «%s» капитулировал после %d ходов осады. Начинается решающий штурм." % [str(city.get("name", "город")), ticks])
+				_begin_player_city_assault_battle(defender_id, city_index)
+				return
+			defender_cities[city_index] = city
+			changed = true
+			if outcome == "relief" or ticks % 2 == 0:
+				_append_city_siege_feed_event("Осада «%s»: прогресс %d%% · ход %d." % [str(city.get("name", "город")), roundi(progress), ticks])
+		if changed:
+			defender["cities"] = defender_cities
+			kingdoms[defender_id] = defender
 
 
 func get_battle_player_units() -> Array[Dictionary]:
@@ -1367,6 +2151,9 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 		return false
 	if city_index < 0 or city_index >= cities.size():
 		return false
+	var attacker_relation := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, attacker_kingdom_id)
+	if str(attacker_relation.get("treaty", "peace")) != "war":
+		return false
 	var attacker: Dictionary = kingdoms[attacker_kingdom_id]
 	if not bool(attacker.get("alive", true)):
 		return false
@@ -1376,6 +2163,8 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 	var city: Dictionary = cities[city_index]
 	var city_cell_value := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
 	var attacker_cell := WorldGeneratorScript.array_to_cell(attacker.get("army_cell", []), Vector2i(9999, 9999))
+	if not WorldGeneratorScript.is_inside_world(city_cell_value) or not WorldGeneratorScript.is_inside_world(attacker_cell):
+		return false
 	if WorldGeneratorScript.hex_distance(city_cell_value, attacker_cell) > 1:
 		return false
 	var defenders := ConquestCatalogScript.normalize_garrison(city.get("garrison", []))
@@ -1420,7 +2209,8 @@ func begin_player_city_defense_battle(attacker_kingdom_id: int, city_index: int)
 	kingdoms[attacker_kingdom_id] = attacker
 	battle_origin_cell = city_cell_value
 	battle_enemy_cell = attacker_cell
-	battle_territory_armor_bonus = TerritoryCatalogScript.get_defensive_armor_bonus(city_cell_value, cities, kingdoms, outposts)
+	var wall_level := CitySiegeCatalogScript.get_wall_level(city)
+	battle_territory_armor_bonus = TerritoryCatalogScript.get_defensive_armor_bonus(city_cell_value, cities, kingdoms, outposts) + float(wall_level) * CitySiegeCatalogScript.WALL_MANUAL_BATTLE_ARMOR_PER_LEVEL
 	var battle_terrain_map: Dictionary = {}
 	for offset in WorldGeneratorScript.neighbors():
 		var neighbor := city_cell_value + offset
@@ -1444,7 +2234,7 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 		return false
 	var source_city: Dictionary = source_cities[city_index].duplicate(true)
 	var source_cell := WorldGeneratorScript.array_to_cell(source_city.get("cell", []), Vector2i(9999, 9999))
-	if not WorldGeneratorScript.is_inside_world(source_cell) or WorldGeneratorScript.hex_distance(player_cell, source_cell) > 1:
+	if not WorldGeneratorScript.is_inside_world(player_cell) or not WorldGeneratorScript.is_inside_world(source_cell) or WorldGeneratorScript.hex_distance(player_cell, source_cell) > 1:
 		return false
 	_save_active_city()
 	var early_rush_capture_context := _build_early_rush_context(kingdom_id, city_index, "city")
@@ -1467,6 +2257,27 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 		source_city.get("province_improvements", []),
 		[]
 	)
+	# Random-event and loyalty state belongs to the settlement, not its former
+	# ruler. Preserve it exactly as normal active-city save/load does; siege and
+	# garrison state are deliberately reset because the previous defense ended.
+	conquered["loyalty"] = clampi(
+		int(source_city.get("loyalty", RandomEventCatalogScript.DEFAULT_CITY_LOYALTY)),
+		RandomEventCatalogScript.MIN_CITY_LOYALTY,
+		RandomEventCatalogScript.MAX_CITY_LOYALTY
+	)
+	conquered["event_growth_progress"] = clampf(
+		float(source_city.get("event_growth_progress", 0.0)),
+		-RandomEventCatalogScript.EVENT_GROWTH_PROGRESS_LIMIT,
+		RandomEventCatalogScript.EVENT_GROWTH_PROGRESS_LIMIT
+	)
+	conquered["event_loyalty_progress"] = clampf(
+		float(source_city.get("event_loyalty_progress", 0.0)),
+		-RandomEventCatalogScript.EVENT_LOYALTY_PROGRESS_LIMIT,
+		RandomEventCatalogScript.EVENT_LOYALTY_PROGRESS_LIMIT
+	)
+	var active_random_events_value: Variant = source_city.get("active_random_events", [])
+	conquered["active_random_events"] = active_random_events_value.duplicate(true) if active_random_events_value is Array else []
+	conquered["siege_state"] = {}
 	conquered["last_event"] = "Город завоёван на %d-м ходу. Гарнизон уничтожен." % turn_number
 	cities.append(conquered)
 	_increment_campaign_stat("cities_captured")
@@ -1481,11 +2292,15 @@ func capture_kingdom_city(kingdom_id: int, city_index: int) -> bool:
 		kingdom["outposts"] = []
 		kingdom["arcane_victory_progress"] = 0
 		kingdom["last_action"] = "Королевство уничтожено"
+		KingdomAIScript.clear_eliminated_kingdom_orders(kingdom)
 		DiplomacyCatalogScript.eliminate_kingdom(diplomacy_relations, kingdom_id, kingdoms.size(), turn_number)
 		_remove_pending_offers_for_kingdom(kingdom_id)
 	else:
 		kingdom["last_action"] = "Потерял город: %s" % str(source_city.get("name", "город"))
 	kingdoms[kingdom_id] = kingdom
+	KingdomAIScript.remap_war_city_orders_after_city_removal(kingdoms, kingdom_id, city_index, source_cell)
+	if not bool(kingdom.get("alive", true)):
+		KingdomAIScript.clear_war_orders_targeting_kingdom(kingdoms, kingdom_id)
 	active_city_id = cities.size() - 1
 	_load_active_city()
 	_sync_primary_kingdom()
@@ -1582,8 +2397,8 @@ func get_battle_estimate(kingdom_id: int) -> Dictionary:
 	if target_army.is_empty():
 		unavailable["message"] = "У противника нет полевой армии для этого сражения."
 		return unavailable
-	var target_cell := WorldGeneratorScript.array_to_cell(target_kingdom.get("army_cell", []))
-	if WorldGeneratorScript.hex_distance(player_cell, target_cell) > 1:
+	var target_cell := WorldGeneratorScript.array_to_cell(target_kingdom.get("army_cell", []), Vector2i(9999, 9999))
+	if not WorldGeneratorScript.is_inside_world(player_cell) or not WorldGeneratorScript.is_inside_world(target_cell) or WorldGeneratorScript.hex_distance(player_cell, target_cell) > 1:
 		unavailable["message"] = "Для начала боя нужно подойти к вражеской армии вплотную."
 		return unavailable
 	var diplomatic_record := DiplomacyCatalogScript.get_record(diplomacy_relations, -1, kingdom_id)
@@ -1727,7 +2542,9 @@ func begin_location_battle(location_id: String) -> bool:
 	var location: Dictionary = neutral_locations[location_index]
 	if bool(location.get("cleared", false)):
 		return false
-	var location_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []))
+	var location_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []), Vector2i(9999, 9999))
+	if not WorldGeneratorScript.is_inside_world(player_cell) or not WorldGeneratorScript.is_inside_world(location_cell):
+		return false
 	if WorldGeneratorScript.hex_distance(player_cell, location_cell) > 1:
 		return false
 	var guards_value: Variant = location.get("guards", [])
@@ -1739,6 +2556,7 @@ func begin_location_battle(location_id: String) -> bool:
 	battle_location_id = location_id
 	battle_city_index = -1
 	battle_territory_armor_bonus = 0.0
+	battle_enemy_territory_armor_bonus = 0.0
 	battle_kingdom_id = -2
 	enemy_units = guards
 	enemy_cell = location_cell
@@ -1786,7 +2604,11 @@ func get_leyline_nexus_assault_block_reason(location_id: String) -> String:
 		return "Узел уже находится под контролем твоей державы."
 	if owner_id < 0 or owner_id >= kingdoms.size():
 		return "У узла нет действующей державы-владельца."
-	var location_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []))
+	var location_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []), Vector2i(9999, 9999))
+	if not WorldGeneratorScript.is_inside_world(player_cell):
+		return "Позиция полевой армии находится за пределами карты."
+	if not WorldGeneratorScript.is_inside_world(location_cell):
+		return "Координаты лейлайн-узла находятся за пределами карты."
 	var distance := WorldGeneratorScript.hex_distance(player_cell, location_cell)
 	if distance > 1:
 		return "Подведи полевую армию на соседний гекс. Сейчас до узла %d гекс(а)." % distance
@@ -1857,6 +2679,7 @@ func begin_leyline_nexus_battle(location_id: String) -> bool:
 	battle_city_index = -1
 	battle_kingdom_id = owner_id
 	battle_territory_armor_bonus = 0.0
+	battle_enemy_territory_armor_bonus = 0.0
 	enemy_units = _read_unit_records(ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", [])))
 	enemy_cell = location_cell
 	battle_origin_cell = player_cell
@@ -1990,6 +2813,8 @@ func complete_battle(
 	enemy_units = _read_unit_records(enemy_survivors)
 	var defeated_kingdom_name := "Вражеское королевство"
 	var city_capture_succeeded := false
+	var captured_city_is_capital := false
+	var captured_city_level := 0
 	var city_defended_succeeded := false
 	var location_index := -1
 	var location_for_special_reward: Dictionary = {}
@@ -2068,9 +2893,16 @@ func complete_battle(
 				attacker["last_action"] = "Осада города «%s» отбита" % defended_city_name
 				city_defended_succeeded = true
 			else:
+				captured_city_is_capital = defended_cell == player_capital_cell
+				captured_city_level = CityDevelopmentCatalogScript.get_city_level(clampi(int(defended_city.get("population", 2)), 1, 20))
 				var attacker_cities: Array = attacker.get("cities", [])
 				var conquered_city := defended_city.duplicate(true)
 				conquered_city["id"] = attacker_cities.size()
+				# A settlement changes owner only after its defense resolves. The old
+				# siege belongs to the former ownership/war context and must not follow it.
+				conquered_city["siege_state"] = {}
+				var attacker_capital_cell := WorldGeneratorScript.array_to_cell(attacker.get("capital_cell", []), Vector2i(9999, 9999))
+				conquered_city["is_capital"] = WorldGeneratorScript.is_inside_world(attacker_capital_cell) and defended_cell == attacker_capital_cell
 				var occupying_garrison: Array[Dictionary] = []
 				var remaining_attackers: Array[Dictionary] = []
 				for unit_index in range(enemy_survivors.size()):
@@ -2088,6 +2920,14 @@ func complete_battle(
 				cities.remove_at(battle_city_index)
 				for city_id in range(cities.size()):
 					cities[city_id]["id"] = city_id
+				kingdoms[battle_kingdom_id] = attacker
+				KingdomAIScript.remap_war_city_orders_after_city_removal(
+					kingdoms,
+					DiplomacyCatalogScript.PLAYER_ID,
+					battle_city_index,
+					defended_cell
+				)
+				attacker = kingdoms[battle_kingdom_id]
 				if defended_cell == player_capital_cell:
 					player_capital_lost = true
 				city_capture_succeeded = true
@@ -2125,6 +2965,8 @@ func complete_battle(
 			if target_cities is Array and battle_city_index >= 0 and battle_city_index < target_cities.size():
 				var target_city: Dictionary = target_cities[battle_city_index]
 				defeated_kingdom_name = str(target_city.get("name", "Город")) + " · " + defeated_kingdom_name
+				captured_city_is_capital = bool(target_city.get("is_capital", int(target_city.get("id", battle_city_index)) == 0))
+				captured_city_level = CityDevelopmentCatalogScript.get_city_level(clampi(int(target_city.get("population", 2)), 1, 20))
 				target_city["garrison"] = _copy_unit_records(enemy_units)
 				target_cities[battle_city_index] = target_city
 				defeated_kingdom["cities"] = target_cities
@@ -2153,6 +2995,9 @@ func complete_battle(
 	last_battle_result["kingdom_name"] = defeated_kingdom_name
 	last_battle_result["target_type"] = battle_target_type
 	last_battle_result["city_captured"] = battle_target_type in ["city", "player_city_defense"] and city_capture_succeeded
+	last_battle_result["captured_city_is_capital"] = captured_city_is_capital
+	last_battle_result["captured_city_level"] = captured_city_level
+	last_battle_result["captured_city_is_important"] = city_capture_succeeded and (captured_city_is_capital or captured_city_level >= 3)
 	last_battle_result["city_defended"] = battle_target_type == "player_city_defense" and city_defended_succeeded
 	last_battle_result["territory_armor_bonus"] = battle_territory_armor_bonus
 	if battle_target_type in ["location", "leyline_nexus"]:
@@ -2221,6 +3066,7 @@ func complete_battle(
 	battle_city_index = -1
 	battle_defender_units.clear()
 	battle_territory_armor_bonus = 0.0
+	battle_enemy_territory_armor_bonus = 0.0
 	player_moves_left = 0
 	_sync_primary_kingdom()
 	save_campaign()
@@ -2241,8 +3087,14 @@ func _make_city_record(id: int, city_display_name: String, cell: Vector2i, popul
 		"specialization": specialization,
 		"building_levels": CityDevelopmentCatalogScript.normalize_building_levels(buildings, building_levels),
 		"province_improvements": CityDevelopmentCatalogScript.normalize_province_improvements(province_improvements),
+		"is_capital": cell == player_capital_cell,
 		"garrison": ConquestCatalogScript.normalize_garrison(garrison),
 		"last_event": "",
+		"loyalty": RandomEventCatalogScript.DEFAULT_CITY_LOYALTY,
+		"event_growth_progress": 0.0,
+		"event_loyalty_progress": 0.0,
+		"active_random_events": [],
+		"siege_state": {},
 	}
 
 
@@ -2265,6 +3117,106 @@ func _make_outpost_record(id: int, outpost_name: String, cell: Vector2i, food: i
 	}
 
 
+func _read_player_city_records(value: Variant) -> Dictionary:
+	var result: Array[Dictionary] = []
+	var source_index_to_city_index: Dictionary = {}
+	var occupied_cells: Dictionary = {}
+	if not value is Array:
+		return {"cities": result, "index_map": source_index_to_city_index}
+	for source_index in range(value.size()):
+		var raw: Variant = value[source_index]
+		if not raw is Dictionary:
+			continue
+		var xy: Variant = raw.get("cell", [])
+		if not SaveDataValidatorScript.is_valid_cell_array(xy):
+			continue
+		var cell := WorldGeneratorScript.array_to_cell(xy, Vector2i(9999, 9999))
+		if not WorldGeneratorScript.is_inside_world(cell) or get_world_terrain(cell) == "water":
+			continue
+		var cell_key := "%d:%d" % [cell.x, cell.y]
+		if occupied_cells.has(cell_key):
+			continue
+		var city_id := result.size()
+		var city_buildings_data: Array = raw.get("buildings", []) if raw.get("buildings", []) is Array else []
+		var city_queue := _read_city_queue(raw.get("build_queue", []), city_id)
+		for order in city_queue:
+			if str(order.get("kind", "")) == "settler":
+				order["origin_city_id"] = city_id
+		var record := _make_city_record(
+			city_id,
+			str(raw.get("name", "Поселение %d" % (city_id + 1))),
+			cell,
+			clampi(int(raw.get("population", 2)), 1, 20),
+			maxi(0, int(raw.get("food", 0))),
+			maxi(0, int(raw.get("gold", 0))),
+			maxi(0, int(raw.get("production_bank", 0))),
+			city_buildings_data,
+			city_queue,
+			str(raw.get("specialization", "")),
+			raw.get("building_levels", {}),
+			raw.get("province_improvements", []),
+			raw.get("garrison", [])
+		)
+		record["last_event"] = str(raw.get("last_event", ""))
+		record["loyalty"] = clampi(int(raw.get("loyalty", RandomEventCatalogScript.DEFAULT_CITY_LOYALTY)), RandomEventCatalogScript.MIN_CITY_LOYALTY, RandomEventCatalogScript.MAX_CITY_LOYALTY)
+		record["event_growth_progress"] = clampf(float(raw.get("event_growth_progress", 0.0)), -RandomEventCatalogScript.EVENT_GROWTH_PROGRESS_LIMIT, RandomEventCatalogScript.EVENT_GROWTH_PROGRESS_LIMIT)
+		record["event_loyalty_progress"] = clampf(float(raw.get("event_loyalty_progress", 0.0)), -RandomEventCatalogScript.EVENT_LOYALTY_PROGRESS_LIMIT, RandomEventCatalogScript.EVENT_LOYALTY_PROGRESS_LIMIT)
+		var random_events_value: Variant = raw.get("active_random_events", [])
+		record["active_random_events"] = random_events_value.duplicate(true) if random_events_value is Array else []
+		record["siege_state"] = CitySiegeCatalogScript.normalize_siege_state(raw.get("siege_state", {}))
+		result.append(record)
+		source_index_to_city_index[source_index] = city_id
+		occupied_cells[cell_key] = true
+	return {"cities": result, "index_map": source_index_to_city_index}
+
+
+func _resolve_saved_active_city_index(saved_index_value: Variant, index_map: Dictionary, legacy_active_cell: Vector2i) -> int:
+	if cities.is_empty():
+		return -1
+	if SaveDataValidatorScript.is_integer_number(saved_index_value):
+		var saved_index := int(saved_index_value)
+		if index_map.has(saved_index):
+			return int(index_map[saved_index])
+	for city_index in range(cities.size()):
+		var candidate_cell := WorldGeneratorScript.array_to_cell(cities[city_index].get("cell", []), Vector2i(9999, 9999))
+		if candidate_cell == legacy_active_cell:
+			return city_index
+	return 0
+
+
+func _remap_saved_city_index(saved_index_value: Variant, index_map: Dictionary, fallback_city_index: int = -1) -> int:
+	if not SaveDataValidatorScript.is_integer_number(saved_index_value):
+		return fallback_city_index
+	var saved_index := int(saved_index_value)
+	return int(index_map[saved_index]) if index_map.has(saved_index) else fallback_city_index
+
+
+func _remap_saved_trade_route_city_indices(value: Variant, index_map: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not value is Array:
+		return result
+	for raw_value in value:
+		if not raw_value is Dictionary:
+			continue
+		var from_value: Variant = raw_value.get("from_city_id", -1)
+		var to_value: Variant = raw_value.get("to_city_id", -1)
+		if not SaveDataValidatorScript.is_integer_number(from_value) or not SaveDataValidatorScript.is_integer_number(to_value):
+			continue
+		var source_from_id := int(from_value)
+		var source_to_id := int(to_value)
+		if not index_map.has(source_from_id) or not index_map.has(source_to_id):
+			continue
+		var normalized_from_id := int(index_map[source_from_id])
+		var normalized_to_id := int(index_map[source_to_id])
+		if normalized_from_id == normalized_to_id:
+			continue
+		var remapped: Dictionary = raw_value.duplicate(true)
+		remapped["from_city_id"] = normalized_from_id
+		remapped["to_city_id"] = normalized_to_id
+		result.append(remapped)
+	return result
+
+
 func _read_outposts(value: Variant) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not value is Array:
@@ -2276,11 +3228,26 @@ func _read_outposts(value: Variant) -> Array[Dictionary]:
 	for raw in value:
 		if not raw is Dictionary or cities.size() + result.size() >= SettlementCatalogScript.MAX_PLAYER_SETTLEMENTS:
 			continue
-		var cell := WorldGeneratorScript.array_to_cell(raw.get("cell", []), Vector2i(9999, 9999))
-		if not WorldGeneratorScript.is_inside_world(cell):
+		var cell_value: Variant = raw.get("cell", [])
+		if not SaveDataValidatorScript.is_valid_cell_array(cell_value):
+			continue
+		var cell := WorldGeneratorScript.array_to_cell(cell_value, Vector2i(9999, 9999))
+		if not WorldGeneratorScript.is_inside_world(cell) or get_world_terrain(cell) == "water":
 			continue
 		var key := "%d:%d" % [cell.x, cell.y]
 		if occupied.has(key):
+			continue
+		var too_close_to_existing_outpost := false
+		var minimum_outpost_spacing := SettlementCatalogScript.get_minimum_spacing(
+			SettlementCatalogScript.TYPE_OUTPOST,
+			SettlementCatalogScript.TYPE_OUTPOST
+		)
+		for existing_outpost in result:
+			var existing_cell := WorldGeneratorScript.array_to_cell(existing_outpost.get("cell", []), Vector2i(9999, 9999))
+			if WorldGeneratorScript.hex_distance(cell, existing_cell) < minimum_outpost_spacing:
+				too_close_to_existing_outpost = true
+				break
+		if too_close_to_existing_outpost:
 			continue
 		var improvements_value: Variant = raw.get("province_improvements", [])
 		var improvements: Array = improvements_value if improvements_value is Array else []
@@ -2383,8 +3350,14 @@ func get_nearest_outpost_index(cell: Vector2i, max_distance: int = 999999) -> in
 func _save_active_city() -> void:
 	if cities.is_empty() or active_city_id < 0 or active_city_id >= cities.size():
 		return
-	cities[active_city_id] = _make_city_record(active_city_id, city_name, city_cell, city_population, city_food, city_gold, city_production_bank, city_buildings, city_build_queue, city_specialization, city_building_levels, city_province_improvements, city_garrison)
-	cities[active_city_id]["last_event"] = city_last_event
+	var previous_city: Dictionary = cities[active_city_id] if cities[active_city_id] is Dictionary else {}
+	var updated_city := _make_city_record(active_city_id, city_name, city_cell, city_population, city_food, city_gold, city_production_bank, city_buildings, city_build_queue, city_specialization, city_building_levels, city_province_improvements, city_garrison)
+	for event_state_key in ["loyalty", "event_growth_progress", "event_loyalty_progress", "active_random_events", "siege_state"]:
+		if previous_city.has(event_state_key):
+			var previous_value: Variant = previous_city[event_state_key]
+			updated_city[event_state_key] = previous_value.duplicate(true) if previous_value is Array or previous_value is Dictionary else previous_value
+	updated_city["last_event"] = city_last_event
+	cities[active_city_id] = updated_city
 
 func _load_active_city() -> void:
 	if cities.is_empty():
@@ -2463,7 +3436,7 @@ func can_manage_active_city_garrison() -> bool:
 	if is_campaign_finished() or battle_in_progress or active_city_id < 0 or active_city_id >= cities.size():
 		return false
 	var city_cell_value := WorldGeneratorScript.array_to_cell(cities[active_city_id].get("cell", []), Vector2i(9999, 9999))
-	return WorldGeneratorScript.hex_distance(player_cell, city_cell_value) <= 1
+	return WorldGeneratorScript.is_inside_world(player_cell) and WorldGeneratorScript.is_inside_world(city_cell_value) and WorldGeneratorScript.hex_distance(player_cell, city_cell_value) <= 1
 
 
 func _find_leyline_location_index(location_id: String) -> int:
@@ -2487,7 +3460,7 @@ func can_manage_leyline_garrison(location_id: String) -> bool:
 	if not bool(location.get("cleared", false)) or int(location.get("cleared_by", -2)) != -1:
 		return false
 	var node_cell := WorldGeneratorScript.array_to_cell(location.get("cell", []), Vector2i(9999, 9999))
-	return WorldGeneratorScript.hex_distance(player_cell, node_cell) <= 1
+	return WorldGeneratorScript.is_inside_world(player_cell) and WorldGeneratorScript.is_inside_world(node_cell) and WorldGeneratorScript.hex_distance(player_cell, node_cell) <= 1
 
 
 func get_leyline_garrison_upkeep_for_location(location: Dictionary) -> float:
@@ -2970,7 +3943,8 @@ func _advance_one_outpost_turn() -> void:
 		var improvements: Array = improvements_value if improvements_value is Array else []
 		var income := SettlementCatalogScript.get_outpost_income(improvements)
 		outpost["food"] = maxi(0, int(outpost.get("food", 0)) + int(income.get("food", 0)))
-		outpost["gold"] = maxi(0, int(outpost.get("gold", 0)) + int(income.get("gold", 0)))
+		var current_outpost_gold := maxi(0, int(outpost.get("gold", 0)))
+		outpost["gold"] = current_outpost_gold + CityDevelopmentCatalogScript.get_city_treasury_income(current_outpost_gold, int(income.get("gold", 0)))
 		outpost["production_bank"] = maxi(0, int(outpost.get("production_bank", 0)) + int(income.get("production", 0)))
 		outposts[index] = outpost
 
@@ -3033,10 +4007,15 @@ func _charge_army_upkeep() -> void:
 
 func _advance_one_city_turn() -> void:
 	var income := get_city_income()
+	var active_city_record: Dictionary = cities[active_city_id] if active_city_id >= 0 and active_city_id < cities.size() and cities[active_city_id] is Dictionary else {}
+	var siege_state_value: Variant = active_city_record.get("siege_state", {})
+	var city_is_besieged: bool = siege_state_value is Dictionary and not siege_state_value.is_empty()
 	city_food += int(income["food"])
-	city_gold += int(income["gold"])
+	city_gold += CityDevelopmentCatalogScript.get_city_treasury_income(city_gold, int(income["gold"]))
 	city_production_bank += int(income["production"])
-	if city_population < 20 and city_food >= 12:
+	if city_is_besieged:
+		city_food = maxi(0, city_food - CitySiegeCatalogScript.SIEGE_FOOD_COST_PER_TURN)
+	elif city_population < 20 and city_food >= 12:
 		city_food -= 12
 		city_population += 1
 	_process_city_queue()
@@ -3287,6 +4266,8 @@ func get_economy_snapshot() -> Dictionary:
 		var base_income := CityDevelopmentCatalogScript.get_city_income(buildings, levels, improvements, str(city.get("specialization", "")))
 		base_income["gold"] = int(base_income.get("gold", 0)) + get_city_trade_income(city_index)
 		var city_income := FactionCatalogScript.apply_income_modifiers(base_income, buildings, player_faction)
+		city_income = _apply_siege_income_modifiers(city_income, city)
+		city_income["gold"] = CityDevelopmentCatalogScript.get_city_treasury_income(int(city.get("gold", 0)), int(city_income.get("gold", 0)))
 		treasury_gold += maxi(0, int(city.get("gold", 0)))
 		treasury_food += maxi(0, int(city.get("food", 0)))
 		treasury_production += maxi(0, int(city.get("production_bank", 0)))
@@ -3302,6 +4283,7 @@ func get_economy_snapshot() -> Dictionary:
 		var outpost_improvements_value: Variant = outpost.get("province_improvements", [])
 		var outpost_improvements: Array = outpost_improvements_value if outpost_improvements_value is Array else []
 		var outpost_income := SettlementCatalogScript.get_outpost_income(outpost_improvements)
+		outpost_income["gold"] = CityDevelopmentCatalogScript.get_city_treasury_income(int(outpost.get("gold", 0)), int(outpost_income.get("gold", 0)))
 		treasury_gold += maxi(0, int(outpost.get("gold", 0)))
 		treasury_food += maxi(0, int(outpost.get("food", 0)))
 		treasury_production += maxi(0, int(outpost.get("production_bank", 0)))
@@ -3429,6 +4411,7 @@ func create_trade_route(target_city_id: int) -> bool:
 			var cell: Vector2i = cell_value
 			cells.append([cell.x, cell.y])
 	trade_routes.append({"id": trade_routes.size(), "from_city_id": source_city_id, "to_city_id": target_city_id, "cells": cells, "distance": int(quote.get("distance", 0)), "created_turn": turn_number})
+	update_live_world_revisions_from_turn_state({})
 	_save_active_city()
 	save_campaign()
 	return true
@@ -3487,12 +4470,19 @@ func _read_trade_routes(value: Variant) -> Array[Dictionary]:
 	if not value is Array:
 		return result
 	var used_pairs: Dictionary = {}
+	var route_counts_by_city: Dictionary = {}
 	for raw_value in value:
 		if not raw_value is Dictionary:
 			continue
-		var from_id := int(raw_value.get("from_city_id", -1))
-		var to_id := int(raw_value.get("to_city_id", -1))
+		var from_id_value: Variant = raw_value.get("from_city_id", -1)
+		var to_id_value: Variant = raw_value.get("to_city_id", -1)
+		if not SaveDataValidatorScript.is_integer_number(from_id_value) or not SaveDataValidatorScript.is_integer_number(to_id_value):
+			continue
+		var from_id := int(from_id_value)
+		var to_id := int(to_id_value)
 		if from_id < 0 or to_id < 0 or from_id >= cities.size() or to_id >= cities.size() or from_id == to_id:
+			continue
+		if int(route_counts_by_city.get(from_id, 0)) >= MAX_TRADE_ROUTES_PER_CITY or int(route_counts_by_city.get(to_id, 0)) >= MAX_TRADE_ROUTES_PER_CITY:
 			continue
 		var pair_key := _trade_route_pair_key(from_id, to_id)
 		if used_pairs.has(pair_key) or result.size() >= 24:
@@ -3515,6 +4505,8 @@ func _read_trade_routes(value: Variant) -> Array[Dictionary]:
 			cells.append([cell.x, cell.y])
 		result.append({"id": result.size(), "from_city_id": from_id, "to_city_id": to_id, "cells": cells, "distance": distance, "created_turn": maxi(1, int(raw_value.get("created_turn", 1)))})
 		used_pairs[pair_key] = true
+		route_counts_by_city[from_id] = int(route_counts_by_city.get(from_id, 0)) + 1
+		route_counts_by_city[to_id] = int(route_counts_by_city.get(to_id, 0)) + 1
 	return result
 
 
@@ -3523,7 +4515,20 @@ func get_city_income() -> Dictionary:
 		city_buildings, city_building_levels, city_province_improvements, city_specialization
 	)
 	base_income["gold"] = int(base_income.get("gold", 0)) + get_city_trade_income(active_city_id)
-	return FactionCatalogScript.apply_income_modifiers(base_income, city_buildings, player_faction)
+	var income := FactionCatalogScript.apply_income_modifiers(base_income, city_buildings, player_faction)
+	var active_city_record: Dictionary = cities[active_city_id] if active_city_id >= 0 and active_city_id < cities.size() and cities[active_city_id] is Dictionary else {}
+	return _apply_siege_income_modifiers(income, active_city_record)
+
+
+func _apply_siege_income_modifiers(income_source: Dictionary, city_record: Dictionary) -> Dictionary:
+	var result := income_source.duplicate(true)
+	var siege_value: Variant = city_record.get("siege_state", {})
+	if not siege_value is Dictionary or siege_value.is_empty():
+		return result
+	result["food"] = floori(float(result.get("food", 0)) * CitySiegeCatalogScript.SIEGE_FOOD_INCOME_MULTIPLIER)
+	result["gold"] = floori(float(result.get("gold", 0)) * CitySiegeCatalogScript.SIEGE_GOLD_INCOME_MULTIPLIER)
+	result["production"] = floori(float(result.get("production", 0)) * CitySiegeCatalogScript.SIEGE_PRODUCTION_INCOME_MULTIPLIER)
+	return result
 
 
 func can_queue_building(building_id: String) -> bool:
@@ -3532,6 +4537,8 @@ func can_queue_building(building_id: String) -> bool:
 	if city_has_building(building_id) or city_is_building_queued(building_id):
 		return false
 	if (building_id == "archery_range" or building_id == "stable") and not city_has_building("barracks"):
+		return false
+	if building_id == CitySiegeCatalogScript.WALL_BUILDING_ID and get_city_level() < CitySiegeCatalogScript.WALL_UNLOCK_CITY_LEVEL:
 		return false
 	var data: Dictionary = CITY_BUILDINGS[building_id]
 	return city_gold >= int(data["gold_cost"])
@@ -3705,6 +4712,11 @@ func _begin_pending_player_city_defense_battle() -> bool:
 		var pending_value: Variant = kingdom.get("pending_player_siege", {})
 		if not pending_value is Dictionary or pending_value.is_empty():
 			continue
+		var relation := DiplomacyCatalogScript.get_record(diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, kingdom_id)
+		if str(relation.get("treaty", "peace")) != "war":
+			kingdom.erase("pending_player_siege")
+			kingdoms[kingdom_id] = kingdom
+			continue
 		var city_index := int(pending_value.get("city_index", -1))
 		if begin_player_city_defense_battle(kingdom_id, city_index):
 			if not battle_in_progress:
@@ -3728,6 +4740,32 @@ func _remove_pending_offers_for_kingdom(kingdom_id: int) -> void:
 			pending_diplomacy_offers.remove_at(offer_index)
 
 
+func _apply_forced_truces_to_player_sieges(raw_forced_truces: Variant) -> void:
+	if not raw_forced_truces is Array:
+		return
+	var changed := false
+	for truce_value in raw_forced_truces:
+		if not truce_value is Dictionary:
+			continue
+		var truce: Dictionary = truce_value
+		var first_id := int(truce.get("first_id", -999))
+		var second_id := int(truce.get("second_id", -999))
+		if first_id != DiplomacyCatalogScript.PLAYER_ID and second_id != DiplomacyCatalogScript.PLAYER_ID:
+			continue
+		var player_enemy_id := second_id if first_id == DiplomacyCatalogScript.PLAYER_ID else first_id
+		for city_index in range(cities.size()):
+			if not cities[city_index] is Dictionary:
+				continue
+			var city: Dictionary = cities[city_index]
+			var siege_value: Variant = city.get("siege_state", {})
+			if siege_value is Dictionary and not siege_value.is_empty() and int(siege_value.get("attacker_id", -999)) == player_enemy_id:
+				city["siege_state"] = {}
+				cities[city_index] = city
+				changed = true
+	if changed and active_city_id >= 0 and active_city_id < cities.size():
+		_load_active_city()
+
+
 func _cleanup_pending_offers_for_eliminated_kingdoms() -> void:
 	for kingdom_id in range(kingdoms.size()):
 		if not bool(kingdoms[kingdom_id].get("alive", true)):
@@ -3736,6 +4774,9 @@ func _cleanup_pending_offers_for_eliminated_kingdoms() -> void:
 
 func advance_campaign_turn() -> void:
 	if is_campaign_finished() or player_capital_lost:
+		return
+	if turn_number < 1 or turn_number >= SaveDataValidatorScript.MAX_SUPPORTED_TURN_NUMBER:
+		EmberDiagnostics.record_warning_once("campaign-turn-limit", "Кампания остановлена: достигнут недопустимый предел номера хода.", "CampaignState.advance_campaign_turn")
 		return
 	_sync_selected_player_army_from_legacy()
 	turn_number += 1
@@ -3780,6 +4821,7 @@ func advance_campaign_turn() -> void:
 		player_diplomacy_profile,
 		player_outpost_cells
 	)
+	_apply_forced_truces_to_player_sieges(diplomacy_result.get("forced_truces", []))
 	last_diplomacy_events.clear()
 	for event_text in diplomacy_result.get("events", []):
 		last_diplomacy_events.append(str(event_text))
@@ -3821,6 +4863,7 @@ func advance_campaign_turn() -> void:
 			active_city_id = clampi(active_city_id, 0, cities.size() - 1)
 		_load_active_city()
 	_cleanup_pending_offers_for_eliminated_kingdoms()
+	_advance_player_led_city_sieges()
 	if not _has_player_capital_city():
 		player_capital_lost = true
 	evaluate_campaign_end_state()
@@ -3850,10 +4893,10 @@ func advance_campaign_turn() -> void:
 
 
 
-func get_arcane_victory_summary() -> String:
+func get_arcane_victory_race_status() -> Dictionary:
 	var leader_id := DiplomacyCatalogScript.PLAYER_ID
 	var leader_progress := arcane_victory_progress
-	var leader_name := "Твоя держава"
+	var leader_name := str(player_faction.get("kingdom_name", "Твоя держава"))
 	for kingdom_id in range(kingdoms.size()):
 		if not bool(kingdoms[kingdom_id].get("alive", true)):
 			continue
@@ -3862,9 +4905,60 @@ func get_arcane_victory_summary() -> String:
 			leader_progress = progress
 			leader_id = kingdom_id
 			leader_name = str(kingdoms[kingdom_id].get("name", "Держава"))
-	var player_label := ArcaneVictoryCatalogScript.get_progress_label(arcane_victory_progress)
-	var leader_label := ArcaneVictoryCatalogScript.get_progress_label(leader_progress)
-	return "МАГИЯ %s · ЛИДЕР: %s %s" % [player_label, leader_name, leader_label]
+
+	var normalized_progress := clampi(leader_progress, 0, ArcaneVictoryCatalogScript.VICTORY_THRESHOLD)
+	var player_progress := clampi(arcane_victory_progress, 0, ArcaneVictoryCatalogScript.VICTORY_THRESHOLD)
+	var containment_active := ArcaneVictoryCatalogScript.needs_containment(normalized_progress)
+	var player_gap := maxi(0, normalized_progress - player_progress)
+	var player_claim_active := false
+	if leader_id >= 0 and leader_id < kingdoms.size():
+		var leader_relation := get_diplomacy_record(leader_id)
+		player_claim_active = DiplomacyCatalogScript.has_active_casus_belli(
+			leader_relation,
+			turn_number,
+			DiplomacyCatalogScript.PLAYER_ID
+		)
+
+	var containment_hint := ""
+	if normalized_progress >= ArcaneVictoryCatalogScript.VICTORY_THRESHOLD:
+		containment_hint = "Порог магической победы достигнут."
+	elif containment_active:
+		if leader_id == DiplomacyCatalogScript.PLAYER_ID:
+			containment_hint = "Ты лидируешь. Державы с отставанием 18+ очков могут получить повод к войне и собрать коалицию против тебя."
+		elif player_claim_active:
+			containment_hint = "У тебя есть действующий повод к войне за сдерживание магического лидера."
+		elif player_gap >= ArcaneVictoryCatalogScript.CONTAINMENT_LEAD_MARGIN:
+			containment_hint = "Ты отстаёшь на %d очков. Доступно сдерживание лидера магической гонки." % player_gap
+		else:
+			containment_hint = "Сдерживание активно с 72/120. Повод к войне появляется при отставании не менее 18 очков."
+	else:
+		var remaining_to_containment := maxi(0, ArcaneVictoryCatalogScript.CONTAINMENT_THRESHOLD - normalized_progress)
+		containment_hint = "Сдерживание включится с 72/120 очков. До порога осталось: %d." % remaining_to_containment
+
+	return {
+		"leader_id": leader_id,
+		"leader_name": leader_name,
+		"leader_progress": normalized_progress,
+		"leader_progress_label": ArcaneVictoryCatalogScript.get_progress_label(normalized_progress),
+		"player_progress": player_progress,
+		"player_progress_label": ArcaneVictoryCatalogScript.get_progress_label(player_progress),
+		"victory_threshold": ArcaneVictoryCatalogScript.VICTORY_THRESHOLD,
+		"containment_threshold": ArcaneVictoryCatalogScript.CONTAINMENT_THRESHOLD,
+		"containment_lead_margin": ArcaneVictoryCatalogScript.CONTAINMENT_LEAD_MARGIN,
+		"containment_active": containment_active,
+		"player_gap": player_gap,
+		"player_containment_claim_active": player_claim_active,
+		"containment_hint": containment_hint,
+	}
+
+
+func get_arcane_victory_summary() -> String:
+	var race_status := get_arcane_victory_race_status()
+	return "МАГИЯ %s · ЛИДЕР: %s %s" % [
+		str(race_status.get("player_progress_label", "0/120")),
+		str(race_status.get("leader_name", "Твоя держава")),
+		str(race_status.get("leader_progress_label", "0/120")),
+	]
 
 
 func get_campaign_winner_name() -> String:
@@ -4400,6 +5494,7 @@ func perform_diplomacy_action(action_id: String, kingdom_id: int) -> Dictionary:
 				peace_record["truce_until"] = turn_number + DiplomacyCatalogScript.TRUCE_DURATION
 				peace_record["war_reason"] = "resolved"
 				DiplomacyCatalogScript.set_record(diplomacy_relations, -1, kingdom_id, peace_record)
+				_clear_player_ai_peace_siege_state(kingdom_id)
 				message = "С %s заключён мир. Перемирие действует 4 хода." % kingdom_name
 				DiplomacyCatalogScript.apply_relationship_action(diplomacy_relations, -1, kingdom_id, turn_number, "peace_made", ["peace_made", "keeps_treaties"], 15, message, target_profile, "", 0, player_diplomacy_profile)
 			"demand_tribute":
@@ -4506,6 +5601,7 @@ func respond_to_diplomacy_offer(offer_id: String, accept: bool) -> Dictionary:
 					peace_record["truce_until"] = turn_number + DiplomacyCatalogScript.TRUCE_DURATION
 					peace_record["war_reason"] = "resolved"
 					DiplomacyCatalogScript.set_record(diplomacy_relations, -1, kingdom_id, peace_record)
+					_clear_player_ai_peace_siege_state(kingdom_id)
 					message = "Ты заключил мир с державой «%s»." % kingdom_name
 					DiplomacyCatalogScript.apply_relationship_action(diplomacy_relations, -1, kingdom_id, turn_number, "peace_made", ["peace_made", "keeps_treaties"], 15, message, offer_profile, "", 0, player_diplomacy_profile)
 		else:
@@ -4610,8 +5706,8 @@ func _apply_neutral_mine_income() -> void:
 		var nearest_city_index := -1
 		var nearest_distance := 999999
 		for city_index in range(cities.size()):
-			var city_cell := WorldGeneratorScript.array_to_cell(cities[city_index].get("cell", []))
-			var city_distance := WorldGeneratorScript.hex_distance(location_cell, city_cell)
+			var nearby_city_cell := WorldGeneratorScript.array_to_cell(cities[city_index].get("cell", []))
+			var city_distance := WorldGeneratorScript.hex_distance(location_cell, nearby_city_cell)
 			if city_distance < nearest_distance:
 				nearest_distance = city_distance
 				nearest_city_index = city_index
@@ -4782,11 +5878,15 @@ func _reveal_fog_area(origin: Vector2i, radius: int) -> void:
 
 
 func is_cell_visible(cell: Vector2i) -> bool:
+	if live_world_observer_mode:
+		return WorldGeneratorScript.is_inside_world(cell)
 	var encoded := WorldGeneratorScript.encode_cell(cell)
 	return encoded >= 0 and visible_cells.has(encoded)
 
 
 func is_cell_explored(cell: Vector2i) -> bool:
+	if live_world_observer_mode:
+		return WorldGeneratorScript.is_inside_world(cell)
 	var encoded := WorldGeneratorScript.encode_cell(cell)
 	return encoded >= 0 and explored_cells.has(encoded)
 
@@ -5111,8 +6211,13 @@ func save_campaign() -> bool:
 		"settlement_upkeep_last_due": settlement_upkeep_last_due,
 		"settlement_upkeep_last_paid": settlement_upkeep_last_paid,
 	}
+	if not _is_valid_campaign_save_dictionary(save_data):
+		EmberDiagnostics.record_error_once("campaign-save-validation", "Текущие данные кампании не прошли проверку перед записью. Предыдущее сохранение оставлено нетронутым.", "CampaignState.save_campaign", true)
+		push_warning("Project Ember: campaign data failed validation before serialization.")
+		return false
 	var file := FileAccess.open(SAVE_TEMP_PATH, FileAccess.WRITE)
 	if file == null:
+		EmberDiagnostics.record_error_once("campaign-save-open", "Не удалось открыть временный файл сохранения. Проверь свободное место и доступность памяти приложения.", "CampaignState.save_campaign", true)
 		push_warning("Project Ember: could not open temporary campaign save.")
 		return false
 	file.store_string(JSON.stringify(save_data))
@@ -5121,25 +6226,29 @@ func save_campaign() -> bool:
 	file.close()
 	if write_error != OK:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_TEMP_PATH))
+		EmberDiagnostics.record_error_once("campaign-save-write", "Ошибка записи временного файла кампании. Последняя исправная копия сохранения не удалялась.", "CampaignState.save_campaign", true)
 		push_warning("Project Ember: temporary campaign save write failed.")
 		return false
 
 	var verification := _read_save_dictionary(SAVE_TEMP_PATH)
 	if verification.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_TEMP_PATH))
+		EmberDiagnostics.record_error_once("campaign-save-verify", "Временное сохранение не прошло повторную проверку. Предыдущее сохранение оставлено без изменения.", "CampaignState.save_campaign", true)
 		push_warning("Project Ember: temporary campaign save did not validate.")
 		return false
 
 	var main_absolute := ProjectSettings.globalize_path(SAVE_PATH)
 	var temporary_absolute := ProjectSettings.globalize_path(SAVE_TEMP_PATH)
 	var backup_absolute := ProjectSettings.globalize_path(SAVE_BACKUP_PATH)
-	if FileAccess.file_exists(SAVE_BACKUP_PATH):
-		var remove_backup_error: Error = DirAccess.remove_absolute(backup_absolute)
-		if remove_backup_error != OK:
-			DirAccess.remove_absolute(temporary_absolute)
-			push_warning("Project Ember: could not rotate the previous backup.")
-			return false
 	if FileAccess.file_exists(SAVE_PATH):
+		# Keep a lone backup intact when the primary is missing. It may be the only
+		# known-good save if the promotion of this temporary file is interrupted.
+		if FileAccess.file_exists(SAVE_BACKUP_PATH):
+			var remove_backup_error: Error = DirAccess.remove_absolute(backup_absolute)
+			if remove_backup_error != OK:
+				DirAccess.remove_absolute(temporary_absolute)
+				push_warning("Project Ember: could not rotate the previous backup.")
+				return false
 		var rotate_error: Error = DirAccess.rename_absolute(main_absolute, backup_absolute)
 		if rotate_error != OK:
 			DirAccess.remove_absolute(temporary_absolute)
@@ -5150,8 +6259,53 @@ func save_campaign() -> bool:
 	if replace_error != OK:
 		if FileAccess.file_exists(SAVE_BACKUP_PATH) and not FileAccess.file_exists(SAVE_PATH):
 			DirAccess.rename_absolute(backup_absolute, main_absolute)
+		EmberDiagnostics.record_error_once("campaign-save-replace", "Не удалось заменить основной файл кампании. Предыдущая версия сохранения восстановлена, если это было возможно.", "CampaignState.save_campaign", true)
 		push_warning("Project Ember: could not atomically replace the campaign save.")
 		return false
+	return true
+
+
+func _is_valid_campaign_save_dictionary(data: Dictionary) -> bool:
+	if not SaveDataValidatorScript.is_safe_json_tree(data):
+		return false
+	if not SaveDataValidatorScript.has_expected_optional_field_types(
+		data,
+		SAVE_ARRAY_FIELDS,
+		SAVE_DICTIONARY_FIELDS,
+		SAVE_BOOLEAN_FIELDS,
+		SAVE_STRING_FIELDS,
+		SAVE_INTEGER_FIELDS
+	):
+		return false
+	for field_name in SAVE_DICTIONARY_ARRAY_FIELDS:
+		if data.has(field_name) and not SaveDataValidatorScript.is_dictionary_array(data[field_name]):
+			return false
+	for field_name in SAVE_STRING_ARRAY_FIELDS:
+		if data.has(field_name) and not SaveDataValidatorScript.is_string_array(data[field_name]):
+			return false
+	for field_name in SAVE_INTEGER_ARRAY_FIELDS:
+		if data.has(field_name) and not SaveDataValidatorScript.is_integer_number_array(data[field_name]):
+			return false
+	if not SaveDataValidatorScript.is_integer_number(data.get("version", -1)) or int(data.get("version", -1)) != SAVE_VERSION:
+		return false
+	if data.has("campaign_winner_id"):
+		var winner_value: Variant = data["campaign_winner_id"]
+		if not SaveDataValidatorScript.is_integer_number(winner_value):
+			return false
+		var winner_id := int(winner_value)
+		if winner_id not in [-2, DiplomacyCatalogScript.PLAYER_ID] and (winner_id < 0 or winner_id >= KINGDOM_COUNT):
+			return false
+	if data.has("turn_number"):
+		var saved_turn_value: Variant = data["turn_number"]
+		if float(saved_turn_value) < 1.0 or float(saved_turn_value) > float(SaveDataValidatorScript.MAX_SUPPORTED_TURN_NUMBER):
+			return false
+	if not SaveDataValidatorScript.is_valid_cell_array(data.get("player_cell", [])):
+		return false
+	if not SaveDataValidatorScript.is_valid_cell_array(data.get("enemy_cell", [])):
+		return false
+	for optional_cell_key in ["city_cell", "player_capital_cell", "settler_cell"]:
+		if data.has(optional_cell_key) and not SaveDataValidatorScript.is_valid_cell_array(data[optional_cell_key]):
+			return false
 	return true
 
 
@@ -5170,27 +6324,30 @@ func _read_save_dictionary(path: String) -> Dictionary:
 	if not parsed is Dictionary:
 		return {}
 	var data: Dictionary = parsed
-	if int(data.get("version", -1)) != SAVE_VERSION:
-		return {}
-	var player_cell_data: Variant = data.get("player_cell", [])
-	var enemy_cell_data: Variant = data.get("enemy_cell", [])
-	if not player_cell_data is Array or player_cell_data.size() < 2:
-		return {}
-	if not enemy_cell_data is Array or enemy_cell_data.size() < 2:
-		return {}
-	return data
+	return data if _is_valid_campaign_save_dictionary(data) else {}
 
 
 func load_campaign() -> bool:
-	var data := _read_save_dictionary(SAVE_PATH)
-	if data.is_empty():
-		data = _read_save_dictionary(SAVE_BACKUP_PATH)
+	var data: Dictionary = {}
+	var loaded_from_backup := false
+	if not _startup_campaign_preloaded_data.is_empty():
+		data = _startup_campaign_preloaded_data
+		loaded_from_backup = _startup_campaign_preloaded_from_backup
+		_startup_campaign_preloaded_data = {}
+		_startup_campaign_preloaded_from_backup = false
+	else:
+		data = _read_save_dictionary(SAVE_PATH)
 		if data.is_empty():
-			return false
+			data = _read_save_dictionary(SAVE_BACKUP_PATH)
+			loaded_from_backup = not data.is_empty()
+	if data.is_empty():
+		return false
+	if loaded_from_backup:
 		# Preserve an unreadable primary file before attempting recovery.
 		if FileAccess.file_exists(SAVE_PATH):
 			if not _preserve_unreadable_save():
 				_prevent_save_overwrite = true
+		EmberDiagnostics.record_warning_once("campaign-backup-recovery", "Основное сохранение повреждено. Кампания восстановлена из резервной копии.", "CampaignState.load_campaign", true)
 		if not _prevent_save_overwrite:
 			var primary_absolute := ProjectSettings.globalize_path(SAVE_PATH)
 			if FileAccess.file_exists(SAVE_PATH):
@@ -5237,10 +6394,10 @@ func load_campaign() -> bool:
 	campaign_lost = lost
 	arcane_victory_progress = clampi(int(data.get("arcane_victory_progress", 0)), 0, ArcaneVictoryCatalogScript.VICTORY_THRESHOLD)
 	last_arcane_power_gain = clampi(int(data.get("last_arcane_power_gain", 0)), 0, ArcaneVictoryCatalogScript.MAX_TURN_POWER)
-	campaign_winner_id = clampi(int(data.get("campaign_winner_id", -2)), -2, KINGDOM_COUNT - 1)
+	campaign_winner_id = int(data.get("campaign_winner_id", -2))
 	campaign_end_reason = str(data.get("campaign_end_reason", ""))
 	campaign_statistics = _normalize_campaign_statistics(data.get("campaign_statistics", {}))
-	turn_number = maxi(1, int(data.get("turn_number", 1)))
+	turn_number = clampi(int(data.get("turn_number", 1)), 1, SaveDataValidatorScript.MAX_SUPPORTED_TURN_NUMBER)
 	player_moves_left = clampi(int(data.get("player_moves_left", 1)), 0, 1)
 	player_cell = Vector2i(int(player_cell_data[0]), int(player_cell_data[1]))
 	enemy_cell = Vector2i(int(enemy_cell_data[0]), int(enemy_cell_data[1]))
@@ -5301,18 +6458,34 @@ func load_campaign() -> bool:
 	)
 	var default_kingdoms: Array[Dictionary] = KingdomAIScript.create_initial_kingdoms(world_seed)
 	kingdoms.clear()
+	var kingdom_city_index_remaps: Array[Dictionary] = []
 	var saved_kingdoms: Variant = data.get("kingdoms", [])
 	if saved_kingdoms is Array and saved_kingdoms.size() >= KINGDOM_COUNT:
 		for index in range(KINGDOM_COUNT):
 			var fallback: Dictionary = default_kingdoms[index]
+			var city_index_remap: Dictionary = {}
 			if saved_kingdoms[index] is Dictionary:
-				kingdoms.append(KingdomAIScript.normalize_kingdom(saved_kingdoms[index], fallback, world_seed))
+				kingdoms.append(KingdomAIScript.normalize_kingdom(
+				saved_kingdoms[index], fallback, world_seed, world_generation_version, city_index_remap
+				))
 			else:
 				kingdoms.append(fallback.duplicate(true))
+				var fallback_cities: Variant = fallback.get("cities", [])
+				if fallback_cities is Array:
+					for city_index in range(fallback_cities.size()):
+						city_index_remap[city_index] = city_index
+			kingdom_city_index_remaps.append(city_index_remap)
 	else:
 		# v0.9.x saves have no kingdom data. Preserve the existing enemy army
 		# as realm zero and create the remaining realms around the current campaign.
 		kingdoms = default_kingdoms
+		for fallback_kingdom in kingdoms:
+			var city_index_remap: Dictionary = {}
+			var fallback_cities: Variant = fallback_kingdom.get("cities", [])
+			if fallback_cities is Array:
+				for city_index in range(fallback_cities.size()):
+					city_index_remap[city_index] = city_index
+			kingdom_city_index_remaps.append(city_index_remap)
 		var migrated_primary: Dictionary = kingdoms[0]
 		migrated_primary["army_cell"] = WorldGeneratorScript.cell_to_array(enemy_cell)
 		migrated_primary["army"] = _copy_unit_records(enemy_units) if enemy_present else []
@@ -5347,6 +6520,9 @@ func load_campaign() -> bool:
 				if enemy_id < 0 or enemy_id >= kingdoms.size() or enemy_id == offer_kingdom_id:
 					continue
 			pending_diplomacy_offers.append(offer_value.duplicate(true))
+	# A legacy save may retain a negotiation from/to a realm that was already
+	# eliminated. Filter only after restoring the offer list and kingdom states.
+	_cleanup_pending_offers_for_eliminated_kingdoms()
 	last_diplomacy_events.clear()
 	battle_kingdom_id = -1
 	battle_target_type = "kingdom"
@@ -5390,35 +6566,65 @@ func load_campaign() -> bool:
 				city_buildings.append(str(building_id))
 	city_build_queue = _read_city_queue(data.get("city_build_queue", []))
 	city_last_event = ""
+	var saved_active_city_value: Variant = data.get("active_city_id", 0)
 	cities.clear()
 	var loaded_cities: Variant = data.get("cities", [])
-	if loaded_cities is Array:
-		for raw in loaded_cities:
-			if not raw is Dictionary:
-				continue
-			var xy: Variant = raw.get("cell", [])
-			if not xy is Array or xy.size() < 2:
-				continue
-			var city_id := cities.size()
-			# Keep this name distinct from the legacy capital's loaded_buildings local above.
-			var city_buildings_data: Array = raw.get("buildings", []) if raw.get("buildings", []) is Array else []
-			var record := _make_city_record(city_id, str(raw.get("name", "Поселение %d" % (city_id + 1))), Vector2i(int(xy[0]), int(xy[1])), clampi(int(raw.get("population", 2)), 1, 20), maxi(0, int(raw.get("food", 0))), maxi(0, int(raw.get("gold", 0))), maxi(0, int(raw.get("production_bank", 0))), city_buildings_data, _read_city_queue(raw.get("build_queue", [])), str(raw.get("specialization", "")), raw.get("building_levels", {}), raw.get("province_improvements", []), raw.get("garrison", []))
-			record["last_event"] = str(raw.get("last_event", ""))
-			cities.append(record)
-	if cities.is_empty() and not (loaded_cities is Array):
+	var city_load_result := _read_player_city_records(loaded_cities)
+	var saved_city_index_map: Dictionary = city_load_result.get("index_map", {})
+	var normalized_cities: Variant = city_load_result.get("cities", [])
+	if normalized_cities is Array:
+		for city_value in normalized_cities:
+			if city_value is Dictionary:
+				cities.append(city_value)
+	if cities.is_empty() and not data.has("cities") and city_founded:
+		# Older saves stored only the legacy single-city fields. Migrate those
+		# fields only when the multi-city key is absent; an explicit empty array
+		# must remain empty so a modern eliminated campaign is not resurrected.
 		cities.append(_make_city_record(0, city_name, city_cell, city_population, city_food, city_gold, city_production_bank, city_buildings, city_build_queue))
+		saved_city_index_map[0] = 0
+	var has_saved_city_records: bool = false
+	if loaded_cities is Array:
+		has_saved_city_records = loaded_cities.size() > 0
+	var saved_city_records_were_rejected: bool = has_saved_city_records and cities.is_empty()
+	if saved_city_records_were_rejected:
+		# A non-empty city array that normalizes to nothing is corrupt, not a
+		# legitimate elimination save. Recover the legacy active city only when
+		# its mirrored coordinate is still a valid land cell; otherwise leave the
+		# source save untouched by aborting before end-state auto-save.
+		if city_founded and WorldGeneratorScript.is_inside_world(city_cell) and get_world_terrain(city_cell) != "water":
+			city_build_queue = _read_city_queue(data.get("city_build_queue", []), 0)
+			cities.append(_make_city_record(0, city_name, city_cell, city_population, city_food, city_gold, city_production_bank, city_buildings, city_build_queue))
+			if SaveDataValidatorScript.is_integer_number(saved_active_city_value):
+				saved_city_index_map[int(saved_active_city_value)] = 0
+		else:
+			EmberDiagnostics.record_error_once("campaign-city-restore-failed", "Сохранение содержит города с некорректными координатами; исходный файл оставлен без перезаписи.", "CampaignState.load_campaign", true)
+			return false
 	outposts = _read_outposts(data.get("outposts", []))
-	trade_routes = _read_trade_routes(data.get("trade_routes", []))
-	active_city_id = clampi(int(data.get("active_city_id", 0)), 0, cities.size() - 1) if not cities.is_empty() else -1
+	trade_routes = _read_trade_routes(_remap_saved_trade_route_city_indices(data.get("trade_routes", []), saved_city_index_map))
+	var saved_active_city_index := int(saved_active_city_value) if SaveDataValidatorScript.is_integer_number(saved_active_city_value) else 0
+	# The top-level legacy cell mirrors the active city. It is the safe fallback
+	# when the source record was discarded during coordinate normalization.
+	active_city_id = _resolve_saved_active_city_index(saved_active_city_value, saved_city_index_map, city_cell)
 	settler_active = bool(data.get("settler_active", false))
 	var settler_xy: Variant = data.get("settler_cell", [city_cell.x, city_cell.y + 1])
 	if settler_xy is Array and settler_xy.size() >= 2:
 		settler_cell = Vector2i(int(settler_xy[0]), int(settler_xy[1]))
 	settler_moves_left = clampi(int(data.get("settler_moves_left", 1)), 0, 1)
-	settler_origin_city_id = clampi(int(data.get("settler_origin_city_id", active_city_id)), 0, maxi(0, cities.size() - 1)) if settler_active and not cities.is_empty() else -1
+	var saved_settler_origin_value: Variant = data.get("settler_origin_city_id", saved_active_city_index)
+	settler_origin_city_id = _remap_saved_city_index(saved_settler_origin_value, saved_city_index_map, active_city_id) if settler_active and not cities.is_empty() else -1
 	settlement_upkeep_last_due = maxi(0, int(data.get("settlement_upkeep_last_due", 0)))
 	settlement_upkeep_last_paid = clampi(int(data.get("settlement_upkeep_last_paid", 0)), 0, settlement_upkeep_last_due)
 	_load_active_city()
+	KingdomAIScript.normalize_loaded_kingdom_references(
+		kingdoms,
+		player_cell,
+		cities,
+		saved_city_index_map,
+		kingdom_city_index_remaps,
+		diplomacy_relations,
+		player_armies,
+		turn_number
+	)
 	# Generated neutral points must not overlap locations already occupied in older campaigns.
 	_remove_conflicting_neutral_locations()
 	# Old saves predate the world map. Their player capital and army remain in place;
@@ -5436,7 +6642,7 @@ func load_campaign() -> bool:
 	return true
 
 
-func _read_city_queue(value: Variant) -> Array[Dictionary]:
+func _read_city_queue(value: Variant, default_origin_city_id: int = -1) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not value is Array:
 		return result
@@ -5463,7 +6669,8 @@ func _read_city_queue(value: Variant) -> Array[Dictionary]:
 		if valid_building_upgrade:
 			record["target_level"] = clampi(int(item.get("target_level", 2)), 2, 3)
 		if valid_settler:
-			record["origin_city_id"] = maxi(0, int(item.get("origin_city_id", active_city_id)))
+			var fallback_origin_city_id := default_origin_city_id if default_origin_city_id >= 0 else active_city_id
+			record["origin_city_id"] = maxi(0, int(item.get("origin_city_id", fallback_origin_city_id)))
 		if valid_province:
 			record["cell"] = [int(province_cell_array[0]), int(province_cell_array[1])]
 		result.append(record)

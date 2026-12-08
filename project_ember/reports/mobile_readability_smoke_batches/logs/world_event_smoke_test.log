@@ -1,0 +1,80 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: world event catalog contains at least six authored events
+PASS: director detects economic and military pressure
+PASS: director shortens its cooldown when the realm is under pressure
+PASS: director increases event probability during a crisis
+PASS: director decisions are deterministic for the same campaign state and seed
+PASS: adaptive director schedules multiple events during a sustained crisis
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: director avoids repeating the immediately previous event
+PASS: legacy saves start a fresh director cooldown at the loaded turn
+PASS: each world event offers two concise choices
+PASS: world events do not introduce unimplemented resources
+PASS: world events do not introduce unimplemented resources
+PASS: each world event offers two concise choices
+PASS: world events do not introduce unimplemented resources
+PASS: world events do not introduce unimplemented resources
+PASS: each world event offers two concise choices
+PASS: world events do not introduce unimplemented resources
+PASS: world events do not introduce unimplemented resources
+PASS: each world event offers two concise choices
+PASS: world events do not introduce unimplemented resources
+PASS: world events do not introduce unimplemented resources
+PASS: each world event offers two concise choices
+PASS: world events do not introduce unimplemented resources
+PASS: world events do not introduce unimplemented resources
+PASS: each world event offers two concise choices
+PASS: world events do not introduce unimplemented resources
+PASS: world events do not introduce unimplemented resources
+PASS: CampaignState queues a world event through the adaptive director
+PASS: merchant offer validates its gold cost
+PASS: merchant caravan choice resolves
+PASS: merchant exchange applies the net gold gain correctly
+PASS: resolved event is removed and counted once
+PASS: refugee shelter choice resolves when food is available
+PASS: refugee choice spends food and increases population
+PASS: refugee event is disabled when the active city is at its population cap
+PASS: scout target area begins outside current exploration
+PASS: scout report choice resolves
+PASS: scout choice increases persistent explored territory
+PASS: scout choice reveals a distant radius-four region beyond normal army vision
+PASS: veteran instructor choice resolves
+PASS: instructor applies experience to existing troops
+PASS: workshop wagon choice resolves
+PASS: workshop wagon adds stored production
+PASS: abandoned wagon food choice resolves
+PASS: abandoned wagon adds the selected food reward
+PASS: abandoned wagon trade choice resolves
+PASS: abandoned wagon adds the selected gold reward
+PASS: unknown event choices are rejected
+PASS: old saves without a pending event normalize to an empty event
+PASS: campaign events do not change the save schema version
+PASS: pending world event can be saved in the existing campaign format
+PASS: campaign with a pending world event reloads
+PASS: pending event survives save and load
+PASS: resolved event count survives save and load
+PASS: adaptive director cooldown survives save and load
+PASS: recent director event history survives save and load
+All 77 world event checks passed.

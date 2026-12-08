@@ -1,0 +1,120 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Gridwright gold icon resolves
+PASS: Gridwright food icon resolves
+PASS: production uses the supplied build icon
+PASS: Gridwright attack command icon resolves
+PASS: unit icon resolves for melee
+PASS: unit icon resolves for ranged
+PASS: unit icon resolves for spear
+PASS: unit icon resolves for cavalry
+PASS: unit icon resolves for worker
+PASS: unit icon resolves for settler
+PASS: building icon resolves for farm
+PASS: building icon resolves for market
+PASS: building icon resolves for workshop
+PASS: building icon resolves for barracks
+PASS: building icon resolves for archery_range
+PASS: building icon resolves for stable
+PASS: compact map icon resolves for castle_blue
+PASS: high-resolution map icon resolves for castle_blue
+PASS: compact map icon resolves for castle_red
+PASS: high-resolution map icon resolves for castle_red
+PASS: compact map icon resolves for town
+PASS: high-resolution map icon resolves for town
+PASS: compact map icon resolves for village
+PASS: high-resolution map icon resolves for village
+PASS: Pixel Fantasy army marker icon resolves
+PASS: faction capital building resolves for riverfolk
+PASS: faction town building resolves for riverfolk
+PASS: capital building silhouette is unique for riverfolk
+PASS: town building silhouette is unique for riverfolk
+PASS: distinct 16x32 player heraldic standard resolves for riverfolk
+PASS: player standard preserves its 16x32 pixel ratio for riverfolk
+PASS: faction capital building resolves for stoneborn
+PASS: faction town building resolves for stoneborn
+PASS: capital building silhouette is unique for stoneborn
+PASS: town building silhouette is unique for stoneborn
+PASS: distinct 16x32 player heraldic standard resolves for stoneborn
+PASS: player standard preserves its 16x32 pixel ratio for stoneborn
+PASS: faction capital building resolves for steppe_clans
+PASS: faction town building resolves for steppe_clans
+PASS: capital building silhouette is unique for steppe_clans
+PASS: town building silhouette is unique for steppe_clans
+PASS: distinct 16x32 player heraldic standard resolves for steppe_clans
+PASS: player standard preserves its 16x32 pixel ratio for steppe_clans
+PASS: faction capital building resolves for woodland_kin
+PASS: faction town building resolves for woodland_kin
+PASS: capital building silhouette is unique for woodland_kin
+PASS: town building silhouette is unique for woodland_kin
+PASS: distinct 16x32 player heraldic standard resolves for woodland_kin
+PASS: player standard preserves its 16x32 pixel ratio for woodland_kin
+PASS: AI kingdom 0 heraldic standard resolves
+PASS: AI kingdom 0 standard preserves native ratio
+PASS: AI kingdom 0 has a unique standard
+PASS: AI kingdom 0 standard differs from player-culture standards
+PASS: AI kingdom 1 heraldic standard resolves
+PASS: AI kingdom 1 standard preserves native ratio
+PASS: AI kingdom 1 has a unique standard
+PASS: AI kingdom 1 standard differs from player-culture standards
+PASS: AI kingdom 2 heraldic standard resolves
+PASS: AI kingdom 2 standard preserves native ratio
+PASS: AI kingdom 2 has a unique standard
+PASS: AI kingdom 2 standard differs from player-culture standards
+PASS: AI kingdom 3 heraldic standard resolves
+PASS: AI kingdom 3 standard preserves native ratio
+PASS: AI kingdom 3 has a unique standard
+PASS: AI kingdom 3 standard differs from player-culture standards
+PASS: AI kingdom 4 heraldic standard resolves
+PASS: AI kingdom 4 standard preserves native ratio
+PASS: AI kingdom 4 has a unique standard
+PASS: AI kingdom 4 standard differs from player-culture standards
+PASS: AI kingdom 5 heraldic standard resolves
+PASS: AI kingdom 5 standard preserves native ratio
+PASS: AI kingdom 5 has a unique standard
+PASS: AI kingdom 5 standard differs from player-culture standards
+PASS: AI kingdom 6 heraldic standard resolves
+PASS: AI kingdom 6 standard preserves native ratio
+PASS: AI kingdom 6 has a unique standard
+PASS: AI kingdom 6 standard differs from player-culture standards
+PASS: AI kingdom 7 heraldic standard resolves
+PASS: AI kingdom 7 standard preserves native ratio
+PASS: AI kingdom 7 has a unique standard
+PASS: AI kingdom 7 standard differs from player-culture standards
+PASS: AI kingdom 8 heraldic standard resolves
+PASS: AI kingdom 8 standard preserves native ratio
+PASS: AI kingdom 8 has a unique standard
+PASS: AI kingdom 8 standard differs from player-culture standards
+PASS: neutral location icon resolves for ancient_ruins
+PASS: neutral location icon keeps its native atlas dimensions: ancient_ruins
+PASS: neutral guardian portrait resolves for ancient_ruins
+PASS: neutral location icon resolves for monster_lair
+PASS: neutral location icon keeps its native atlas dimensions: monster_lair
+PASS: neutral guardian portrait resolves for monster_lair
+PASS: neutral location icon resolves for abandoned_mine
+PASS: neutral location icon keeps its native atlas dimensions: abandoned_mine
+PASS: neutral guardian portrait resolves for abandoned_mine
+PASS: neutral location icon resolves for forgotten_shrine
+PASS: neutral location icon keeps its native atlas dimensions: forgotten_shrine
+PASS: neutral guardian portrait resolves for forgotten_shrine
+PASS: neutral location icon resolves for mercenary_camp
+PASS: neutral location icon keeps its native atlas dimensions: mercenary_camp
+PASS: neutral guardian portrait resolves for mercenary_camp
+PASS: neutral location icon resolves for leyline_nexus
+PASS: neutral location icon keeps its native atlas dimensions: leyline_nexus
+PASS: neutral guardian portrait resolves for leyline_nexus
+PASS: province improvement map icon resolves for farm_plot
+PASS: province icon keeps its native atlas dimensions: farm_plot
+PASS: province improvement map icon resolves for trade_post
+PASS: province icon keeps its native atlas dimensions: trade_post
+PASS: province improvement map icon resolves for woodland_camp
+PASS: province icon keeps its native atlas dimensions: woodland_camp
+PASS: province improvement map icon resolves for stone_quarry
+PASS: province icon keeps its native atlas dimensions: stone_quarry
+PASS: province improvement map icon resolves for watchtower
+PASS: province icon keeps its native atlas dimensions: watchtower
+PASS: province improvement map icon resolves for arcane_conduit
+PASS: province icon keeps its native atlas dimensions: arcane_conduit
+PASS: unimplemented resources are not shown as real campaign stocks
+PASS: unknown unit roles safely return no icon
+All icon integration smoke tests passed.

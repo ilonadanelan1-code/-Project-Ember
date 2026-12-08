@@ -1,0 +1,15 @@
+Project Ember v0.52.38 — Corrective QA Pass 20
+Godot: 4.7.2.stable.official.ed1daf0bf; headless; Dummy audio driver
+
+Threaded music shutdown: 4 PASS / 0 FAIL
+Audio runtime bootstrap: 18 PASS / 0 FAIL
+Audio/SFX smoke: 26 PASS / 0 FAIL
+SFX pool concurrency: 8 PASS / 0 FAIL
+Music lazy loading: 13 PASS / 0 FAIL
+Android release readiness: 31 PASS / 0 FAIL
+TOTAL: 100 PASS / 0 FAIL
+
+All six processes exited with code 0. No ObjectDB leak warnings or resources-still-in-use warnings were found in the logs.
+Full project parser/full smoke suite and Android APK export were not run.
+SAVE_VERSION remains 1.
+Production scripts/ GDScript: 90 files; 43,349 nonblank/non-comment lines; 48,795 physical lines including comments and blanks.

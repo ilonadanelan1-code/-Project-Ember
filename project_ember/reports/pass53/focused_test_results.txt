@@ -1,0 +1,22 @@
+Project Ember v0.52.71 — focused runtime test results
+Godot 4.7.2.stable.official.ed1daf0bf
+
+Processes with exit code 0:
+- pass53_dead_kingdom_diplomacy_load_cleanup_smoke_test.gd: 9 PASS / 0 FAIL
+- pass52_eliminated_kingdom_own_orders_smoke_test.gd: 79 PASS / 0 FAIL
+- campaign_ai_kingdom_reference_normalization_smoke_test.gd: 35 PASS / 0 FAIL
+- diplomacy_smoke_test.gd: 109 PASS / 0 FAIL
+- ai_simultaneous_settlement_capture_army_split_smoke_test.gd: 20 PASS / 0 FAIL
+- campaign_capture_war_order_remap_smoke_test.gd: 21 PASS / 0 FAIL
+- campaign_city_load_remap_smoke_test.gd: 16 PASS / 0 FAIL
+- save_load_validation_smoke_test.gd: 79 PASS / 0 FAIL
+- android_release_readiness_smoke_test.tscn: 31 PASS / 0 FAIL
+
+Clean-exit total: 399 PASS / 0 FAIL across 9 processes.
+
+Additional Live World diplomacy regression:
+- live_world_diplomacy_smoke_test.gd printed all 22 assertions as PASS, including autonomous war starts, single-front rules, peace resolution, order cleanup and truce handling.
+- The process did not finish teardown before the timeout and was stopped. It is not included in the clean-exit total.
+
+Known shutdown warnings:
+- Some separate test processes report 4 ObjectDB instances and 2 resources still in use during teardown, despite all assertions passing and process exit code 0.

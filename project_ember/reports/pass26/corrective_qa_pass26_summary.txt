@@ -1,0 +1,21 @@
+Project Ember v0.52.44 — Corrective QA Pass 26
+Engine: Godot 4.7.2.stable.official.ed1daf0bf; headless; Dummy audio driver
+
+Focused regression groups:
+- Campaign city cell normalization: 13 PASS / 0 FAIL
+- Campaign city load and reference remapping: 16 PASS / 0 FAIL
+- Legacy city migration: 16 PASS / 0 FAIL
+- Campaign smoke: 19 PASS / 0 FAIL
+- Settlement links: 12 PASS / 0 FAIL
+- Trade routes: 27 PASS / 0 FAIL
+- Settlement economy: 35 PASS / 0 FAIL
+- Strategic AI: 51 PASS / 0 FAIL
+- AI settlement cap: 5 PASS / 0 FAIL
+- Android Release Readiness: 31 PASS / 0 FAIL
+
+TOTAL: 225 PASS assertions / 0 FAIL across 10 focused processes.
+All processes exited with code 0. Final logs contain no parser errors, script errors,
+ObjectDB leak warnings or resources-still-in-use warnings.
+
+This is NOT a full-project parser/smoke run. No full simulation, APK export,
+or physical Android device run was performed.

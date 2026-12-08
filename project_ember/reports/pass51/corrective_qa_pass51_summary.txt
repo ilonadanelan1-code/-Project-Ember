@@ -1,0 +1,46 @@
+Project Ember v0.52.69 — Corrective QA Pass51
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Defect fixed:
+- Campaign siege normalization previously validated player-led sieges against player_cell (the currently selected army) and ignored siege_state.attacker_army_id.
+- Multi-army saves could therefore lose a valid siege on load when another player army was selected.
+- The normalizer now resolves the exact saved besieger ID in player_armies, verifies a surviving combat force, a valid in-world cell, adjacency and active war.
+- Missing/depleted/distant identified armies clear the stale siege marker.
+- Legacy saves without attacker_army_id retain the previous selected-army fallback.
+
+Runtime verification: 475 PASS / 0 FAIL across 12 processes:
+- Campaign kingdom-reference normalization + real multi-army save/load: 35
+- Player army: 58
+- City siege: 28
+- Campaign capture / war-order remap: 21
+- Multi-front siege contention: 17
+- Save/load validation: 79
+- AI war-order lifecycle: 109
+- Strategic AI: 51
+- Simultaneous settlement capture / army split: 20
+- Allied siege relief: 10
+- Campaign city-load remap: 16
+- Android Release Readiness: 31
+
+Static validation:
+- Main static QA: 547/547
+- GDScript cleanup: 27/27
+- Persistence/structure: 39/39
+- Android input/lifecycle: 65/65
+- Simulation audit: 34/34
+- Siege static validation: 69/69
+- Memory/resource audit: 19/19
+- Live World notifications: 41/41
+
+Version: 0.52.69 / Android versionCode 52069
+Campaign SAVE_VERSION = 1
+Live World SAVE_VERSION = 1
+
+Known test-shutdown warning:
+- save_load_validation_smoke_test exits with 4 ObjectDB instances and 2 resources still in use; all 79 checks pass and exit code is 0.
+
+Not performed:
+- Full project parser/full smoke suite
+- Long-duration autonomous world simulation
+- APK export
+- Physical Android device testing

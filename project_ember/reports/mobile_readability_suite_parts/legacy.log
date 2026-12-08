@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Project Ember · headless simulation regression suite
+Godot: 4.7.2-stable (official)
+Режим: --headless --script; сцена не загружается
+
+[3/5] Поиск и загрузка старых тестовых сохранений
+SKIP · Старые тестовые сохранения — В проекте не найдено файлов тестовых сохранений. Проверять нечего; сканирование tests/fixtures и tests/ завершено.
+
+ИТОГ: PASS 0 · FAIL 0 · SKIP 1
+Отчёт: /mnt/data/Project-Ember-v0.52.18-Mobile-Readability-Executed/reports/mobile_readability_suite_parts/legacy.md

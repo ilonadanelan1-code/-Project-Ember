@@ -1,0 +1,35 @@
+Project Ember v0.52.73 — Corrective QA Pass55
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Defect reproduction:
+- Before fix, campaign_capture_city_state_transfer_smoke_test.gd reproduced 4 failures out of 10 checks: loyalty, event growth progress, event loyalty progress and active random events were reset on player capture.
+- After fix: 10 PASS / 0 FAIL.
+
+Focused runtime regression:
+- Campaign city capture state transfer: 10 PASS
+- Campaign capture war-order remap and final-realm elimination: 21 PASS
+- Simultaneous settlement capture / army split: 20 PASS
+- Repeated city attack after peace / transferred ownership: 31 PASS
+- Live World AI conquest: 25 PASS
+- Pass52 eliminated-realm own-order cleanup: 79 PASS
+- Pass53 dead-kingdom diplomacy cleanup: 9 PASS
+- Pass54 eliminated-kingdom owned-entity cleanup: 10 PASS
+- Android Release Readiness scene: 31 PASS
+
+TOTAL: 236 PASS / 0 FAIL across 9 Godot processes. Each process exited with code 0.
+
+Static QA:
+- Main: 552/552
+- GDScript cleanup: 27/27
+- Persistence/structure: 39/39
+- Android input/lifecycle: 65/65
+- Simulation audit: 34/34
+- City siege: 69/69
+- Memory/resource: 19/19
+- Live World notifications: 41/41
+- Visual atlas validation: 145/145
+- Python QA compile: passed
+
+Known warning: Pass53's runtime log reports 4 ObjectDB instances and 2 resources still in use at process exit. Exit code remains 0; no test assertion failed.
+
+Not run: full project parser/full smoke suite, long-duration world simulation, APK export, physical Android-device test.

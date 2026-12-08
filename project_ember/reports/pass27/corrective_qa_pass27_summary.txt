@@ -1,0 +1,28 @@
+Project Ember v0.52.45 — Corrective QA Pass 27
+Engine: Godot 4.7.2.stable.official.ed1daf0bf; headless; Dummy audio driver
+Focused tests only. Full project test suite and APK export were not run.
+
+Test group                                             PASS  FAIL  EXIT  LEAK WARNINGS
+AI kingdom reference normalization + CampaignState load  30     0     0                0
+Strategic AI                                              51     0     0                0
+Live World AI conquest                                    25     0     0                0
+Campaign runtime                                          19     0     0                0
+Legacy city migration                                     16     0     0                0
+Player city load remapping                                16     0     0                0
+Diplomacy                                                 109     0     0                0
+Android Release Readiness                                 31     0     0                0
+Conquest Stage 1a                                         33     0     0                0
+Kingdom pathfinding                                       22     0     0                0
+City development                                          65     0     0                0
+Conquest Stage 1b                                         36     0     0                0
+
+TOTAL: 12 processes; 453 PASS; 0 FAIL; all exit codes 0; no ObjectDB leak warnings or resources-still-in-use warnings.
+
+Android Release Readiness was run as its .tscn scene so the Node-based smoke test receives the project autoload environment. The other tests are SceneTree scripts and were run with --script.
+
+Android version/name: 0.52.45
+Android versionCode: 52045
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+APK: not built.
+Full parser/smoke suite: deferred until user requests it.

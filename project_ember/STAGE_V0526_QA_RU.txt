@@ -1,0 +1,32 @@
+PROJECT EMBER v0.52.6 — FRAME BUDGET & SETTLEMENT PROGRESS
+QA record for the candidate source package
+Date: 2026-12-02
+
+SOURCE BASELINE
+- Project Ember v0.52.5 — Terrain Layer Visibility Fix (candidate)
+- Baseline full ZIP SHA-256: 636dbfd3a904f77aee1464eeb58ef4ec04424a296a684837b7070c17c1fd81c5
+- Working source copied from the full v0.52.5 project archive.
+
+AUTOMATED CHECKS EXECUTED
+- Static QA: 456/456 checks passed.
+- Visual asset validation: 145/145 checks passed.
+- Python QA scripts: py_compile passed.
+- Asset integrity comparison: 1298 / 1298 files under assets/ are byte-identical to the v0.52.5 baseline; no missing, extra or changed assets.
+- Full and changed-only ZIP archives pass zipfile.testzip() with no corrupt entries.
+- Campaign SAVE_VERSION remains 1; Live World observer SAVE_VERSION remains 1.
+- Added regression assertions cover city/metro milestone events, city-tier marker inputs, worker phase timings, no worker-time backlog and the 256-cell TileMap render-quadrant setting.
+
+IMPLEMENTED IN v0.52.6
+- Live World no longer accumulates simulation time while a WorkerThreadPool turn is active. A fresh x1/x2/x4 interval begins after the prior result commits.
+- Ground and close-zoom feature TileMapLayers use 256-cell rendering quadrants while the renderer remains limited to camera-window terrain caches.
+- Each worker result exposes separate diplomacy, kingdom-AI and finalization timings to PerfOverlay.
+- City promotion to level 2 (population 8) and level 3 (population 14) is announced in the Live World event feed; map markers show one ring for City and a second ring for Metropolis.
+- Existing population, income, province capacity, AI decisions, art assets and save schema are preserved.
+
+NOT EXECUTED — DO NOT ASSUME PASS
+- Godot GDScript parser/editor import: not run; no Godot executable is installed in the preparation environment.
+- Godot runtime smoke scenes, shader/render validation and in-engine screenshots: not run.
+- Android FPS, frame pacing, rendering quadrant performance, WorkerThreadPool phase timings and the settlement-level visual check: require the target phone.
+
+ACCEPTANCE WARNING
+This is a candidate source ZIP, not an APK and not an Android-accepted release. The v0.52.5 phone reports showed 18.1–21.2 average FPS, a 6 FPS minimum, frame spikes up to 150 ms, and one 1,529 ms worker turn. The changes in v0.52.6 are intended to reduce render submission overhead and prevent back-to-back worker turns, but do not prove that the underlying long AI task or GPU/render bottleneck is fixed. Confirm with a fresh report on the target device.

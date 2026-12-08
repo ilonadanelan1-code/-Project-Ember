@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: the player can manage the active city garrison while adjacent to its city
+PASS: an existing field squad can be moved into the active city garrison
+PASS: garrison transfer moves the same squad instead of duplicating it
+PASS: moving a squad into a garrison does not reduce total military upkeep
+PASS: invalid campaign transfer indices are rejected
+PASS: additional field squads can be assigned while garrison capacity remains
+PASS: additional field squads can be assigned while garrison capacity remains
+PASS: additional field squads can be assigned while garrison capacity remains
+PASS: the last field squad cannot be stranded inside a city
+PASS: garrison controls remain available while the field army is empty
+PASS: a squad can be recalled from a garrison into an empty field army
+PASS: recalling a squad updates both rosters without duplication
+PASS: new AI cities receive a separate defensive garrison
+PASS: legacy AI city records receive a safe default garrison
+PASS: a conquered final city is not silently recreated by legacy normalization
+PASS: a cityless defeated realm is eliminated safely during turn processing
+PASS: a city cannot be assaulted while its kingdom still has a field army
+PASS: campaign exposes the defending kingdom's field army separately from its city garrison
+PASS: a city siege can begin after its field army has been defeated
+PASS: city assault does not bypass the multi-turn siege
+PASS: player-led siege is saved on the target city
+PASS: a completed siege can enter the existing city battle
+PASS: city defense uses the existing tactical battle state with a distinct city target
+PASS: the tactical encounter contains the city garrison, not the defeated field army
+PASS: winning the city battle adds one player-owned settlement
+PASS: the conquered city is removed from the former kingdom instead of being restored
+PASS: the conquered city remains on its original strategic-map hex
+PASS: the newly conquered city starts with an empty garrison after its defenders are defeated
+PASS: the battle report records a successful city capture
+PASS: an undefended city still begins a siege after the field army is gone
+PASS: an undefended city is not captured instantly on siege start
+PASS: a besieged undefended city can be captured after surrender
+PASS: empty garrisons capture without starting a pointless tactical battle after siege
+All conquest Stage 1a tests passed. Checks: 33.

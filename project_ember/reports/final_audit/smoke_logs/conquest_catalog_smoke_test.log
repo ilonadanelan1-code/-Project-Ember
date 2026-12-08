@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: city garrison capacity is centrally configured at twelve squads
+PASS: garrison upkeep uses the same full-rate maintenance as field armies
+PASS: missing legacy garrison data safely normalizes to an empty roster
+PASS: non-array garrison data is rejected without creating units
+PASS: normalization keeps valid unit records and skips malformed or unknown roles
+PASS: normalization preserves current health and veterancy data
+PASS: normalized unit records are deep copies and cannot mutate save-source data
+PASS: normalization enforces the hard garrison capacity
+PASS: an at-capacity garrison reports no free slots
+PASS: an at-capacity garrison rejects additional squads
+PASS: an empty garrison accepts one squad
+PASS: zero-sized transfer requests are rejected
+PASS: negative transfer requests are rejected
+PASS: garrison maintenance matches the existing unit-catalog army upkeep calculation
+PASS: selected existing army squads can be transferred into a city garrison
+PASS: transfer removes selected squads from the army and appends them to the garrison
+PASS: multi-selection keeps the original army order
+PASS: transferring squads does not mutate the source army
+PASS: selected garrison squads can be transferred back into the field army
+PASS: deployment removes the selected squad from the garrison and restores it to the army
+PASS: a transfer that would exceed the garrison cap fails atomically
+PASS: failed capacity checks leave both caller arrays unchanged
+PASS: invalid multi-selection fails without a partial transfer
+PASS: duplicate source indices are rejected
+PASS: an empty selection does not create a transfer
+PASS: unit records with unknown stable roles cannot enter a garrison
+All 26 conquest catalog checks passed.

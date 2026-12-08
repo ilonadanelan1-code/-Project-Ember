@@ -1,0 +1,20 @@
+Project Ember v0.52.72 — Corrective QA Pass 54
+Date: 2026-12-08
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Fix:
+- Campaign load normalization now removes stale cities, army, outposts and arcane victory progress from kingdoms already marked alive=false.
+- Existing strategic order and diplomatic cleanup is preserved.
+- Living kingdoms retain their city and army data.
+- Campaign and Live World SAVE_VERSION remain 1.
+
+Focused runtime: 299 PASS / 0 FAIL across 8 Godot processes; every process exited with code 0.
+Pass54 regression: 10/10. Baseline before patch: 4 failed invariants reproduced.
+Supplemental static checks: Main QA 551/551; GDScript cleanup 27/27; persistence/structure 39/39; simulation audit 34/34; memory/resource audit 19/19; Python compileall passed.
+
+Code volume (excluding generated caches):
+- Production GDScript: 90 files / 44,331 non-comment non-empty lines / 49,916 physical lines.
+- All GDScript: 253 files / 66,371 non-comment non-empty lines / 74,841 physical lines.
+- Project files: 2,855.
+
+Limitations: no full smoke suite, no long-duration Live World simulation, no APK export, no physical Android test. Known teardown warnings (4 ObjectDB instances / 2 resources) remain in Pass52–54 test processes despite passing assertions and exit code 0.

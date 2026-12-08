@@ -18,7 +18,7 @@ func _ready() -> void:
 
 	for path in script_paths:
 		var loaded: Resource = ResourceLoader.load(path, "GDScript")
-		if loaded is GDScript:
+		if loaded is GDScript and (loaded as GDScript).can_instantiate():
 			_checked += 1
 			print("PASS parser ", path)
 		else:
@@ -26,7 +26,16 @@ func _ready() -> void:
 			push_error("GDScript parser failed: " + path)
 
 	print("GDScript parser: %d checked / %d failed" % [_checked, _failed.size()])
-	get_tree().quit(1 if not _failed.is_empty() else 0)
+	call_deferred("_finish_parser", _failed.is_empty())
+
+
+func _finish_parser(success: bool) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio) and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+	await get_tree().process_frame
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit(0 if success else 1)
 
 
 func _collect_scripts(folder: String, output: Array[String]) -> void:

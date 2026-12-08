@@ -1,0 +1,43 @@
+PASS: file exists: scripts/live_world_notification_catalog.gd
+PASS: file exists: scripts/toast_manager.gd
+PASS: file exists: scripts/live_world.gd
+PASS: file exists: tests/live_world_notification_smoke_test.gd
+PASS: file exists: scripts/campaign_state.gd
+PASS: Live World SAVE_VERSION remains 1
+PASS: campaign SAVE_VERSION remains 1
+PASS: notification preferences are saved and missing legacy data is defaulted
+PASS: notification preference defaults and normalization are centralized
+PASS: setting is wired: critical
+PASS: setting is wired: important
+PASS: setting is wired: background
+PASS: setting is wired: vibration_critical
+PASS: three notification priority levels exist
+PASS: incoming battles/attacks are critical while observer-initiated battles stay important
+PASS: both spellings of an undefended player-city capture receive critical priority
+PASS: only three reusable notification cards are allocated
+PASS: oldest non-critical overflow is pruned without evicting persistent critical alerts
+PASS: six-second expiry applies to the entire queue, including hidden cards
+PASS: critical alerts do not expire automatically
+PASS: repeated events merge and show an aggregate count
+PASS: critical notifications are promoted ahead of lower priorities
+PASS: critical vibration reuses the existing Haptics service and global vibration setting
+PASS: tapping a card hands the selected event to Live World
+PASS: event tap navigates and opens the relevant detail card
+PASS: missing cities do not silently redirect to a realm capital
+PASS: city and hero events resolve their current realm and map location
+PASS: event context lookup avoids deep-copying the complete world for each event
+PASS: preference changes persist through the existing save flow
+PASS: existing ToastManager public entry points are preserved
+PASS: ToastManager starts with frame processing disabled
+PASS: ToastManager relayout occurs only after a toast expires
+PASS: ToastManager timer loop allocates no UI nodes or containers per frame
+PASS: Godot smoke test covers priority sorting and queued expiry
+PASS: old observer saves normalize new notification fields safely
+PASS: QA report documents cached map layer indentation constraint
+PASS: tab indentation only: scripts/live_world.gd
+PASS: tab indentation only: scripts/toast_manager.gd
+PASS: tab indentation only: scripts/live_world_notification_catalog.gd
+PASS: tab indentation only: tests/live_world_notification_smoke_test.gd
+PASS: cached map layer retains space indentation
+
+Live World notification static validation: 41/41 checks passed

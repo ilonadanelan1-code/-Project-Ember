@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: legacy kingdom without a field-battle marker is not locked
+PASS: legacy defender without a field-battle marker is not locked
+PASS: attacker receives the current-turn battle marker
+PASS: defender receives the same current-turn battle marker
+PASS: attacker cannot start a second field battle in the same turn
+PASS: defender cannot counter-resolve the same field battle in the same turn
+PASS: attacker becomes eligible for a new battle on the next turn
+PASS: defender becomes eligible for a new battle on the next turn
+PASS: save normalization preserves a valid battle-turn marker
+PASS: legacy saves receive an unlocked default
+PASS: invalid battle-turn marker is discarded safely
+All kingdom field battle turn-lock smoke tests passed: 11 checks.
