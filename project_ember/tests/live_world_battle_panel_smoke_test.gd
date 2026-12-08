@@ -270,8 +270,37 @@ func _run() -> void:
 	_check(strategy_map.visible and (live_scene.get("_live_world_canvas") as CanvasLayer).visible, "return action restores the observer map and battle report")
 	_check(AppSession.live_world_battle_preview.is_empty() and summary_label.text.contains("ПРОСМОТР ОСТАНОВЛЕН"), "aborting a watch clears temporary data without changing the authoritative battle result")
 	_check(bool(live_scene.get("_simulation_running")), "watching or returning from a tactical preview does not stop a running world")
+	# Stop scheduling new turns only after proving that the world advanced while
+	# the tactical replay was open. Let any already-running turn finish so its
+	# battle reports join the queue before testing dismissal semantics.
+	live_scene.set("_turn_interval", 100000.0)
+	live_scene.set("_turn_accumulator", 0.0)
+	var turn_settle_frames := 0
+	while (
+		int(live_scene.get("_simulation_task_id")) >= 0
+		or bool(live_scene.get("_pending_turn_result_commit_active"))
+	) and turn_settle_frames < 1800:
+		await get_tree().process_frame
+		turn_settle_frames += 1
+	_check(
+		int(live_scene.get("_simulation_task_id")) < 0 and not bool(live_scene.get("_pending_turn_result_commit_active")),
+		"the in-flight observer turn finishes before the report-dismissal assertions"
+	)
+
+	# A fast autonomous world may legitimately queue additional reports while a
+	# tactical replay is open. Dismiss each queued report in order; the overlay
+	# must remain visible until the final queued encounter is acknowledged.
+	var queued_acknowledgements := 0
+	while not (live_scene.get("_battle_queue") as Array).is_empty() and queued_acknowledgements < 8:
+		var running_before_queued_ack := bool(live_scene.get("_simulation_running"))
+		live_scene.call("_acknowledge_battle")
+		_check(overlay.visible, "acknowledging a report reveals the next queued battle")
+		_check(bool(live_scene.get("_simulation_running")) == running_before_queued_ack, "advancing queued battle reports does not change the world clock")
+		queued_acknowledgements += 1
+	_check((live_scene.get("_battle_queue") as Array).is_empty(), "the test drains all reports queued by the observed autonomous turn")
+	var running_before_final_dismiss := bool(live_scene.get("_simulation_running"))
 	live_scene.call("_acknowledge_battle")
-	_check(not overlay.visible and bool(live_scene.get("_simulation_running")), "dismissing the battle report leaves the world running")
+	_check(not overlay.visible and running_before_final_dismiss and bool(live_scene.get("_simulation_running")) == running_before_final_dismiss, "dismissing the final battle report leaves the world running")
 	# A user-selected pause must also remain a pause when an AI report arrives.
 	live_scene.set("_simulation_running", false)
 	live_scene.set("_application_backgrounded", false)
