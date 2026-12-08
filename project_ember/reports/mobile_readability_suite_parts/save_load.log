@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Project Ember · headless simulation regression suite
+Godot: 4.7.2-stable (official)
+Режим: --headless --script; сцена не загружается
+
+[2/5] Сохранение/загрузка и продолжение симуляции
+PASS · Сохранение/загрузка / одинаковое исходное состояние
+PASS · Сохранение/загрузка / запись файла
+PASS · Сохранение/загрузка / чтение файла
+FAIL · Сохранение/загрузка / состояние после загрузки — До загрузки: fd9ddd57406f4ed2918f61b41f4a304f0c51d0650876dcc8bea0145c2fa2500f; после загрузки: 6a03af79802777b384cd5e405284ee7bbba7564490e27c01aa8547850fc68aba; отличающиеся поля: kingdoms; первые различия: kingdoms[0]/hero/live_world_progression: появилось после загрузки | kingdoms[0]/target_kingdom_id: -99 -> 0 | kingdoms[0]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[1]/hero/live_world_progression: появилось после загрузки | kingdoms[1]/target_kingdom_id: -99 -> 0 | kingdoms[1]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[2]/hero/live_world_progression: появилось после загрузки | kingdoms[2]/target_kingdom_id: -99 -> 0 | kingdoms[2]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[3]/hero/live_world_progression: появилось после загрузки | kingdoms[3]/target_kingdom_id: -99 -> 0 | kingdoms[3]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[4]/hero/live_world_progression: появилось после загрузки | kingdoms[4]/target_kingdom_id: -99 -> 0 | kingdoms[4]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[5]/hero/live_world_progression: появилось после загрузки | kingdoms[5]/target_kingdom_id: -99 -> 0 | kingdoms[5]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[6]/hero/live_world_progression: появилось после загрузки | kingdoms[6]/target_kingdom_id: -99 -> 0 | kingdoms[6]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[7]/hero/live_world_progression: появилось после загрузки | kingdoms[7]/target_kingdom_id: -99 -> 0 | kingdoms[7]/random_event_army_speed_modifier: появилось после загрузки | kingdoms[8]/hero/live_world_progression: появилось после загрузки | kingdoms[8]/target_kingdom_id: -99 -> 0 | kingdoms[8]/random_event_army_speed_modifier: появилось после загрузки
+PASS · Сохранение/загрузка / идентичное продолжение
+
+ИТОГ: PASS 4 · FAIL 1 · SKIP 0
+Отчёт: /mnt/data/Project-Ember-v0.52.18-Mobile-Readability-Executed/reports/mobile_readability_suite_parts/save_load.md

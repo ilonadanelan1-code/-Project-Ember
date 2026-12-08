@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: resource begins at 80
+PASS: Rally is available
+PASS: Rally activates
+PASS: Rally costs 30
+PASS: Rally starts its own cooldown
+PASS: Rally cannot be repeated during cooldown
+PASS: Breakthrough activates independently
+PASS: Breakthrough costs 35
+PASS: resource regeneration is capped at 100
+PASS: cooldown recovers during battle time
+PASS: army without a hero starts with zero resource
+PASS: army without a hero cannot activate an ability
+PASS: army without a hero does not regenerate resource
+PASS: dead commander disables ability
+PASS: dead commander cannot activate ability
+PASS: dead commander does not spend resource
+PASS: dead commander stops resource regeneration
+All hero ability system tests passed.

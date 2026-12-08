@@ -72,13 +72,27 @@ func _run() -> void:
 	_check(not state.begin_city_battle(0, 0), "a city cannot be assaulted while its kingdom still has a field army")
 	_check(state.get_kingdom_field_army_units(0).size() == 1, "campaign exposes the defending kingdom's field army separately from its city garrison")
 
-	# After the field army is removed, attacking the city loads only its garrison
-	# into the existing tactical battle flow. Winning transfers ownership once.
+	# After the field army is removed, an attack begins a persistent siege.
+	# The existing tactical battle is entered only after siege progress completes.
 	target_kingdom = state.kingdoms[0]
 	target_kingdom["army"] = []
 	state.kingdoms[0] = target_kingdom
 	var player_city_count_before := state.cities.size()
-	_check(state.begin_city_battle(0, 0), "a city can be assaulted after its field army has been defeated")
+	_check(state.begin_city_battle(0, 0), "a city siege can begin after its field army has been defeated")
+	_check(not state.battle_in_progress, "city assault does not bypass the multi-turn siege")
+	target_kingdom = state.kingdoms[0]
+	target_cities = target_kingdom.get("cities", [])
+	target_city = target_cities[0]
+	var player_siege: Dictionary = target_city.get("siege_state", {})
+	_check(int(player_siege.get("attacker_id", -99)) == -1, "player-led siege is saved on the target city")
+	player_siege["progress"] = 100.0
+	player_siege["ticks"] = 2
+	player_siege["last_progress_turn"] = state.turn_number
+	target_city["siege_state"] = player_siege
+	target_cities[0] = target_city
+	target_kingdom["cities"] = target_cities
+	state.kingdoms[0] = target_kingdom
+	_check(state.begin_city_battle(0, 0), "a completed siege can enter the existing city battle")
 	_check(state.battle_in_progress and state.battle_target_type == "city", "city defense uses the existing tactical battle state with a distinct city target")
 	_check(state.enemy_units.size() == ConquestCatalog.normalize_garrison(target_city.get("garrison", [])).size(), "the tactical encounter contains the city garrison, not the defeated field army")
 	var no_enemy_survivors: Array[Dictionary] = []
@@ -89,7 +103,7 @@ func _run() -> void:
 	_check(state.cities[state.get_city_index_at(target_cell)].get("garrison", []).is_empty(), "the newly conquered city starts with an empty garrison after its defenders are defeated")
 	_check(bool(state.last_battle_result.get("city_captured", false)), "the battle report records a successful city capture")
 
-	# A city with an empty garrison is captured without opening an empty battle.
+	# A city with an empty garrison still requires siege progress before capture.
 	var empty_state := CampaignStateScript.new()
 	root.add_child(empty_state)
 	empty_state.new_campaign(true)
@@ -103,12 +117,30 @@ func _run() -> void:
 	empty_kingdom["army"] = []
 	empty_state.kingdoms[0] = empty_kingdom
 	empty_state.player_cell = empty_cell + Vector2i(1, 0)
-	_check(empty_state.begin_city_battle(0, 0), "an undefended city can be captured directly after the field army is gone")
-	_check(not empty_state.battle_in_progress and empty_state.get_city_index_at(empty_cell) >= 0, "empty city garrisons do not start a pointless tactical battle")
+	_check(empty_state.begin_city_battle(0, 0), "an undefended city still begins a siege after the field army is gone")
+	_check(empty_state.get_city_index_at(empty_cell) < 0, "an undefended city is not captured instantly on siege start")
+	empty_kingdom = empty_state.kingdoms[0]
+	empty_cities = empty_kingdom.get("cities", [])
+	empty_city = empty_cities[0]
+	var empty_siege: Dictionary = empty_city.get("siege_state", {})
+	empty_siege["progress"] = 100.0
+	empty_siege["ticks"] = 2
+	empty_siege["last_progress_turn"] = empty_state.turn_number
+	empty_city["siege_state"] = empty_siege
+	empty_cities[0] = empty_city
+	empty_kingdom["cities"] = empty_cities
+	empty_state.kingdoms[0] = empty_kingdom
+	_check(empty_state.begin_city_battle(0, 0), "a besieged undefended city can be captured after surrender")
+	_check(not empty_state.battle_in_progress and empty_state.get_city_index_at(empty_cell) >= 0, "empty garrisons capture without starting a pointless tactical battle after siege")
 
 	state.queue_free()
 	empty_state.queue_free()
 	await process_frame
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager) and audio_manager.has_method("_shutdown_audio"):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Conquest Stage 1a smoke tests failed: %d/%d" % [_failures, _checks])
 		quit(1)

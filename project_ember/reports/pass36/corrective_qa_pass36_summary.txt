@@ -1,0 +1,24 @@
+Project Ember v0.52.54 — Corrective QA Pass 36
+Runtime: Godot 4.7.2.stable.official.ed1daf0bf
+Application version: 0.52.54
+Android versionCode: 52054
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+
+Targeted regression tests: 313 PASS / 0 FAIL across 8 Godot processes.
+- Last-city rear-threat siege recall integration: 23/23
+- Multi-city loss and army recovery: 23/23
+- Strategic AI multi-front threat strength: 12/12
+- Strategic AI regression: 51/51
+- City siege: 28/28
+- AI army war-order lifecycle: 109/109
+- Conquest Stage 1b: 36/36
+- Android Release Readiness: 31/31
+
+All 8 test processes exited with status 0. Final logs contain no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak or resource-still-in-use warning.
+
+Project-context GDScript parser: 236 checked / 0 failed. Parser exits cleanly after shutting down AudioManager.
+
+Full project smoke suite was not run. Long-duration simulation was not run. APK was not exported. No physical Android device run was performed.
+
+Production scripts/: 90 GDScript files; 44,081 nonblank lines excluding full-line comments; 49,600 physical lines including comments and blanks.

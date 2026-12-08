@@ -1,0 +1,76 @@
+PROJECT EMBER — AUDIO CREDITS
+
+Все источники ниже сверены с исходными архивами и/или страницами OpenGameArt. Если для отдельного файла происхождение не установлено, следует указывать «автор/лицензия: не подтверждено»; авторство или лицензию по названию файла не предполагать.
+
+KENNEY
+-----
+Автор: Kenney Vleugels. Источник: Kenney.nl — https://kenney.nl/assets. Лицензия: CC0 1.0. Оригинальные License.txt трёх использованных пакетов сохранены в LICENSES/.
+- Interface Sounds: assets/audio/sfx/ui/ — click_01–03, open, close, back, toggle, scroll, minimize, maximize, error, confirmation, question, bong, pluck, select, drop, scratch.
+- UI Audio: assets/audio/sfx/ui/click_04.ogg.
+- RPG Audio: assets/audio/sfx/map/cloth.ogg; assets/audio/sfx/events/book_close.ogg, book_flip_01–03.ogg, creak_01–02.ogg, handle_coins.ogg, handle_coins_02.ogg, handle_small_leather.ogg, handle_small_leather_02.ogg, metal_pot.ogg; assets/audio/sfx/world/door_close.ogg, door_open.ogg, drop_leather.ogg, footstep_01–04.ogg; assets/audio/sfx/battle/chop.ogg.
+
+ARTISTICDUDE
+------------
+Автор: artisticdude. Пакет: RPG Sound Pack. Источник: OpenGameArt, https://opengameart.org/content/rpg-sound-pack. Лицензия: CC0 (по описанию предоставленного пакета и странице источника).
+Используемые файлы: assets/audio/sfx/battle/swing.ogg, sword_unsheathe.ogg, metal_clang.ogg; assets/audio/sfx/events/coin.ogg; assets/audio/sfx/world/door.ogg.
+
+STARNINJAS
+----------
+Автор: StarNinjas. Пакет: 20 Sword Sound Effects (Attacks and Clashes). Источник: OpenGameArt, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes. Лицензия: CC0. Используемые файлы: assets/audio/sfx/battle/sword_01–10.ogg.
+
+Автор: StarNinjas. Пакет: Crowd Shouting/Speaking Ambience. Исходный файл: crowd_shouting.ogg. Источник: OpenGameArt, https://opengameart.org/content/crowd-shoutingspeaking-ambience. Лицензия: CC0. Используемые подготовленные фрагменты: assets/audio/sfx/voices/crowd_shouting_01–04.ogg.
+
+WAR HORNS
+---------
+Автор: Eldritch Grim. Исходный файл: war_horns.wav. Пакет: War Horns. Источник: OpenGameArt, https://opengameart.org/node/153572. Лицензия: CC0. Используемые подготовленные сигналы: assets/audio/sfx/events/war_horn_01–05.ogg.
+
+ORC VOICE OVERS
+---------------
+Автор: Tim Rockk (имя автора указано на странице источника). Источник: OpenGameArt, https://opengameart.org/node/153625 (orc voice). Лицензия: CC0.
+Используются только невербальные звуки: ORC GRUNT 1–5, ORC GROWL, ORC GROWL 2, ORC FIGHT, ORC FIGHT 2, ORC FIGHT 3, ORC LAUGH, ORC DIES — assets/audio/sfx/voices/. Англоязычные реплики не включены.
+
+MEDIEVAL SOUND EFFECTS — WEAPON IMPACTS
+---------------------------------------
+Авторы: Ben Jaszczak и Brian Nelson. Пакет: Medieval sound effects — Weapon impacts. Источник: OpenGameArt, https://opengameart.org/content/medieval-sound-effects-weapon-impacts. Лицензия: CC0.
+Из архива medieval_sfx_weapon_on_weapon_1_of_2.7z выбраны 14 вариантов weapon-on-weapon, преобразованы в OGG: assets/audio/sfx/battle/weapon_clang_01–14*.ogg. В архиве отсутствовал отдельный License.txt; авторы и CC0 сверены со страницей OpenGameArt. В этой части архива не обнаружены отдельные записи ударов щитом.
+
+MUSIC
+-----
+Автор: Umplix. Трек: The Battlefield. Источник: OpenGameArt. Лицензия: CC0. Файл: assets/audio/music/the_battlefield.ogg.
+Автор: Eldritch Grim. Трек: March of Manganda. Источник: OpenGameArt. Лицензия: CC0. Файл: assets/audio/music/march_of_manganda.ogg.
+
+
+RANDOMMIND — PEACEFUL, MENU AND CAMPAIGN THEMES
+------------------------------------------------
+Автор всех перечисленных ниже музыкальных треков: RandomMind. Лицензия: CC0 (проверена на соответствующих страницах OpenGameArt).
+- Exploration — источник: https://opengameart.org/content/medieval-exploration → assets/audio/music/peace_exploration.ogg.
+- Harvest Season — источник: https://opengameart.org/content/medieval-harvest-season → assets/audio/music/peace_harvest_season.ogg.
+- The Old Tower Inn (использована предоставленная Loop-версия) — источник: https://opengameart.org/content/medieval-the-old-tower-inn → assets/audio/music/peace_old_tower_inn.ogg.
+- Minstrel Dance — источник: https://opengameart.org/content/medieval-minstrel-dance → assets/audio/music/peace_minstrel_dance.ogg.
+- The Bard's Tale (использована предоставленная Loop-версия) — источник: https://opengameart.org/content/medieval-the-bards-tale → assets/audio/music/menu_bards_tale.ogg.
+- King's Feast (использована предоставленная Loop-версия) — источник: коллекция CC0-треков RandomMind https://opengameart.org/content/cc0-audio-uploader-randommind; также профиль автора https://opengameart.org/users/randommind → assets/audio/music/menu_kings_feast.ogg.
+- Victory Theme — источник: https://opengameart.org/content/medieval-victory-theme → assets/audio/music/victory_theme.ogg (подготовлен 18-секундный завершающий фрагмент с коротким fade-in/fade-out).
+- Defeat Theme — источник: https://opengameart.org/content/medieval-defeat-theme → assets/audio/music/defeat_theme.ogg (подготовлен 18-секундный завершающий фрагмент с коротким fade-in/fade-out).
+Профиль автора: https://opengameart.org/users/randommind.
+
+INDEPENDENT.NU — WOOD CRACK / HIT / DESTRUCTION
+------------------------------------------------
+Автор: Independent.nu. Источник: OpenGameArt, https://opengameart.org/content/35-wooden-crackshitsdestructions. Лицензия: CC0 (подтверждена описанием страницы OpenGameArt; отдельного License.txt в архиве не было).
+Выбраны 12 эффектов треска и ударов из предоставленного архива independent_nu_ljudbank-wood_crack_hit_destruction.7z. Подготовленные файлы: assets/audio/sfx/world/wood/wood_impact_01.ogg–wood_impact_12.ogg.
+
+STAR NINJAS — SWORD CLASH (ПОВТОРНАЯ ПОСТАВКА НЕ ПОЛУЧЕНА)
+----------------------------------------------------------
+Отдельный исходник sword_clash в текущем комплекте вложений отсутствует. Новые варианты не создавались и существующие sword_01–10.ogg не подменялись. Ранее включённые sword.1–10 остаются атрибутированными пакету 20 Sword Sound Effects (Attacks and Clashes), CC0, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes.
+
+ФОРМАТ НОВОЙ ПОДГОТОВКИ
+-----------------------
+Новые мирные/меню треки: OGG Vorbis q=4, стерео, 24 kHz, нормализация по уровню существующей музыки войны. Темы победы/поражения — завершающие фрагменты по 18 секунд, OGG Vorbis q=4, стерео, одноразовое воспроизведение без loop; fade-in 0,25 секунды и fade-out 1,5 секунды. Деревянные эффекты: OGG Vorbis q=4, mono, 44.1 kHz, обрезка тишины и нормализация. Исходные WAV/MP3/FLAC и полный архив не включены.
+
+НЕПОДТВЕРЖДЁННЫЕ МАТЕРИАЛЫ
+--------------------------
+Для включённых в текущий проект звуков происхождение сопоставлено с перечисленными источниками. Для любых будущих файлов, источник которых нельзя подтвердить по архиву или странице автора, использовать буквальную пометку: «автор/лицензия: не подтверждено».
+
+ФОРМАТ ОБРАБОТКИ
+----------------
+14 новых эффектов Weapon Impacts: WAV → OGG Vorbis, mono, 44.1 kHz, q=4; тишина по краям удалена, громкость нормализована. Исходные WAV и полный 7z-архив в проект не включены.
+Прочие эффекты сохранены в подготовленном виде из первого этапа. Полные исходные пакеты в проект не копируются.

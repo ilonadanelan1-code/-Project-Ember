@@ -3,6 +3,8 @@ class_name StrategicMapDetails
 ## Deterministic cartographic helpers for the strategic map.
 ## No campaign state is written; roads and natural landmarks are derived at draw time.
 
+const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
+
 
 static func axial_distance(start_cell: Vector2i, end_cell: Vector2i) -> int:
 	var delta := end_cell - start_cell
@@ -69,3 +71,25 @@ static func landmark_kind(cell: Vector2i, terrain_kind: String, world_seed: int)
 
 static func should_show_city_labels(zoom: float) -> bool:
 	return zoom >= 0.72
+
+static func should_show_settlement_detail(zoom: float, live_world_mode: bool) -> bool:
+	var threshold := 0.30 if live_world_mode else 0.46
+	return zoom >= threshold
+
+
+static func get_improvement_visual_stage(development_stage: int) -> int:
+	return clampi(development_stage, 1, 3)
+
+
+
+static func get_settlement_visual_profile(population: int) -> Dictionary:
+	var safe_population := clampi(population, 1, 20)
+	var level := CityDevelopmentCatalogScript.get_city_level(safe_population)
+	var level_data: Dictionary = CityDevelopmentCatalogScript.CITY_LEVELS.get(level, CityDevelopmentCatalogScript.CITY_LEVELS[1])
+	var next_population := 0 if level >= 3 else int(level_data.get("population_max", safe_population)) + 1
+	return {
+		"level": level,
+		"name": str(level_data.get("name", "Поселение")),
+		"next_population": next_population,
+		"population_to_next": maxi(0, next_population - safe_population),
+	}

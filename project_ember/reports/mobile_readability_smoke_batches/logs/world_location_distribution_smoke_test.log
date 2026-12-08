@@ -1,0 +1,152 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: small seed 842173: POI limit respected
+PASS: small seed 842173: at least two leyline nexuses generated
+PASS: small seed 842173: every POI is inside the selected world
+PASS: small seed 842173: POIs are unique and respect minimum spacing
+PASS: small seed 842173: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=842173|locations=72|nexuses=2|nearest_capital_distances=[35,43]
+PASS: small seed 1: POI limit respected
+PASS: small seed 1: at least two leyline nexuses generated
+PASS: small seed 1: every POI is inside the selected world
+PASS: small seed 1: POIs are unique and respect minimum spacing
+PASS: small seed 1: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=1|locations=72|nexuses=2|nearest_capital_distances=[35,23]
+PASS: small seed 17: POI limit respected
+PASS: small seed 17: at least two leyline nexuses generated
+PASS: small seed 17: every POI is inside the selected world
+PASS: small seed 17: POIs are unique and respect minimum spacing
+PASS: small seed 17: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=17|locations=72|nexuses=5|nearest_capital_distances=[17,30,29,16,21]
+PASS: small seed 1902407: POI limit respected
+PASS: small seed 1902407: at least two leyline nexuses generated
+PASS: small seed 1902407: every POI is inside the selected world
+PASS: small seed 1902407: POIs are unique and respect minimum spacing
+PASS: small seed 1902407: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=1902407|locations=72|nexuses=2|nearest_capital_distances=[32,30]
+PASS: small seed 3: POI limit respected
+PASS: small seed 3: at least two leyline nexuses generated
+PASS: small seed 3: every POI is inside the selected world
+PASS: small seed 3: POIs are unique and respect minimum spacing
+PASS: small seed 3: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=3|locations=72|nexuses=2|nearest_capital_distances=[15,15]
+PASS: small seed 42: POI limit respected
+PASS: small seed 42: at least two leyline nexuses generated
+PASS: small seed 42: every POI is inside the selected world
+PASS: small seed 42: POIs are unique and respect minimum spacing
+PASS: small seed 42: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=42|locations=72|nexuses=2|nearest_capital_distances=[17,42]
+PASS: small seed 314159: POI limit respected
+PASS: small seed 314159: at least two leyline nexuses generated
+PASS: small seed 314159: every POI is inside the selected world
+PASS: small seed 314159: POIs are unique and respect minimum spacing
+PASS: small seed 314159: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=314159|locations=72|nexuses=5|nearest_capital_distances=[30,21,32,16,23]
+PASS: small seed 27182818: POI limit respected
+PASS: small seed 27182818: at least two leyline nexuses generated
+PASS: small seed 27182818: every POI is inside the selected world
+PASS: small seed 27182818: POIs are unique and respect minimum spacing
+PASS: small seed 27182818: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=small|radius=72|seed=27182818|locations=72|nexuses=4|nearest_capital_distances=[24,22,28,21]
+PLACEMENT_SUMMARY|world=small|scenarios=8|average_locations=72.00|average_nexuses=3.00
+PASS: standard seed 842173: POI limit respected
+PASS: standard seed 842173: at least two leyline nexuses generated
+PASS: standard seed 842173: every POI is inside the selected world
+PASS: standard seed 842173: POIs are unique and respect minimum spacing
+PASS: standard seed 842173: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=842173|locations=72|nexuses=2|nearest_capital_distances=[34,55]
+PASS: standard seed 1: POI limit respected
+PASS: standard seed 1: at least two leyline nexuses generated
+PASS: standard seed 1: every POI is inside the selected world
+PASS: standard seed 1: POIs are unique and respect minimum spacing
+PASS: standard seed 1: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=1|locations=72|nexuses=2|nearest_capital_distances=[56,42]
+PASS: standard seed 17: POI limit respected
+PASS: standard seed 17: at least two leyline nexuses generated
+PASS: standard seed 17: every POI is inside the selected world
+PASS: standard seed 17: POIs are unique and respect minimum spacing
+PASS: standard seed 17: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=17|locations=72|nexuses=5|nearest_capital_distances=[21,29,25,49,22]
+PASS: standard seed 1902407: POI limit respected
+PASS: standard seed 1902407: at least two leyline nexuses generated
+PASS: standard seed 1902407: every POI is inside the selected world
+PASS: standard seed 1902407: POIs are unique and respect minimum spacing
+PASS: standard seed 1902407: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=1902407|locations=72|nexuses=2|nearest_capital_distances=[31,22]
+PASS: standard seed 3: POI limit respected
+PASS: standard seed 3: at least two leyline nexuses generated
+PASS: standard seed 3: every POI is inside the selected world
+PASS: standard seed 3: POIs are unique and respect minimum spacing
+PASS: standard seed 3: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=3|locations=72|nexuses=2|nearest_capital_distances=[17,31]
+PASS: standard seed 42: POI limit respected
+PASS: standard seed 42: at least two leyline nexuses generated
+PASS: standard seed 42: every POI is inside the selected world
+PASS: standard seed 42: POIs are unique and respect minimum spacing
+PASS: standard seed 42: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=42|locations=72|nexuses=2|nearest_capital_distances=[53,21]
+PASS: standard seed 314159: POI limit respected
+PASS: standard seed 314159: at least two leyline nexuses generated
+PASS: standard seed 314159: every POI is inside the selected world
+PASS: standard seed 314159: POIs are unique and respect minimum spacing
+PASS: standard seed 314159: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=314159|locations=72|nexuses=3|nearest_capital_distances=[35,17,28]
+PASS: standard seed 27182818: POI limit respected
+PASS: standard seed 27182818: at least two leyline nexuses generated
+PASS: standard seed 27182818: every POI is inside the selected world
+PASS: standard seed 27182818: POIs are unique and respect minimum spacing
+PASS: standard seed 27182818: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=standard|radius=81|seed=27182818|locations=72|nexuses=3|nearest_capital_distances=[23,18,25]
+PLACEMENT_SUMMARY|world=standard|scenarios=8|average_locations=72.00|average_nexuses=2.62
+PASS: large seed 842173: POI limit respected
+PASS: large seed 842173: at least two leyline nexuses generated
+PASS: large seed 842173: every POI is inside the selected world
+PASS: large seed 842173: POIs are unique and respect minimum spacing
+PASS: large seed 842173: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=842173|locations=72|nexuses=2|nearest_capital_distances=[33,39]
+PASS: large seed 1: POI limit respected
+PASS: large seed 1: at least two leyline nexuses generated
+PASS: large seed 1: every POI is inside the selected world
+PASS: large seed 1: POIs are unique and respect minimum spacing
+PASS: large seed 1: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=1|locations=72|nexuses=2|nearest_capital_distances=[19,40]
+PASS: large seed 17: POI limit respected
+PASS: large seed 17: at least two leyline nexuses generated
+PASS: large seed 17: every POI is inside the selected world
+PASS: large seed 17: POIs are unique and respect minimum spacing
+PASS: large seed 17: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=17|locations=72|nexuses=5|nearest_capital_distances=[25,28,21,48,27]
+PASS: large seed 1902407: POI limit respected
+PASS: large seed 1902407: at least two leyline nexuses generated
+PASS: large seed 1902407: every POI is inside the selected world
+PASS: large seed 1902407: POIs are unique and respect minimum spacing
+PASS: large seed 1902407: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=1902407|locations=72|nexuses=2|nearest_capital_distances=[50,18]
+PASS: large seed 3: POI limit respected
+PASS: large seed 3: at least two leyline nexuses generated
+PASS: large seed 3: every POI is inside the selected world
+PASS: large seed 3: POIs are unique and respect minimum spacing
+PASS: large seed 3: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=3|locations=72|nexuses=2|nearest_capital_distances=[20,30]
+PASS: large seed 42: POI limit respected
+PASS: large seed 42: at least two leyline nexuses generated
+PASS: large seed 42: every POI is inside the selected world
+PASS: large seed 42: POIs are unique and respect minimum spacing
+PASS: large seed 42: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=42|locations=72|nexuses=4|nearest_capital_distances=[44,32,41,19]
+PASS: large seed 314159: POI limit respected
+PASS: large seed 314159: at least two leyline nexuses generated
+PASS: large seed 314159: every POI is inside the selected world
+PASS: large seed 314159: POIs are unique and respect minimum spacing
+PASS: large seed 314159: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=314159|locations=72|nexuses=2|nearest_capital_distances=[39,24]
+PASS: large seed 27182818: POI limit respected
+PASS: large seed 27182818: at least two leyline nexuses generated
+PASS: large seed 27182818: every POI is inside the selected world
+PASS: large seed 27182818: POIs are unique and respect minimum spacing
+PASS: large seed 27182818: v4 nexuses meet the 0.20 clearance from all ten capitals
+PLACEMENT|world=large|radius=89|seed=27182818|locations=72|nexuses=3|nearest_capital_distances=[23,21,52]
+PLACEMENT_SUMMARY|world=large|scenarios=8|average_locations=72.00|average_nexuses=2.75
+PASS: all 8 matched seeds are tested on all 3 world sizes
+PLACEMENT_TOTAL|scenarios=24|locations=1728|nexuses=67
+All 121 world location distribution checks passed.

@@ -1,0 +1,62 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+
+PASS: CampaignState startup workers finish before the information-panel fixture
+PASS: Live World information UI is attached to the real strategic map
+PASS: top HUD exposes Kingdoms and Map Layers controls
+PASS: information overlay exists and starts closed
+PASS: information panel owns a scrollable dynamic content container
+PASS: Kingdoms control opens the information panel
+PASS: Kingdoms overview enters the kingdom-list view
+PASS: kingdom directory contains nine AI realms and the observer realm
+PASS: overview creates a selectable row for every realm
+PASS: overview summarizes the current turn, alive realms and active wars
+PASS: a historical capital coordinate is not reported as owned after its city is captured
+PASS: kingdom overview centers on a surviving owned settlement after capital loss
+PASS: selecting a realm opens its detailed card
+PASS: realm detail uses the actual generated kingdom name
+PASS: realm detail displays realm power and economy
+PASS: realm detail displays field army composition
+PASS: realm detail displays its settlements
+PASS: realm detail displays diplomatic relations
+PASS: diplomacy entries use the treaty catalog labels
+PASS: observer realm has at least one starting settlement
+PASS: map identifies observer settlements at their exact hex
+PASS: map tap opens the selected city's data card
+PASS: first settlement in a realm is correctly identified as its capital
+PASS: settlement card displays economic resources
+PASS: settlement card displays building and province development data
+PASS: settlement card displays its city specialization
+PASS: selected settlement hex is highlighted on the map
+PASS: map hit-testing resolves AI-owned settlements to their actual realm
+PASS: army detail opens for a selected live army
+PASS: army detail displays unit role composition
+PASS: map hit-testing resolves a live AI field army
+PASS: Map Layers control opens the layer selector
+PASS: layer selector includes political mode
+PASS: political map layer activates
+PASS: political map layer returns a valid overlay color
+PASS: layer selector includes military mode
+PASS: military map layer activates
+PASS: military map layer returns a valid overlay color
+PASS: layer selector includes diplomatic mode
+PASS: diplomatic map layer activates
+PASS: diplomatic map layer returns a valid overlay color
+PASS: layer selector includes economic mode
+PASS: economic map layer activates
+PASS: economic map layer returns a valid overlay color
+PASS: economic layer remains active after the layer menu refresh
+PASS: touch gesture router remains active with the information system
+PASS: information modal is registered as a touch-gesture exclusion
+PASS: Close action dismisses the information panel
+PASS: closing entity detail clears the map selection highlight
+PASS: top HUD remains inside the viewport after adding information controls
+PASS: Kingdoms and Layers controls do not overlap in the responsive top HUD
+PASS: information panel remains inside the viewport
+All Live World information panel checks passed. (52 assertions)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

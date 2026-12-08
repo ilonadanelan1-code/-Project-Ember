@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds one defender cell and two adjacent land attacker cells
+PASS: first attacker begins adjacent to defender
+PASS: second attacker begins adjacent to defender
+PASS: first field battle locks the defender for the current turn
+PASS: defender retains a field army after the first engagement
+PASS: first engagement emits exactly one battle report
+PASS: a second attacker cannot initiate another field battle against the same defender this turn
+PASS: blocked second engagement does not apply additional defender casualties
+PASS: blocked second engagement does not apply attacker casualties
+PASS: defender battle lock remains intact after blocked re-engagement
+PASS: a waiting attacker is not marked as having fought
+PASS: the waiting attacker can engage that defender on the next turn
+AI defender single-battle-per-turn tests passed: 12 checks.

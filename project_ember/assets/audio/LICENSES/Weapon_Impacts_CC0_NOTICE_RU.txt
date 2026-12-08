@@ -1,0 +1,10 @@
+MEDIEVAL SOUND EFFECTS — WEAPON IMPACTS
+
+Авторы: Ben Jaszczak и Brian Nelson.
+Источник: OpenGameArt — Medieval sound effects — Weapon impacts.
+https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+Лицензия источника: CC0 (Public Domain dedication).
+
+В исходном архиве medieval_sfx_weapon_on_weapon_1_of_2.7z отдельный License.txt не найден. Лицензия и авторы сверены со страницей OpenGameArt; CC0 также указана в задании пользователя.
+
+В Project Ember включены только 14 обработанных вариантов weapon_clang_01–14. Исходные WAV и полный архив не распространяются внутри проекта.

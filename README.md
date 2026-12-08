@@ -4,16 +4,16 @@ Godot 4 fantasy 4X strategy with real-time tactical combat.
 
 ## Current primary version
 
-- **Current mainline version:** Project Ember v0.39.2 — Conquest Stages 0–1c
-- **Current development:** Campaign victory/defeat completion, normal-battle auto-resolve and world setup remain in the next development queue.
-- **Primary source branch:** `main`
-- **Engine:** Godot 4.7.2 stable
-- **Platform target:** Android landscape
-- **Campaign save format:** `SAVE_VERSION = 1`
+- Version: Project Ember v0.52.80 — Final Audit Pass62
+- Primary source branch: `main`
+- Engine: Godot 4.7.2 Stable
+- Android versionCode: 52080
+- Campaign SAVE_VERSION: 1
+- Live World SAVE_VERSION: 1
+- Archive: Project-Ember-v0.52.80-Final-Audit-Pass62.zip
 
-The main branch includes Conquest Stages 0–1c: player and AI city garrisons, player city capture, AI sieges, automatic/manual city defense, AI realm elimination and defeat on loss of the original capital. The current published source baseline is v0.39.2. The playable archive is a Godot project ZIP, not an APK.
-
-The visual resources are packed into a 512×512 lossless WebP atlas. Individual sprites retain native pixel dimensions; the map uses nearest-neighbour filtering and fits buildings by their longest side so silhouettes are not stretched into identical squares. Asset credits and the supplied licence texts are kept under `project_ember/assets/faction_biomes/`. Source PNGs and original asset archives are not redistributed.
+The complete project source is stored in `project_ember/`.
+Physical Android acceptance and APK export remain separate checks.
 
 ## Project guides
 

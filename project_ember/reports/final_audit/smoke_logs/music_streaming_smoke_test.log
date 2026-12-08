@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: SFX pool first-stage size preserved
+PASS: Two persistent music stream players
+PASS: Menu uses a two-track peaceful playlist
+PASS: World map uses a four-track peaceful playlist
+PASS: Nearby war maps to the march
+PASS: Siege maps to battlefield track
+PASS: Battle maps to battlefield track
+PASS: Music resource exists: battlefield
+PASS: Music resource exists: war_march
+PASS: Music resource exists: peace_exploration
+PASS: Music resource exists: peace_harvest_season
+PASS: Music resource exists: peace_old_tower_inn
+PASS: Music resource exists: peace_minstrel_dance
+PASS: Music resource exists: menu_bards_tale
+PASS: Music resource exists: menu_kings_feast
+PASS: Music resource exists: victory_theme
+PASS: Music resource exists: defeat_theme
+PASS: Startup requests only the selected menu track instead of the full music catalog
+PASS: War tracks remain unloaded until a combat state requests them
+PASS: Battle event enters nearby-war state
+PASS: Nearby-war state selects march
+PASS: Nearby war is held for at least 30 seconds
+PASS: March stream starts and plays
+PASS: Siege state is selected
+PASS: Battlefield stream replaces the march
+PASS: Both looping war tracks are loaded on demand after war and siege states request them
+PASS: Low-pass intensifies during siege
+PASS: March returns after siege while war remains nearby
+PASS: March resumes from cached position
+PASS: Tactical battle state overrides nearby war
+PASS: Siege state can be selected again
+PASS: Siege intensity remains high while tactical battle is active
+PASS: Battle-to-siege state reuses the same battlefield track
+PASS: Combat context clears back to world map
+PASS: Battle events outside player area do not start nearby-war music
+PASS: Music player count stays fixed at x4
+PASS: Music background preference is persisted
+MUSIC STREAMING: 37 PASS, 0 FAIL
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

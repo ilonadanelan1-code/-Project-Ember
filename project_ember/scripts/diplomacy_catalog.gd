@@ -3,6 +3,7 @@ class_name EmberDiplomacyCatalog
 
 const World = preload("res://scripts/world_generator.gd")
 const FactionCatalog = preload("res://scripts/faction_catalog.gd")
+const SaveDataValidatorScript = preload("res://scripts/save_data_validator.gd")
 
 ## Lightweight, deterministic diplomacy rules for the single-player campaign.
 ## Pair records are stored under canonical "lower_id:higher_id" keys;
@@ -16,6 +17,9 @@ const ALLIANCE_DURATION := 8
 const TRIBUTE_DURATION := 5
 const VASSAL_DURATION := 10
 const TRUCE_DURATION := 4
+const FORCE_TRUCE_WAR_EXHAUSTION := 100
+const FORCE_TRUCE_MAX_WAR_DURATION_TURNS := 240
+const FORCE_TRUCE_RELATION_BONUS := 8
 const OFFER_LIFETIME := 3
 const WAR_CALL_RESPONSE_TURNS := 3
 const WAR_CALL_COOLDOWN := 6
@@ -25,6 +29,16 @@ const CASUS_BELLI_LIFETIME := 8
 const CASUS_BELLI_CAUSES := ["border_encroachment", "outpost_encroachment", "ally_attacked", "treaty_breach", "victory_race", "affinity_improvement"]
 const BORDER_TENSION_DISTANCE := 4
 const BORDER_TENSION_INTERVAL := 5
+# Autonomous Live World states compete across broad strategic regions. The
+# normal human campaign keeps its original local border-tension rules.
+const AUTONOMOUS_RIVALRY_DISTANCE := 58
+const AUTONOMOUS_RIVALRY_CLAIM_RELATION := -30
+const AUTONOMOUS_WAR_DECLARE_RELATION := -48
+const AUTONOMOUS_RIVALRY_INTERVAL := 4
+const AUTONOMOUS_WAR_EXHAUSTION_PER_TURN := 1
+const AUTONOMOUS_WAR_MIN_DISTANCE_MULTIPLIER := 3
+const AUTONOMOUS_WAR_MIN_DURATION_MIN := 48
+const AUTONOMOUS_WAR_MIN_DURATION_MAX := 180
 const TREATIES := ["peace", "war", "trade", "alliance", "tribute", "vassal"]
 const ALIGNMENTS := ["good", "neutral", "evil"]
 const AFFINITY_IDS := ["order", "chaos", "nature", "astral", "shadow", "materium"]
@@ -502,6 +516,8 @@ static func _make_record(initial_relation: int = 0) -> Dictionary:
 		"treaty": "peace",
 		"treaty_until": 0,
 		"war_exhaustion": 0,
+		"war_started_turn": 0,
+		"war_initial_distance": 0,
 		"overlord_id": -99,
 		"war_reason": "none",
 		"war_initiator_id": -99,
@@ -599,6 +615,17 @@ static func create_initial_relations(
 	return result
 
 
+static func _normalize_kingdom_reference_id(raw_value: Variant, kingdom_count: int) -> int:
+	if not SaveDataValidatorScript.is_integer_number(raw_value):
+		return -99
+	var kingdom_id := int(raw_value)
+	if kingdom_id == -99 or kingdom_id == PLAYER_ID:
+		return kingdom_id
+	if kingdom_id >= 0 and kingdom_id < kingdom_count:
+		return kingdom_id
+	return -99
+
+
 static func normalize_relations(
 		raw: Variant,
 		kingdom_count: int,
@@ -642,30 +669,38 @@ static func normalize_relations(
 			record["treaty"] = treaty if TREATIES.has(treaty) else "peace"
 			record["treaty_until"] = clampi(int(raw_record.get("treaty_until", 0)), 0, 100000000)
 			record["war_exhaustion"] = clampi(int(raw_record.get("war_exhaustion", 0)), 0, 100)
-			record["overlord_id"] = clampi(int(raw_record.get("overlord_id", -99)), -99, kingdom_count - 1)
+			var pair_parts := key.split(":")
+			var normalized_overlord_id := _normalize_kingdom_reference_id(raw_record.get("overlord_id", -99), kingdom_count)
+			if pair_parts.size() != 2 or normalized_overlord_id not in [int(pair_parts[0]), int(pair_parts[1])]:
+				normalized_overlord_id = -99
+			record["overlord_id"] = normalized_overlord_id
 			var war_reason := str(raw_record.get("war_reason", "none"))
 			var allowed_war_reasons := ["none", "player_declaration", "battle_provocation", "border_tension", "resolved"] + CASUS_BELLI_CAUSES + ["ally_call", "unjustified_declaration"]
 			record["war_reason"] = war_reason if allowed_war_reasons.has(war_reason) else "none"
-			var raw_initiator_id := int(raw_record.get("war_initiator_id", -99))
-			var raw_target_id := int(raw_record.get("war_target_id", -99))
-			record["war_initiator_id"] = -99 if raw_initiator_id == -99 else clampi(raw_initiator_id, PLAYER_ID, kingdom_count - 1)
-			record["war_target_id"] = -99 if raw_target_id == -99 else clampi(raw_target_id, PLAYER_ID, kingdom_count - 1)
+			var war_initiator_id := _normalize_kingdom_reference_id(raw_record.get("war_initiator_id", -99), kingdom_count)
+			var war_target_id := _normalize_kingdom_reference_id(raw_record.get("war_target_id", -99), kingdom_count)
+			if war_initiator_id != -99 and war_initiator_id == war_target_id:
+				war_initiator_id = -99
+				war_target_id = -99
+			record["war_initiator_id"] = war_initiator_id
+			record["war_target_id"] = war_target_id
 			var war_join_reason := str(raw_record.get("war_join_reason", "none"))
 			record["war_join_reason"] = war_join_reason if war_join_reason in ["none", "ally_call", "containment_coalition"] else "none"
-			var pair_parts := key.split(":")
 			if pair_parts.size() == 2:
 				record["casus_belli"] = _normalize_casus_belli(raw_record.get("casus_belli", []), int(pair_parts[0]), int(pair_parts[1]), kingdom_count)
 			var raw_coalition_value: Variant = raw_record.get("containment_coalition", {})
 			var coalition: Dictionary = {}
 			if raw_coalition_value is Dictionary and pair_parts.size() == 2:
 				var raw_coalition: Dictionary = raw_coalition_value
-				var coalition_target := int(raw_coalition.get("target_id", -99))
+				var coalition_target := _normalize_kingdom_reference_id(raw_coalition.get("target_id", -99), kingdom_count)
 				var coalition_member := int(pair_parts[0]) if coalition_target == int(pair_parts[1]) else int(pair_parts[1]) if coalition_target == int(pair_parts[0]) else -99
 				if coalition_member >= PLAYER_ID and coalition_member < kingdom_count and coalition_target >= PLAYER_ID and coalition_target < kingdom_count and coalition_member != coalition_target:
 					var raw_ally_ids: Variant = raw_coalition.get("ally_ids", [])
 					var ally_ids: Array[int] = []
 					if raw_ally_ids is Array:
 						for ally_value in raw_ally_ids:
+							if not SaveDataValidatorScript.is_integer_number(ally_value):
+								continue
 							var ally_id := int(ally_value)
 							if ally_id >= 0 and ally_id < kingdom_count and ally_id not in [coalition_member, coalition_target] and not ally_ids.has(ally_id):
 								ally_ids.append(ally_id)
@@ -680,6 +715,10 @@ static func normalize_relations(
 			record["truce_until"] = clampi(int(raw_record.get("truce_until", 0)), 0, 100000000)
 			record["last_offer_turn"] = clampi(int(raw_record.get("last_offer_turn", 0)), 0, 100000000)
 			record["last_change_turn"] = clampi(int(raw_record.get("last_change_turn", 1)), 1, 100000000)
+			# Старые сохранения без даты начала войны получают нулевой маркер.
+			# _tick_record установит дату первым ходом после загрузки.
+			record["war_started_turn"] = clampi(int(raw_record.get("war_started_turn", 0)), 0, 100000000)
+			record["war_initial_distance"] = clampi(int(raw_record.get("war_initial_distance", 0)), 0, 180)
 			record["relationship_history"] = _normalize_relationship_history(raw_record.get("relationship_history", []), int(pair_parts[0]), int(pair_parts[1])) if pair_parts.size() == 2 else []
 			record["last_gift_turn"] = clampi(int(raw_record.get("last_gift_turn", 0)), 0, 100000000)
 			record["gift_relation_gained"] = clampi(int(raw_record.get("gift_relation_gained", 0)), 0, MAX_GIFT_RELATION_GAIN)
@@ -1000,8 +1039,8 @@ static func _normalize_casus_belli(raw_value: Variant, first_id: int, second_id:
 		if not value is Dictionary or result.size() >= 24:
 			continue
 		var raw_claim: Dictionary = value
-		var claimant_id := int(raw_claim.get("claimant_id", -99))
-		var target_id := int(raw_claim.get("target_id", -99))
+		var claimant_id := _normalize_kingdom_reference_id(raw_claim.get("claimant_id", -99), kingdom_count)
+		var target_id := _normalize_kingdom_reference_id(raw_claim.get("target_id", -99), kingdom_count)
 		if claimant_id not in [first_id, second_id] or target_id not in [first_id, second_id] or claimant_id == target_id:
 			continue
 		if claimant_id < PLAYER_ID or claimant_id >= kingdom_count or target_id < PLAYER_ID or target_id >= kingdom_count:
@@ -1198,12 +1237,19 @@ static func set_treaty(
 	if not TREATIES.has(treaty_id):
 		return
 	var record := get_record(relations, first_id, second_id)
+	var previous_treaty := str(record.get("treaty", "peace"))
 	record["treaty"] = treaty_id
 	record["treaty_until"] = turn_number + duration if duration > 0 else 0
 	record["overlord_id"] = overlord_id if treaty_id == "tribute" or treaty_id == "vassal" else -99
 	record["last_change_turn"] = turn_number
+	if treaty_id == "war" and previous_treaty != "war":
+		record["war_exhaustion"] = 0
+		record["war_started_turn"] = turn_number
+		record["war_initial_distance"] = 0
 	if treaty_id != "war":
 		record["war_exhaustion"] = 0
+		record["war_started_turn"] = 0
+		record["war_initial_distance"] = 0
 		record["war_initiator_id"] = -99
 		record["war_target_id"] = -99
 		record["war_join_reason"] = "none"
@@ -1224,6 +1270,8 @@ static func eliminate_kingdom(relations: Dictionary, kingdom_id: int, kingdom_co
 		record["truce_until"] = 0
 		record["overlord_id"] = -99
 		record["war_exhaustion"] = 0
+		record["war_started_turn"] = 0
+		record["war_initial_distance"] = 0
 		record["war_initiator_id"] = -99
 		record["war_target_id"] = -99
 		record["war_join_reason"] = "none"
@@ -1240,6 +1288,11 @@ static func eliminate_kingdom(relations: Dictionary, kingdom_id: int, kingdom_co
 		if not record_value is Dictionary:
 			continue
 		var record: Dictionary = record_value.duplicate(true)
+		var war_initiator_id := int(record.get("war_initiator_id", -99))
+		var war_target_id := int(record.get("war_target_id", -99))
+		if war_initiator_id == kingdom_id or war_target_id == kingdom_id:
+			record["war_initiator_id"] = -99
+			record["war_target_id"] = -99
 		var claims_value: Variant = record.get("casus_belli", [])
 		var filtered_claims: Array = []
 		if claims_value is Array:
@@ -1343,11 +1396,13 @@ static func process_turn(
 		pending_offers: Array[Dictionary],
 		player_sources: Array[Vector2i] = [],
 		player_profile: Dictionary = {},
-		player_outpost_sources: Array[Vector2i] = []
+		player_outpost_sources: Array[Vector2i] = [],
+		autonomous_world: bool = false
 ) -> Dictionary:
 	refresh_relationship_modifiers(relations, kingdoms, player_profile)
 	var events: Array[String] = []
 	var gift_transfers: Array[Dictionary] = []
+	var forced_truces: Array[Dictionary] = []
 	for offer_index in range(pending_offers.size() - 1, -1, -1):
 		if int(pending_offers[offer_index].get("expires_turn", 0)) < turn_number:
 			var expired_offer: Dictionary = pending_offers[offer_index]
@@ -1370,6 +1425,10 @@ static func process_turn(
 		if personality.is_empty():
 			personality = get_personality(kingdom_id)
 		var current_treaty := str(player_record.get("treaty", "peace"))
+		if current_treaty == "war" and _should_force_truce(player_record, turn_number, false):
+			_apply_forced_truce(relations, kingdoms, PLAYER_ID, kingdom_id, turn_number, events, forced_truces)
+			player_record = get_record(relations, PLAYER_ID, kingdom_id)
+			current_treaty = str(player_record.get("treaty", "peace"))
 		if current_treaty == "peace":
 			if turn_number % 3 == 0:
 				var drift := int(personality.get("peace_drift", 0))
@@ -1424,6 +1483,29 @@ static func process_turn(
 				kingdom_profile
 		)
 
+	var pair_profiles: Array[Dictionary] = []
+	var pair_personalities: Array[Dictionary] = []
+	var pair_militarism_scores: Array[float] = []
+	var pair_city_cells: Array[Array] = []
+	for kingdom_id in range(kingdoms.size()):
+		var profile: Dictionary = {}
+		var personality: Dictionary = {}
+		if bool(kingdoms[kingdom_id].get("alive", true)):
+			profile = _get_profile_for_id(kingdoms, kingdom_id, {})
+			personality = get_personality_for_profile(profile)
+			if personality.is_empty():
+				personality = get_personality(kingdom_id)
+		pair_profiles.append(profile)
+		pair_personalities.append(personality)
+		pair_militarism_scores.append(_ai_militarism_score(profile) if autonomous_world and not profile.is_empty() else 0.0)
+		var city_cells: Array[Vector2i] = []
+		var cities_value: Variant = kingdoms[kingdom_id].get("cities", [])
+		if cities_value is Array:
+			for city_value in cities_value:
+				if city_value is Dictionary:
+					city_cells.append(World.array_to_cell((city_value as Dictionary).get("cell", [])))
+		pair_city_cells.append(city_cells)
+
 	for first_id in range(kingdoms.size()):
 		if not bool(kingdoms[first_id].get("alive", true)):
 			continue
@@ -1431,45 +1513,68 @@ static func process_turn(
 			if not bool(kingdoms[second_id].get("alive", true)):
 				continue
 			var record := get_record(relations, first_id, second_id)
-			_tick_record(record, turn_number)
-			var first_profile := _get_profile_for_id(kingdoms, first_id, {})
-			var second_profile := _get_profile_for_id(kingdoms, second_id, {})
-			var first_personality := get_personality_for_profile(first_profile)
-			var second_personality := get_personality_for_profile(second_profile)
-			if first_personality.is_empty():
-				first_personality = get_personality(first_id)
-			if second_personality.is_empty():
-				second_personality = get_personality(second_id)
+			_tick_record(record, turn_number, AUTONOMOUS_WAR_EXHAUSTION_PER_TURN if autonomous_world else 5)
+			var first_profile: Dictionary = pair_profiles[first_id]
+			var second_profile: Dictionary = pair_profiles[second_id]
+			var first_personality: Dictionary = pair_personalities[first_id]
+			var second_personality: Dictionary = pair_personalities[second_id]
 			if turn_number % 3 == 0:
 				var drift_total := int(first_personality.get("peace_drift", 0)) + int(second_personality.get("peace_drift", 0))
 				if drift_total != 0:
 					record["relation"] = clampi(int(record.get("relation", 0)) + signi(drift_total), RELATION_MIN, RELATION_MAX)
+			var rival_border_distance := 999999
 			if str(record.get("treaty", "peace")) == "peace":
-				var rival_border_distance := _nearest_city_distance(kingdoms[first_id].get("cities", []), kingdoms[second_id].get("cities", []))
-				var first_personality_id := str(first_profile.get("personality_id", personality_id_for_kingdom(first_id)))
-				var second_personality_id := str(second_profile.get("personality_id", personality_id_for_kingdom(second_id)))
-				var first_is_aggressive := first_personality_id in ["aggressor", "expansionist"]
-				var second_is_aggressive := second_personality_id in ["aggressor", "expansionist"]
-				var rivalry := first_is_aggressive or second_is_aggressive
-				if rivalry and rival_border_distance <= BORDER_TENSION_DISTANCE and int(record.get("relation", 0)) <= -50:
-					var claimant_id := first_id if first_is_aggressive else second_id
-					var disputed_id := second_id if claimant_id == first_id else first_id
-					create_casus_belli(relations, claimant_id, disputed_id, "border_encroachment", turn_number, 2 if rival_border_distance <= 2 else 1)
-					record = get_record(relations, first_id, second_id)
-				if rivalry and rival_border_distance <= BORDER_TENSION_DISTANCE and turn_number % BORDER_TENSION_INTERVAL == posmod(first_id * 7 + second_id * 3, BORDER_TENSION_INTERVAL):
-					var ai_border_penalty := 2 if rival_border_distance <= 2 else 1
-					record["relation"] = clampi(int(record.get("relation", 0)) - ai_border_penalty, RELATION_MIN, RELATION_MAX)
+				rival_border_distance = _nearest_city_distance_from_cells(pair_city_cells[first_id], pair_city_cells[second_id])
+				if autonomous_world:
+					var first_militarism := pair_militarism_scores[first_id]
+					var second_militarism := pair_militarism_scores[second_id]
+					var dominant_militarism := maxf(first_militarism, second_militarism)
+					var autonomous_rivalry := dominant_militarism >= 1.5 and rival_border_distance <= AUTONOMOUS_RIVALRY_DISTANCE
+					if autonomous_rivalry:
+						if turn_number % AUTONOMOUS_RIVALRY_INTERVAL == posmod(first_id * 7 + second_id * 3, AUTONOMOUS_RIVALRY_INTERVAL):
+							var pressure := 1
+							if dominant_militarism >= 2.0:
+								pressure += 1
+							if rival_border_distance <= 36:
+								pressure += 1
+							if first_militarism >= 2.0 and second_militarism >= 2.0:
+								pressure += 1
+							if int(record.get("relation", 0)) < 0:
+								pressure += 1
+							record["relation"] = clampi(int(record.get("relation", 0)) - pressure, RELATION_MIN, RELATION_MAX)
+							record["last_rivalry_pressure_turn"] = turn_number
+					if int(record.get("relation", 0)) <= AUTONOMOUS_RIVALRY_CLAIM_RELATION:
+						set_record(relations, first_id, second_id, record)
+						var claimant_id := first_id if first_militarism >= second_militarism else second_id
+						var severity := 2 if rival_border_distance <= 36 else 1
+						create_casus_belli(relations, claimant_id, second_id if claimant_id == first_id else first_id, "border_encroachment", turn_number, severity)
+						record = get_record(relations, first_id, second_id)
+				else:
+					var first_is_aggressive := str(first_profile.get("personality_id", personality_id_for_kingdom(first_id))) in ["aggressor", "expansionist"]
+					var second_is_aggressive := str(second_profile.get("personality_id", personality_id_for_kingdom(second_id))) in ["aggressor", "expansionist"]
+					var local_rivalry := first_is_aggressive or second_is_aggressive
+					if local_rivalry and rival_border_distance <= BORDER_TENSION_DISTANCE and int(record.get("relation", 0)) <= -50:
+						set_record(relations, first_id, second_id, record)
+						var claimant_id := first_id if first_is_aggressive else second_id
+						var disputed_id := second_id if claimant_id == first_id else first_id
+						create_casus_belli(relations, claimant_id, disputed_id, "border_encroachment", turn_number, 2 if rival_border_distance <= 2 else 1)
+						record = get_record(relations, first_id, second_id)
+					if local_rivalry and rival_border_distance <= BORDER_TENSION_DISTANCE and turn_number % BORDER_TENSION_INTERVAL == posmod(first_id * 7 + second_id * 3, BORDER_TENSION_INTERVAL):
+						var ai_border_penalty := 2 if rival_border_distance <= 2 else 1
+						record["relation"] = clampi(int(record.get("relation", 0)) - ai_border_penalty, RELATION_MIN, RELATION_MAX)
 			# Persist the just-ticked record before set_treaty reads and updates it.
 			set_record(relations, first_id, second_id, record)
 			var ai_treaty := str(record.get("treaty", "peace"))
 			var ai_relation := int(record.get("relation", 0))
-			if ai_treaty == "peace" and ai_relation >= 35 and turn_number > 1 and posmod(turn_number + first_id * 7 + second_id * 11, 13) == 0:
+			if ai_treaty == "war" and _should_force_truce(record, turn_number, autonomous_world):
+				_apply_forced_truce(relations, kingdoms, first_id, second_id, turn_number, events, forced_truces)
+			elif ai_treaty == "peace" and ai_relation >= 35 and turn_number > 1 and posmod(turn_number + first_id * 7 + second_id * 11, 13) == 0:
 				set_treaty(relations, first_id, second_id, "trade", turn_number, TRADE_DURATION)
 				events.append("%s и %s заключили торговый договор." % [str(kingdoms[first_id].get("name", "Держава")), str(kingdoms[second_id].get("name", "Держава"))])
 			elif ai_treaty == "trade" and ai_relation >= 60 and posmod(turn_number + first_id * 5 + second_id * 3, 17) == 0:
 				set_treaty(relations, first_id, second_id, "alliance", turn_number, ALLIANCE_DURATION)
 				events.append("%s и %s заключили союз." % [str(kingdoms[first_id].get("name", "Держава")), str(kingdoms[second_id].get("name", "Держава"))])
-			elif ai_treaty == "peace" and ai_relation <= -60 and turn_number % 4 == posmod(first_id + second_id, 4) and has_active_casus_belli(record, turn_number):
+			elif ai_treaty == "peace" and ai_relation <= (AUTONOMOUS_WAR_DECLARE_RELATION if autonomous_world else -60) and turn_number >= int(record.get("truce_until", 0)) and turn_number % 4 == posmod(first_id + second_id, 4) and has_active_casus_belli(record, turn_number) and (not autonomous_world or (not _kingdom_has_autonomous_war(relations, first_id, kingdoms.size()) and not _kingdom_has_autonomous_war(relations, second_id, kingdoms.size()))):
 				var active_claims := get_active_casus_belli(record, turn_number)
 				var war_claim: Dictionary = active_claims[0] if not active_claims.is_empty() else {}
 				var claimant_id := int(war_claim.get("claimant_id", first_id))
@@ -1478,6 +1583,8 @@ static func process_turn(
 				set_treaty(relations, first_id, second_id, "war", turn_number)
 				var war_record := get_record(relations, first_id, second_id)
 				war_record["war_reason"] = war_cause
+				war_record["war_started_turn"] = turn_number
+				war_record["war_initial_distance"] = clampi(rival_border_distance, 0, 180) if autonomous_world else 0
 				war_record["war_initiator_id"] = claimant_id
 				war_record["war_target_id"] = war_target_id
 				set_record(relations, first_id, second_id, war_record)
@@ -1488,18 +1595,25 @@ static func process_turn(
 					events.append("%s призывает тебя вступить в войну против державы «%s». Ответ нужен за 3 хода." % [str(kingdoms[int(war_call.get("kingdom_id", first_id))].get("name", "Держава")), str(kingdoms[int(war_call.get("enemy_kingdom_id", second_id))].get("name", "Держава"))])
 				events.append("%s и %s начали войну по причине: %s." % [str(kingdoms[first_id].get("name", "Держава")), str(kingdoms[second_id].get("name", "Держава")), war_cause])
 			elif ai_treaty == "war" and int(record.get("war_exhaustion", 0)) >= 50 and turn_number % 4 == posmod(first_id + second_id, 4):
-				var first_peace := float(first_personality.get("peace", 0))
-				var second_peace := float(second_personality.get("peace", 0))
-				var peace_score := 25.0 + float(record.get("war_exhaustion", 0)) * 0.55 + float(ai_relation) * 0.12 + (first_peace + second_peace) * 0.5
-				var peace_chance := clampi(roundi(peace_score), 5, 95)
-				if deterministic_acceptance("ai_peace", second_id, turn_number + first_id * 13, world_seed, peace_chance):
-					set_treaty(relations, first_id, second_id, "peace", turn_number)
-					var peace_record := get_record(relations, first_id, second_id)
-					peace_record["truce_until"] = turn_number + TRUCE_DURATION
-					peace_record["war_reason"] = "resolved"
-					set_record(relations, first_id, second_id, peace_record)
-					change_relation(relations, first_id, second_id, 8, turn_number)
-					events.append("%s и %s заключили мир после истощительной войны." % [str(kingdoms[first_id].get("name", "Держава")), str(kingdoms[second_id].get("name", "Держава"))])
+				var war_started_turn := int(record.get("war_started_turn", record.get("last_change_turn", turn_number)))
+				var war_age := maxi(0, turn_number - war_started_turn)
+				var minimum_war_duration := 0
+				if autonomous_world:
+					minimum_war_duration = clampi(int(record.get("war_initial_distance", 0)) * AUTONOMOUS_WAR_MIN_DISTANCE_MULTIPLIER + 12, AUTONOMOUS_WAR_MIN_DURATION_MIN, AUTONOMOUS_WAR_MIN_DURATION_MAX)
+				if not autonomous_world or war_age >= minimum_war_duration:
+					var first_peace := float(first_personality.get("peace", 0))
+					var second_peace := float(second_personality.get("peace", 0))
+					var peace_score := 25.0 + float(record.get("war_exhaustion", 0)) * 0.55 + float(ai_relation) * 0.12 + (first_peace + second_peace) * 0.5
+					var peace_chance := clampi(roundi(peace_score), 5, 95)
+					if deterministic_acceptance("ai_peace", second_id, turn_number + first_id * 13, world_seed, peace_chance):
+						set_treaty(relations, first_id, second_id, "peace", turn_number)
+						var peace_record := get_record(relations, first_id, second_id)
+						peace_record["truce_until"] = turn_number + TRUCE_DURATION
+						peace_record["war_reason"] = "resolved"
+						set_record(relations, first_id, second_id, peace_record)
+						_clear_pair_war_state(kingdoms, first_id, second_id)
+						change_relation(relations, first_id, second_id, 8, turn_number)
+						events.append("%s и %s заключили мир после истощительной войны." % [str(kingdoms[first_id].get("name", "Держава")), str(kingdoms[second_id].get("name", "Держава"))])
 
 	for kingdom_id in range(kingdoms.size()):
 		if not bool(kingdoms[kingdom_id].get("alive", true)):
@@ -1507,7 +1621,143 @@ static func process_turn(
 		var statement := update_public_statement(relations, kingdom_id, PLAYER_ID, turn_number, str(kingdoms[kingdom_id].get("name", "Королевство")), "твоей державой")
 		if not statement.is_empty():
 			events.append(str(statement.get("text", "")))
-	return {"events": events, "offers": pending_offers, "gift_transfers": gift_transfers}
+	return {"events": events, "offers": pending_offers, "gift_transfers": gift_transfers, "forced_truces": forced_truces}
+
+
+static func _should_force_truce(record: Dictionary, turn_number: int, autonomous_world: bool = false) -> bool:
+	if str(record.get("treaty", "peace")) != "war":
+		return false
+	var war_started_turn := int(record.get("war_started_turn", 0))
+	if war_started_turn <= 0:
+		war_started_turn = turn_number
+		record["war_started_turn"] = war_started_turn
+	var war_age := maxi(0, turn_number - war_started_turn)
+	if war_age > FORCE_TRUCE_MAX_WAR_DURATION_TURNS:
+		return true
+	if int(record.get("war_exhaustion", 0)) < FORCE_TRUCE_WAR_EXHAUSTION:
+		return false
+	# В автономном Live World сохраняем существующий минимум длительности
+	# дальнего конфликта. Истощение уже достигло 100, но перемирие не может
+	# нарушить ранее заданный минимальный срок; предел в 240 ходов выше него.
+	if autonomous_world:
+		var minimum_war_duration := clampi(
+			int(record.get("war_initial_distance", 0)) * AUTONOMOUS_WAR_MIN_DISTANCE_MULTIPLIER + 12,
+			AUTONOMOUS_WAR_MIN_DURATION_MIN,
+			AUTONOMOUS_WAR_MIN_DURATION_MAX
+		)
+		return war_age >= minimum_war_duration
+	return true
+
+
+static func _apply_forced_truce(
+		relations: Dictionary,
+		kingdoms: Array[Dictionary],
+		first_id: int,
+		second_id: int,
+		turn_number: int,
+		events: Array[String],
+		forced_truces: Array[Dictionary]
+) -> void:
+	var record := get_record(relations, first_id, second_id)
+	var exhaustion := int(record.get("war_exhaustion", 0))
+	var war_started_turn := int(record.get("war_started_turn", turn_number))
+	var war_age := maxi(0, turn_number - war_started_turn)
+	var reason := "боевого истощения" if exhaustion >= FORCE_TRUCE_WAR_EXHAUSTION else "продолжительности войны"
+	var first_name := "твоей державой" if first_id == PLAYER_ID else _kingdom_name_for_id(kingdoms, first_id)
+	var second_name := "твоей державой" if second_id == PLAYER_ID else _kingdom_name_for_id(kingdoms, second_id)
+	var message := "Из-за %s державы «%s» и «%s» заключили принудительное перемирие." % [reason, first_name, second_name]
+	set_treaty(relations, first_id, second_id, "peace", turn_number)
+	var peace_record := get_record(relations, first_id, second_id)
+	peace_record["truce_until"] = turn_number + TRUCE_DURATION
+	peace_record["war_reason"] = "resolved"
+	set_record(relations, first_id, second_id, peace_record)
+	var relation_before := int(peace_record.get("relation", 0))
+	var relation_after := change_relation(relations, first_id, second_id, FORCE_TRUCE_RELATION_BONUS, turn_number)
+	append_relationship_event(relations, first_id, second_id, turn_number, "peace_made", message, relation_after - relation_before)
+	_clear_pair_war_state(kingdoms, first_id, second_id)
+	events.append(message)
+	forced_truces.append({
+		"first_id": first_id,
+		"second_id": second_id,
+		"turn": turn_number,
+		"war_age": war_age,
+		"war_exhaustion": exhaustion,
+	})
+
+
+static func _kingdom_name_for_id(kingdoms: Array[Dictionary], kingdom_id: int) -> String:
+	for kingdom in kingdoms:
+		if int(kingdom.get("id", -999)) == kingdom_id:
+			return str(kingdom.get("name", "Держава"))
+	return "Держава %d" % kingdom_id
+
+
+static func _clear_pair_war_state(kingdoms: Array[Dictionary], first_id: int, second_id: int) -> void:
+	for kingdom_index in range(kingdoms.size()):
+		var kingdom: Dictionary = kingdoms[kingdom_index]
+		var kingdom_id := int(kingdom.get("id", kingdom_index))
+		if kingdom_id not in [first_id, second_id]:
+			continue
+		var enemy_id := second_id if kingdom_id == first_id else first_id
+		var target_id := int(kingdom.get("war_target_kingdom_id", -99))
+		if target_id == enemy_id:
+			kingdom["war_target_kingdom_id"] = -99
+			kingdom["war_target_kind"] = ""
+			kingdom["war_target_city_index"] = -1
+			kingdom["war_target_cell"] = []
+			kingdom["war_target_key"] = ""
+			kingdom["war_target_lock_until_turn"] = 0
+			kingdom["war_movement_status"] = "idle"
+			kingdom["war_stall_count"] = 0
+			kingdom["war_movement_reason"] = ""
+			kingdom["army_route_target_key"] = ""
+			kingdom["army_route_detour_active"] = false
+			kingdom["army_route_path"] = []
+			kingdom["army_route_path_target_cell"] = []
+			kingdom["siege_retry_target_key"] = ""
+			kingdom["siege_retry_after_turn"] = 0
+			kingdom.erase("pending_player_siege")
+			if int(kingdom.get("target_kingdom_id", -999)) == enemy_id:
+				kingdom["target_kingdom_id"] = -99
+		elif int(kingdom.get("target_kingdom_id", -999)) == enemy_id:
+			kingdom["target_kingdom_id"] = -99
+		var cities_value: Variant = kingdom.get("cities", [])
+		if cities_value is Array:
+			var cities: Array = cities_value
+			var cities_changed := false
+			for city_index in range(cities.size()):
+				if not cities[city_index] is Dictionary:
+					continue
+				var city: Dictionary = cities[city_index]
+				var siege_value: Variant = city.get("siege_state", {})
+				if siege_value is Dictionary and not siege_value.is_empty() and int(siege_value.get("attacker_id", -999)) == enemy_id:
+					city["siege_state"] = {}
+					cities[city_index] = city
+					cities_changed = true
+			if cities_changed:
+				kingdom["cities"] = cities
+		kingdoms[kingdom_index] = kingdom
+
+
+static func _kingdom_has_autonomous_war(relations: Dictionary, kingdom_id: int, kingdom_count: int) -> bool:
+	for other_id in range(kingdom_count):
+		if other_id == kingdom_id:
+			continue
+		var pair_record := get_record(relations, kingdom_id, other_id)
+		if str(pair_record.get("treaty", "peace")) == "war":
+			return true
+	return false
+
+
+static func _ai_militarism_score(profile: Dictionary) -> float:
+	var personality_id := str(profile.get("personality_id", ""))
+	match personality_id:
+		"aggressor":
+			return 3.0
+		"expansionist":
+			return 2.0
+		_:
+			return 0.0
 
 
 static func _nearest_sources_to_cities(sources: Array[Vector2i], city_values: Variant) -> int:
@@ -1520,6 +1770,18 @@ static func _nearest_sources_to_cities(sources: Array[Vector2i], city_values: Va
 		var city_cell := World.array_to_cell(city_value.get("cell", []))
 		for source_cell in sources:
 			nearest = mini(nearest, World.hex_distance(source_cell, city_cell))
+	return nearest
+
+
+static func _nearest_city_distance_from_cells(first_cells: Array, second_cells: Array) -> int:
+	if first_cells.is_empty() or second_cells.is_empty():
+		return 999999
+	var nearest := 999999
+	for first_cell_value in first_cells:
+		var first_cell: Vector2i = first_cell_value
+		for second_cell_value in second_cells:
+			var second_cell: Vector2i = second_cell_value
+			nearest = mini(nearest, World.hex_distance(first_cell, second_cell))
 	return nearest
 
 
@@ -1539,7 +1801,7 @@ static func _nearest_city_distance(first_values: Variant, second_values: Variant
 	return nearest
 
 
-static func _tick_record(record: Dictionary, turn_number: int) -> void:
+static func _tick_record(record: Dictionary, turn_number: int, war_exhaustion_step: int = 5) -> void:
 	var treaty := str(record.get("treaty", "peace"))
 	var expires := int(record.get("treaty_until", 0))
 	var raw_claims: Variant = record.get("casus_belli", [])
@@ -1557,7 +1819,9 @@ static func _tick_record(record: Dictionary, turn_number: int) -> void:
 		record["relation"] = clampi(int(record.get("relation", 0)) - 5, RELATION_MIN, RELATION_MAX)
 		treaty = "peace"
 	if treaty == "war":
-		record["war_exhaustion"] = clampi(int(record.get("war_exhaustion", 0)) + 5, 0, 100)
+		if int(record.get("war_started_turn", 0)) <= 0:
+			record["war_started_turn"] = maxi(1, turn_number)
+		record["war_exhaustion"] = clampi(int(record.get("war_exhaustion", 0)) + maxi(0, war_exhaustion_step), 0, 100)
 	elif treaty == "trade":
 		record["relation"] = clampi(int(record.get("relation", 0)) + 1, RELATION_MIN, RELATION_MAX)
 	elif treaty == "alliance":

@@ -1,0 +1,30 @@
+Project Ember v0.52.76 — Corrective QA Pass58
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Defect: territorial city influence used current city-array index as the capital identity. After losing a historic capital, a non-capital shifted to index zero and inherited the capital bonus; a retained capital shifted to a later index could lose it. Player records also lacked an explicit capital flag.
+
+Fixes:
+- territory_catalog.gd follows city.is_capital when selecting existing influence power/radius; legacy fallback to index zero remains for records without the field.
+- campaign_state.gd writes the player-city is_capital flag from player_capital_cell, including reconstructed legacy records.
+- No numeric influence formula or bonus values changed. Campaign and Live World SAVE_VERSION remain 1.
+
+Baseline: complete rollback of both production changes reproduced 4 FAIL / 4 checks on v0.52.75. Patched build passed 4/4.
+
+Runtime verification: 204 PASS / 0 FAIL across 11 Godot processes; all exited with code 0.
+- Pass58 capital flag regression: 4
+- Territorial control: 21
+- Live World AI conquest: 25
+- AI multi-city loss recovery: 23
+- Simultaneous settlement capture / army split: 20
+- Campaign city-capture state transfer: 10
+- Campaign capture war-order remap: 21
+- Pass56 manual-defense capture: 13
+- Pass57 orphan-siege cleanup: 7
+- AI last-city rear-threat siege recall: 29
+- Android Release Readiness scene: 31
+
+Static validation: main QA 555/555; GDScript 27/27; persistence 39/39; Android lifecycle 65/65; simulation 34/34; siege 69/69; memory/resource 19/19; Live World notifications 41/41; visual assets 145/145. Python QA py_compile passed.
+
+Three of the 11 test processes produced existing ObjectDB/resource exit warnings (4 ObjectDB instances, 2 resources); assertions passed and exit codes were 0. A separate Pass58 regression replay after the patch was clean.
+
+Version 0.52.76; Android versionCode 52076; Campaign/Live World SAVE_VERSION=1. APK export, physical Android test, full smoke suite, full project parser and long-duration autonomous simulation were not performed. GitHub main unchanged.

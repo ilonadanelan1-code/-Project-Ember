@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AudioManager autoload exists
+PASS: startup leaves at least one tracked threaded music request
+PASS: shutdown clears tracked music requests
+PASS: shutdown releases completed music streams
+AUDIO_SHUTDOWN_PENDING_LOAD: PASS, 0 FAIL

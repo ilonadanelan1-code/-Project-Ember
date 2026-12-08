@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: new campaigns default to automatic city defense
+PASS: conquest Stage 1b keeps campaign save version one
+PASS: city defense mode can be switched to manual
+PASS: city defense mode can be switched back to automatic
+PASS: unknown city defense modes are rejected
+PASS: city defense mode survives a campaign save and load
+PASS: war planner selects a player settlement for an AI siege
+PASS: war planner retains the exact player city target index and cell
+PASS: manual mode pauses an AI siege after full multi-turn progress and reports the pending player defense
+PASS: manual siege target is persisted in the attacking kingdom record
+PASS: automatic siege captures the defeated player city after multi-turn progress without a tactical battle
+PASS: automatic siege records the city capture result
+PASS: blocked-route fixture finds a free land starting hex
+PASS: a fully occupied movement ring records a blocked navigation status
+PASS: a blocked route increments diagnostics and stores a readable reason
+PASS: the first blocked movement emits one readable event to the Live World log
+PASS: manual defense opens the existing tactical battle scene for a besieged city during war
+PASS: manual city defense spawns the city's garrison rather than the field army
+PASS: starting a city defense battle leaves the field army untouched
+PASS: an unfinished manual siege remains saved while its tactical battle is active
+PASS: successful manual defense preserves the city and surviving garrison
+PASS: winning a manual defense battle does not replace the field army with garrison survivors
+PASS: manual defense result is recorded in the battle report
+PASS: completed manual defense removes its pending siege marker
+PASS: a player city with defenders can begin a manual siege battle during war
+PASS: losing the capital removes the city and records capital loss for the next stage
+PASS: victorious AI attackers receive the captured city and its surviving garrison
+PASS: manual AI city capture does not inherit the player's capital flag when the city is not the attacker's own capital coordinate
+PASS: player city-defense loss records the captured capital in the battle report
+PASS: player city-defense loss records the captured city development level
+PASS: losing a city defense does not destroy or overwrite the separate field army
+PASS: losing the original capital ends the campaign even when field forces survive
+PASS: an AI kingdom is eliminated after losing its final city
+PASS: captured AI city transfers to the conquering kingdom
+PASS: elimination clears formal wars and diplomatic ties
+PASS: legacy or malformed cityless realms are eliminated safely during turn processing
+All conquest Stage 1b tests passed. Checks: 36.

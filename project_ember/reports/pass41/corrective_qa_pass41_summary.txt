@@ -1,0 +1,31 @@
+Project Ember v0.52.59 — Corrective QA Pass 41
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Runtime focused checks: 272 PASS / 0 FAIL across 9 processes.
+- campaign_repeated_city_attack_after_peace_smoke_test: 31
+- campaign_player_peace_clears_ai_siege_smoke_test: 12
+- city_siege_smoke_test: 28
+- campaign_capture_war_order_remap_smoke_test: 21
+- campaign_siege_retry_index_remap_smoke_test: 11
+- ai_siege_relief_live_allies_smoke_test: 10
+- diplomacy_smoke_test: 109
+- campaign_smoke_test: 19
+- android_release_readiness_smoke_test: 31
+
+Project-context parser: 240 checked / 0 failed.
+Visual asset validation: 145/145 PASS.
+All final runtime processes exited with code 0. No SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak or resources-still-in-use warnings were found in final logs.
+
+Fixed:
+- CampaignState.begin_city_battle() no longer changes treaty to war before validating range and siege ownership.
+- Active truce still blocks new attack.
+- Expired truce allows a valid repeat assault.
+- Rejected distant/foreign-besieger attempts do not start a war.
+- Former-owner siege retry cooldown is removed when a city changes owner.
+
+SAVE_VERSION: Campaign=1, LiveWorld=1.
+Application version: 0.52.59.
+Android versionCode: 52059 (verify Play Console history before publication).
+APK NOT exported. Full suite NOT run. Long Live World simulation NOT run. Physical Android test NOT run.
+
+Production GDScript count under scripts/: 90 files; 44,114 non-empty lines excluding full-line comments; 49,644 physical lines including blank lines/comments.

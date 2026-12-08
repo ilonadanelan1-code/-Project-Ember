@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: edge city fixture is inside the world
+PASS: player army fixture is outside the world
+PASS: invalid player cell is directly adjacent to the edge city
+PASS: city assault rejects an out-of-world player army despite apparent adjacency
+PASS: rejected out-of-world assault does not declare war
+PASS: rejected out-of-world assault does not create siege progress
+PASS: positive-control player army position is inside the world
+PASS: a valid adjacent player army can still begin the city siege
+PASS: valid adjacent siege still declares war
+PASS: valid adjacent siege still creates siege progress
+PASS: delayed assault fixture uses an invalid city coordinate
+PASS: delayed assault rejects a target city outside the world
+PASS: rejected invalid siege target does not switch the selected army
+PASS: rejected invalid siege target preserves the selected army position
+PASS: rejected invalid siege target never opens a battle
+CAMPAIGN_CITY_ASSAULT_WORLD_BOUNDS checks=15 failures=0

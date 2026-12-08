@@ -1,0 +1,36 @@
+Project Ember v0.52.43 — Corrective QA Pass 25
+Godot: 4.7.2.stable.official.ed1daf0bf
+Mode: headless, Dummy audio driver
+
+Focused tests:
+- campaign_settlement_links_smoke_test.gd: 12 PASS / 0 FAIL
+- trade_routes_smoke_test.gd: 27 PASS / 0 FAIL
+- settlement_economy_smoke_test.gd: 35 PASS / 0 FAIL
+- campaign_smoke_test.gd: 19 PASS / 0 FAIL
+- android_release_readiness_smoke_test.tscn: 31 PASS / 0 FAIL
+
+TOTAL: 124 PASS / 0 FAIL; 5/5 processes exited with code 0.
+All five final logs have no WARNING, ERROR, parser error, ObjectDB leak or resource-in-use marker.
+
+Fixes:
+- _read_trade_routes() now enforces MAX_TRADE_ROUTES_PER_CITY at both endpoints while restoring existing routes.
+- Route city IDs must be integer values.
+- _read_outposts() rejects malformed/fractional coordinates, out-of-world cells, water cells, exact city/outpost overlap, and too-close player outposts.
+- Existing city/outpost positions are not distance-pruned because city capture can legitimately alter proximity after an outpost was founded.
+- Two older smoke tests now explicitly shut down AudioManager and wait for playback resources to retire, producing clean test logs.
+
+Metadata:
+- App version: 0.52.43
+- Android versionCode: 52043
+- Campaign SAVE_VERSION: 1
+- Live World SAVE_VERSION: 1
+
+Production scripts/*.gd:
+- 90 files
+- 43,379 nonblank non-comment lines
+- 48,832 physical lines
+
+Not run:
+- Full project parser / full smoke suite (deferred until user asks)
+- Full 100-turn simulation
+- APK export or Android device runtime

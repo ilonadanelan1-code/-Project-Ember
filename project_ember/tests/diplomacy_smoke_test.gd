@@ -214,6 +214,55 @@ func _run() -> void:
 	_check(int(normalized_record.get("relation", 0)) == 100, "relationship values are clamped when loading saves")
 	_check(str(normalized_record.get("treaty", "")) == "peace", "unknown treaty IDs fall back to peace")
 	_check(normalized.size() == 45, "legacy or partial relationship data receives every missing pair")
+	var normalized_valid_reference_ids := DiplomacyCatalogScript.normalize_relations({
+		"-1:0": {"treaty": "war", "war_initiator_id": -1, "war_target_id": 0},
+		"0:1": {"treaty": "tribute", "war_initiator_id": 0, "war_target_id": 1, "overlord_id": 1},
+		"-1:1": {"treaty": "vassal", "overlord_id": -1},
+	}, 2, 841207)
+	var valid_player_war_ids := DiplomacyCatalogScript.get_record(normalized_valid_reference_ids, -1, 0)
+	var valid_ai_war_ids := DiplomacyCatalogScript.get_record(normalized_valid_reference_ids, 0, 1)
+	var valid_player_overlord := DiplomacyCatalogScript.get_record(normalized_valid_reference_ids, -1, 1)
+	_check(int(valid_player_war_ids.get("war_initiator_id", 0)) == -1 and int(valid_player_war_ids.get("war_target_id", -99)) == 0, "diplomacy normalization preserves the player sentinel and valid AI war participant IDs")
+	_check(int(valid_ai_war_ids.get("war_initiator_id", -99)) == 0 and int(valid_ai_war_ids.get("war_target_id", -99)) == 1, "diplomacy normalization preserves valid AI war participant IDs")
+	_check(int(valid_ai_war_ids.get("overlord_id", -99)) == 1 and int(valid_player_overlord.get("overlord_id", 0)) == -1, "tribute and vassal records preserve only a valid overlord who belongs to the treaty pair")
+	var invalid_reference_ids := DiplomacyCatalogScript.normalize_relations({
+		"-1:0": {"treaty": "war", "war_initiator_id": -2, "war_target_id": 99, "overlord_id": 99},
+		"0:1": {"treaty": "vassal", "overlord_id": 2},
+		"-1:1": {"treaty": "war", "war_initiator_id": "0", "war_target_id": 1.5},
+	}, 2, 841207)
+	var invalid_player_war_ids := DiplomacyCatalogScript.get_record(invalid_reference_ids, -1, 0)
+	var invalid_ai_overlord := DiplomacyCatalogScript.get_record(invalid_reference_ids, 0, 1)
+	var malformed_war_ids := DiplomacyCatalogScript.get_record(invalid_reference_ids, -1, 1)
+	_check(int(invalid_player_war_ids.get("war_initiator_id", 0)) == -99 and int(invalid_player_war_ids.get("war_target_id", 0)) == -99, "out-of-range war participant IDs are cleared instead of redirected to a real realm")
+	_check(int(invalid_player_war_ids.get("overlord_id", 0)) == -99 and int(invalid_ai_overlord.get("overlord_id", 0)) == -99, "invalid or unrelated overlord IDs are cleared instead of redirecting tribute")
+	_check(int(malformed_war_ids.get("war_initiator_id", 0)) == -99 and int(malformed_war_ids.get("war_target_id", 0)) == -99, "non-integer diplomatic references are rejected without coercion")
+	var self_referential_war_relations := DiplomacyCatalogScript.normalize_relations({
+		"0:1": {"treaty": "war", "war_initiator_id": 2, "war_target_id": 2},
+	}, 3, 841207)
+	var self_referential_war_record := DiplomacyCatalogScript.get_record(self_referential_war_relations, 0, 1)
+	_check(int(self_referential_war_record.get("war_initiator_id", 0)) == -99 and int(self_referential_war_record.get("war_target_id", 0)) == -99, "diplomacy normalization clears a war whose attacker and target are the same realm")
+	var third_party_war_relations := DiplomacyCatalogScript.create_initial_relations(3, 841207)
+	var third_party_war_record := DiplomacyCatalogScript.get_record(third_party_war_relations, DiplomacyCatalogScript.PLAYER_ID, 1)
+	third_party_war_record["treaty"] = "war"
+	third_party_war_record["war_initiator_id"] = 0
+	third_party_war_record["war_target_id"] = 1
+	DiplomacyCatalogScript.set_record(third_party_war_relations, DiplomacyCatalogScript.PLAYER_ID, 1, third_party_war_record)
+	DiplomacyCatalogScript.eliminate_kingdom(third_party_war_relations, 0, 3, 24)
+	var surviving_third_party_war_record := DiplomacyCatalogScript.get_record(third_party_war_relations, DiplomacyCatalogScript.PLAYER_ID, 1)
+	_check(int(surviving_third_party_war_record.get("war_initiator_id", 0)) == -99 and int(surviving_third_party_war_record.get("war_target_id", 0)) == -99 and str(surviving_third_party_war_record.get("treaty", "")) == "war", "eliminating a third-party war initiator clears stale references without cancelling the surviving bilateral war")
+	var malformed_claim_relations := DiplomacyCatalogScript.normalize_relations({
+		"0:1": {"casus_belli": [{"claimant_id": "0", "target_id": 1, "cause": "treaty_breach", "created_turn": 3, "expires_turn": 8}]},
+	}, 2, 841207)
+	_check(DiplomacyCatalogScript.get_record(malformed_claim_relations, 0, 1).get("casus_belli", []).is_empty(), "casus belli rejects string and non-integer kingdom references")
+	var malformed_coalition_relations := DiplomacyCatalogScript.normalize_relations({
+		"0:1": {"containment_coalition": {"target_id": "1", "ally_ids": [2]}},
+	}, 3, 841207)
+	_check(DiplomacyCatalogScript.get_record(malformed_coalition_relations, 0, 1).get("containment_coalition", {}).is_empty(), "containment coalition rejects a string kingdom target instead of coercing it")
+	var filtered_coalition_relations := DiplomacyCatalogScript.normalize_relations({
+		"0:1": {"containment_coalition": {"target_id": 1, "ally_ids": ["2", 2.5, 2]}},
+	}, 3, 841207)
+	var filtered_coalition: Dictionary = DiplomacyCatalogScript.get_record(filtered_coalition_relations, 0, 1).get("containment_coalition", {}) as Dictionary
+	_check(filtered_coalition.get("ally_ids", []) == [2], "containment coalition filters non-integer allies and retains unique valid AI members")
 
 	var merchant_kingdom: Dictionary = kingdoms[1]
 	merchant_kingdom["diplomacy_profile"] = DiplomacyCatalogScript.normalize_leader_profile(
@@ -487,6 +536,11 @@ func _run() -> void:
 	_check(str(state.get_diplomacy_record(1).get("treaty", "")) == "trade", "accepted offers are reflected in the current relationship record")
 
 	state.free()
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager) and audio_manager.has_method("_shutdown_audio"):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Diplomacy checks failed: %d/%d" % [_failures, _checks])
 		quit(1)

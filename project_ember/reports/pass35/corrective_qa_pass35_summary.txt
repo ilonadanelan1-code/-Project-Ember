@@ -1,0 +1,29 @@
+Project Ember v0.52.53 — Corrective QA Pass 35
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Focused regression summary:
+- strategic_ai_multi_front_threat_strength_smoke_test: 12 PASS
+- ai_multi_city_loss_recovery_smoke_test: 23 PASS
+- strategic_ai_smoke_test: 51 PASS
+- balance_ai_settlement_cap_smoke_test: 5 PASS
+- ai_simultaneous_settlement_capture_army_split_smoke_test: 20 PASS
+- settlement_economy_smoke_test: 35 PASS
+- live_world_ai_conquest_smoke_test: 25 PASS
+- android_release_readiness_smoke_test (scene-based): 31 PASS
+
+TOTAL: 202 PASS / 0 FAIL across 8 processes.
+All processes exited with code 0.
+Final log scan: no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak, resources-still-in-use, or ERROR markers.
+
+Application version: 0.52.53
+Android versionCode: 52053
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+APK: NOT EXPORTED
+Full project test suite: DEFERRED until user command.
+Physical Android test: NOT PERFORMED.
+
+Production scripts/ code count:
+90 GDScript files
+44,018 non-empty lines excluding full-line comments
+49,526 physical lines including comments and blanks

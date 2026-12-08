@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test fixture finds an interior land cell with six land neighbors and a distant land target
+PASS: baseline BFS finds a route over connected land
+PASS: baseline route consists of contiguous land cells
+PASS: baseline route terminates adjacent to the target
+PASS: a newly blocked cached step triggers an alternate route
+PASS: rerouting does not enter the newly occupied cell
+PASS: alternate route begins with an adjacent movement step
+PASS: fully blocked exits produce a no-path result instead of a false move
+PASS: blocked army keeps pathfinding active for later retries
+PASS: no-path result does not preserve a stale route
+PASS: reopening one exit makes the target reachable again
+PASS: reopened route starts with a legal adjacent cell
+PASS: cached movement completes at an adjacent siege or engagement position
+PASS: movement consumes the route without exceeding its cached length
+PASS: target lifecycle fixture has two kingdoms
+PASS: target lifecycle fixture has a living field army
+PASS: existing enemy army target remains valid while the army exists
+PASS: destroyed field army releases its saved target
+PASS: a newly recruited army can become a valid target again
+PASS: reappeared target refreshes to the army's current cell
+All AI army movement recovery tests passed: 20 checks.

@@ -4,6 +4,16 @@ class_name EmberCityDevelopmentCatalog
 ## Data-driven city levels, specializations, province improvements and building upgrades.
 ## Existing resource and building IDs remain unchanged.
 
+const CitySiegeCatalog = preload("res://scripts/city_siege_catalog.gd")
+
+# Казна: обычный доход до мягкого порога не меняется. Между порогами
+# дополнительный доход постепенно затухает, а после жёсткой границы равен нулю.
+const CITY_TREASURY_SOFT_CAP := 500
+const CITY_TREASURY_HARD_CAP := 1000
+const AI_KINGDOM_TREASURY_SOFT_CAP := 2500
+const AI_KINGDOM_TREASURY_HARD_CAP := 5000
+const TREASURY_SURPLUS_MAX_MULTIPLIER := 0.5
+
 const CITY_LEVELS := {
 	1: {"population_min": 1, "population_max": 7, "province_slots": 1, "name": "Поселение"},
 	2: {"population_min": 8, "population_max": 13, "province_slots": 3, "name": "Город"},
@@ -50,6 +60,10 @@ const BUILDING_UPGRADES := {
 	"stable": {
 		2: {"gold_cost": 50, "production_cost": 16, "description": "−5% золота на найм кавалерии"},
 		3: {"gold_cost": 85, "production_cost": 26, "description": "−10% золота на найм кавалерии"},
+	},
+	"walls": {
+		2: {"description": "+16% защиты при осаде"},
+		3: {"description": "+32% защиты при осаде"},
 	},
 }
 
@@ -124,6 +138,11 @@ static func get_building_upgrade_data(building_id: String, target_level: int) ->
 	if not levels.has(target_level):
 		return {}
 	var result: Dictionary = levels[target_level].duplicate(true)
+	if building_id == "walls":
+		var wall_cost_value: Variant = CitySiegeCatalog.WALL_UPGRADE_COSTS.get(target_level, {})
+		var wall_cost: Dictionary = wall_cost_value if wall_cost_value is Dictionary else {}
+		result["gold_cost"] = int(wall_cost.get("gold_cost", 999999))
+		result["production_cost"] = int(wall_cost.get("production_cost", 999999))
 	result["building_id"] = building_id
 	result["target_level"] = target_level
 	result["building_name"] = _building_name(building_id)
@@ -136,6 +155,33 @@ static func get_next_improvement_for_terrain(terrain_id: String) -> String:
 		if (data.get("terrain", []) as Array).has(terrain_id):
 			return improvement_id
 	return ""
+
+
+static func apply_treasury_soft_cap(current_treasury: int, raw_income: int, soft_cap: int, hard_cap: int) -> int:
+	var income := maxi(0, raw_income)
+	if income <= 0 or hard_cap <= 0:
+		return 0
+	var normalized_soft_cap := clampi(soft_cap, 0, hard_cap)
+	var current := maxi(0, current_treasury)
+	var full_rate_income := mini(income, maxi(0, normalized_soft_cap - current))
+	var remaining_income := income - full_rate_income
+	var adjusted_income := full_rate_income
+	var treasury_after_full_rate := current + full_rate_income
+	if remaining_income <= 0 or treasury_after_full_rate >= hard_cap:
+		return adjusted_income
+	var cap_range := maxi(1, hard_cap - normalized_soft_cap)
+	var progress := clampf(float(treasury_after_full_rate - normalized_soft_cap) / float(cap_range), 0.0, 1.0)
+	var surplus_multiplier := TREASURY_SURPLUS_MAX_MULTIPLIER * (1.0 - progress)
+	var surplus_income := floori(float(remaining_income) * surplus_multiplier)
+	return adjusted_income + mini(maxi(0, surplus_income), hard_cap - treasury_after_full_rate)
+
+
+static func get_city_treasury_income(current_gold: int, raw_income: int) -> int:
+	return apply_treasury_soft_cap(current_gold, raw_income, CITY_TREASURY_SOFT_CAP, CITY_TREASURY_HARD_CAP)
+
+
+static func get_ai_kingdom_treasury_income(current_gold: int, raw_income: int) -> int:
+	return apply_treasury_soft_cap(current_gold, raw_income, AI_KINGDOM_TREASURY_SOFT_CAP, AI_KINGDOM_TREASURY_HARD_CAP)
 
 
 static func get_city_income(buildings: Array, building_levels: Dictionary, improvements: Array, specialization: String) -> Dictionary:
@@ -187,6 +233,6 @@ static func get_recruit_gold_multiplier(specialization: String, building_id: Str
 static func _building_name(building_id: String) -> String:
 	var names := {
 		"farm": "Ферма", "market": "Рынок", "workshop": "Мастерская",
-		"barracks": "Казармы", "archery_range": "Стрельбище", "stable": "Конюшня",
+		"barracks": "Казармы", "archery_range": "Стрельбище", "stable": "Конюшня", "walls": "Городские стены",
 	}
 	return str(names.get(building_id, "Здание"))

@@ -1,0 +1,14 @@
+pass57_orphan_siege_manual_defense_return_smoke_test.gd — 7 PASS / 0 FAIL (exit 0)
+pass56_manual_defense_capture_smoke_test.gd — 13 PASS / 0 FAIL (exit 0)
+campaign_capture_city_state_transfer_smoke_test.gd — 10 PASS / 0 FAIL (exit 0)
+campaign_capture_war_order_remap_smoke_test.gd — 21 PASS / 0 FAIL (exit 0)
+ai_simultaneous_settlement_capture_army_split_smoke_test.gd — 20 PASS / 0 FAIL (exit 0)
+campaign_repeated_city_attack_after_peace_smoke_test.gd — 31 PASS / 0 FAIL (exit 0)
+live_world_ai_conquest_smoke_test.gd — 25 PASS / 0 FAIL (exit 0)
+campaign_battle_entry_guards_smoke_test.gd — 33 PASS / 0 FAIL (exit 0)
+pass52_eliminated_kingdom_own_orders_smoke_test.gd — 79 PASS / 0 FAIL (exit 0)
+pass53_dead_kingdom_diplomacy_load_cleanup_smoke_test.gd — 9 PASS / 0 FAIL (exit 0)
+pass54_eliminated_kingdom_owned_entities_load_cleanup_smoke_test.gd — 10 PASS / 0 FAIL (exit 0)
+android_release_readiness_smoke_test.tscn — 31 PASS / 0 FAIL (exit 0)
+
+TOTAL: 289 PASS / 0 FAIL across 12 processes (all exit code 0).

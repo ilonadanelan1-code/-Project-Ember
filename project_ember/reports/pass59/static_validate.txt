@@ -1,0 +1,561 @@
+PASS: project.godot exists
+PASS: strategic map scene exists
+PASS: combined 64px Hex Terrain TileSet exists
+PASS: Hex Terrain Bundle license is included
+PASS: six lossless WebP terrain atlases are included
+PASS: TileSet contains 448 uniquely named authored hex tiles
+PASS: all six TileSet sources share two resolved mobile-safe combined atlas pages
+PASS: TileSet uses 64px pointy-top horizontal-offset hex cells
+PASS: atlas enumeration uses the supported TileSetSource index API
+PASS: all deterministic feature placements reference authored TileSet tiles
+PASS: version metadata exists
+PASS: project version, VERSION.txt, Android export preset and release smoke test stay synchronized
+FAIL: BUILD_INFO release version and Android versionCode match project metadata
+PASS: cavalry animation manifest parses
+PASS: blue cavalry runtime atlas exists
+PASS: blue cavalry atlas uses normalized 88x82 cells
+PASS: blue cavalry manifest records verified animation frame counts
+PASS: red cavalry runtime atlas exists
+PASS: red cavalry atlas uses normalized 88x82 cells
+PASS: red cavalry manifest records verified animation frame counts
+PASS: battlefield uses crisp pixel-isometric ground tiles
+PASS: Tiny Swords pixel sprite library retains its required atlas layout
+PASS: active battle units use mobile-safe full-camera pixel billboards with ordinary alpha and never fall back to polygon 3D models
+PASS: source-only checkouts report missing pixel art without silently substituting low-poly soldiers
+PASS: combat sprite policy documents the permanent pixel-art requirement
+PASS: Tiny Swords guide requires the atlas in every playable release
+PASS: playable release packager validates required pixel art before creating a ZIP
+PASS: licensed sprite binaries remain excluded from the public source repository
+PASS: terrain rules contain forest, high-ground and marsh modifiers
+PASS: terrain zones have visible non-colliding markers
+PASS: flanking rules contain side, rear and exposed values
+PASS: combat status catalog defines exposed vulnerability
+PASS: role-aware AI target preferences are defined
+PASS: battle units apply terrain, flanking, exposed and hold mechanics
+PASS: battle report and campaign results include flank statistics
+PASS: terrain, flank and AI smoke-test sources are present
+PASS: all existing campaign unit role IDs remain unchanged via UnitCatalog aliases
+PASS: existing 24-unit army capacity remains unchanged
+PASS: campaign save schema remains version 1
+PASS: CampaignState claims and clears both startup task IDs before waiting so interrupted startup cannot join the same task twice
+PASS: recruitable lord catalog exists
+PASS: three stable recruitable lord IDs are defined
+PASS: lord catalog defines the hire cost, distinct specializations and roster cap
+PASS: campaign state supports hiring, selecting and migrating persistent player heroes
+PASS: hero roster and active commander persist as additive save fields
+PASS: active hero changes sync to legacy player_hero and inactive lords recover between turns
+PASS: city UI exposes roster management, commander switching and lord recruitment
+PASS: hero roster smoke-test source exists
+PASS: hero smoke tests cover lord recruitment, identity, persistence and legacy-save migration
+PASS: city loading uses one validated loaded_buildings local and avoids the duplicate-variable parser error
+PASS: city record parameter no longer shadows Node.name
+PASS: world ownership lookup delegates to the deterministic territory catalog for every player army and outpost
+PASS: city distance checks reuse the typed hex-distance helper instead of integer-division expressions
+PASS: province queue validation uses explicit Variant, Array and bool types
+PASS: non-mutating tactical battle estimator module exists
+PASS: battle estimate uses unit roles, veterancy, upgrades, counters and visible uncertainty
+PASS: campaign state builds a read-only forecast from the selected player army and target kingdom
+PASS: strategy map requires explicit forecast confirmation before launching a kingdom battle
+PASS: battle estimator regression tests cover deterministic forecasts, counters, terrain and non-mutation
+PASS: campaign state exposes validated city-index switching and preserves map-cell selection
+PASS: mobile city panel displays founded cities and quick-switch controls
+PASS: city-switch regression tests cover city activation, independent data and invalid indices
+PASS: trade routes persist as additive campaign data, remap legacy city IDs, and default old saves to an empty route list
+PASS: campaign state validates, builds and suspends roads while limiting per-city route connections
+PASS: mobile city panel can build trade routes and strategic map renders their physical road paths
+PASS: trade route regression tests cover path legality, costs, income, persistence and hostile interruption
+PASS: trade route data leaves the existing save version unchanged
+PASS: neutral-location battle validates both world positions and rejects missing saved coordinates
+PASS: leyline assault rejects invalid coordinates before consuming a claim or declaring war
+PASS: city capture, army movement and garrison permissions reject out-of-world positions
+PASS: observer capital-loss detection is owner-specific and uses the persistent coordinate rather than foreign flags
+PASS: unit veterancy defines recruit, trained, veteran and elite thresholds
+PASS: unit battle experience uses a capped deterministic formula
+PASS: army upgrade catalog covers all four stable roles with two ranks
+PASS: battle units apply per-unit veterancy and campaign upgrade bonuses
+PASS: campaign records and root save preserve per-unit XP plus primary and independent army upgrades
+PASS: AI kingdom normalization preserves veterancy experience
+PASS: city UI exposes army training, upgrade purchase and veteran ranks
+PASS: unit progression smoke test is included
+PASS: city development data catalog exists
+PASS: three city levels define population thresholds and province capacity
+PASS: four city specializations are data-driven
+PASS: six terrain-bound province improvements include the magical arcane conduit
+PASS: all six existing buildings have level-two and level-three upgrades
+PASS: city specialization and province improvements modify only the three existing incomes
+PASS: army upkeep is calculated in the unit catalog and rounded up to whole gold
+PASS: all existing unit roles have upkeep values in the central unit catalog
+PASS: player city development and upkeep results are persisted in existing save schema
+PASS: campaign state exposes city upgrade, province and income APIs
+PASS: AI kingdoms use city specializations, faction-aware upkeep, improvements and upgrades
+PASS: AI city orders use strategic priorities and protect the capital market before recruitment
+PASS: mobile city panel exposes specialization, provinces, building upgrades and upkeep
+PASS: city development smoke test is included
+PASS: arcane province infrastructure remains separate from food, gold and production income
+PASS: old city records receive safe level-one and empty-province defaults
+PASS: Mythryl Pixel Terrain licence is included
+PASS: Mythryl Pixel Terrain asset notes are included
+PASS: Mythryl 64px isometric ground atlas exists
+PASS: Mythryl ground atlas is 512x512 and pixel aligned
+PASS: Mythryl ground atlas manifest parses
+PASS: Mythryl atlas packs four grass, four dirt, sixteen blends, four water and forty-six coast shapes
+PASS: Mythryl ground, cliff, tree, bush, rock and flower resources are present
+PASS: battlefield ground is assembled as a single isometric mesh batch
+PASS: billboard Sprite3D props use the BaseMaterial3D nearest-filter enum
+PASS: Gridwright Strategy UI licence is included
+PASS: Pixel Fantasy Map Icons licence is included
+PASS: Gridwright PNG variants are present (288 found)
+PASS: Pixel Fantasy map and settlement PNG variants are present (114 found)
+PASS: central GameIconCatalog script exists
+PASS: icon catalog covers current resource, unit and strategic marker roles
+PASS: strategic city and army markers use the supplied map icon pack
+PASS: HUD and city panel use iconized live resource values
+PASS: pixel UI button icons explicitly use nearest-neighbour filtering
+PASS: icon integration smoke test exists
+PASS: combat units use billboarded sprite animations when local art is present
+PASS: project is tagged for Godot 4.7 and GL Compatibility
+PASS: world surface manifest parses
+PASS: world_surface_atlas.png exists
+PASS: world_surface_atlas.png dimensions are 4096x4096
+PASS: world_surface_atlas.png SHA-256 matches manifest
+PASS: world_detail_atlas.png exists
+PASS: world_detail_atlas.png dimensions are 3072x2048
+PASS: world_detail_atlas.png SHA-256 matches manifest
+PASS: surface atlas manifest records 24 independent scene crops
+PASS: detail atlas manifest records 24 detail sprites
+PASS: all literal res:// references resolve (1073 source/resource files scanned)
+PASS: at least 24 smoke tests are present (145 found)
+PASS: native Hex TileSet renderer exists
+PASS: Hex TileSet smoke-test scene exists
+PASS: visual screenshot runner exists
+PASS: smoke test runner exists
+PASS: project-context GDScript parser exists
+PASS: project-context parser scene exists
+PASS: GitHub Actions QA workflow exists
+FAIL: editor cache is not packaged in the source tree
+PASS: Live World records the campaign turn represented by each detached save snapshot
+PASS: successful asynchronous saves preserve turns advanced after the captured snapshot
+PASS: Live World autosave cadence regression covers pending turns and interval boundary
+PASS: application background and scene teardown drain deferred Live World result commits before capturing the save
+PASS: lifecycle result flush drains queued messages and battle reports and finalizes the completed turn exactly once
+PASS: Live World lifecycle regression verifies event and battle persistence and idempotent repeated flush
+PASS: deterministic neutral location catalog exists
+PASS: neutral locations include the magical leyline nexus objective
+PASS: neutral location count and spacing are bounded
+PASS: location generation is deterministic and save-normalized
+PASS: starting exploration targets have a deterministic fallback to preserve minimum local density
+PASS: location type selection respects its terrain catalog
+PASS: neutral guard rosters, guardian health and rewards are data-driven
+PASS: lightweight campaign event catalog exists
+PASS: six campaign events use a five-turn cadence
+PASS: events have lookup, choice validation and legacy normalization APIs
+PASS: campaign state integrates persistent location battles, rewards, event effects and population-cap validation
+PASS: world exploration data persists without changing save schema version
+PASS: AI expansion and army movement avoid neutral location tiles
+PASS: AI kingdoms reserve neutral-site expeditions, resolve strategic battles and collect persistent rewards
+PASS: AI neutral expeditions use bounded force estimates and deterministic damage resolution
+PASS: neutral site ownership and capture turn persist with legacy-player defaults
+PASS: leyline nexus placement is deterministic and guarantees at least two race objectives
+PASS: magical ascension victory catalog exists
+PASS: magical race defines bounded output, victory threshold and containment rules
+PASS: campaign state advances and persists magical progress, winner and containment claims
+PASS: AI kingdoms pursue magical progress and can construct arcane conduits
+PASS: compact strategic HUD displays magical progress, leader and victory state without expanding the mobile top bar
+PASS: arcane race status exposes leader, both progress values and accurate containment state without changing saved fields
+PASS: kingdoms overview shows arcane leader, progress to victory and a contextual containment hint in a separate mobile card
+PASS: arcane victory tests cover site generation, player/AI leadership, progress display, containment claim and victory
+PASS: strategic map identifies owned sites and opens garrison controls only for player-owned nodes while battles remain limited to neutral sites
+PASS: mobile map includes two large event choice buttons
+PASS: neutral location smoke test is included
+PASS: campaign event smoke test is included
+PASS: scouting events reveal a distant region beyond the army's normal vision
+PASS: neutral location types provide distinct victory rewards and persistent mine income
+PASS: cleared neutral sites remain in map history under the victorious army
+PASS: neutral-site smoke tests cover AI targeting, battle capture, rewards and saved ownership
+PASS: player passive mine income is isolated from AI-owned mines
+PASS: abandoned wagon validates both food and gold reward branches
+PASS: data-driven faction catalog exists
+PASS: four distinct starter peoples are catalogued
+PASS: four distinct starter cultures are catalogued
+PASS: six selectable faction traits are catalogued
+PASS: faction data requires exactly two distinct selected traits
+PASS: faction effects are resolved through shared data helpers
+PASS: stacked recruitment bonuses are capped at 25 percent
+PASS: faction bonuses modify only existing economy, army and province systems
+PASS: old saves can receive a neutral legacy faction identity
+PASS: campaign state owns faction selection and persists it as an optional save field
+PASS: faction data loads with a legacy fallback without changing save schema version
+PASS: selected faction affects starting reserves, income, recruitment, upkeep and province capacity
+PASS: faction scouting traits modify fog-of-war vision
+PASS: nine AI kingdoms use faction identities and matching economy/army modifiers
+PASS: AI kingdoms receive one-time faction starting reserves and veteran traits
+PASS: mobile faction founding panel exposes people, culture and two trait choices
+PASS: faction setup controls use mobile-sized targets and show a derived kingdom name
+PASS: faction setup content scrolls on short landscape screens while confirmation stays fixed
+PASS: new campaign blocks map actions until the faction is confirmed
+PASS: faction setup hides a persistent map-command panel until the founding choice is confirmed
+PASS: selected kingdom identity is shown in city and kingdom information panels
+PASS: faction creation smoke-test source is included
+PASS: faction smoke test guards against duplicate bonuses and checks AI starting XP
+PASS: data-driven diplomacy catalog exists
+PASS: five deterministic AI diplomatic personalities are defined
+PASS: diplomatic leader profiles persist alignment, affinities and personality preferences
+PASS: relationship score includes explainable profile compatibility and common allies or enemies
+PASS: diplomacy relationship range and treaty durations are data-driven
+PASS: diplomacy stores canonical player and AI pair records
+PASS: legacy relationship records are normalized with bounded values and explicit war causes
+PASS: AI negotiation uses explainable weighted and deterministic decision logic
+PASS: border proximity creates bounded deterministic diplomatic tension
+PASS: war exhaustion can produce expiring AI peace proposals
+PASS: AI-AI and player diplomacy supports trade, alliances, tribute and vassalage
+PASS: AI treaty creation preserves same-turn relation changes
+PASS: diplomacy distinguishes strategic map sources from player outposts
+PASS: casus belli claims are bounded, typed, expiring and normalized for legacy saves
+PASS: allied war calls have a three-turn deadline and explicit refusal consequences
+PASS: pair diplomacy records persist the war cause, participants, claims and allied entry reason
+PASS: diplomacy normalization preserves valid sentinels and clears malformed treaty, war, claim and coalition references
+PASS: campaign actions use war claims and resolve allied war calls
+PASS: pending war calls migrate through existing save data without a schema version bump
+PASS: diplomacy UI renders allied calls to war as a separate response request
+PASS: diplomacy UI warns about casus belli and displays the three-turn allied call
+PASS: diplomacy tests cover claims, their expiry and both responses to allied war calls
+PASS: campaign state integrates diplomatic actions, offers and contract income
+PASS: diplomatic profile fields migrate through optional save data without changing schema version
+PASS: war causes, peace resolution and stale-offer validation are persisted
+PASS: trade and tribute payments use capped existing gold and player border sources
+PASS: dead AI kingdoms do not receive treaty income or pay diplomacy upkeep
+PASS: AI armies use the strategic planner for movement decisions
+PASS: mobile kingdom interface exposes relationship details and incoming proposals
+PASS: diplomacy UI exposes ruler alignment, affinities, preferences and the relationship breakdown
+PASS: diplomacy acceptance checks current treaty state
+PASS: diplomacy smoke-test source is included
+PASS: diplomacy tests cover legacy migration, leader compatibility, shared allies and opinion stability
+PASS: AI movement resolves field battles and city sieges while supporting automatic and pending manual defense
+PASS: war planner selects concrete city targets and budgets garrison upkeep
+PASS: war planner avoids sacrificial field-army attacks while retaining independent city objectives
+PASS: AI army navigation persists the real target, locks valid marches and reports blocked land routes
+PASS: AI detours reuse cached BFS routes and only replan when the next step or target changes
+PASS: movement and expansion occupancy ignore empty army markers while retaining deployed armies
+PASS: military overlay resolves field-army/city targets and draws faction-colored routes with blocked marches
+PASS: army inspection panel displays the actual objective and route status, including player targets
+PASS: Live World observer record initializes the additive navigation diagnostics safely
+PASS: strategic AI smoke test covers target sentinels, strength-aware targets, target retention and save normalization
+PASS: kingdom normalization preserves no-target/player sentinels and clears dangling strategic references
+PASS: campaign AI target normalization rejects malformed and off-by-one IDs
+PASS: True
+PASS: True
+PASS: conquest regression test verifies blocked-route diagnostics and event reporting
+PASS: campaign state persists defense settings, protects field armies and tracks capital loss and garrison survival
+PASS: kingdom elimination clears bilateral treaties, claims and containment coalitions
+PASS: settings panel exposes the saved automatic/manual city defense option
+PASS: manual city defense spawns the city garrison without replacing the field army
+PASS: Stage 1b smoke tests cover auto/manual sieges, capture, elimination, persistence and capital-loss tracking
+PASS: AI city-capture messages remain prioritized, retained in events and marked critical for the player in both spellings
+PASS: player-city defense reports retain player capital status while AI captors receive only their own coordinate-based capital flag
+PASS: Stage 1b siege fixtures advance multiple turns and exclude tribute when testing manual/automatic assault
+PASS: smoke runner recognizes all current success-summary formats, including mobile readability and parenthesized benchmark totals
+PASS: strategic AI planner module exists
+PASS: strategic AI planner exposes economy, recruitment, war and expansion decisions
+PASS: strategic war targets require an active player or AI war treaty
+PASS: strategic planner evaluates treasury, upkeep and expansion reserves
+PASS: AI turn loop consumes strategic plans for city orders, movement and settlement placement
+PASS: early AI army targets preserve enough income for settlement expansion
+PASS: AI resolves city foundations before spending reserved gold and uses a shared city cap
+PASS: AI regression test simulates long-term peaceful expansion across multiple kingdoms
+PASS: strategic AI smoke test covers economy, war, expansion and save compatibility
+PASS: strategic AI evaluates peace-time border threats and enables affordable pre-war defense
+PASS: strategic AI regression covers hostile neighbors, claims, alliance safety and no surprise wars
+PASS: strategic AI preserves campaign schema and army capacity
+PASS: deterministic territorial control catalog exists
+PASS: territory catalog resolves owners and contested borders deterministically
+PASS: city, field army and frontier fortifications project territorial influence
+PASS: campaign city founding and tactical battles consume territorial ownership
+PASS: strategic map renders dynamic ownership, contested borders and watchtowers
+PASS: AI kingdoms build frontier watchtowers when their territory is threatened
+PASS: tactical units apply the territorial fortification armour bonus
+PASS: territory smoke tests cover ownership, disputed land, armies, forts and save compatibility
+PASS: territorial control keeps legacy campaign saves at version one
+PASS: campaign state persists independent player armies and commander assignments
+PASS: strategic map displays, selects and moves independent player armies
+PASS: all player armies contribute to territorial influence
+PASS: player army smoke test is included in automatic QA discovery
+PASS: player army smoke tests cover splitting, assignments, recruitment, battle handoff, save migration and siege ownership
+PASS: data-driven equipment catalog defines hero slots and deterministic battle loot
+PASS: commander campaign and combat stats use a shared calculator
+PASS: hero equipment and inventory persist while legacy saves receive safe defaults
+PASS: tactical commanders consume the same equipment modifiers as campaign stats
+PASS: mobile equipment panel supports slot selection, comparison and equip actions
+PASS: equipment smoke test covers migration, slots, combat stats, save/load and loot
+PASS: hero equipment remains additive to the existing campaign save schema
+PASS: settlement balance catalog centralizes outpost costs, net income, upkeep and influence
+PASS: territory catalog applies outpost influence for player and AI kingdoms
+PASS: settlement influence is calculated on demand without a saved owner grid
+PASS: AI kingdom normalization preserves optional outposts for old saves
+PASS: AI reserves, expansion and annexation account for outposts
+PASS: settler foundation UI offers city and outpost choices
+PASS: outpost UI exposes stock collection and annexation controls
+PASS: campaign economy aggregates city and outpost reserves and upkeep
+PASS: settlement feature keeps existing save schema version one
+PASS: settlement economy test source exists
+PASS: strategic expansion scores spacing against player and AI frontier posts
+PASS: AI economic plan includes outpost treasury and upkeep
+PASS: settlement economy regression test covers founding, collection, annexation and legacy defaults
+PASS: settlement smoke test verifies outpost persistence across a save/load round-trip
+PASS: settlement smoke test covers AI annexation and reserve protection
+PASS: map motion detail cooldown is explicitly bounded
+PASS: map drag uses a temporary low-cost render mode while preserving fog-of-war visibility
+PASS: adaptive world-event director provides deterministic pacing and weighted event selection
+PASS: campaign scheduler persists adaptive event cooldown and short history
+PASS: world-event regression tests cover adaptive pacing and persistence
+PASS: conquest catalog centralizes garrison capacity, upkeep and safe unit transfers
+PASS: conquest smoke tests cover garrison normalization, upkeep, transfers and failure paths
+PASS: campaign state separates city garrisons from field armies and accounts for their upkeep
+PASS: mobile city panel exposes garrison transfers and city assault entry points
+PASS: cityless AI realms are eliminated and diplomatic state is cleaned after losing their final city
+PASS: eliminated realms drop outgoing war, strategic, neutral and cached-route references across all death/load paths
+PASS: Pass53 removes dead-realm diplomatic ties, coalition references and pending offers during load normalization
+PASS: Pass54 strips stale cities, armies, outposts and victory progress from eliminated realms during load
+PASS: Pass55 preserves settlement loyalty and active random-event state while clearing defeated defense state on player capture
+PASS: Pass56 clears former-owner siege state when manual city defense transfers ownership while preserving settlement data and army split
+PASS: Pass57 clears orphaned AI sieges before pausing for manual player defense without cancelling valid active sieges
+PASS: Pass58 territorial influence follows the persistent capital flag after city-array reindexing for player and AI settlements
+PASS: Pass59 remaps Live World AI hero city assignments after city-array compaction for AI and player conquest paths
+PASS: Stage 1a smoke tests cover garrison management, upkeep and player city capture
+PASS: strategic-map assaults require the defending field army to be defeated first
+PASS: the 180-turn peaceful AI expansion regression remains enabled
+PASS: the QA runner automatically discovers the new conquest smoke test
+PASS: campaign end state recognizes both defeat and every winner ID
+PASS: defeat requires capital loss or simultaneous loss of all cities and field armies
+PASS: campaign result statistics and end reason persist as optional save fields
+PASS: campaign end regression smoke test is included
+PASS: campaign setup catalog defines three world sizes and three playable difficulty presets
+PASS: world generator applies per-campaign radius while preserving the maximum coordinate envelope
+PASS: terrain and detail renderers use the world generator as their single radius source
+PASS: neutral location placement uses the selected active world bounds
+PASS: campaign state persists setup choices and defaults legacy campaigns to the original world and standard difficulty
+PASS: AI city/outpost income and army upkeep respond to the selected campaign difficulty
+PASS: mobile start menu exposes world size, difficulty, new campaign and saved campaign continuation
+PASS: first-run tutorial presents guided steps and persists completion
+PASS: campaign setup smoke tests cover world boundaries, difficulty, and backwards-compatible persistence
+PASS: automatic battle resolver deterministically applies forecast health ratios, progression and draw handling
+PASS: CampaignState routes automatic field battle results through the shared campaign completion path
+PASS: the battle forecast provides a dedicated mobile auto-resolution action alongside manual combat
+PASS: automatic battle smoke tests cover deterministic outcomes, no source mutation and campaign integration
+PASS: new campaigns use world generation v4 while legacy save versions remain selectable
+PASS: v4 leyline placement uses the tested 0.20 clearance, all ten capitals and deterministic fallback
+PASS: candidate-capacity smoke test covers all three coefficients, sixteen seeds and the <=72 POI cap
+PASS: held-out v0.41 baseline fixture is retained separately from ordinary smoke tests
+PASS: separate 180-turn runner records arcane source types and land-path campaign-turn estimates
+PASS: coefficient experiments and combined sixteen-seed v0.42 diagnostic are retained outside normal smoke
+PASS: a separate command exists to run the selected sixteen-seed leyline diagnostic
+PASS: hero ability catalog exists and owns the stable ability IDs, costs and resource constants
+PASS: hero ability system gates activation, handles commander death, cooldowns and per-battle use limits
+PASS: hero ability layout calculates landscape and portrait HUD geometry independently from the battlefield
+PASS: v0.44 project ability feature flag defaults to disabled
+PASS: hero ability test preference defaults off and persists separately from campaign saves
+PASS: hero ability feature gate supports both the runtime Autoload and isolated script tests
+PASS: gear settings expose the saved hero ability test checkbox
+PASS: hero ability test setting updates the tactical HUD live without restarting the battle
+PASS: hero ability settings smoke test covers the checkbox and both saved states
+PASS: B1 player HUD remains feature-gated and B3 initializes separate commander ability systems from battle participants
+PASS: feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers
+PASS: strategic hero ability overview remains hidden when the project feature flag is false
+PASS: all five B1 ability tests plus the separate feature-off parity test are present
+PASS: feature-off smoke test checks hidden HUD, no resource use and legacy Rally parity
+PASS: B2 keeps thresholds, resource, cooldown, uses and effect timing in one shared policy
+PASS: battle forecast uses the same policy for player and enemy without replacing its base DPS model
+PASS: auto resolver consumes B2 forecast results without a separate battle simulation
+PASS: campaign battle forecast reads the device-level abilities feature switch
+PASS: B2 policy regression checks symmetry, effects, healing and resource accounting
+PASS: B2 forecast and B3 live tactical decisions share one policy without benchmark-only production branches
+PASS: B2 regression runs 288 paired Standard cases across six army compositions and hero unlock profiles
+PASS: B2 CI runner fails unless 288 pairs finish and profile-average deltas are distinct
+PASS: smoke runner automatically includes all new root-level ability regression tests
+PASS: feature-off parity test runs as a project scene with CampaignState autoload available
+PASS: smoke runner launches scene-based tests with the project autoload context
+PASS: v0.43-rc1 estimator and auto-resolver are frozen as test-only oracle fixtures
+PASS: B2 feature-off parity compares forecasts and auto-resolution against frozen v0.43-rc1 outputs
+PASS: CI has a separate command and report for strict v0.43-rc1 parity
+PASS: campaign autobattle uses one catalog loss multiplier while the default resolver path stays uncalibrated for v0.43 parity
+PASS: campaign autobattle and B2 paired regression explicitly opt into the catalog casualty calibration
+PASS: B2 runs matched Standard 180-turn campaigns in project autoload context with abilities OFF and ON
+PASS: headless comparison reports raw and calibrated symmetric/asymmetric production AUTO outcomes and the forecast corridor
+PASS: CI enforces the calibrated asymmetric survival gate and saves raw/calibrated results
+PASS: tactical benchmark leaves production combat AI and unit orders untouched
+PASS: commander animation manifest parses
+PASS: commander strips are either all present in playable art or all omitted from a source-only checkout
+PASS: commander manifest lists all twelve faction animations
+PASS: blue_commander_idle manifest timing matches runtime
+PASS: blue_commander_run manifest timing matches runtime
+PASS: blue_commander_strike manifest timing matches runtime
+PASS: blue_commander_super_attack manifest timing matches runtime
+PASS: blue_commander_guard manifest timing matches runtime
+PASS: blue_commander_magic_cast manifest timing matches runtime
+PASS: red_commander_idle manifest timing matches runtime
+PASS: red_commander_run manifest timing matches runtime
+PASS: red_commander_strike manifest timing matches runtime
+PASS: red_commander_super_attack manifest timing matches runtime
+PASS: red_commander_guard manifest timing matches runtime
+PASS: red_commander_magic_cast manifest timing matches runtime
+PASS: commander runtime builds six 96x96 SpriteFrames animations
+PASS: BattleUnit selects the blue/red commander pack only for commanders
+PASS: hero ability activation is wired to commander animation states
+PASS: commander integration smoke test covers dedicated art, warrior fallback and source-only mode
+PASS: derived commander binaries are kept out of the public source repository with attribution
+PASS: playable release packager validates optional commander strips and the faction-warrior fallback
+PASS: combat art policy documents dedicated commander art and the same-faction fallback
+PASS: commander integration guide documents the ability animation mapping
+PASS: commander Android acceptance, integration report and all four stage records are included
+PASS: B2 regression runs 288 paired Standard campaign-derived estimator and auto-resolver scenarios
+PASS: B2 CI runner fails unless all 288 paired scenarios finish and writes a compact report
+PASS: Stage 2 commander gameplay smoke test covers production spawn, stats, selection, orders, damage, death and result accounting
+PASS: Stage 2 retains commanders as full BattleUnit participants in the production battle scene
+PASS: Stage 3 tests live Rally, Fear, Breakthrough, Heal and skill-gated commander AI decisions
+PASS: Stage 3 enemy commander uses the shared live policy, progressive battle-only unlocks, resource system and cooldowns
+PASS: campaign forecast and auto-resolution use the same enemy ability profile without changing base commander stats
+PASS: legacy enemy Rally remains active only when the hero-ability test feature is disabled
+PASS: Stage 3 integration test covers live setting enablement and enemy ability activation in the production tactical scene
+PASS: Stage 4 preserves the B2 autobattle loss calibration at 1.10
+PASS: Stage 4 retains the original B2 asymmetric battle and 180-turn campaign regression sources
+PASS: Stage 4 package includes the original B2 tactical and campaign reports
+PASS: Stage 4 package builder verifies B2 retention, all commander strips and ZIP integrity
+PASS: v0.46 A defines four-unit leyline garrisons with full upkeep and health/veterancy-based defense
+PASS: only leyline nexus records persist a normalized garrison while legacy saves default to empty
+PASS: v0.46 A player transfers enforce ownership, adjacency, capacity, upkeep and retain SAVE_VERSION 1
+PASS: AI nexus capture transfers surviving units without duplication and charges normal garrison upkeep
+PASS: strategic map exposes nexus ownership, defensive strength and mobile transfer controls
+PASS: v0.46 A smoke suite covers capacity, atomic transfers, AI garrison, save migration and ownership-aware arcane victory
+PASS: v0.46 B enforces adjacency, capture protection and war/victory-race claim gates
+PASS: v0.46 B routes stored garrisons through tactical combat and preserves the correct owner on loss/win
+PASS: strategic map opens the production tactical scene for eligible AI-owned nexus assaults
+PASS: post-battle map report distinguishes successful nexus recapture from a surviving owner garrison
+PASS: nexus recapture suppresses repeatable site/equipment rewards and preserves save schema version 1
+PASS: v0.46 B smoke test covers assault gates, claim consumption, battle loss/win, reward suppression and save compatibility
+PASS: packaged source contains the standard QA workflow only and no private playable-artifact workflow
+PASS: standard Godot QA validates the checked-out source without downloading the v0.38.2 atlas
+PASS: packaged source does not bundle a separate playable-artifact publishing workflow
+PASS: Live World provides a separate observer scene, map renderer and isolated save path
+PASS: Live World runs ten autonomous realms through the existing AI and diplomacy pipeline
+PASS: Live World captures autonomous AI battles, displays non-blocking reports and regression-tests its queue
+PASS: Live World applies a fresh x1/x2/x4 cooldown after worker turns instead of accumulating an AI backlog
+PASS: Live World scene regression waits for asynchronous map bootstrap and isolates x1/x2/x4 arithmetic from adaptive turn floors
+PASS: Live World reports settlement growth and visualizes city and metropolis development tiers
+PASS: Live World reports simulation subphase costs to isolate rare AI processing spikes
+PASS: v0.52.7 event filters, kingdom overview, 100-turn chart and background save/recovery helpers are integrated
+PASS: loading a saved observer world and reporting AI battles never silently pause the simulation
+PASS: Live World registers its separate HUD for touch routing while leaving map input active outside battle cards
+PASS: Live World battle reports preserve exact pre-battle rosters, leaders and upgrade snapshots
+PASS: Live World launches a real production tactical scene using temporary observer-only battle data
+PASS: Tactical viewer runs autonomous combat, supports safe early return and does not commit campaign battle results
+PASS: Live World tactical-viewer regression covers launch, autonomous movement, persistence and save isolation
+PASS: Live World snapshots and restores campaign state and maintains its separate autosave
+PASS: Live World regression test covers ten-kingdom setup, turn progression and save protection
+PASS: Live World creates and connects the touch router through guarded Callable signals without the regular campaign HUD
+PASS: Live World status, event, transport and profiler overlays are excluded from map gestures
+PASS: Live World camera movement is clamped to the active generated world bounds
+PASS: Live World double tap zooms toward and centers the touched map position
+PASS: Stage B includes scene-based regressions for touch pan, pinch zoom, HUD exclusion and camera bounds
+PASS: Live World exposes a ten-realm directory and detailed kingdom information panel
+PASS: map taps open owner-aware settlement, army and territory cards and can center the camera
+PASS: capital markers, settlement cards and camera centering use currently owned capital identity and survive capital loss
+PASS: AI legacy normalization validates city/capital/army coordinates and conquest never transfers a foreign capital flag
+PASS: map roads and diplomacy links resolve each realm's actual capital before falling back to a surviving settlement
+PASS: strategic map supports political, military, diplomatic and relative economic overlays
+PASS: map-layer legends correctly explain military direction lines and relative economic colouring
+PASS: Stage C adds regression tests for kingdom data, entity selection, map layers, modal touch filtering and mobile layout
+PASS: Live World strategic layers use saturated fills, nearest-capital regions, bright borders and a visible legend
+PASS: Live World reference style uses sliced pixel terrain, coast sand, nation nameplates, translucent borders and a compact event panel
+PASS: six TileSet pages are losslessly packed into two mobile-safe shared runtime atlases without changing tile coordinates
+PASS: Live World renderer has 1x/2x/4x camera-window LOD, six-cell prefetch margin, sliced bakes and measured TileMap apply/update
+PASS: Live World LOD smoke test covers far, medium and close appearance and visibility
+PASS: Live World LOD smoke test verifies inactive TileMap windows are released and re-created only after a tier switch
+PASS: six terrain atlas sources use two lossless shared runtime texture pages with original 64px grid offsets
+PASS: camera cache, TileMap internals, batch writes, ImageTexture updates and allocation proxies have dedicated performance samples
+PASS: 60-second benchmark hides the expensive panel, avoids unchanged RichText updates, measures overlay process cost and does not abort on battle samples
+PASS: far Live World overview replaces per-settlement atlas sprites with a single batched primitive pass while close zoom retains detailed markers
+PASS: AI city/outpost scoring and diplomacy reuse per-turn spatial and personality snapshots without changing decision formulas
+PASS: visual influence regions remain separate from gameplay ownership and use an incremental full-world cache
+PASS: new layer-visual regression covers region coverage, gameplay isolation, color contrast and legends
+PASS: Stage C keeps the independent Live World observer save schema at version 1
+PASS: Live World camera performance regression covers frame-coalesced input, sliced cache builds and retained layers
+PASS: Live World profiler touch controls are registered as UI and excluded from map gestures
+PASS: political ownership renders from one axial ownership ImageTexture instead of per-cell polygon commands
+PASS: territory borders, roads and coastline use world-coordinate caches independent of camera coverage
+PASS: Live World advances and commits worker turns independently of camera gestures while saves remain deferred
+PASS: Live World detail records are rebuilt in deadline-bounded temporary caches while previous records remain visible
+PASS: Live World marker rendering uses coarse camera buckets and visible-only record indices
+PASS: Live World regressions prove autonomous turn commits and map redraws without touch input
+PASS: Live World _draw performs no cache rebuild and continues drawing retained details during gestures
+PASS: every committed turn redraws dynamic armies and orders, keeps the legacy alias and exposes a copyable revision counter
+PASS: procedural terrain samples use a seed/radius-keyed byte cache and reuse the capital-cell list
+PASS: static border cache ignores map layer changes and diplomacy geometry rebuilds only when that overlay is active
+PASS: national borders use joined segment overlaps and distinct player/disputed palettes
+PASS: retained political borders use antialiased batched lines and expose their renderer metrics
+PASS: detail cache build state is exposed in the profiler and awaited by camera regression tests
+PASS: ordinary campaign terrain requests survive asynchronous TileSet loading and replay after TileMapLayer creation
+PASS: ordinary campaign terrain remains visible and is covered by the TileSet regression test
+PASS: Live World never dismisses its loading gate before one visible world-wide terrain layer exists
+PASS: Live World builds a persistent full-world 4x startup fallback, waits for it, and can never silently mark an empty preview ready
+PASS: Terrain LOD keeps a persistent global fallback alongside one local tier and tests immediate fallback on both camera update paths
+PASS: Live World interpolates AI and player army markers between authoritative hex positions
+PASS: Live World starts visual army transitions on worker-result commits and reports active transitions
+PASS: performance-report smoke fixture covers visible terrain-layer counts and active/requested LOD
+PASS: Live World performance report separates startup timing and verifies cached terrain coverage
+PASS: Live World diagnostics separate campaign-state bootstrap from terrain preview and LOD baking
+PASS: random-event catalog contains all twelve requested event IDs
+PASS: random-event probability, link, duration and effect limits are centralized in one catalog
+PASS: event definitions include city, biome, population, relation, weight, duration, effect and feed data
+PASS: event selection uses a local deterministic seed/turn hash and never global RNG
+PASS: random-event director is a pure worker-side service without scene or autoload access
+PASS: plague follows trade links while border epidemic follows political borders with distance attenuation
+PASS: event effects are additive city modifiers with fractional loyalty accumulation and independent growth and army timers
+PASS: worker snapshot carries event state, runs event simulation and returns event records
+PASS: event scheduling runs in the isolated turn worker and applies modifiers after baseline AI economy/growth
+PASS: campaign and Live World save versions remain 1
+PASS: Live World save validation checks all saved coordinates against the payload world size and allows empty values only for absent war targets
+PASS: Live World coordinate regression covers malformed/empty/off-map cells, world-size radius isolation and save-worker atomic rejection
+PASS: old city records migrate with safe defaults and active event/fractional loyalty data survives city rewrite/load
+PASS: Live World save/load, feed cap/category and city active-event card are connected
+PASS: city event markers are precomputed in the dirty-driven detail cache with a 48-marker cap
+PASS: map event badges draw from cached values in the existing CanvasItem without per-frame catalog lookups
+PASS: AI army move interval receives event speed effects while preserving the original base delay formula
+PASS: AI field-battle losses are applied only once per army per turn, including defender-side re-engagement prevention
+PASS: random-event smoke tests cover deterministic selection, channel-specific spread, caps, effects and legacy defaults
+PASS: Live World hero progression catalog centralizes levels, choices, experience, fate and ransom
+PASS: hero progression rules are deterministic and the worker-side catalog does not access global RNG, SceneTree or autoloads
+PASS: each hero skill branch has a separate gameplay modifier and fractional economic carry
+PASS: Live World worker awards event XP, assigns heroes, resolves fate and processes prisoner returns
+PASS: military, economic and intelligence modifiers are applied in the AI simulation
+PASS: existing kingdom details show the hero card and prioritize hero feed notices
+PASS: Live World hero progression regression smoke test covers compatibility, stable battle identity, effects, fate, capital-aware ransom and eliminated-home escape
+PASS: all five battle-report paths carry validated stable kingdom IDs rather than relying on potentially duplicated hero display names
+PASS: ransom routing follows the captor capital coordinate and eliminated or self-capturing realms cannot strand a hero
+PASS: campaign and Live World SAVE_VERSION remain 1
+PASS: existing strategic base damage remains intact and hero progression creates no map draw calls
+PASS: Live World navigation balance and bookmark normalization are centralized in one catalog
+PASS: navigation catalog is deterministic and independent of scene nodes and autoloads
+PASS: optional Live World save data persists up to eight bookmarks and supports add, rename, color and delete
+PASS: navigation preserves Live World SAVE_VERSION and safely rejects destroyed city targets
+PASS: Live World provides four quick navigation actions, a collapsible touch panel and safe missing-target feedback
+PASS: long-press bookmarking uses guarded Signal.connect through TouchGestureRouter and UI controls are excluded from map gestures
+PASS: camera flight is delta-time based, bounded to 0.30–0.60s and moves retained layers without rebuilding caches mid-flight
+PASS: camera flight uses transform-only TileMap updates and clamps zoom to the existing Live World limits
+PASS: Live World navigation smoke test covers migration, eight-bookmark cap, touch routing, editing and frame-rate-independent travel
+PASS: live_world_cached_map_layer.gd retains its required four-space indentation and was not converted to tabs
+PASS: strategic war target planner references normalized siege state while retaining backward-compatible optional player-city input
+PASS: foreign AI siege reserves a city only while its owner is alive, has an army at the siege perimeter and remains at war with the defender
+PASS: AI target selection skips player settlements already held by another active siege
+PASS: AI target selection skips enemy settlements that belong to another active siege front
+PASS: locked player and AI city targets are revalidated against live siege ownership before retention
+PASS: live army movement passes current player settlements into both fresh and retained war-target planning
+PASS: orphaned siege markers are cleared before a replacement front advances while active foreign siege state is preserved
+PASS: Pass50 regression test covers retargeting on AI and player fronts, active ownership, abandoned/defeated siege cleanup and immediate replacement siege
+PASS: player siege normalization resolves the exact saved besieger ID and requires a surviving force
+PASS: player siege load validation uses the recorded besieger position rather than the selected army position
+PASS: CampaignState passes the loaded multi-army roster and current turn into kingdom-reference normalization
+PASS: Pass51 regression covers selected-army mismatch, missing/depleted besieger and real multi-army campaign loading
+
+Static QA: 554/556 checks passed
+Failures:
+ - BUILD_INFO release version and Android versionCode match project metadata
+ - editor cache is not packaged in the source tree

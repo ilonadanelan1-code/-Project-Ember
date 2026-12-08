@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: мирная карта содержит четыре заданных трека по порядку
+PASS: меню содержит Bard's Tale и King's Feast
+PASS: между музыкальными треками карты задана пауза 20–45 секунд
+PASS: музыкальный ресурс существует: peace_exploration
+PASS: мирный/jingle-трек не зацикливается: peace_exploration
+PASS: музыкальный ресурс существует: peace_harvest_season
+PASS: мирный/jingle-трек не зацикливается: peace_harvest_season
+PASS: музыкальный ресурс существует: peace_old_tower_inn
+PASS: мирный/jingle-трек не зацикливается: peace_old_tower_inn
+PASS: музыкальный ресурс существует: peace_minstrel_dance
+PASS: мирный/jingle-трек не зацикливается: peace_minstrel_dance
+PASS: музыкальный ресурс существует: menu_bards_tale
+PASS: мирный/jingle-трек не зацикливается: menu_bards_tale
+PASS: музыкальный ресурс существует: menu_kings_feast
+PASS: мирный/jingle-трек не зацикливается: menu_kings_feast
+PASS: музыкальный ресурс существует: victory_theme
+PASS: мирный/jingle-трек не зацикливается: victory_theme
+PASS: музыкальный ресурс существует: defeat_theme
+PASS: мирный/jingle-трек не зацикливается: defeat_theme
+PASS: Victory Theme помечен как одноразовая вставка
+PASS: Defeat Theme помечен как одноразовая вставка
+PASS: при запуске запрашивается только выбранный трек меню
+PASS: боевые треки не загружаются до запроса боевого состояния
+PASS: активирован плейлист карты
+PASS: выбран один из мирных треков
+PASS: активирован плейлист меню
+PASS: выбран один из треков меню
+PASS: Victory Theme принимается менеджером
+PASS: Victory Theme играет отдельным одноразовым проигрывателем
+PASS: основная музыка приглушена во время джингла
+PASS: Defeat Theme принимается менеджером
+PASS: Defeat Theme может заменить активный джингл
+PEACEFUL MUSIC PLAYLIST: 32 PASS, 0 FAIL

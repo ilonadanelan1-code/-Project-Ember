@@ -135,6 +135,10 @@ const AI_OUTPOST_THREAT_DISTANCE := 3
 const AI_OUTPOST_MIN_SCORE := 18.0
 
 
+static func can_found_ai_city(city_count: int, outpost_count: int) -> bool:
+	return city_count > 0 and city_count < MAX_AI_CITIES and city_count + outpost_count < MAX_AI_SETTLEMENTS
+
+
 static func is_valid_settlement_type(settlement_type: String) -> bool:
 	return settlement_type == TYPE_CITY or settlement_type == TYPE_OUTPOST
 

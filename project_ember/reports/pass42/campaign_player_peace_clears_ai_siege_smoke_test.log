@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: CampaignState accepts a valid AI peace offer
+PASS: accepted offer changes the player-AI treaty to peace
+PASS: accepted peace clears the AI field-war order
+PASS: accepted peace clears the AI siege marker from the player's city
+PASS: accepted peace clears the obsolete retry cooldown
+PASS: accepted peace also clears the player's siege marker from the AI city
+PASS: peace siege cleanup does not change SAVE_VERSION
+PASS: player-initiated peace offer is available during war
+PASS: test finds deterministic seed for accepted player peace offer
+PASS: AI accepts the deterministic player peace offer
+PASS: player-initiated peace also clears the AI siege marker immediately
+PASS: player-initiated peace clears the AI field order
+CAMPAIGN_PLAYER_PEACE_CLEARS_AI_SIEGE_SUMMARY checks=12 failures=0

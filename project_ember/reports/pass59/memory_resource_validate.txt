@@ -1,0 +1,20 @@
+PASS: checkpoint schedule is fixed at 1, 5 and 10 minutes
+PASS: checkpoint time window is explicit and bounded
+PASS: memory sampling uses monotonic wall-clock interval, including time-scale pause
+PASS: checkpoint storage is typed and bounded by schedule index
+PASS: checkpoint stores RAM/GPU/texture/buffer counters
+PASS: checkpoint stores object/resource/node/orphan counts
+PASS: late checkpoints are marked missed, not mislabelled
+PASS: orphan-node baseline is collected and reported
+PASS: overlay displays live resource and node trends
+PASS: performance report serializes all 1/5/10 minute snapshots
+PASS: performance report includes checkpoint memory and object counts
+PASS: unused city atlas preload is removed
+PASS: no runtime source references CITY_MARKER_ATLAS
+PASS: Live World cached layer reuses ImageTexture.update
+PASS: Live World cached layer retains four-space indentation
+PASS: Live World event and battle queues remain bounded
+PASS: world-event history remains bounded
+PASS: terrain LOD cache has explicit clear/erase paths
+PASS: campaign and Live World SAVE_VERSION stay at 1
+RESULT: 19/19

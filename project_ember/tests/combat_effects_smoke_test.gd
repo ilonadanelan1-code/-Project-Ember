@@ -35,23 +35,23 @@ func _run() -> void:
 	root.add_child(parent)
 
 	var expected_effects := [8, 14, 18]
-	var expected_audio := [4, 6, 8]
+	var audio_manager := root.get_node_or_null("AudioManager")
+	_check(is_instance_valid(audio_manager), "pre-recorded AudioManager autoload exists")
+	_check(is_instance_valid(audio_manager) and int(audio_manager.call("get_pool_size")) == 10, "AudioManager owns one fixed ten-player pool")
 	for quality in range(3):
 		settings.set("graphics_quality", quality)
 		var manager := CombatEffectsScript.new()
 		parent.add_child(manager)
 		_check(manager.get_effect_pool_size() == expected_effects[quality], "quality %d creates the expected bounded effect pool" % quality)
-		_check(manager.get_audio_pool_size() == expected_audio[quality], "quality %d creates the expected bounded audio pool" % quality)
-		_check(manager.get_generated_sound_count() == 7, "quality %d generates all seven short combat sounds" % quality)
-		_check(manager.get_child_count() == expected_effects[quality] + expected_audio[quality], "quality %d creates no extra effect or audio nodes" % quality)
-		for sound_id in ["melee", "spear", "cavalry", "bow", "arrow_impact", "death", "rally"]:
-			var stream := manager.get_sound_stream(sound_id)
-			_check(stream != null and stream.data.size() > 0, "generated sound '%s' contains PCM samples" % sound_id)
+		_check(manager.get_audio_pool_size() == 10, "quality %d reuses the AudioManager player pool" % quality)
+		_check(manager.get_generated_sound_count() >= 70, "quality %d has pre-recorded audio variants loaded" % quality)
+		_check(manager.get_child_count() == expected_effects[quality], "quality %d creates visual effect nodes only" % quality)
+		_check(manager.get_sound_stream("melee") == null, "quality %d does not synthesize a legacy PCM stream" % quality)
 		for effect_index in range(40):
 			manager.spawn_effect("impact" if effect_index % 2 == 0 else "trail", Vector3(float(effect_index) * 0.1, 0.5, 0.0), effect_index % 2)
 		_check(manager.get_active_effect_count() <= manager.get_effect_pool_size(), "effect bursts never exceed the fixed pool")
 		_check(manager.get_active_effect_count() == manager.get_effect_pool_size(), "burst overflow reuses the existing effect slots")
-		_check(manager.get_child_count() == expected_effects[quality] + expected_audio[quality], "repeated bursts allocate no additional child nodes")
+		_check(manager.get_child_count() == expected_effects[quality], "repeated bursts allocate no additional child nodes")
 		manager.play_sound("melee", Vector3.ZERO)
 		manager.play_sound("rally", Vector3.ZERO)
 		manager.queue_free()

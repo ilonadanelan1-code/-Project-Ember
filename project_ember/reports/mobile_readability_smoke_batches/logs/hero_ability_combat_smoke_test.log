@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Rally can be applied
+PASS: Rally installs a timed allied effect
+PASS: Rally increases damage by 25 percent
+PASS: Rally increases attack tempo by 20 percent
+PASS: Rally timed effect expires
+PASS: Breakthrough can be applied
+PASS: Breakthrough affects infantry and cavalry
+PASS: Breakthrough increases movement by 25 percent
+PASS: Breakthrough increases infantry damage by 25 percent
+PASS: Fear can be applied
+PASS: Fear adds an enemy debuff
+PASS: Fear slows enemy movement by 25 percent
+PASS: Fear slows enemy attack tempo by 20 percent
+PASS: Army Heal can be applied
+PASS: Army Heal restores health to living allies
+PASS: Army Heal never revives a defeated unit
+PASS: Army Heal cannot be used a second time in one battle
+All hero ability combat tests passed.

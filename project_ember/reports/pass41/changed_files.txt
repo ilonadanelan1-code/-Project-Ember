@@ -1,0 +1,17 @@
+Production gameplay code:
+- scripts/campaign_state.gd
+
+New focused regression test:
+- tests/campaign_repeated_city_attack_after_peace_smoke_test.gd
+
+Release metadata and documentation:
+- project.godot
+- export_presets.cfg
+- tests/android_release_readiness_smoke_test.gd
+- VERSION.txt
+- BUILD_INFO.txt
+- PACKAGE_INFO.txt
+- ANDROID_RELEASE_START_HERE_RU.md
+- CHANGELOG.md
+- CORRECTIVE_QA_AUDIT_v0.52.59_RU.md
+- reports/pass41/*

@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: pathfinding fixture starts on land
+PASS: pathfinding fixture target is on land
+PASS: fixture blocks the only direct closer cell
+PASS: army finds a detour around a blocked direct route
+PASS: army does not enter a neutral-location blocker
+PASS: army route remains on traversable land
+PASS: first step deliberately routes around the obstacle instead of greedily getting stuck
+PASS: an army that entered detour mode keeps pathfinding active on later turns
+PASS: detour mode follows the BFS route instead of reverting to the greedy neighbour choice
+PASS: the first detour step is calculated once before a route cache exists
+PASS: a valid saved route step is reused without running BFS again
+PASS: cached route returns its first adjacent cell
+PASS: a moving target invalidates the cached route and triggers a new path search
+PASS: a newly blocked cached cell invalidates the route and triggers replanning
+PASS: replanning does not walk into the newly blocked cached cell
+PASS: a defeated empty army no longer blocks a movement cell
+PASS: expansion occupancy lookup excludes an empty army marker
+PASS: a deployed non-empty army still blocks its actual cell
+PASS: detour continuation survives kingdom save normalization
+PASS: cached route cells and target survive save normalization
+PASS: old kingdom saves default to normal greedy movement until a detour is detected
+PASS: army waits safely when every exit is blocked
+All kingdom pathfinding smoke tests passed: 22 checks.

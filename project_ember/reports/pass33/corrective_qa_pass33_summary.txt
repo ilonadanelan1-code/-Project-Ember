@@ -1,0 +1,48 @@
+Project Ember v0.52.51 — Corrective QA Pass 33
+Godot: 4.7.2.stable.official.ed1daf0bf
+Date: 2026-12-08
+
+FOCUSED TEST RESULTS
+1. AI multi-army chokepoint fairness: 57 PASS
+2. Two-army chokepoint contention: 20 PASS
+3. Three-army chokepoint contention: 8 PASS
+4. AI army movement recovery: 20 PASS
+5. AI army route target revalidation: 7 PASS
+6. AI army war-order lifecycle: 109 PASS
+7. Kingdom pathfinding: 22 PASS
+8. Strategic AI: 51 PASS
+9. Live World AI conquest: 25 PASS
+10. Android Release Readiness: 31 PASS
+
+TOTAL: 350 PASS / 0 FAIL across 10 focused processes.
+All processes exited with code 0.
+Final log scan found no parser errors, test failures, ObjectDB leak warnings,
+or resources-still-in-use warnings.
+
+FAIRNESS TEST NOTES
+The fairness integration test covers 4, 5, and 6 peaceful AI armies sharing
+one narrow corridor under ascending, reverse, and rotated processing orders.
+It uses the production movement function and mirrors the production 2–4-turn
+movement cooldown schedule. All armies reach their assigned neutral targets;
+no two armies occupy the same cell; target ownership is preserved. The maximum
+observed completion-time difference between processing orders is 10 turns.
+The accepted test bound is 12 turns (three maximum movement intervals), so
+scheduling is not perfectly order-independent, but the measured variance stays
+within the configured bound and does not reassign any destination.
+
+SCOPE
+No production gameplay code, balance values, economy formulas, combat formulas,
+or pathfinding logic were changed in this pass. Added a focused integration test
+and synchronized build/release metadata only.
+
+NOT PERFORMED
+- Full project parser / full smoke-test suite (deferred until user requests it).
+- Long-duration autonomous world simulation.
+- APK export or physical Android-device testing.
+
+VERSION / COMPATIBILITY
+Application version: 0.52.51
+Android versionCode: 52051 (verify Play Console history before publication)
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+APK: not exported.

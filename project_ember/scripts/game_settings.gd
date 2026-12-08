@@ -6,10 +6,17 @@ const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_MASTER_VOLUME := 1.0
 const DEFAULT_MUSIC_VOLUME := 0.72
 const DEFAULT_SFX_VOLUME := 0.82
+const DEFAULT_UI_VOLUME := 0.88
+const DEFAULT_VOICES_VOLUME := 0.78
 var graphics_quality: int = GraphicsQuality.MEDIUM
 var master_volume: float = DEFAULT_MASTER_VOLUME
 var music_volume: float = DEFAULT_MUSIC_VOLUME
 var sfx_volume: float = DEFAULT_SFX_VOLUME
+var ui_volume: float = DEFAULT_UI_VOLUME
+var voices_volume: float = DEFAULT_VOICES_VOLUME
+var sound_on_background: bool = false
+var disable_music_on_background: bool = true
+var muffle_sounds_at_x4: bool = true
 var ui_scale: float = 1.0
 var show_fps_overlay: bool = false
 var hero_abilities_enabled: bool = false
@@ -29,6 +36,11 @@ func load_settings() -> bool:
 		master_volume = DEFAULT_MASTER_VOLUME
 		music_volume = DEFAULT_MUSIC_VOLUME
 		sfx_volume = DEFAULT_SFX_VOLUME
+		ui_volume = DEFAULT_UI_VOLUME
+		voices_volume = DEFAULT_VOICES_VOLUME
+		sound_on_background = false
+		disable_music_on_background = true
+		muffle_sounds_at_x4 = true
 		ui_scale = 1.0
 		show_fps_overlay = false
 		hero_abilities_enabled = false
@@ -41,6 +53,11 @@ func load_settings() -> bool:
 	master_volume = clampf(float(config.get_value("audio", "master", DEFAULT_MASTER_VOLUME)), 0.0, 1.0)
 	music_volume = clampf(float(config.get_value("audio", "music", DEFAULT_MUSIC_VOLUME)), 0.0, 1.0)
 	sfx_volume = clampf(float(config.get_value("audio", "sfx", DEFAULT_SFX_VOLUME)), 0.0, 1.0)
+	ui_volume = clampf(float(config.get_value("audio", "ui", DEFAULT_UI_VOLUME)), 0.0, 1.0)
+	voices_volume = clampf(float(config.get_value("audio", "voices", DEFAULT_VOICES_VOLUME)), 0.0, 1.0)
+	sound_on_background = bool(config.get_value("audio", "sound_on_background", false))
+	disable_music_on_background = bool(config.get_value("audio", "disable_music_on_background", true))
+	muffle_sounds_at_x4 = bool(config.get_value("audio", "muffle_sounds_at_x4", true))
 	ui_scale = clampf(float(config.get_value("interface", "scale", 1.0)), 0.8, 1.6)
 	show_fps_overlay = bool(config.get_value("debug", "show_fps_overlay", false))
 	hero_abilities_enabled = bool(config.get_value("gameplay", "hero_abilities_enabled_v2", false))
@@ -58,6 +75,11 @@ func save_settings() -> bool:
 	config.set_value("audio", "master", master_volume)
 	config.set_value("audio", "music", music_volume)
 	config.set_value("audio", "sfx", sfx_volume)
+	config.set_value("audio", "ui", ui_volume)
+	config.set_value("audio", "voices", voices_volume)
+	config.set_value("audio", "sound_on_background", sound_on_background)
+	config.set_value("audio", "disable_music_on_background", disable_music_on_background)
+	config.set_value("audio", "muffle_sounds_at_x4", muffle_sounds_at_x4)
 	config.set_value("interface", "scale", ui_scale)
 	config.set_value("debug", "show_fps_overlay", show_fps_overlay)
 	config.set_value("gameplay", "hero_abilities_enabled_v2", hero_abilities_enabled)
@@ -78,6 +100,31 @@ func set_music_volume(value: float) -> void:
 	_commit_change()
 func set_sfx_volume(value: float) -> void:
 	sfx_volume = clampf(value, 0.0, 1.0)
+	_apply_audio_settings()
+	_commit_change()
+
+func set_ui_volume(value: float) -> void:
+	ui_volume = clampf(value, 0.0, 1.0)
+	_apply_audio_settings()
+	_commit_change()
+
+func set_voices_volume(value: float) -> void:
+	voices_volume = clampf(value, 0.0, 1.0)
+	_apply_audio_settings()
+	_commit_change()
+
+func set_sound_on_background(value: bool) -> void:
+	sound_on_background = value
+	_apply_audio_settings()
+	_commit_change()
+
+func set_disable_music_on_background(value: bool) -> void:
+	disable_music_on_background = value
+	_apply_audio_settings()
+	_commit_change()
+
+func set_muffle_sounds_at_x4(value: bool) -> void:
+	muffle_sounds_at_x4 = value
 	_apply_audio_settings()
 	_commit_change()
 func set_ui_scale(value: float) -> void:
@@ -123,8 +170,8 @@ func _apply_ui_scale() -> void:
 		if is_instance_valid(metrics):
 			metrics.refresh_metrics()
 func _ensure_audio_buses() -> void:
-	_ensure_audio_bus("Music")
-	_ensure_audio_bus("SFX")
+	for bus_name in ["Music", "SFX", "UI", "Ambient", "Voices"]:
+		_ensure_audio_bus(bus_name)
 func _ensure_audio_bus(bus_name: String) -> void:
 	if AudioServer.get_bus_index(bus_name) >= 0:
 		return
@@ -136,6 +183,12 @@ func _apply_audio_settings() -> void:
 	_apply_bus_volume("Master", master_volume)
 	_apply_bus_volume("Music", music_volume)
 	_apply_bus_volume("SFX", sfx_volume)
+	_apply_bus_volume("UI", ui_volume)
+	_apply_bus_volume("Ambient", sfx_volume)
+	_apply_bus_volume("Voices", voices_volume)
+	var manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(manager) and manager.has_method("_on_settings_changed"):
+		manager.call("_on_settings_changed")
 func _apply_bus_volume(bus_name: String, linear_volume: float) -> void:
 	var bus_index := AudioServer.get_bus_index(bus_name)
 	if bus_index < 0:

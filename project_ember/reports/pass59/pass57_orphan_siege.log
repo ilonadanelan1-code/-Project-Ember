@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture creates enough independent kingdoms
+PASS: fixture finds a legal neighboring cell for a live siege
+PASS: AI turn returns the pending manual-defense event stream
+PASS: early return preserves the pending player-defense request
+PASS: orphan siege owned by an eliminated attacker is cleared before the manual-defense early return
+PASS: valid siege from a living adjacent army remains intact
+PASS: the eliminated attacker remains eliminated
+Pass57 orphan siege/manual defense: 7 PASS / 0 FAIL

@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: modern fixture campaign is saved before migration checks
+PASS: saved fixture can be read as a dictionary
+PASS: legacy single-city save fixture omits the multi-city fields
+PASS: legacy single-city save loads successfully
+PASS: legacy save migrates to one city record
+PASS: legacy city name is preserved
+PASS: legacy city coordinates are preserved
+PASS: legacy population and food are preserved
+PASS: legacy economy balances are preserved
+PASS: migrated legacy capital becomes the active city
+PASS: modern empty-city fixture is written
+PASS: modern explicit empty-city save loads
+PASS: modern empty city array is not migrated into a replacement capital
+PASS: legacy fixture with city_founded=false is written
+PASS: legacy save with no founded city loads
+PASS: city_founded=false prevents legacy city reconstruction
+All 16 legacy city migration checks passed.

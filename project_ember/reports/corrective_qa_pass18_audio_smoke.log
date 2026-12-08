@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AudioManager autoload is registered
+PASS: fixed player pool has ten players
+PASS: pre-recorded variants load into memory
+PASS: audio bus exists: Master
+PASS: audio bus exists: Music
+PASS: audio bus exists: SFX
+PASS: audio bus exists: UI
+PASS: audio bus exists: Ambient
+PASS: audio bus exists: Voices
+PASS: all 124 catalogued SFX path references exist
+PASS: all 53 SFX events define at least one variant
+PASS: all 101 unique catalogued SFX resources load as AudioStream
+PASS: AudioManager stores all 124 catalogued event variants
+PASS: normal notification follows event speed attenuation
+PASS: important notification follows event speed attenuation
+PASS: critical notification follows event speed attenuation
+PASS: current faction catalog has no orc faction
+PASS: future orc sound remains catalogued: orc_grunt
+PASS: future orc sound remains catalogued: orc_growl
+PASS: future orc sound remains catalogued: orc_fight
+PASS: future orc sound remains catalogued: orc_dies
+PASS: future orc sound remains catalogued: orc_laugh
+PASS: campaign/save version remains 1
+PASS: combat effects use central ten-player pool
+PASS: combat effects expose pre-recorded stream count
+PASS: no generated PCM sound is used
+All audio smoke tests passed.

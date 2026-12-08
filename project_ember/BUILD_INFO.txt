@@ -1,27 +1,36 @@
-Build: Project Ember v0.42-rc3 — Veteran Capital Garrison, Battle UX and Tactical Camera
-Engine target: Godot 4.7.2-stable
-Renderer: GL Compatibility
-Platform target: Android landscape
-Source branch: feature/size-aware-leyline-placement-v0.42
-Published mainline: Conquest Stages 0–1c; v0.42 rc branch remains a draft PR
-Campaign save format: SAVE_VERSION = 1
+Project Ember v0.52.80 — Final Corrective QA Pass 62
+Date: 2026-12-08
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
 
-Changes in this build:
-- Veteran AI capitals start with three separate garrison defenders (swordsman, spearman and archer); Story and Standard retain their original two defenders.
-- AI field-army movement remains separate from city garrisons. Test-only logs cover new campaign, before field battle, before siege and after capture.
-- Battle results use a compact three-line summary with expandable detailed statistics and a НА КАРТУ action.
-- The city panel identifies the commander of the selected field army and shows that army's name.
-- Low food displays the current 12-food population-growth threshold and actual income; no starvation penalty is added.
-- Tactical camera framing is fitted to the deployed armies after spawn and respects viewport aspect ratio.
-- Matched Standard / Veteran 180-turn regression uses the same sixteen seeds across all three map sizes and reports magical victories, AI treasury and cleared nodes.
+Pass62 final audit scope
+- Full archive inventory and integrity checks performed against the uploaded Pass61 ZIP.
+- Full Godot headless editor import and project-context GDScript parser: exit 0; no parser errors or resource-load errors.
+- Main static validator: 557/557. Eight additional validators: 439/439.
+- Full smoke suite: 145 unique smoke tests verified. 142 passed during the aggregate suite run; the three lifecycle tests initially reported Invalid Task ID during teardown despite passing assertions. Their fixtures now await CampaignState startup workers; all three were rerun separately with exit code 0 and no Invalid Task ID. A later fresh-cache aggregate rerun passed editor import and the 258-script parser, then reached the 10-minute execution limit after its first 10 smoke tests; it is recorded as incomplete, not as a full pass. (See reports/final_audit/.)
+- Targeted regressions: mobile legend layout 40/40; battle reports 48/48; audio pool concurrency 10/10; campaign setup persistence 33/33; camera and Terrain LOD 129/129; layer visuals 108/108; information panels 52/52; performance benchmark 106/106; UI metrics 18/18; RC3 UI 22/22.
+- Confirmed production fixes: safe placement of the Live World layer legend outside navigation/event-feed rectangles; safe Live World audio visibility checks when the map exits the scene tree.
+- Test/QA reliability fixes: deterministic audio pool fixture; real CampaignState load/save path in campaign setup test; startup worker joins for Live World tests; proper runtime revisions for layer visual tests; timing/TileSet waits for camera test; battle report insertion through the production API; smoke runner classification by process exit and explicit errors.
+- Static file checks: 1,499 literal res:// references checked, no missing targets; 258 .gd files and corresponding UID sidecars; 35 JSON files parsed; 621 images decoded; 112 OGG signatures checked; Python and shell QA scripts compile/parse cleanly.
+- Archive contents: original uploaded source archive had 3,030 files and 216 directories. Final candidate tree has 3,233 files in 220 directories: 203 audit evidence/report files added, 24 existing files modified, 0 original project files deleted. Generated import cache and temporary debug artifacts are excluded from the final package.
 
-Compatibility:
-- SAVE_VERSION = 1; no new required campaign save fields.
-- Story and Standard starting capital garrisons are unchanged.
-- Leyline placement coefficient, magic-victory constants and early-rush balance are unchanged.
-- No new Android permissions or external plugins.
+Versioning
+- Application version: 0.52.80.
+- Android version name: 0.52.80.
+- Android versionCode 52080 (verify Play Console history before publication).
+- APK export path configured: build/Project-Ember-v0.52.80-arm64.apk.
+- APK NOT exported; physical Android-device validation NOT performed.
+- Campaign SAVE_VERSION = 1.
+- Live World SAVE_VERSION = 1.
 
-Verification:
-- Godot 4.7.2 import, parser, smoke tests, static validation, visual captures and matched-difficulty regression are CI gates.
-- Android FPS, touch response, safe-area rendering, battle-result layout and camera framing still require on-device testing.
-- The playable ZIP is a Godot source project, not an APK.
+Code inventory (same production scope, source changes in Pass62)
+- Production scripts/: 90 GDScript files; 44,424 non-empty, non-comment lines; 50,024 physical lines.
+- All project GDScript: 258 files; 67,182 non-empty, non-comment lines; 75,774 physical lines.
+
+Not performed
+- APK export / Android SDK build.
+- Physical-device test on Android.
+- Very long-duration autonomous simulation beyond the included smoke suite scenarios.
+- GitHub main branch update.
+
+Known test teardown warning
+- The aggregate headless logs contain ObjectDB-instance warnings in 67 test logs and resources-in-use warnings in 64 test logs. These occur after test assertions; most corresponding processes exit 0. Exact logs are preserved. This is cleanup debt and is not proof of an in-game leak, but it remains an unresolved QA warning.

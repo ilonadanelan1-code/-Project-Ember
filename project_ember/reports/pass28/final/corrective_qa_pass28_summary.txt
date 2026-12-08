@@ -1,0 +1,34 @@
+Project Ember v0.52.46 — Corrective QA Pass 28
+Godot 4.7.2.stable.official.ed1daf0bf
+
+TARGETED TESTS: 12 groups / 305 PASS / 0 FAIL
+All 12 final processes exited with code 0.
+Final logs: no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak, or resources-still-in-use warning.
+
+Groups:
+12 ai_commander_city_reference_smoke_test
+7 ai_army_route_target_revalidation_smoke_test
+30 campaign_ai_kingdom_reference_normalization_smoke_test
+25 live_world_ai_conquest_smoke_test
+51 strategic_ai_smoke_test
+58 player_army_smoke_test
+49 hero_progression_smoke_test
+9 hero_ability_save_compatibility_smoke_test
+8 commander_live_ability_integration_smoke_test
+11 kingdom_field_battle_turn_lock_smoke_test
+14 hero_ability_live_ai_smoke_test
+31 android_release_readiness_smoke_test
+
+Version: 0.52.46
+Android versionCode: 52046
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+APK export: NOT RUN
+Full-project test suite/parser sweep: DEFERRED
+Long-duration autonomous simulation: NOT RUN
+Physical Android validation: NOT RUN
+
+Production GDScript only, scripts/:
+90 files
+43,823 non-empty lines excluding full-line comments
+49,316 physical lines including blank lines and comments

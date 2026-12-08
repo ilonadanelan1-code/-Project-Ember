@@ -1,0 +1,25 @@
+AUDIO PEACEFUL MUSIC / WOOD EFFECTS — TEST RESULTS
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+peaceful_music_final.log:       32 PASS, 0 FAIL
+music_streaming_final.log:      36 PASS, 0 FAIL
+weapon_audio_final.log:         44 PASS, 0 FAIL
+audio_smoke_final.log:          23 PASS, 0 FAIL
+audio_runtime_final.log:        12 PASS, 0 FAIL
+campaign_end_final.log:         30 PASS, 0 FAIL
+save_load_final.log:            58 PASS, 0 FAIL
+campaign_determinism_20_turns:   3 PASS, 0 FAIL
+campaign_smoke_test:            19 PASS, 0 FAIL
+
+TOTAL: 257 PASS, 0 FAIL across 9 suites.
+
+Also:
+- Main scene headless startup: exit code 0.
+- Headless editor import: exit code 0.
+- 20 newly added OGG files are referenced by catalog and pass resource checks.
+- Existing war tracks and 10-player SFX pool remain in place.
+- SAVE_VERSION = 1.
+
+Shutdown note: several test processes report a small number of ObjectDB instances / audio resources still in use during process teardown, while returning exit code 0. Runtime scene startup and tests complete without script errors. This warning is retained for follow-up rather than represented as a clean shutdown.
+
+Not tested on physical Android: actual FPS, audio focus interruptions (phone call), wired/Bluetooth playback, device-specific OGG streaming behaviour. Run the included phone checklist.

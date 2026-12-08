@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: painted detail sprite atlas loads
+PASS: 24 feathered biome details fit a 3072x2048 atlas
+PASS: empty detail layer submits no draw batch
+PASS: plain details resolve into their dedicated atlas quadrant
+PASS: forest details resolve into their dedicated atlas quadrant
+PASS: hills details resolve into their dedicated atlas quadrant
+PASS: water details resolve into their dedicated atlas quadrant
+PASS: farmland details resolve into their dedicated atlas quadrant
+PASS: marsh details resolve into their dedicated atlas quadrant
+PASS: detail layer receives all explored source cells
+PASS: deterministic terrain details are populated
+PASS: details are selective rather than stamped on every hex
+PASS: all foreground details use one MultiMesh batch
+PASS: foreground details are culled for continent zoom
+PASS: culled details submit no draw call
+All world detail renderer tests passed.

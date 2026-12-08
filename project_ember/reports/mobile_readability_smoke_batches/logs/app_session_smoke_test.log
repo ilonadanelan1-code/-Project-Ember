@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: cold application launch consumes the initial menu flag and shows the start menu
+PASS: initial menu display is remembered only in the AppSession process state
+PASS: return scenario starts with a selected player army
+PASS: return scenario establishes its own cold-start baseline
+PASS: recreated strategy scene after a tactical battle does not request the start menu
+PASS: battle return reactivates the existing player army for strategic-map input
+PASS: battle return does not replace the selected player army ID
+PASS: battle return does not reset the active city ID
+PASS: strategy UI gates the initial menu and restores selection on later scene creation
+PASS: strategy UI no longer shows the start menu unconditionally
+PASS: strategy scene readiness does not reopen the first-campaign tutorial
+PASS: the tutorial remains available through the explicit first-run Continue flow
+PASS: the explicit New Campaign action still forces the start menu
+All 13 AppSession smoke checks passed.

@@ -1,3 +1,124 @@
+## v0.52.19 — корректирующий QA-проход
+- [x] Сохранить результат захвата города AI в приоритетной части сводки действий и записи Live World.
+- [x] Заполнять в battle report признак захваченной столицы и уровень захваченного города при поражении в защите города.
+- [x] Перевести тесты осады на многоходовой сценарий и отделить проверку штурма от выплаты дани.
+- [x] Исправить распознавание успешных итоговых строк в smoke-test runner.
+- [x] Синхронизировать версию проекта, Android export preset и release smoke test на 0.52.19 / 52019.
+- [ ] Запустить parser и полный smoke suite в Godot 4.7.2 и/или 4.8; повторить проблемные тесты.
+- [ ] Проверить захват города, отчёт боя и событие на реальном Android-устройстве.
+
+## v0.52.18 — аудит сохранений и структуры кода
+- [x] Добавить общий рекурсивный валидатор JSON-дерева: finite numbers, вложенность, лимит элементов и типы необязательных полей.
+- [x] Проверять типы всех сериализуемых корневых полей Campaign и обязательные координаты без изменения SAVE_VERSION.
+- [x] Усилить Live World синхронную и WorkerThreadPool проверку исходного payload и временного JSON.
+- [x] Сохранить резервную копию, атомарное переименование, откат и defaults для отсутствующих необязательных полей.
+- [x] Проверить нормализацию ссылок на отсутствующие города, героев, державы и цели AI.
+- [x] Добавить GDScript smoke tests для round-trip, 20 одинаковых ходов на одном seed, пустого мира и восстановления `.bak`.
+- [x] Добавить CLI runner и статическую проверку контракта сохранений/структуры.
+- [x] Описать поэтапное разбиение `strategy_map.gd`, `campaign_state.gd` и `kingdom_ai.gd` без выполнения переноса.
+- [ ] Запустить `./tools/qa/run_persistence_smoke_tests.sh` в Godot 4.7.2 и повторить в Godot 4.8.
+- [ ] Проверить на копии старых Campaign и Live World сохранений на Android; сверить восстановление `.bak`.
+- [ ] Снять размеры реальных Campaign и Live World JSON до/после длинной сессии и только затем принимать решение о дополнительном лимите размера.
+
+## v0.52.13 — Уведомления Live World
+- [x] Добавить уровни критичных, важных и фоновых уведомлений.
+- [x] Вывести счётчик и пул из трёх переиспользуемых карточек; объединять одинаковые события.
+- [x] Оставлять критичные уведомления до нажатия; скрытые некритичные записи также истекают через шесть секунд с момента события.
+- [x] Добавить фильтры категорий и переключатель вибрации для критичных событий; сохранять настройки без изменения SAVE_VERSION.
+- [x] Переиспользовать ToastManager, отключать покадровую работу при пустом списке и не выполнять idle-relayout.
+- [x] Добавить Godot smoke test и статические контрактные проверки.
+- [ ] На Android проверить критичные атаки, осады и гибель героя; переход камеры и открытие правильной карточки.
+- [ ] Проверить объединение повторов, ограничение в три видимые карточки, истечение очереди и сохранение критичных до нажатия.
+- [ ] Проверить настройки категорий/вибрации, загрузку старого сохранения и повторное сохранение.
+- [ ] Снять Performance Report: прирост draw calls не более 5% от базовых ~2626; сравнить FPS/frame time.
+
+
+## v0.52.13 — Live World Notifications (integration candidate)
+
+- [x] Add critical, important and background priority classification for Live World events.
+- [x] Add a count badge and a maximum of three reusable visible notification cards.
+- [x] Merge identical events, expire non-critical alerts after six seconds and keep critical alerts until user acknowledgement.
+- [x] Navigate to the event location and open the matching detail card; report missing targets.
+- [x] Add per-category filters and critical vibration preference; persist optional settings with safe defaults.
+- [x] Reuse ToastManager and stop idle `_process`/relayout work.
+- [x] Keep Campaign and Live World SAVE_VERSION = 1.
+- [ ] Run Godot parser/import and the Live World notification smoke test in Godot 4.x.
+- [ ] Verify on Android: tap routing, three-card cap, duplicate counters, six-second expiry, critical persistence, vibration and old-save recovery.
+- [ ] Measure draw-call delta and FPS on the target phone; confirm <= +5% draw calls against the same baseline/settings.
+
+## v0.52.7 — Events, kingdoms and background saves (integration candidate)
+
+- [x] Add a collapsible event feed with unread count, war/diplomacy/economy/growth filters and event-to-map navigation.
+- [x] Add a kingdom overview with population/cities/army/treasury sorting, faction colors, treaty relations, recent events and capital navigation.
+- [x] Add procedural population and city history charts capped at 100 turns.
+- [x] Add City/Metropolis milestone events based on existing development levels.
+- [x] Render faction-colored military routes, directional arrows, blocked marches, pulsing war fronts and battle markers in a detached motion layer.
+- [x] Keep visual army interpolation separate from authoritative army cell positions.
+- [x] Autosave every 10 committed turns and on application pause/close/scene exit; retain manual save and last-save status.
+- [x] Move snapshot detachment, JSON parsing/serialization, file writes and verification to WorkerThreadPool; use temporary file, rename and backup fallback.
+- [x] Keep Campaign and Live World SAVE_VERSION = 1; new observer save fields are optional.
+- [x] Static QA 457/457 and visual asset validation 145/145.
+- [ ] Review Godot 4.7.2 import/parser and smoke-test results in the integration CI report.
+- [ ] Verify on the Android phone: event interactions, overview scrolling, map centering, battle reporting and old-save recovery.
+- [ ] Measure FPS/frame-time/draw-call delta and save/load frame impact on the target device; CI/Mesa results are not Android performance measurements.
+
+## v0.52.6 — Frame budget and settlement progress (base)
+
+The complete baseline changelog and validation history are retained below.
+
+## v0.52.6 — Frame budget and settlement progress (candidate)
+
+- [x] Stop accumulating a simulation backlog while the worker is active; restart the selected x1/x2/x4 interval after each committed turn.
+- [x] Increase terrain TileMap batch size to 256 cells while retaining camera-window terrain caches.
+- [x] Record diplomacy, kingdom AI and finalization time separately for every worker turn.
+- [x] Announce City and Metropolis promotions at the existing population thresholds.
+- [x] Visualize developed settlements with subtle rings while preserving faction buildings and banners.
+- [x] Add static and smoke-test contracts for simulation phases, city milestone events and visual tiers.
+- [x] Static QA 456/456; visual asset validation 145/145; Python QA compilation passed.
+- [ ] Run Godot parser/import and the production Live World smoke scenes against the full candidate ZIP.
+- [ ] Measure Android FPS/frame-time at maximum zoom and verify the 256-cell TileMap batch tradeoff.
+- [ ] Confirm that WorkerThreadPool no longer causes back-to-back frame drops and review the new per-phase timings if a long turn remains.
+- [ ] Confirm City/Metropolis notifications and map rings appear only when population crosses the existing thresholds.
+
+## v0.52.5 — Terrain LOD visibility fix (candidate)
+
+- [x] Diagnose the v0.52.4 zoom-out defect: retained cached TileMapLayer nodes could remain visible using stale transforms after a different LOD was activated.
+- [x] Add one active-layer visibility synchronizer and apply it on camera updates, cached LOD activation and completed terrain-window swaps.
+- [x] Keep inactive 1x/2x/4x windows resident but hidden; allow only one ground layer and its matching close-zoom feature layer to render.
+- [x] Add report metrics for visible ground/feature/total layers and active/requested LOD.
+- [x] Add regression assertions for 4x, 2x, 1x and cached-tier reactivation.
+- [ ] Run Godot parser/import and the production camera/terrain smoke test on the candidate archive.
+- [ ] Confirm on Android that zooming out no longer leaves a frozen enlarged terrain backdrop, and record FPS/draw calls at all three zoom tiers.
+
+## v0.52.4 — Terrain viewport streaming hotfix (candidate)
+
+- [x] Replace full-world TileMap terrain bakes with a camera-window source cache plus a 10% pan margin, five-hex edge buffer and existing ocean padding.
+- [x] Keep campaign world generation, ownership, diplomacy, AI and simulation full-world; window only the visual terrain TileMap.
+- [x] Retain the completed 1x/2x/4x terrain layers independently and reuse them on repeated zoom-tier changes when the camera remains inside the cached window.
+- [x] Populate terrain layers in 32-cell batches with a 1.5 ms slice budget; cancel stale sliced bakes when the player changes zoom tier or moves outside the requested build coverage.
+- [x] Allow the sampled 4x startup preview to install even when the initial requested tier is 1x or 2x.
+- [x] Add profiler fields for local source cells, ground tiles, view coverage and retained LOD windows; correct the full-world overlay metric label.
+- [x] Add static regression contracts for terrain-window bounds, tier reuse and cache coverage.
+- [x] Static QA 452/452; visual asset validation 145/145; Python validator compilation passed.
+- [ ] Run Godot 4.7.2 parser/import, production smoke tests and in-engine visual captures.
+- [ ] Measure Android FPS, draw calls, frame time and terrain bake duration at overview, medium and maximum zoom; verify repeat zoom-in does not rebake the same window.
+- [ ] If FPS remains poor after terrain streaming, profile visible terrain TileMap draw submission and Live World overlay rendering separately.
+
+## v0.52.3 — Performance & Loading Hotfix (candidate; superseded by v0.52.4)
+
+- [x] Remove the previous-turn-duration multiplier from Live World turn scheduling; derive the interval from ×1/×2/×4 only.
+- [x] Keep only one in-flight worker turn while accumulating requested simulation time; commit an already-running atomic turn on pause but do not schedule another.
+- [x] Make AI battle summaries informational and non-blocking; resume saved observer worlds without waiting for report acknowledgement.
+- [x] Preserve the user's pause/running state around optional tactical battle replay.
+- [x] Show a sampled complete 4× terrain overview before building the exact requested LOD; keep the prior layer until atomic replacement.
+- [x] Add smooth visual interpolation for AI and player army markers without modifying authoritative hex positions.
+- [x] Add report metrics for campaign-state bootstrap, first terrain preview, requested LOD readiness and active army transitions.
+- [x] Verify the existing separate Live World HUD registration with TouchGestureRouter; keep battle-card taps in UI and map input active outside the card.
+- [x] Static QA 452/452; visual asset validation 145/145; Python validator compilation passed.
+- [ ] Run Godot 4.7.2 import/parser, production smoke tests and visual captures on the candidate archive.
+- [ ] Verify first-map appearance, FPS, zoom/pan, continuous army movement, non-blocking battles and ×1/×2/×4 timing on the target Android phone.
+- [ ] If turn processing still starves rendering, profile and optimize worker AI-turn cost without reducing off-screen simulation fidelity.
+
 ## v0.46 — PR B: contest AI-controlled leyline nexuses
 
 - [x] Require an adjacent field army before a player can assault an AI-owned nexus.
@@ -8,8 +129,43 @@
 - [x] On defeat, keep the original owner and store the surviving defender records, health, experience and ruler health.
 - [x] Keep SAVE_VERSION = 1; do not introduce new required save fields.
 - [x] Add smoke coverage for adjacency, protection, peace rejection, war and claim entry, defender survivors, owner transfer and reward suppression.
-- [ ] Run Godot 4.7.2 import/parser and the full smoke suite on the stacked PR before merge.
+- [x] Run Godot 4.7.2 import/parser and the full smoke suite; CI #481 passed 71 smoke tests, 288 autobattle scenarios, tactical benchmark, 180-turn campaign, Veteran comparison and four visual captures.
 - [ ] Verify assault messaging, defender roster and battle-result presentation on the Android device.
+
+## v0.47 — Stage 1: Live World observer mode
+
+- [x] Add an independent Live World scene and enter it from the campaign start menu.
+- [x] Run all ten realms autonomously through the existing economic, diplomatic, neutral-site and strategic army systems.
+- [x] Keep the observer realm as an AI kingdom during simulation turns while preserving the map's separate blue player marker and city rendering.
+- [x] Add full-world visibility, a zoomed-out read-only map, turn counter, war count, event feed, pause and x1/x2/x4 speed controls.
+- [x] Store observer simulations in a separate `live_world_save.json`; never write them to the ordinary campaign save.
+- [x] Snapshot and restore the active CampaignState when entering and leaving the observer scene.
+- [x] Add smoke tests for the tenth realm, diplomacy, turn progression, map-state sync and save protection.
+- [x] Add a blocking battle-summary card for autonomous AI encounters with result, both sides, casualties and survivors.
+- [x] Queue multiple battles and preserve the active card plus pending queue in the independent observer save.
+- [x] Expand observer zoom to 0.56; show settlement art and capital names at detail zoom while retaining an Overview reset.
+- [x] Add production-scene regression for battle reports, card content, queue order, save/restore, visibility and zoom (19 assertions).
+- [ ] Verify map readability, battle-card layout, touch zoom and frame rate on Android portrait and landscape.
+- [ ] Full tactical battlefield playback and divine intervention remain future stages; Live World currently presents strategic battle summaries.
+
+## v0.47.2 — Live World battle reports and map detail
+
+- [x] Collect structured reports from autonomous AI field battles, sieges and neutral-site encounters.
+- [x] Pause Live World on a blocking battle summary and resume according to the pre-battle simulation state.
+- [x] Queue consecutive encounters and persist/restore the active card and pending battle queue.
+- [x] Improve observer map readability with detailed settlement markers and capital labels at closer zoom.
+- [x] Preserve normal campaign SAVE_VERSION = 1 and leave the campaign save's fog-of-war data untouched.
+- [x] Validate 19 focused battle/map assertions and the Godot 4.7.2 parser.
+- [ ] Complete Android device acceptance for FPS, touch response and portrait/landscape layout.
+
+## v0.46 — PR C: Arcane victory race overview
+
+- [x] Add a computed campaign status for the current magical-race leader, leader progress, player progress, containment threshold and active player containment claim.
+- [x] Add a dedicated card to the Kingdoms overview panel with leader identity, progress to 120, player progress and contextual containment guidance.
+- [x] Explain the 72/120 containment activation point and the 18-point lead required for a containment casus belli without implying that a coalition is guaranteed.
+- [x] Keep the top mobile HUD height unchanged; do not add save fields or change magical victory / containment balance.
+- [x] Add regression coverage for player leader, AI leader, progress, active containment claim and completed victory.
+- [ ] Verify card readability, text wrapping and touch layout on Android in portrait and landscape.
 
 ## Current release status — v0.42-rc3 candidate (2026-11-29)
 
@@ -72,7 +228,7 @@
 
 ### Deferred ideas — not implemented in v0.42
 
-- [ ] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel. This remains a backlog idea; no UI hint is included in this stage.
+- [x] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel (implemented in v0.46 PR C).
 - [ ] Next minor gameplay stage: allow the player to challenge an AI-cleared leyline nexus under a war / victory-race claim, with an adjacent-army battle, ownership transfer on victory, no repeatable resource reward and a derived cooldown. Preserve existing node IDs and reuse cleared_by / cleared_turn where possible; keep SAVE_VERSION = 1. Add tests for peace-time rejection, adjacency, wins, losses, cooldown, reward farming and save/load compatibility.
 
 ## v0.42-rc1 — Size-aware leyline placement and diagnostics
@@ -91,7 +247,7 @@
 
 ### Deferred ideas — not implemented in v0.42
 
-- [ ] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel. This remains a backlog idea; no UI hint is included in this stage.
+- [x] UI idea: show the current arcane-race leader, progress to the threshold and a brief containment hint in the leader panel (implemented in v0.46 PR C).
 - [ ] Next minor gameplay stage: allow the player to challenge an AI-cleared leyline nexus under a war / victory-race claim, with an adjacent-army battle, ownership transfer on victory, no repeatable resource reward and a derived cooldown. Preserve existing node IDs and reuse cleared_by / cleared_turn where possible; keep SAVE_VERSION = 1. Add tests for peace-time rejection, adjacency, wins, losses, cooldown, reward farming and save/load compatibility.
 
 ## v0.41 — Campaign balance baseline
@@ -550,3 +706,33 @@
 - [x] Keep `SAVE_VERSION = 1`; missing defense settings in old saves default to automatic defense.
 - [x] Add regression coverage for automatic/manual sieges, garrison persistence, capital-loss tracking and kingdom elimination.
 - [x] Stage 1c: add defeat handling when the original capital is lost, including the end-of-campaign screen and safe save state (v0.39.2).
+
+
+## v0.52.10 — Проверить на Android
+- [ ] Открыть старое сохранение, сохранить и загрузить повторно; обе SAVE_VERSION остаются 1.
+- [ ] Довести город до уровня 2, проверить строительство стен 1 уровня и улучшения до уровней 2–3.
+- [ ] Проверить, что AI и игрок начинают осаду города вместо мгновенного захвата.
+- [ ] Проверить ход за ходом прогресс, влияние силы гарнизона и стен; пустой гарнизон тоже должен ждать завершения осады.
+- [ ] Проверить снижение дохода/роста и расход провизии во время осады.
+- [ ] Проверить помощь союзной армии, выплату дани с временным соглашением, капитуляцию и штатный тактический штурм.
+- [ ] Проверить ручную оборону города со стенами и отдельный бонус брони защитников.
+- [ ] Проверить отзыв AI-армии при угрозе в тылу и очистку осады при отходе.
+- [ ] Проверить ленту: не более четырёх siege-сообщений за ход.
+- [ ] Снять Performance Report: draw calls должны оставаться в пределах +5% от базовых ~2626; сравнить FPS/frame time при зуме.
+- [ ] Проверить видимость стен и линии осады сразу после начала (0%), на среднем и близком зуме, а также карточку города.
+
+
+## v0.52.11 — Развитие героев Live World
+- [x] Хранить развитие Live World отдельно от кампанийных полей героя; сохранить SAVE_VERSION = 1.
+- [x] Начислять опыт за полевые победы/поражения, прогресс осады, завершение строительства и дипломатические события.
+- [x] Ограничить уровень десятым; на каждом чётном уровне давать три детерминированных варианта навыка и выполнять ситуационный выбор AI.
+- [x] Подключить реальные эффекты военной, экономической, дипломатической и разведывательной веток.
+- [x] Добавить детерминированные гибель/плен, оплату выкупа и побег пленника.
+- [x] Показать карточку героя, навыки, расположение и последние пять подвигов в существующей панели державы.
+- [x] Ограничить уведомления развития героев четырьмя за ход; не добавлять новые объекты карты.
+- [x] Добавить Live World hero progression smoke test и статические контрактные проверки.
+- [ ] На Android открыть старое сохранение Live World, прокрутить карточки держав и проверить сохранение статуса/опыта после перезапуска.
+- [ ] Дождаться двух чётных уровней и проверить выбор AI в мирное время и во время войны.
+- [ ] Сверить реальные изменения урона, дохода/производства, отношений и интервала перемещения при повышении навыков.
+- [ ] Проверить события боя: плен/гибель проигравшего героя, выкуп с уменьшением казны пленника и увеличением казны захватчика, побег после десяти ходов.
+- [ ] Снять Performance Report и убедиться, что draw calls не превышают базовые ~2626 более чем на 5%; визуально проверить отсутствие новых маркеров и артефактов.

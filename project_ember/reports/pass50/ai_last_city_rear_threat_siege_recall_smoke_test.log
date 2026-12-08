@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds land for the lost capital, last city, two rear threats and an active siege
+PASS: first enemy is inside the last-city rear-threat radius
+PASS: second enemy is inside the last-city rear-threat radius
+PASS: both enemy fronts are outside the lost historic-capital radius
+PASS: besieging army is adjacent to its siege target
+PASS: first rear army is individually below the siege-recall strength ratio
+PASS: second rear army is individually below the siege-recall strength ratio
+PASS: the two rear armies together exceed the existing siege-recall strength ratio
+PASS: combined forces from two directions around the sole surviving non-capital city trigger defensive recall
+PASS: a single strong rear army still triggers recall after the capital has been lost
+PASS: real siege advancement recalls the army when the only surviving city is threatened from the rear
+PASS: recall clears siege progress on the besieged target
+PASS: recall clears stale war target fields
+PASS: recalling the field army does not consume or rewrite the besieged city's garrison
+PASS: the defender preserves its last-city garrison while recalling its field army
+PASS: retreat destination moves toward the sole surviving city rather than the lost historic capital
+PASS: retreat destination remains a valid land cell
+PASS: after defensive recall the AI switches to a live rear-threat army instead of immediately restarting the same siege
+PASS: the first rear-front reassignment produces a concrete movement action
+PASS: after the first rear army is removed the AI switches to the second surviving front
+PASS: the second rear-front reassignment produces a concrete movement action
+PASS: after both rear threats are gone the AI resumes the original siege objective
+PASS: resumed siege uses the original surviving city cell rather than a stale target
+PASS: empty enemy field armies do not trigger a false rear-threat recall
+PASS: combined rear forces below the existing threshold do not recall the siege
+PASS: an eliminated enemy does not contribute stale army strength to the rear-threat total
+PASS: nearby armies outside a formal war do not trigger the rear-threat recall
+PASS: multiple cities with an owned capital retain the original capital-focused recall rule
+PASS: an owned historic capital remains protected by the existing rear-threat rule
+AI_LAST_CITY_REAR_THREAT_SIEGE_RECALL_SUMMARY checks=29 failures=0

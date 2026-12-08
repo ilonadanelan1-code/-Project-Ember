@@ -85,7 +85,7 @@ check(red_knight.get("cell") == [71, 54] and all(animations.get(key, {}).get("fr
 for source, tokens, label in [
     (SCRIPTS / "visual_asset_catalog.gd", ["ATLAS_PATH", "load_webp_from_buffer", "visual_assets_runtime.json", "get_monster_frames", "get_faction_banner"], "runtime atlas loader"),
     (SCRIPTS / "game_icon_catalog.gd", ["medieval_prop_icon", "faction_banner_icon", "VisualAssetCatalogScript"], "game icon integration"),
-    (SCRIPTS / "strategy_map.gd", ["faction_settlement_icon", "faction_standard_icon", "kingdom_standard_icon", "world_location_icon", "neutral_guard_icon", "func _draw_army_marker", "standard: Texture2D = null", "var target_long_side := 32.0 * _map_zoom", "var target_long_side := maxf(14.0, 26.0 * _map_zoom)"], "strategic map faction and neutral-site visual integration"),
+    (SCRIPTS / "strategy_map.gd", ["faction_settlement_icon", "faction_standard_icon", "kingdom_standard_icon", "world_location_icon", "neutral_guard_icon", "func _draw_army_marker", "standard: Texture2D = null", "var target_long_side := 32.0 * _map_zoom", "var target_long_side := maxf(14.0, 26.0 * _map_zoom * stage_scale)"], "strategic map faction and neutral-site visual integration"),
     (SCRIPTS / "battle_unit.gd", ["visual_override_id", "get_monster_frames", "get_red_knight_frames"], "battle unit visual overrides"),
     (SCRIPTS / "combat_test.gd", ["get_guard_visual_ids", "get_guardian_visual_id"], "neutral encounter sprite assignment"),
     (SCRIPTS / "world_location_catalog.gd", ["get_map_icon", "get_guard_visual_ids", "get_guardian_visual_id"], "neutral site visual catalog"),

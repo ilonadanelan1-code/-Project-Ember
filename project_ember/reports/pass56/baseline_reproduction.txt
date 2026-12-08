@@ -1,0 +1,9 @@
+Pass56 regression baseline on the unmodified v0.52.73 source:
+
+- Test: pass56_manual_defense_capture_smoke_test.gd
+- Checks: 13
+- PASS: 12
+- FAIL: 1
+- Failing invariant: transferred city clears the obsolete siege state
+
+This confirms that the manual player-city-defense defeat path copied the old siege_state into the new owner's captured city record. After adding conquered_city["siege_state"] = {}, the same test passes 13/13.

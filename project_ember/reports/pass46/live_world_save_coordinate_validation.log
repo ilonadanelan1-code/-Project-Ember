@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: ordinary generated Live World snapshot remains valid
+PASS: Live World rejects a non-numeric kingdom army coordinate
+PASS: Live World rejects a kingdom army outside the saved world radius
+PASS: Live World rejects an empty required army coordinate while preserving empty war-target sentinels
+PASS: Live World rejects malformed kingdom capital coordinates
+PASS: Live World rejects a kingdom capital outside the saved world radius
+PASS: Live World rejects non-numeric city coordinates
+PASS: Live World rejects a city outside the saved world radius
+PASS: Live World rejects an empty required city coordinate
+PASS: Live World rejects an outpost outside the saved world radius
+PASS: Live World rejects non-numeric neutral-location coordinates
+PASS: Live World rejects neutral locations outside the saved world radius
+PASS: Live World rejects an empty coordinate on an existing neutral location
+PASS: Live World rejects a non-empty war target outside the saved world radius
+PASS: Live World applies the same coordinate validation to the observer kingdom
+PASS: legacy saves without optional route and war-target cells remain compatible
+PASS: small-world save validation uses the radius stored in the save, not stale global radius
+PASS: small-world save rejects coordinates beyond its own radius even when global radius is large
+PASS: large-world save accepts an in-world coordinate when the global radius is stale and small
+PASS: small-world save rejects an off-map cached route target when the global radius is large
+PASS: large-world cached route remains valid when the global radius is stale and small
+PASS: Live World save worker refuses malformed map coordinates before touching save files
+PASS: rejected Live World snapshot leaves no partial primary, temporary or backup file
+Live World saved-coordinate validation passed: 23 / 23

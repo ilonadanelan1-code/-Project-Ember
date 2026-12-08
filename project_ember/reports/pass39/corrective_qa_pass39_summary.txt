@@ -1,0 +1,35 @@
+Project Ember v0.52.57 — Corrective QA Pass 39
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Defect fixed:
+- remap_war_city_orders_after_city_removal() now remaps siege_retry_target_key when a preceding defender city is removed, and clears retry key/cooldown when the retry target city itself is removed.
+- Applies to AI defender IDs and player defender ID (-1).
+- Preserves siege_retry_after_turn on surviving target remaps.
+- Campaign SAVE_VERSION remains 1; Live World SAVE_VERSION remains 1.
+
+Focused tests (all process exit codes 0):
+- campaign_siege_retry_index_remap: 11 PASS
+- campaign_capture_war_order_remap: 21 PASS
+- city_siege: 28 PASS
+- ai_siege_relief_live_allies: 10 PASS
+- ai_last_city_rear_threat_siege_recall: 29 PASS
+- ai_simultaneous_settlement_capture_army_split: 20 PASS
+- strategic_ai_multi_front_threat_strength: 12 PASS
+- android_release_readiness: 31 PASS
+- player_army: 58 PASS
+- campaign_city_load_remap: 16 PASS
+
+Total: 236 PASS / 0 FAIL across 10 focused test processes.
+Project-context parser: 238 scripts checked / 0 failed.
+Final logs: no GDScript errors, failed tests, ObjectDB leak warnings or resources-still-in-use warnings.
+
+Version:
+- Application / Android versionName: 0.52.57
+- Android versionCode: 52057 (verify Play Console history before publication)
+- APK not exported. Import log reported Android build-tools unavailable; readiness test validates preset configuration only.
+- Full project smoke suite, long-duration world simulation and physical-device validation not performed.
+
+Production GDScript under scripts/:
+- 90 files
+- 44,095 non-empty non-comment lines
+- 49,618 physical lines including blank lines and comments

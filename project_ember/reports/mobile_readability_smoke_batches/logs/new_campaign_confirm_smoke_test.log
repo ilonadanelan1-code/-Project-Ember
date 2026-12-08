@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: strategy map has separate request and execution functions
+PASS: new campaign request opens the confirmation dialog
+PASS: request path cannot clear campaign progress directly
+PASS: confirmed reset opens new-campaign setup before replacing the current save
+PASS: the selected world size and difficulty are applied only after new campaign confirmation
+PASS: a normal tap does not confirm a destructive reset
+PASS: destructive reset confirmation emits only after a full one-second hold
+All campaign reset confirmation smoke tests passed.

@@ -1,0 +1,14 @@
+Godot 4.7.2 focused runtime verification — Corrective QA Pass55
+
+campaign_capture_city_state_transfer_smoke_test.gd: exit 0; 10 PASS / 0 FAIL
+campaign_capture_war_order_remap_smoke_test.gd: exit 0; 21 PASS / 0 FAIL
+ai_simultaneous_settlement_capture_army_split_smoke_test.gd: exit 0; 20 PASS / 0 FAIL
+campaign_repeated_city_attack_after_peace_smoke_test.gd: exit 0; 31 PASS / 0 FAIL
+live_world_ai_conquest_smoke_test.gd: exit 0; 25 PASS / 0 FAIL
+pass52_eliminated_kingdom_own_orders_smoke_test.gd: exit 0; 79 PASS / 0 FAIL
+pass53_dead_kingdom_diplomacy_load_cleanup_smoke_test.gd: exit 0; 9 PASS / 0 FAIL
+pass54_eliminated_kingdom_owned_entities_load_cleanup_smoke_test.gd: exit 0; 10 PASS / 0 FAIL
+android_release_readiness_smoke_test.tscn: exit 0; 31 PASS / 0 FAIL
+
+TOTAL: 236 PASS / 0 FAIL across 9 processes; all 9 exited with code 0.
+Known teardown warning: Pass53 process reports 4 ObjectDB instances and 2 resources still in use at process exit, despite all checks passing and exit code 0. This warning is retained for separate resource-lifecycle follow-up and is not counted as a test failure.

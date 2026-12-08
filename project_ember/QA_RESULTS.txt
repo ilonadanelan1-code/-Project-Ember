@@ -1,0 +1,37 @@
+Project Ember v0.52.0 — Live World UI / ownership texture (hotfix 2)
+
+Executed checks:
+- `python tools/qa/static_validate.py` — PASS, 425/425.
+- `python tools/qa/validate_visual_assets.py` — PASS, 145/145.
+- Asset byte comparison against API-Hotfix1 — PASS, zero files changed under assets/.
+- Final ZIP archive integrity: PASS (verified with `unzip -t` after packaging).
+
+Not executed:
+- Godot 4.x GDScript parser/import — NOT RUN; executable absent.
+- Scene-based runtime smoke tests — NOT RUN; executable absent.
+- Live World four-layer rendering inspection — NOT RUN in the engine.
+- PerfOverlay touch input test on an Android device — NOT RUN in runtime.
+- Infinix FPS, frame-time, memory, thermal and global draw-call measurements after Hotfix 2 — NOT RUN.
+
+Screenshot baseline from API-Hotfix1 on Infinix:
+- FPS 19–26 (averages shown: 21.1 and 26.9).
+- Current frame 38.32–41.22 ms.
+- Five-second frame-time maxima 144.29–148.48 ms.
+- Global draw calls 2112–3158.
+- Ownership polygons/cells 20947.
+- Full map draw 15.39–22.06 ms.
+
+Expected code-path changes (not runtime measurements):
+- Political ownership fill is a single Sprite2D/ImageTexture draw call instead of 20,947 per-cell fill polygon operations.
+- No political cell polygons are emitted by the ownership layer.
+- Border/road/coastline line geometry is built only for the current camera coverage plus margin.
+- No-op ownership notifications do not rebuild the fill or border cache.
+
+The global target of fewer than 500 draw calls is not claimed as achieved. The total includes terrain, buildings, markers, UI and other rendering. Measure it on Infinix using the updated PerfOverlay and copy the report. Lag is not declared fixed until sustained drag, pinch, double-tap and maximum zoom are verified on the device.
+
+Save/gameplay protection:
+- Campaign SAVE_VERSION = 1.
+- Live World observer SAVE_VERSION = 1.
+- No save-schema changes.
+- No changes to diplomacy logic, autobattle or tactical combat.
+- No art, texture, building, map-marker or asset changes.

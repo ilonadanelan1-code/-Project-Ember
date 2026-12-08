@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: a locked target is released when another living army owns the city's active siege
+PASS: the second attacker selects the defender's unbesieged city as its independent front
+PASS: the replacement front points to the second city's exact map cell
+PASS: the army that owns the siege retains its original city target
+PASS: live army movement applies the new city index instead of retaining the contested front
+PASS: live army movement stores the replacement city's coordinates
+PASS: retargeting replaces the stale six-turn target lock
+PASS: an abandoned siege marker does not reserve the city after its owner moves away
+PASS: an empty siege army does not keep a city reserved
+PASS: a non-empty but combat-exhausted siege army does not reserve the city
+PASS: a player-city target is released when another attacker's live siege already owns that city
+PASS: AI attacking the player selects the player's unbesieged city as a separate front
+PASS: player-front retargeting preserves the free city's exact cell
+PASS: an active foreign besieger still blocks takeover at the integrated siege entry point
+PASS: contested siege preserves its owning army and accumulated progress
+PASS: a new attacker can immediately establish a siege after the former owner's army is destroyed
+PASS: orphaned siege progress is cleared before the new front advances its first tick
+AI multi-front siege contention passed: 17 checks.

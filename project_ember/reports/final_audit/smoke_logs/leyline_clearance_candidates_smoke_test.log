@@ -1,0 +1,441 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: small seed 842173 coefficient 0.15 has at least two eligible cells (found 59, required 11)
+PASS: small seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=842173|coefficient=0.15|min_distance=11|eligible=59|poi_count=72
+PASS: small seed 1 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=1|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 17 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=17|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 1902407 coefficient 0.15 has at least two eligible cells (found 57, required 11)
+PASS: small seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=1902407|coefficient=0.15|min_distance=11|eligible=57|poi_count=72
+PASS: small seed 3 coefficient 0.15 has at least two eligible cells (found 57, required 11)
+PASS: small seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=3|coefficient=0.15|min_distance=11|eligible=57|poi_count=72
+PASS: small seed 42 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=42|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 314159 coefficient 0.15 has at least two eligible cells (found 61, required 11)
+PASS: small seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=314159|coefficient=0.15|min_distance=11|eligible=61|poi_count=72
+PASS: small seed 27182818 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=27182818|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 20261129 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=20261129|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 8675309 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=8675309|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 123456789 coefficient 0.15 has at least two eligible cells (found 49, required 11)
+PASS: small seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=123456789|coefficient=0.15|min_distance=11|eligible=49|poi_count=61
+PASS: small seed 987654321 coefficient 0.15 has at least two eligible cells (found 59, required 11)
+PASS: small seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=987654321|coefficient=0.15|min_distance=11|eligible=59|poi_count=72
+PASS: small seed 42424242 coefficient 0.15 has at least two eligible cells (found 55, required 11)
+PASS: small seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=42424242|coefficient=0.15|min_distance=11|eligible=55|poi_count=72
+PASS: small seed 31415926 coefficient 0.15 has at least two eligible cells (found 58, required 11)
+PASS: small seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=31415926|coefficient=0.15|min_distance=11|eligible=58|poi_count=72
+PASS: small seed 2718281 coefficient 0.15 has at least two eligible cells (found 59, required 11)
+PASS: small seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=2718281|coefficient=0.15|min_distance=11|eligible=59|poi_count=72
+PASS: small seed 654321 coefficient 0.15 has at least two eligible cells (found 51, required 11)
+PASS: small seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=654321|coefficient=0.15|min_distance=11|eligible=51|poi_count=61
+PASS: small seed 842173 coefficient 0.20 has at least two eligible cells (found 49, required 15)
+PASS: small seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=842173|coefficient=0.20|min_distance=15|eligible=49|poi_count=72
+PASS: small seed 1 coefficient 0.20 has at least two eligible cells (found 49, required 15)
+PASS: small seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=1|coefficient=0.20|min_distance=15|eligible=49|poi_count=72
+PASS: small seed 17 coefficient 0.20 has at least two eligible cells (found 45, required 15)
+PASS: small seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=17|coefficient=0.20|min_distance=15|eligible=45|poi_count=72
+PASS: small seed 1902407 coefficient 0.20 has at least two eligible cells (found 47, required 15)
+PASS: small seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=1902407|coefficient=0.20|min_distance=15|eligible=47|poi_count=72
+PASS: small seed 3 coefficient 0.20 has at least two eligible cells (found 42, required 15)
+PASS: small seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=3|coefficient=0.20|min_distance=15|eligible=42|poi_count=72
+PASS: small seed 42 coefficient 0.20 has at least two eligible cells (found 45, required 15)
+PASS: small seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=42|coefficient=0.20|min_distance=15|eligible=45|poi_count=72
+PASS: small seed 314159 coefficient 0.20 has at least two eligible cells (found 48, required 15)
+PASS: small seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=314159|coefficient=0.20|min_distance=15|eligible=48|poi_count=72
+PASS: small seed 27182818 coefficient 0.20 has at least two eligible cells (found 50, required 15)
+PASS: small seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=27182818|coefficient=0.20|min_distance=15|eligible=50|poi_count=72
+PASS: small seed 20261129 coefficient 0.20 has at least two eligible cells (found 42, required 15)
+PASS: small seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=20261129|coefficient=0.20|min_distance=15|eligible=42|poi_count=72
+PASS: small seed 8675309 coefficient 0.20 has at least two eligible cells (found 49, required 15)
+PASS: small seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=8675309|coefficient=0.20|min_distance=15|eligible=49|poi_count=72
+PASS: small seed 123456789 coefficient 0.20 has at least two eligible cells (found 34, required 15)
+PASS: small seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=123456789|coefficient=0.20|min_distance=15|eligible=34|poi_count=61
+PASS: small seed 987654321 coefficient 0.20 has at least two eligible cells (found 45, required 15)
+PASS: small seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=987654321|coefficient=0.20|min_distance=15|eligible=45|poi_count=72
+PASS: small seed 42424242 coefficient 0.20 has at least two eligible cells (found 43, required 15)
+PASS: small seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=42424242|coefficient=0.20|min_distance=15|eligible=43|poi_count=72
+PASS: small seed 31415926 coefficient 0.20 has at least two eligible cells (found 50, required 15)
+PASS: small seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=31415926|coefficient=0.20|min_distance=15|eligible=50|poi_count=72
+PASS: small seed 2718281 coefficient 0.20 has at least two eligible cells (found 50, required 15)
+PASS: small seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=2718281|coefficient=0.20|min_distance=15|eligible=50|poi_count=72
+PASS: small seed 654321 coefficient 0.20 has at least two eligible cells (found 39, required 15)
+PASS: small seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=654321|coefficient=0.20|min_distance=15|eligible=39|poi_count=61
+PASS: small seed 842173 coefficient 0.25 has at least two eligible cells (found 43, required 18)
+PASS: small seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=842173|coefficient=0.25|min_distance=18|eligible=43|poi_count=72
+PASS: small seed 1 coefficient 0.25 has at least two eligible cells (found 41, required 18)
+PASS: small seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=1|coefficient=0.25|min_distance=18|eligible=41|poi_count=72
+PASS: small seed 17 coefficient 0.25 has at least two eligible cells (found 32, required 18)
+PASS: small seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=17|coefficient=0.25|min_distance=18|eligible=32|poi_count=72
+PASS: small seed 1902407 coefficient 0.25 has at least two eligible cells (found 40, required 18)
+PASS: small seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=1902407|coefficient=0.25|min_distance=18|eligible=40|poi_count=72
+PASS: small seed 3 coefficient 0.25 has at least two eligible cells (found 29, required 18)
+PASS: small seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=3|coefficient=0.25|min_distance=18|eligible=29|poi_count=72
+PASS: small seed 42 coefficient 0.25 has at least two eligible cells (found 36, required 18)
+PASS: small seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=42|coefficient=0.25|min_distance=18|eligible=36|poi_count=72
+PASS: small seed 314159 coefficient 0.25 has at least two eligible cells (found 42, required 18)
+PASS: small seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=314159|coefficient=0.25|min_distance=18|eligible=42|poi_count=72
+PASS: small seed 27182818 coefficient 0.25 has at least two eligible cells (found 38, required 18)
+PASS: small seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=27182818|coefficient=0.25|min_distance=18|eligible=38|poi_count=72
+PASS: small seed 20261129 coefficient 0.25 has at least two eligible cells (found 37, required 18)
+PASS: small seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=20261129|coefficient=0.25|min_distance=18|eligible=37|poi_count=72
+PASS: small seed 8675309 coefficient 0.25 has at least two eligible cells (found 37, required 18)
+PASS: small seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=8675309|coefficient=0.25|min_distance=18|eligible=37|poi_count=72
+PASS: small seed 123456789 coefficient 0.25 has at least two eligible cells (found 29, required 18)
+PASS: small seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=123456789|coefficient=0.25|min_distance=18|eligible=29|poi_count=61
+PASS: small seed 987654321 coefficient 0.25 has at least two eligible cells (found 36, required 18)
+PASS: small seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=987654321|coefficient=0.25|min_distance=18|eligible=36|poi_count=72
+PASS: small seed 42424242 coefficient 0.25 has at least two eligible cells (found 34, required 18)
+PASS: small seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=42424242|coefficient=0.25|min_distance=18|eligible=34|poi_count=72
+PASS: small seed 31415926 coefficient 0.25 has at least two eligible cells (found 38, required 18)
+PASS: small seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=31415926|coefficient=0.25|min_distance=18|eligible=38|poi_count=72
+PASS: small seed 2718281 coefficient 0.25 has at least two eligible cells (found 44, required 18)
+PASS: small seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=2718281|coefficient=0.25|min_distance=18|eligible=44|poi_count=72
+PASS: small seed 654321 coefficient 0.25 has at least two eligible cells (found 32, required 18)
+PASS: small seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=small|radius=72|seed=654321|coefficient=0.25|min_distance=18|eligible=32|poi_count=61
+PASS: standard seed 842173 coefficient 0.15 has at least two eligible cells (found 61, required 13)
+PASS: standard seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=842173|coefficient=0.15|min_distance=13|eligible=61|poi_count=72
+PASS: standard seed 1 coefficient 0.15 has at least two eligible cells (found 53, required 13)
+PASS: standard seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=1|coefficient=0.15|min_distance=13|eligible=53|poi_count=72
+PASS: standard seed 17 coefficient 0.15 has at least two eligible cells (found 59, required 13)
+PASS: standard seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=17|coefficient=0.15|min_distance=13|eligible=59|poi_count=72
+PASS: standard seed 1902407 coefficient 0.15 has at least two eligible cells (found 61, required 13)
+PASS: standard seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=1902407|coefficient=0.15|min_distance=13|eligible=61|poi_count=72
+PASS: standard seed 3 coefficient 0.15 has at least two eligible cells (found 54, required 13)
+PASS: standard seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=3|coefficient=0.15|min_distance=13|eligible=54|poi_count=72
+PASS: standard seed 42 coefficient 0.15 has at least two eligible cells (found 49, required 13)
+PASS: standard seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=42|coefficient=0.15|min_distance=13|eligible=49|poi_count=72
+PASS: standard seed 314159 coefficient 0.15 has at least two eligible cells (found 58, required 13)
+PASS: standard seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=314159|coefficient=0.15|min_distance=13|eligible=58|poi_count=72
+PASS: standard seed 27182818 coefficient 0.15 has at least two eligible cells (found 58, required 13)
+PASS: standard seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=27182818|coefficient=0.15|min_distance=13|eligible=58|poi_count=72
+PASS: standard seed 20261129 coefficient 0.15 has at least two eligible cells (found 56, required 13)
+PASS: standard seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=20261129|coefficient=0.15|min_distance=13|eligible=56|poi_count=72
+PASS: standard seed 8675309 coefficient 0.15 has at least two eligible cells (found 55, required 13)
+PASS: standard seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=8675309|coefficient=0.15|min_distance=13|eligible=55|poi_count=72
+PASS: standard seed 123456789 coefficient 0.15 has at least two eligible cells (found 55, required 13)
+PASS: standard seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=123456789|coefficient=0.15|min_distance=13|eligible=55|poi_count=72
+PASS: standard seed 987654321 coefficient 0.15 has at least two eligible cells (found 49, required 13)
+PASS: standard seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=987654321|coefficient=0.15|min_distance=13|eligible=49|poi_count=72
+PASS: standard seed 42424242 coefficient 0.15 has at least two eligible cells (found 55, required 13)
+PASS: standard seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=42424242|coefficient=0.15|min_distance=13|eligible=55|poi_count=72
+PASS: standard seed 31415926 coefficient 0.15 has at least two eligible cells (found 58, required 13)
+PASS: standard seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=31415926|coefficient=0.15|min_distance=13|eligible=58|poi_count=72
+PASS: standard seed 2718281 coefficient 0.15 has at least two eligible cells (found 60, required 13)
+PASS: standard seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=2718281|coefficient=0.15|min_distance=13|eligible=60|poi_count=72
+PASS: standard seed 654321 coefficient 0.15 has at least two eligible cells (found 58, required 13)
+PASS: standard seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=654321|coefficient=0.15|min_distance=13|eligible=58|poi_count=72
+PASS: standard seed 842173 coefficient 0.20 has at least two eligible cells (found 52, required 17)
+PASS: standard seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=842173|coefficient=0.20|min_distance=17|eligible=52|poi_count=72
+PASS: standard seed 1 coefficient 0.20 has at least two eligible cells (found 48, required 17)
+PASS: standard seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=1|coefficient=0.20|min_distance=17|eligible=48|poi_count=72
+PASS: standard seed 17 coefficient 0.20 has at least two eligible cells (found 52, required 17)
+PASS: standard seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=17|coefficient=0.20|min_distance=17|eligible=52|poi_count=72
+PASS: standard seed 1902407 coefficient 0.20 has at least two eligible cells (found 51, required 17)
+PASS: standard seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=1902407|coefficient=0.20|min_distance=17|eligible=51|poi_count=72
+PASS: standard seed 3 coefficient 0.20 has at least two eligible cells (found 41, required 17)
+PASS: standard seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=3|coefficient=0.20|min_distance=17|eligible=41|poi_count=72
+PASS: standard seed 42 coefficient 0.20 has at least two eligible cells (found 43, required 17)
+PASS: standard seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=42|coefficient=0.20|min_distance=17|eligible=43|poi_count=72
+PASS: standard seed 314159 coefficient 0.20 has at least two eligible cells (found 51, required 17)
+PASS: standard seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=314159|coefficient=0.20|min_distance=17|eligible=51|poi_count=72
+PASS: standard seed 27182818 coefficient 0.20 has at least two eligible cells (found 47, required 17)
+PASS: standard seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=27182818|coefficient=0.20|min_distance=17|eligible=47|poi_count=72
+PASS: standard seed 20261129 coefficient 0.20 has at least two eligible cells (found 42, required 17)
+PASS: standard seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=20261129|coefficient=0.20|min_distance=17|eligible=42|poi_count=72
+PASS: standard seed 8675309 coefficient 0.20 has at least two eligible cells (found 43, required 17)
+PASS: standard seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=8675309|coefficient=0.20|min_distance=17|eligible=43|poi_count=72
+PASS: standard seed 123456789 coefficient 0.20 has at least two eligible cells (found 44, required 17)
+PASS: standard seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=123456789|coefficient=0.20|min_distance=17|eligible=44|poi_count=72
+PASS: standard seed 987654321 coefficient 0.20 has at least two eligible cells (found 41, required 17)
+PASS: standard seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=987654321|coefficient=0.20|min_distance=17|eligible=41|poi_count=72
+PASS: standard seed 42424242 coefficient 0.20 has at least two eligible cells (found 42, required 17)
+PASS: standard seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=42424242|coefficient=0.20|min_distance=17|eligible=42|poi_count=72
+PASS: standard seed 31415926 coefficient 0.20 has at least two eligible cells (found 46, required 17)
+PASS: standard seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=31415926|coefficient=0.20|min_distance=17|eligible=46|poi_count=72
+PASS: standard seed 2718281 coefficient 0.20 has at least two eligible cells (found 53, required 17)
+PASS: standard seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=2718281|coefficient=0.20|min_distance=17|eligible=53|poi_count=72
+PASS: standard seed 654321 coefficient 0.20 has at least two eligible cells (found 50, required 17)
+PASS: standard seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=654321|coefficient=0.20|min_distance=17|eligible=50|poi_count=72
+PASS: standard seed 842173 coefficient 0.25 has at least two eligible cells (found 41, required 21)
+PASS: standard seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=842173|coefficient=0.25|min_distance=21|eligible=41|poi_count=72
+PASS: standard seed 1 coefficient 0.25 has at least two eligible cells (found 40, required 21)
+PASS: standard seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=1|coefficient=0.25|min_distance=21|eligible=40|poi_count=72
+PASS: standard seed 17 coefficient 0.25 has at least two eligible cells (found 38, required 21)
+PASS: standard seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=17|coefficient=0.25|min_distance=21|eligible=38|poi_count=72
+PASS: standard seed 1902407 coefficient 0.25 has at least two eligible cells (found 39, required 21)
+PASS: standard seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=1902407|coefficient=0.25|min_distance=21|eligible=39|poi_count=72
+PASS: standard seed 3 coefficient 0.25 has at least two eligible cells (found 34, required 21)
+PASS: standard seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=3|coefficient=0.25|min_distance=21|eligible=34|poi_count=72
+PASS: standard seed 42 coefficient 0.25 has at least two eligible cells (found 34, required 21)
+PASS: standard seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=42|coefficient=0.25|min_distance=21|eligible=34|poi_count=72
+PASS: standard seed 314159 coefficient 0.25 has at least two eligible cells (found 43, required 21)
+PASS: standard seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=314159|coefficient=0.25|min_distance=21|eligible=43|poi_count=72
+PASS: standard seed 27182818 coefficient 0.25 has at least two eligible cells (found 32, required 21)
+PASS: standard seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=27182818|coefficient=0.25|min_distance=21|eligible=32|poi_count=72
+PASS: standard seed 20261129 coefficient 0.25 has at least two eligible cells (found 30, required 21)
+PASS: standard seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=20261129|coefficient=0.25|min_distance=21|eligible=30|poi_count=72
+PASS: standard seed 8675309 coefficient 0.25 has at least two eligible cells (found 30, required 21)
+PASS: standard seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=8675309|coefficient=0.25|min_distance=21|eligible=30|poi_count=72
+PASS: standard seed 123456789 coefficient 0.25 has at least two eligible cells (found 37, required 21)
+PASS: standard seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=123456789|coefficient=0.25|min_distance=21|eligible=37|poi_count=72
+PASS: standard seed 987654321 coefficient 0.25 has at least two eligible cells (found 33, required 21)
+PASS: standard seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=987654321|coefficient=0.25|min_distance=21|eligible=33|poi_count=72
+PASS: standard seed 42424242 coefficient 0.25 has at least two eligible cells (found 37, required 21)
+PASS: standard seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=42424242|coefficient=0.25|min_distance=21|eligible=37|poi_count=72
+PASS: standard seed 31415926 coefficient 0.25 has at least two eligible cells (found 40, required 21)
+PASS: standard seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=31415926|coefficient=0.25|min_distance=21|eligible=40|poi_count=72
+PASS: standard seed 2718281 coefficient 0.25 has at least two eligible cells (found 38, required 21)
+PASS: standard seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=2718281|coefficient=0.25|min_distance=21|eligible=38|poi_count=72
+PASS: standard seed 654321 coefficient 0.25 has at least two eligible cells (found 39, required 21)
+PASS: standard seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=standard|radius=81|seed=654321|coefficient=0.25|min_distance=21|eligible=39|poi_count=72
+PASS: large seed 842173 coefficient 0.15 has at least two eligible cells (found 61, required 14)
+PASS: large seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=842173|coefficient=0.15|min_distance=14|eligible=61|poi_count=72
+PASS: large seed 1 coefficient 0.15 has at least two eligible cells (found 56, required 14)
+PASS: large seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=1|coefficient=0.15|min_distance=14|eligible=56|poi_count=72
+PASS: large seed 17 coefficient 0.15 has at least two eligible cells (found 62, required 14)
+PASS: large seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=17|coefficient=0.15|min_distance=14|eligible=62|poi_count=72
+PASS: large seed 1902407 coefficient 0.15 has at least two eligible cells (found 59, required 14)
+PASS: large seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=1902407|coefficient=0.15|min_distance=14|eligible=59|poi_count=72
+PASS: large seed 3 coefficient 0.15 has at least two eligible cells (found 54, required 14)
+PASS: large seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=3|coefficient=0.15|min_distance=14|eligible=54|poi_count=72
+PASS: large seed 42 coefficient 0.15 has at least two eligible cells (found 54, required 14)
+PASS: large seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=42|coefficient=0.15|min_distance=14|eligible=54|poi_count=72
+PASS: large seed 314159 coefficient 0.15 has at least two eligible cells (found 56, required 14)
+PASS: large seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=314159|coefficient=0.15|min_distance=14|eligible=56|poi_count=72
+PASS: large seed 27182818 coefficient 0.15 has at least two eligible cells (found 57, required 14)
+PASS: large seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=27182818|coefficient=0.15|min_distance=14|eligible=57|poi_count=72
+PASS: large seed 20261129 coefficient 0.15 has at least two eligible cells (found 55, required 14)
+PASS: large seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=20261129|coefficient=0.15|min_distance=14|eligible=55|poi_count=72
+PASS: large seed 8675309 coefficient 0.15 has at least two eligible cells (found 51, required 14)
+PASS: large seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=8675309|coefficient=0.15|min_distance=14|eligible=51|poi_count=72
+PASS: large seed 123456789 coefficient 0.15 has at least two eligible cells (found 58, required 14)
+PASS: large seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=123456789|coefficient=0.15|min_distance=14|eligible=58|poi_count=72
+PASS: large seed 987654321 coefficient 0.15 has at least two eligible cells (found 51, required 14)
+PASS: large seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=987654321|coefficient=0.15|min_distance=14|eligible=51|poi_count=72
+PASS: large seed 42424242 coefficient 0.15 has at least two eligible cells (found 56, required 14)
+PASS: large seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=42424242|coefficient=0.15|min_distance=14|eligible=56|poi_count=72
+PASS: large seed 31415926 coefficient 0.15 has at least two eligible cells (found 58, required 14)
+PASS: large seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=31415926|coefficient=0.15|min_distance=14|eligible=58|poi_count=72
+PASS: large seed 2718281 coefficient 0.15 has at least two eligible cells (found 57, required 14)
+PASS: large seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=2718281|coefficient=0.15|min_distance=14|eligible=57|poi_count=72
+PASS: large seed 654321 coefficient 0.15 has at least two eligible cells (found 58, required 14)
+PASS: large seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=654321|coefficient=0.15|min_distance=14|eligible=58|poi_count=72
+PASS: large seed 842173 coefficient 0.20 has at least two eligible cells (found 56, required 18)
+PASS: large seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=842173|coefficient=0.20|min_distance=18|eligible=56|poi_count=72
+PASS: large seed 1 coefficient 0.20 has at least two eligible cells (found 49, required 18)
+PASS: large seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=1|coefficient=0.20|min_distance=18|eligible=49|poi_count=72
+PASS: large seed 17 coefficient 0.20 has at least two eligible cells (found 53, required 18)
+PASS: large seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=17|coefficient=0.20|min_distance=18|eligible=53|poi_count=72
+PASS: large seed 1902407 coefficient 0.20 has at least two eligible cells (found 48, required 18)
+PASS: large seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=1902407|coefficient=0.20|min_distance=18|eligible=48|poi_count=72
+PASS: large seed 3 coefficient 0.20 has at least two eligible cells (found 47, required 18)
+PASS: large seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=3|coefficient=0.20|min_distance=18|eligible=47|poi_count=72
+PASS: large seed 42 coefficient 0.20 has at least two eligible cells (found 44, required 18)
+PASS: large seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=42|coefficient=0.20|min_distance=18|eligible=44|poi_count=72
+PASS: large seed 314159 coefficient 0.20 has at least two eligible cells (found 50, required 18)
+PASS: large seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=314159|coefficient=0.20|min_distance=18|eligible=50|poi_count=72
+PASS: large seed 27182818 coefficient 0.20 has at least two eligible cells (found 49, required 18)
+PASS: large seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=27182818|coefficient=0.20|min_distance=18|eligible=49|poi_count=72
+PASS: large seed 20261129 coefficient 0.20 has at least two eligible cells (found 41, required 18)
+PASS: large seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=20261129|coefficient=0.20|min_distance=18|eligible=41|poi_count=72
+PASS: large seed 8675309 coefficient 0.20 has at least two eligible cells (found 42, required 18)
+PASS: large seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=8675309|coefficient=0.20|min_distance=18|eligible=42|poi_count=72
+PASS: large seed 123456789 coefficient 0.20 has at least two eligible cells (found 51, required 18)
+PASS: large seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=123456789|coefficient=0.20|min_distance=18|eligible=51|poi_count=72
+PASS: large seed 987654321 coefficient 0.20 has at least two eligible cells (found 43, required 18)
+PASS: large seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=987654321|coefficient=0.20|min_distance=18|eligible=43|poi_count=72
+PASS: large seed 42424242 coefficient 0.20 has at least two eligible cells (found 47, required 18)
+PASS: large seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=42424242|coefficient=0.20|min_distance=18|eligible=47|poi_count=72
+PASS: large seed 31415926 coefficient 0.20 has at least two eligible cells (found 47, required 18)
+PASS: large seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=31415926|coefficient=0.20|min_distance=18|eligible=47|poi_count=72
+PASS: large seed 2718281 coefficient 0.20 has at least two eligible cells (found 51, required 18)
+PASS: large seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=2718281|coefficient=0.20|min_distance=18|eligible=51|poi_count=72
+PASS: large seed 654321 coefficient 0.20 has at least two eligible cells (found 47, required 18)
+PASS: large seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=654321|coefficient=0.20|min_distance=18|eligible=47|poi_count=72
+PASS: large seed 842173 coefficient 0.25 has at least two eligible cells (found 41, required 23)
+PASS: large seed 842173 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=842173|coefficient=0.25|min_distance=23|eligible=41|poi_count=72
+PASS: large seed 1 coefficient 0.25 has at least two eligible cells (found 37, required 23)
+PASS: large seed 1 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=1|coefficient=0.25|min_distance=23|eligible=37|poi_count=72
+PASS: large seed 17 coefficient 0.25 has at least two eligible cells (found 41, required 23)
+PASS: large seed 17 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=17|coefficient=0.25|min_distance=23|eligible=41|poi_count=72
+PASS: large seed 1902407 coefficient 0.25 has at least two eligible cells (found 33, required 23)
+PASS: large seed 1902407 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=1902407|coefficient=0.25|min_distance=23|eligible=33|poi_count=72
+PASS: large seed 3 coefficient 0.25 has at least two eligible cells (found 32, required 23)
+PASS: large seed 3 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=3|coefficient=0.25|min_distance=23|eligible=32|poi_count=72
+PASS: large seed 42 coefficient 0.25 has at least two eligible cells (found 37, required 23)
+PASS: large seed 42 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=42|coefficient=0.25|min_distance=23|eligible=37|poi_count=72
+PASS: large seed 314159 coefficient 0.25 has at least two eligible cells (found 42, required 23)
+PASS: large seed 314159 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=314159|coefficient=0.25|min_distance=23|eligible=42|poi_count=72
+PASS: large seed 27182818 coefficient 0.25 has at least two eligible cells (found 32, required 23)
+PASS: large seed 27182818 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=27182818|coefficient=0.25|min_distance=23|eligible=32|poi_count=72
+PASS: large seed 20261129 coefficient 0.25 has at least two eligible cells (found 30, required 23)
+PASS: large seed 20261129 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=20261129|coefficient=0.25|min_distance=23|eligible=30|poi_count=72
+PASS: large seed 8675309 coefficient 0.25 has at least two eligible cells (found 36, required 23)
+PASS: large seed 8675309 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=8675309|coefficient=0.25|min_distance=23|eligible=36|poi_count=72
+PASS: large seed 123456789 coefficient 0.25 has at least two eligible cells (found 35, required 23)
+PASS: large seed 123456789 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=123456789|coefficient=0.25|min_distance=23|eligible=35|poi_count=72
+PASS: large seed 987654321 coefficient 0.25 has at least two eligible cells (found 33, required 23)
+PASS: large seed 987654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=987654321|coefficient=0.25|min_distance=23|eligible=33|poi_count=72
+PASS: large seed 42424242 coefficient 0.25 has at least two eligible cells (found 36, required 23)
+PASS: large seed 42424242 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=42424242|coefficient=0.25|min_distance=23|eligible=36|poi_count=72
+PASS: large seed 31415926 coefficient 0.25 has at least two eligible cells (found 41, required 23)
+PASS: large seed 31415926 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=31415926|coefficient=0.25|min_distance=23|eligible=41|poi_count=72
+PASS: large seed 2718281 coefficient 0.25 has at least two eligible cells (found 37, required 23)
+PASS: large seed 2718281 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=2718281|coefficient=0.25|min_distance=23|eligible=37|poi_count=72
+PASS: large seed 654321 coefficient 0.25 has at least two eligible cells (found 37, required 23)
+PASS: large seed 654321 keeps the POI count at or below 72
+CLEARANCE_CANDIDATES|world=large|radius=89|seed=654321|coefficient=0.25|min_distance=23|eligible=37|poi_count=72
+PASS: all three map sizes were measured for each of the three coefficients
+CLEARANCE_CANDIDATE_SUMMARY|min_eligible_015=49|min_eligible_020=34|min_eligible_025=29|seed_count=16|world_count=3|world_coefficient_pairs=9
+All 289 leyline clearance candidate checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

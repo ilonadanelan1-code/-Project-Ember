@@ -4,16 +4,10 @@ class_name CombatEffects
 const Palette = preload("res://scripts/art_palette.gd")
 const VisualCacheScript = preload("res://scripts/visual_cache.gd")
 
-const SAMPLE_RATE := 22050
 const EFFECT_COUNTS := [8, 14, 18]
-const AUDIO_COUNTS := [4, 6, 8]
 
 var _effects: Array[Dictionary] = []
-var _audio_players: Array[AudioStreamPlayer3D] = []
-var _sound_streams: Dictionary = {}
-var _sound_cooldowns: Dictionary = {}
 var _next_effect_index: int = 0
-var _next_audio_index: int = 0
 
 
 func _ready() -> void:
@@ -23,8 +17,6 @@ func _ready() -> void:
 	if is_instance_valid(settings_node):
 		quality = clampi(int(settings_node.get("graphics_quality")), 0, 2)
 	_create_effect_pool(EFFECT_COUNTS[quality])
-	_create_audio_pool(AUDIO_COUNTS[quality])
-	_build_sound_library()
 
 
 func _create_effect_pool(pool_size: int) -> void:
@@ -46,27 +38,10 @@ func _create_effect_pool(pool_size: int) -> void:
 		})
 
 
-func _create_audio_pool(pool_size: int) -> void:
-	var output_bus := "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
-	for index in range(pool_size):
-		var player := AudioStreamPlayer3D.new()
-		player.name = "SFX_%02d" % index
-		player.bus = output_bus
-		player.unit_size = 8.0
-		player.max_distance = 28.0
-		player.volume_db = -8.0
-		player.max_polyphony = 1
-		add_child(player)
-		_audio_players.append(player)
-
-
-func _build_sound_library() -> void:
-	for sound_id in ["melee", "spear", "cavalry", "bow", "arrow_impact", "death", "rally"]:
-		_sound_streams[sound_id] = _build_sound_stream(sound_id)
-
-
 func get_sound_stream(sound_id: String) -> AudioStreamWAV:
-	return _sound_streams.get(sound_id) as AudioStreamWAV
+	# Legacy API retained for callers. Runtime audio is pre-recorded OGG and
+	# owned by AudioManager; no PCM synthesis is performed here.
+	return null
 
 
 func get_effect_pool_size() -> int:
@@ -74,11 +49,13 @@ func get_effect_pool_size() -> int:
 
 
 func get_audio_pool_size() -> int:
-	return _audio_players.size()
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	return int(audio_manager.call("get_pool_size")) if is_instance_valid(audio_manager) else 0
 
 
 func get_generated_sound_count() -> int:
-	return _sound_streams.size()
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	return int(audio_manager.call("get_loaded_stream_count")) if is_instance_valid(audio_manager) else 0
 
 
 func get_active_effect_count() -> int:
@@ -165,26 +142,16 @@ func spawn_effect(effect_id: String, world_position: Vector3, team: int = 0, dir
 
 
 func play_sound(sound_id: String, world_position: Vector3) -> void:
-	if not _sound_streams.has(sound_id) or _audio_players.is_empty():
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if not is_instance_valid(audio_manager):
 		return
-	if float(_sound_cooldowns.get(sound_id, 0.0)) > 0.0:
-		return
-
-	var selected_player: AudioStreamPlayer3D
-	for player in _audio_players:
-		if not player.playing:
-			selected_player = player
-			break
-	if not is_instance_valid(selected_player):
-		selected_player = _audio_players[_next_audio_index]
-		_next_audio_index = (_next_audio_index + 1) % _audio_players.size()
-		selected_player.stop()
-
-	selected_player.stream = _sound_streams[sound_id] as AudioStreamWAV
-	selected_player.global_position = world_position
-	selected_player.volume_db = -9.0 if sound_id != "rally" else -7.0
-	selected_player.play()
-	_sound_cooldowns[sound_id] = 0.055 if sound_id != "rally" else 0.22
+	match sound_id:
+		"melee", "spear", "cavalry", "bow", "arrow_impact":
+			audio_manager.call("play_map_battle", 0.72)
+		"death":
+			return
+		"rally":
+			audio_manager.call("play", "ui_confirmation", 0.65)
 
 
 func _process(delta: float) -> void:
@@ -212,13 +179,6 @@ func _process(delta: float) -> void:
 			instance.transparency = 0.0
 			slot["active"] = false
 		_effects[slot_index] = slot
-
-	for sound_id in _sound_cooldowns.keys():
-		var remaining := maxf(0.0, float(_sound_cooldowns[sound_id]) - delta)
-		if remaining <= 0.0:
-			_sound_cooldowns.erase(sound_id)
-		else:
-			_sound_cooldowns[sound_id] = remaining
 
 
 func _get_burst_mesh() -> Mesh:
@@ -287,67 +247,3 @@ func _get_effect_material(effect_id: String, team: int) -> Material:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		return material
 	)
-
-
-func _build_sound_stream(sound_id: String) -> AudioStreamWAV:
-	var duration := 0.16
-	var frequency_start := 180.0
-	var frequency_end := 85.0
-	var noise_amount := 0.16
-	match sound_id:
-		"melee":
-			duration = 0.13
-			frequency_start = 190.0
-			frequency_end = 72.0
-			noise_amount = 0.30
-		"spear":
-			duration = 0.15
-			frequency_start = 260.0
-			frequency_end = 105.0
-			noise_amount = 0.20
-		"cavalry":
-			duration = 0.21
-			frequency_start = 120.0
-			frequency_end = 48.0
-			noise_amount = 0.34
-		"bow":
-			duration = 0.11
-			frequency_start = 720.0
-			frequency_end = 260.0
-			noise_amount = 0.25
-		"arrow_impact":
-			duration = 0.12
-			frequency_start = 330.0
-			frequency_end = 90.0
-			noise_amount = 0.28
-		"death":
-			duration = 0.25
-			frequency_start = 105.0
-			frequency_end = 38.0
-			noise_amount = 0.12
-		"rally":
-			duration = 0.28
-			frequency_start = 240.0
-			frequency_end = 410.0
-			noise_amount = 0.08
-
-	var sample_count := int(SAMPLE_RATE * duration)
-	var sample_data := PackedByteArray()
-	sample_data.resize(sample_count * 2)
-	for sample_index in range(sample_count):
-		var time := float(sample_index) / float(SAMPLE_RATE)
-		var progress := time / duration
-		var phase := TAU * (frequency_start * time + (frequency_end - frequency_start) * time * progress * 0.5)
-		var envelope := pow(1.0 - progress, 1.8)
-		var tone := sin(phase) * (0.34 if sound_id != "rally" else 0.24)
-		var transient := sin(float(sample_index) * 17.137) * noise_amount * maxf(0.0, 1.0 - progress * 12.0)
-		var overtone := sin(phase * 2.03) * (0.08 if sound_id == "bow" else 0.035)
-		var sample_value := clampf((tone + transient + overtone) * envelope, -1.0, 1.0)
-		sample_data.encode_s16(sample_index * 2, roundi(sample_value * 32767.0))
-
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = SAMPLE_RATE
-	stream.stereo = false
-	stream.data = sample_data
-	return stream

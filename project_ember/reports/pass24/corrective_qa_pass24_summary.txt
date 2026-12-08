@@ -1,0 +1,19 @@
+Project Ember v0.52.42 — Corrective QA Pass 24
+Godot: 4.7.2.stable.official.ed1daf0bf
+Mode: headless; Dummy audio driver
+
+Test group                                      PASS  FAIL  EXIT
+Campaign entity ID normalization                  9     0     0
+Player army                                      58     0     0
+Legacy city migration                            16     0     0
+Campaign gameplay / economy                      19     0     0
+Hero ability save compatibility                  9     0     0
+Android release readiness                       31     0     0
+---------------------------------------------------------------
+TOTAL                                            142     0   6/6
+
+All six final test logs contain no GDScript/parse errors, ObjectDB leak warnings or resources-still-in-use warnings.
+The entity-ID regression test was run against the original loader first: 2 of 9 checks failed, reproducing the collision. After the fix, the same test passed 9 of 9.
+
+No full project parser, full smoke suite, 100-turn simulation, Android APK export or physical Android-device test was run.
+Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.

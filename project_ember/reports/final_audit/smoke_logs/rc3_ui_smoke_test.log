@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: city panel has a dedicated conditional food-growth hint
+PASS: low-food hint explains the 12-food growth threshold
+PASS: food-growth hint is shown or hidden by the city panel state
+PASS: food hint handles zero food income without inventing growth
+PASS: battle result summary is built by a dedicated formatter
+PASS: battle summary labels player and enemy casualties unambiguously
+PASS: battle result summary retains survivors and duration
+PASS: full battle statistics can be expanded and collapsed
+PASS: battle results return with the requested context-specific destination label
+PASS: city panel identifies the selected army commander, not a city ruler
+PASS: city panel identifies which field army the commander leads
+PASS: commander panel does not display a potentially unrelated ruler title
+PASS: commander roster lists names and levels without city-ruler titles
+PASS: camera fit stays within its lower zoom bound in landscape
+PASS: camera fit reserves enough vertical space for the narrow 9:20 portrait viewport
+PASS: 20:9 landscape uses its wider viewport instead of portrait sizing
+PASS: manual zoom factor is applied after landscape auto-fit
+PASS: manual zoom factor survives portrait auto-fit after rotation
+PASS: camera refits when the phone orientation changes
+PASS: orientation refit preserves the user's manual zoom multiplier
+PASS: tactical camera automatically fits both deployed armies
+PASS: camera fit uses projected army bounds rather than a fixed zoom
+All 22 rc3 UI and tactical camera checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: loaded dead realm no longer retains an active war
+PASS: loaded dead realm is removed from war initiator/target metadata
+PASS: loaded dead realm is removed from casus belli
+PASS: loaded dead realm no longer retains an alliance
+PASS: loaded dead realm is removed from surviving coalition ally list
+PASS: unrelated living coalition allies remain intact
+PASS: unrelated living alliance remains intact
+PASS: offers from or targeting eliminated realms are removed on load
+PASS: unrelated pending diplomacy offer remains available
+Pass53 dead kingdom diplomacy load cleanup: 9 PASS / 0 FAIL
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

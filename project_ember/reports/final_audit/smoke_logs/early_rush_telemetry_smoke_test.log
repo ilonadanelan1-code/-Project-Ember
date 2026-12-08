@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: early-rush logging is disabled by default
+PASS: debug flag starts an EARLY_RUSH campaign log
+PASS: real field-battle encounter is appended
+PASS: field-battle result is appended
+PASS: siege start is appended
+PASS: siege casualties are appended
+PASS: first city capture is appended
+PASS: log contains campaign start, field battle, battle result, siege and capture events
+PASS: log retains the first field-battle turn
+PASS: log retains the first field-army defeat turn
+PASS: log retains the first siege turn
+PASS: log retains the first city-capture turn
+PASS: log accumulates separate siege losses
+PASS: events retain cumulative losses and treasury snapshots
+All 14 early-rush telemetry checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,84 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: campaign save writes a validated temporary file and promotes it to the primary path
+PASS: primary campaign save exists after a successful save
+PASS: temporary file is not left after a successful save
+PASS: known-good backup fixture is written without a primary save
+PASS: campaign can create a new primary while retaining a lone backup
+PASS: campaign writer does not delete the only backup when primary is absent
+PASS: new campaign primary is promoted beside the retained backup
+PASS: campaign save can be loaded after writing
+PASS: loaded economy values match the newest primary state
+PASS: campaign identity fields survive save and load
+PASS: campaign turn advancement stops before exceeding the supported turn range
+PASS: saved campaign JSON has an object root
+PASS: campaign rejects turn numbers above the supported range
+PASS: campaign accepts the inclusive maximum supported turn number
+PASS: campaign rejects zero as a saved turn number
+PASS: campaign rejects winner IDs below the no-winner/player sentinels
+PASS: campaign rejects winner IDs at the exclusive kingdom-count boundary
+PASS: campaign rejects string winner IDs instead of coercing them
+PASS: campaign accepts the explicit player winner sentinel
+PASS: campaign accepts the final valid AI kingdom winner ID
+PASS: Campaign rejects NaN before JSON serialization
+PASS: test fixture with absent optional fields is written
+PASS: missing optional fields remain compatible with SAVE_VERSION 1
+PASS: loader accepts a save with absent optional fields
+PASS: missing tutorial flag receives its legacy-safe default
+PASS: broken-reference fixture is written
+PASS: normalizer loads a save with dangling optional references
+PASS: routes to non-existent cities are discarded
+PASS: offers to non-existent kingdoms are discarded
+PASS: armies are reassigned when their saved hero no longer exists
+PASS: AI war targets outside the known kingdom range are cleared
+PASS: wrong-type fixture is written
+PASS: wrong root container types are rejected
+PASS: invalid nested-array fixture is written
+PASS: typed record arrays reject non-dictionary entries
+PASS: city building identifiers must remain strings
+PASS: explored-cell identifiers must remain integers
+PASS: invalid-coordinate fixture is written
+PASS: coordinates with non-numeric components are rejected
+PASS: invalid coordinate length fixture is written
+PASS: coordinates must contain exactly two values
+PASS: NaN values are rejected recursively
+PASS: infinite values are rejected recursively
+PASS: ordinary JSON scalar values remain accepted
+PASS: valid Live World snapshot passes the shared schema validator
+PASS: Live World accepts an ordinary save with an empty route cache without indexing a missing first step
+PASS: Live World accepts a blocked detour state with no currently reachable cached step
+PASS: Live World rejects turn numbers above the supported range
+PASS: Live World accepts the inclusive maximum supported turn number
+PASS: Live World rejects zero as a saved turn number
+PASS: Live World worker refuses to simulate beyond the supported turn range
+PASS: Live World accepts the explicit player kingdom sentinel as a valid war target
+PASS: legacy Live World snapshot without optional fields remains compatible with version 1
+PASS: wrong optional Live World settings type is rejected
+PASS: Live World accepts a bounded, typed and contiguous cached army route
+PASS: Live World rejects encoded route cells outside the generated map
+PASS: Live World rejects a cached first step that is not adjacent to the army
+PASS: Live World rejects non-adjacent cells in a cached army route
+PASS: Live World rejects malformed cached-route target coordinates
+PASS: Live World rejects a cached army route with the wrong container type
+PASS: malformed nested Live World history is rejected
+PASS: Live World rejects dangling kingdom target references
+PASS: Live World rejects non-numeric population history values
+PASS: Live World writer and reader reject unknown save versions
+PASS: Live World lone backup fixture is created
+PASS: Live World worker writes an atomically validated snapshot
+PASS: Live World primary save appears after worker write
+PASS: Live World writer preserves a lone backup when primary is absent
+PASS: Live World worker reads back a validated primary snapshot
+PASS: Live World round-trip preserves turn state
+PASS: valid Live World backup fixture is written
+PASS: corrupt Live World primary fixture is written
+PASS: Live World worker falls back to a valid backup after primary corruption
+PASS: Live World recovery identifies the backup source
+PASS: active city reference remains valid after load
+PASS: loaded trade routes do not reference missing cities
+PASS: loaded armies do not reference missing heroes
+All save/load validation smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

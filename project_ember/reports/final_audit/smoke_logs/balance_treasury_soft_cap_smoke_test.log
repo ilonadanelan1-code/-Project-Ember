@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: city income is unchanged below the soft treasury threshold
+PASS: income that remains below the threshold is not reduced
+PASS: surplus city income is halved at the soft threshold
+PASS: surplus city income progressively diminishes above the soft threshold
+PASS: city income stops at the upper treasury boundary
+PASS: city treasury remains bounded over 500 turns
+PASS: city treasury reaches a stable integer plateau instead of growing indefinitely
+PASS: AI realm treasury remains bounded over 500 turns across four cities
+PASS: AI realm treasury reaches a stable integer plateau
+PASS: surplus income coefficient is centralized and deterministic
+PASS: actual KingdomAI.process_turns treasury stays bounded through 500 turns
+PASS: actual AI treasury remains bounded for 100 additional turns
+All 12 treasury soft-cap checks passed. City 500-turn gold=960; AI helper 500-turn gold=4723; actual AI 600-turn gold=3813.

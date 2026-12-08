@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AI fixture finds two additional valid city cells
+PASS: AI capture decrements the assigned city index when an earlier city is removed
+PASS: AI capture preserves the hero's assigned surviving city identity
+PASS: hero assigned to the captured city moves to the surviving field army
+PASS: capturing the final city eliminates the defending AI realm
+PASS: an eliminated realm's active hero no longer points to a nonexistent city
+PASS: an eliminated realm hero receives the canonical no-garrison location
+PASS: CampaignState fixture finds an adjacent land cell
+PASS: CampaignState city capture succeeds with a living multi-city defender
+PASS: player capture remaps the AI hero's surviving city index
+PASS: player capture keeps the hero attached to the same surviving city
+Pass59 hero city assignment capture checks: 11 PASS / 0 FAIL

@@ -1,0 +1,17 @@
+Pass60 baseline reassessment — Live World hero progression test
+
+Before fixture isolation, reports/pass59/live_world_hero_progression.log and
+reports/pass59/live_world_hero_progression_baseline.log both showed 50 PASS / 3 FAIL.
+Those logs were initially described as production ransom/escape issues.
+
+The source was reviewed and the failing test was rerun after isolating each mutable
+captive hero fixture. The three failures disappeared without changing the production
+catalog. Root cause: a successful ransom mutated the shared `prisoner` Dictionary
+in place, so later test scenarios reused a hero whose status was already `active`.
+
+Post-fix: reports/pass60/pass60_hero_progression.log — 54 PASS / 0 FAIL.
+The added source-fixture assertion confirms the original `prisoner` template remains
+`captured` after the ransom case. Four scenario-specific records now use
+`prisoner.duplicate(true)`.
+
+No change was made to scripts/live_world_hero_progression_catalog.gd.

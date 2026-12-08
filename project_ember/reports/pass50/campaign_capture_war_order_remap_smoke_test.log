@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: integration fixture finds an adjacent land city
+PASS: integration fixture finds a second surviving land city
+PASS: CampaignState.capture_kingdom_city accepts the adjacent unguarded AI city
+PASS: captured city is added to the player's settlement list
+PASS: captured city is removed from the former AI owner
+PASS: surviving AI city ID is compacted
+PASS: AI order targeting the captured city is cleared
+PASS: another AI's order follows the surviving city after compaction
+PASS: remapped AI order retains the surviving city's cell
+PASS: remapped AI route cache is discarded
+PASS: remapped AI order receives the canonical key
+PASS: retry cooldown follows the same surviving city after its index shifts
+PASS: retry cooldown duration is preserved after city index remapping
+PASS: retry cooldown for the captured city is discarded
+PASS: removed retry target also clears its stale cooldown turn
+PASS: capture integration does not change campaign save version
+PASS: capturing the final AI city succeeds through CampaignState
+PASS: capturing the final city marks its former realm eliminated
+PASS: elimination clears city orders targeting the former realm
+PASS: elimination clears army orders targeting the former realm
+PASS: elimination clears strategic-only references to the former realm
+All Campaign city capture war-order remap checks passed: 21 checks.

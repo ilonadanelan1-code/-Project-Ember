@@ -1,0 +1,28 @@
+Project Ember v0.52.68 — Corrective QA Pass50
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Defect fixed:
+- Strategic target selection no longer reserves a city already under another living force's active siege.
+- Both AI and player city fronts are considered.
+- Existing locked city targets are revalidated and released when another siege owns the city.
+- Active siege ownership and progress are preserved.
+- Stale siege markers are cleared when the former owner is defeated, empty, combat-exhausted, no longer adjacent or no longer at war.
+
+Runtime regression selection: 397 PASS / 0 FAIL across 13 completed processes.
+Additional Android Release Readiness scene: 31 PASS / 0 FAIL.
+
+Static validators:
+- static_validate.py: 543/543
+- android_input_lifecycle_validate.py: 65/65
+- simulation_audit_validate.py: 34/34
+- persistence_structure_validate.py: 39/39
+- gdscript_cleanup_validate.py: 27/27
+- static_validate_siege.py: 69/69
+
+Version: 0.52.68
+Android versionCode: 52068
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+
+No economy, combat, population or balance formulas were changed.
+No APK export, physical Android test, full-project parser/full smoke suite or long-duration autonomous simulation was performed.

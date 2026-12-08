@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: multi-army corridor fixture is all land
+PASS: surrounding terrain is blocked to form one shared chokepoint
+PASS: three-army movement never stacks two armies on the same cell
+PASS: initial movement preserves unique occupancy across all three armies
+PASS: all three armies reach their own side of the chokepoint without permanent deadlock
+PASS: all three armies complete the opposing-direction crossing
+PASS: each army resolves its own independent destination after repeated crossings
+PASS: three-army war scenario never invokes peaceful crossing
+AI multi-army chokepoint contention tests passed: 8 checks.

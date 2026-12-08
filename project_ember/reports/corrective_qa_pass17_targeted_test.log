@@ -1,0 +1,71 @@
+
+===== audio smoke test =====
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AudioManager autoload is registered
+PASS: fixed player pool has ten players
+PASS: pre-recorded variants load into memory
+PASS: audio bus exists: Master
+PASS: audio bus exists: Music
+PASS: audio bus exists: SFX
+PASS: audio bus exists: UI
+PASS: audio bus exists: Ambient
+PASS: audio bus exists: Voices
+PASS: all 124 catalogued SFX path references exist
+PASS: all 53 SFX events define at least one variant
+PASS: all 101 unique catalogued SFX resources load as AudioStream
+PASS: AudioManager stores all 124 catalogued event variants
+PASS: normal notification follows event speed attenuation
+PASS: important notification follows event speed attenuation
+PASS: critical notification follows event speed attenuation
+PASS: current faction catalog has no orc faction
+PASS: future orc sound remains catalogued: orc_grunt
+PASS: future orc sound remains catalogued: orc_growl
+PASS: future orc sound remains catalogued: orc_fight
+PASS: future orc sound remains catalogued: orc_dies
+PASS: future orc sound remains catalogued: orc_laugh
+PASS: campaign/save version remains 1
+PASS: combat effects use central ten-player pool
+PASS: combat effects expose pre-recorded stream count
+PASS: no generated PCM sound is used
+All audio smoke tests passed.
+EXIT_CODE=0
+
+===== audio runtime bootstrap =====
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: runtime script loads: res://scripts/audio_catalog.gd
+PASS: runtime script loads: res://scripts/audio_manager.gd
+PASS: runtime script loads: res://scripts/game_settings.gd
+PASS: runtime script loads: res://scripts/settings_panel.gd
+PASS: runtime script loads: res://scripts/live_world.gd
+PASS: runtime script loads: res://scripts/strategy_map.gd
+PASS: runtime script loads: res://scripts/toast_manager.gd
+PASS: runtime script loads: res://scripts/combat_effects.gd
+PASS: AudioManager autoload exists in full project runtime
+PASS: fixed audio pool has ten players
+PASS: unknown audio event is safely ignored
+PASS: GameSettings autoload is available before gameplay
+AUDIO_RUNTIME_BOOTSTRAP_RESULT: PASS
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+EXIT_CODE=0
+
+===== music lazy loading regression =====
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: updated regression test parses: res://tests/music_streaming_smoke_test.gd
+PASS: updated regression test parses: res://tests/peaceful_music_playlist_smoke_test.gd
+PASS: startup requests only the active menu track
+PASS: menu playlist remains active at startup
+PASS: startup does not load the complete music catalog
+PASS: battle state selects the battlefield track
+PASS: battle state requests only its selected track
+PASS: battlefield stream starts after its on-demand load
+PASS: victory jingle is accepted before its stream is loaded
+PASS: jingle request loads only the jingle in addition to active tracks
+PASS: victory jingle starts after its on-demand stream load
+PASS: shutdown releases cached music streams
+PASS: shutdown releases SFX player pool references
+MUSIC LAZY LOADING: 13 PASS, 0 FAIL
+EXIT_CODE=0

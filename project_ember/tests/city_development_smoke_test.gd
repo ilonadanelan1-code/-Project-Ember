@@ -30,7 +30,7 @@ func _run() -> void:
 	_check(CityDevelopmentScript.get_province_slots(1) == 1 and CityDevelopmentScript.get_province_slots(2) == 3 and CityDevelopmentScript.get_province_slots(3) == 5, "city levels grant one, three and five province slots")
 	_check(CityDevelopmentScript.SPECIALIZATIONS.size() == 4, "four mutually exclusive city specializations exist")
 	_check(CityDevelopmentScript.PROVINCE_IMPROVEMENTS.size() == 6, "six data-driven province improvements include the arcane conduit")
-	_check(CityDevelopmentScript.BUILDING_UPGRADES.size() == 6, "all six existing buildings have upgrade data")
+	_check(CityDevelopmentScript.BUILDING_UPGRADES.size() == 7, "all seven existing buildings, including walls, have upgrade data")
 
 	var state: Variant = CampaignStateScript.new()
 	root.add_child(state)
@@ -143,6 +143,13 @@ func _run() -> void:
 	_check(state.city_province_improvements.size() == expected_province_count, "province improvements survive save and load")
 	_check(state.army_upkeep_last_due == expected_upkeep_due, "last upkeep calculation survives save and load")
 
+	state.queue_free()
+	await process_frame
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager) and audio_manager.has_method("_shutdown_audio"):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures == 0:
 		print("All %d passed." % _checks)
 	else:

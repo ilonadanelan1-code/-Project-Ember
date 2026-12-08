@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: campaign terrain request is retained before TileSet layers exist
+PASS: threaded TileSet loading completes within five seconds
+PASS: pending campaign terrain request is replayed after TileMapLayer creation
+PASS: ordinary campaign ground remains visible after async TileSet loading
+PASS: ordinary campaign feature layer remains available after async TileSet loading
+PASS: campaign renderer stays outside Live World observer LOD mode
+PASS: combined Hex Terrain TileSet loads
+PASS: six biome atlas sources are available
+PASS: all 448 authored hex tiles are present
+PASS: precomputed base lookup covers all seven used terrain IDs
+PASS: precomputed base tile exists for terrain 0
+PASS: precomputed base tile exists for terrain 7
+PASS: precomputed base tile exists for terrain 8
+PASS: precomputed base tile exists for terrain 9
+PASS: precomputed base tile exists for terrain 10
+PASS: precomputed base tile exists for terrain 11
+PASS: precomputed base tile exists for terrain 12
+PASS: base lookup keeps authored texture variants
+PASS: exact lookup covers authored six-sided transition patterns
+PASS: exact lookup retains authored pattern variants
+PASS: TileSet side directions map to the axial hex neighbors
+PASS: renderer uses the authored 64px tile size
+PASS: TileSet uses pointy-top hexagons
+PASS: TileSet uses horizontal offset rows
+PASS: one shared TerrainConnect set spans all six atlases
+PASS: every explored world cell is rendered once
+PASS: deterministic biome features are placed on safe interior cells
+PASS: feature layer does not replace the ground layer
+PASS: TileMap rebuild time is recorded
+PASS: performance overlay receives a non-zero map count
+All Hex TileSet renderer tests passed.
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

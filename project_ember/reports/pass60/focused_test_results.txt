@@ -1,0 +1,30 @@
+Project Ember v0.52.78 — Corrective QA Pass 60
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+COUNTED FOCUSED RUNTIME TESTS
+1. Live World hero progression smoke test — 54 PASS / 0 FAIL.
+2. Pass59 hero city assignment after capture/elimination — 11 PASS / 0 FAIL.
+3. Android Release Readiness scene — 31 PASS / 0 FAIL.
+
+TOTAL: 96 PASS / 0 FAIL across 3 Godot processes.
+All 3 processes exited with code 0.
+
+The full Live World hero progression process emitted a teardown warning: 4 ObjectDB instances and 2 resources still in use at process exit. Assertions passed and the process returned code 0.
+
+STATIC VALIDATION
+- Main static validator: 557/557.
+- GDScript cleanup: 27/27.
+- Persistence/structure: 39/39.
+- Android input/lifecycle: 65/65.
+- Simulation audit: 34/34.
+- Siege validation: 69/69.
+- Memory/resource audit: 19/19.
+- Live World notifications: 41/41.
+- Visual atlas validation: 145/145.
+- Python QA files: py_compile passed.
+
+NOT PERFORMED
+- Full project parser/full smoke suite.
+- Long-duration autonomous world simulation.
+- APK export or physical Android-device test.
+- GitHub main branch update.

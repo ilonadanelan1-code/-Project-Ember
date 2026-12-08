@@ -1,0 +1,22 @@
+Project Ember v0.52.50 — Corrective QA Pass 32
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Focused regression summary: 271 PASS / 0 FAIL across 8 processes.
+
+1. ai_army_multi_chokepoint_contention_smoke_test.gd — 8 PASS
+   Three peaceful AI armies cross one one-cell-wide corridor toward three independent neutral goals. Checks no overlapping army cells, all three complete the crossing and reach their own goals, independent destination resolution, and exclusion of peaceful swaps during war.
+2. ai_army_chokepoint_contention_smoke_test.gd — 20 PASS
+3. ai_army_movement_recovery_smoke_test.gd — 20 PASS
+4. ai_army_route_target_revalidation_smoke_test.gd — 7 PASS
+5. ai_army_war_order_lifecycle_smoke_test.gd — 109 PASS
+6. strategic_ai_smoke_test.gd — 51 PASS
+7. live_world_ai_conquest_smoke_test.gd — 25 PASS
+8. android_release_readiness_smoke_test.tscn — 31 PASS
+
+All eight processes exited with code 0. The final eight logs were checked and contain no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak, resources-still-in-use, or ERROR markers.
+
+The new multi-army test fixture uses four units per army because the production neutral expedition selector correctly requires at least three units. The first one-unit draft did not qualify for a neutral target and was discarded as an invalid fixture; this was not a gameplay defect.
+
+No production gameplay scripts, combat/economy/balance formulas, or save formats were changed. SAVE_VERSION remains 1 for Campaign and Live World. Application version 0.52.50; Android versionCode 52050.
+
+Not performed: full project parser/full smoke-test suite, long-duration world simulation, APK export, physical Android-device test.

@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: seed 470046 starts its first AI war by turn 120 (actual 63)
+PASS: seed 470046 keeps one active front per kingdom
+PASS: seed 470046 prevents uncontrolled multi-front wars (max 2)
+LIVE_DIPLOMACY seed=470046 first_war=63 max_active_wars=2
+PASS: seed 841207 starts its first AI war by turn 120 (actual 45)
+PASS: seed 841207 keeps one active front per kingdom
+PASS: seed 841207 prevents uncontrolled multi-front wars (max 2)
+LIVE_DIPLOMACY seed=841207 first_war=45 max_active_wars=2
+PASS: seed 123456 starts its first AI war by turn 120 (actual 32)
+PASS: seed 123456 keeps one active front per kingdom
+PASS: seed 123456 prevents uncontrolled multi-front wars (max 2)
+LIVE_DIPLOMACY seed=123456 first_war=32 max_active_wars=2
+PASS: seed 991827 starts its first AI war by turn 120 (actual 49)
+PASS: seed 991827 keeps one active front per kingdom
+PASS: seed 991827 prevents uncontrolled multi-front wars (max 2)
+LIVE_DIPLOMACY seed=991827 first_war=49 max_active_wars=2
+PASS: seed 42 starts its first AI war by turn 120 (actual 45)
+PASS: seed 42 keeps one active front per kingdom
+PASS: seed 42 prevents uncontrolled multi-front wars (max 2)
+LIVE_DIPLOMACY seed=42 first_war=45 max_active_wars=2
+PASS: an autonomous war eventually resolves through diplomacy
+PASS: no autonomous war settles before its distance-based minimum duration
+PASS: autonomous rivals respect the post-peace truce before declaring again
+PASS: an active casus belli cannot bypass an AI-AI truce, then war can resume after expiry
+PASS: regular campaign diplomacy does not inherit Live World global rivalry rules
+All Live World diplomacy smoke tests passed. Checks: 20.

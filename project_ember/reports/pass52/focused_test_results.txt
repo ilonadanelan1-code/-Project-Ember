@@ -1,0 +1,23 @@
+Pass52 focused Godot 4.7.2 runtime results
+
+1) pass52_eliminated_kingdom_own_orders_smoke_test.gd — 79 PASS / 0 FAIL — exit 0
+2) campaign_capture_war_order_remap_smoke_test.gd — 21 PASS / 0 FAIL — exit 0
+3) ai_simultaneous_settlement_capture_army_split_smoke_test.gd — 20 PASS / 0 FAIL — exit 0
+4) ai_army_war_order_lifecycle_smoke_test.gd — 109 PASS / 0 FAIL — exit 0
+5) campaign_ai_kingdom_reference_normalization_smoke_test.gd — 35 PASS / 0 FAIL — exit 0
+6) diplomacy_smoke_test.gd — 109 PASS / 0 FAIL — exit 0
+7) save_load_validation_smoke_test.gd — 77 PASS / 0 FAIL — exit 0
+8) campaign_city_load_remap_smoke_test.gd — 16 PASS / 0 FAIL — exit 0
+9) android_release_readiness_smoke_test.tscn — 31 PASS / 0 FAIL — exit 0
+
+TOTAL: 497 PASS / 0 FAIL across 9 independent processes.
+
+Static validator logs:
+- static_validate_final.log: 549/549
+- gdscript_cleanup_final.log: 27/27
+- persistence_structure_final.log: 39/39
+- android_input_lifecycle_final.log: 65/65
+- simulation_audit_final.log: 34/34
+- siege_validate_final.log: 69/69
+- memory_resource_audit_final.log: 19/19
+- live_world_notifications_final.log: 41/41

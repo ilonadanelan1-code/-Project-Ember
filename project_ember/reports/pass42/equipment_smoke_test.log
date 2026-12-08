@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: new heroes start with equipment slots
+PASS: new heroes start with an empty inventory
+PASS: item catalog defines weapon, armor and relic slots
+PASS: item catalog contains a data-driven equipment set
+PASS: legacy hero records receive all missing equipment slots
+PASS: legacy hero records receive a safe empty inventory
+PASS: shared commander stats preserve legacy base health
+PASS: test item can enter the hero inventory
+PASS: weapon comparison calculates its expected damage change
+PASS: weapon can be equipped from the hero inventory
+PASS: equipped weapon is stored on its hero
+PASS: equipped item is removed from the carried inventory
+PASS: replacement weapon can be added
+PASS: a better weapon can replace the current slot item
+PASS: replacement weapon becomes the equipped item
+PASS: replaced equipment returns to the inventory
+PASS: equipped weapon can be unequipped
+PASS: unequipping clears the selected slot
+PASS: unequipped items return to the inventory
+PASS: the weapon can be equipped again
+PASS: armor reward can be stored
+PASS: armor can be equipped
+PASS: relic reward can be stored
+PASS: relic can be equipped
+PASS: armor health modifiers affect shared commander stats
+PASS: armor modifiers affect commander protection
+PASS: relic skill bonuses affect effective commander leadership
+PASS: tactical commander health uses the shared equipment calculation
+PASS: tactical commander damage uses the shared equipment calculation
+PASS: tactical commander armor uses the shared equipment calculation
+PASS: tactical commander speed uses the shared equipment calculation
+PASS: hero equipment and inventory campaign state saves
+PASS: campaign with hero equipment loads
+PASS: equipped weapon survives save and load
+PASS: equipped armor survives save and load
+PASS: equipped relic survives save and load
+PASS: carried inventory survives save and load
+PASS: battle loot is deterministic for identical campaign inputs
+PASS: campaign battle can begin for loot integration testing against an adjacent army
+PASS: deterministic battle loot seed resolves to an item
+PASS: victory result reports its deterministic equipment reward
+PASS: battle victory adds the reward to the assigned commander inventory
+All equipment smoke tests passed.

@@ -153,10 +153,12 @@ static func _load_ground_manifest() -> bool:
 		return true
 	var manifest_file := FileAccess.open(GROUND_MANIFEST_PATH, FileAccess.READ)
 	if manifest_file == null:
+		EmberDiagnostics.record_warning_once("battlefield-ground-manifest-missing", "Не найден манифест пиксельного рельефа боя. Будет использована базовая поверхность без дополнительных плиток.", "BattlefieldVisuals._load_ground_manifest", true)
 		push_error("Battlefield terrain atlas manifest is missing: " + GROUND_MANIFEST_PATH)
 		return false
 	var parsed: Variant = JSON.parse_string(manifest_file.get_as_text())
 	if not (parsed is Dictionary):
+		EmberDiagnostics.record_warning_once("battlefield-ground-manifest-invalid", "Манифест пиксельного рельефа боя повреждён. Будет использована базовая поверхность.", "BattlefieldVisuals._load_ground_manifest", true)
 		push_error("Battlefield terrain atlas manifest is invalid JSON.")
 		return false
 	var slots_value: Variant = parsed.get("slots", {})
@@ -168,6 +170,7 @@ static func _load_ground_manifest() -> bool:
 	_coast_slots = coasts_value.duplicate(true)
 	_ground_atlas = load(GROUND_ATLAS_PATH) as Texture2D
 	if not is_instance_valid(_ground_atlas):
+		EmberDiagnostics.record_warning_once("battlefield-ground-atlas-missing", "Не удалось загрузить атлас рельефа боя. Бой продолжится на однотонной базовой поверхности.", "BattlefieldVisuals._load_ground_manifest", true)
 		push_error("Battlefield terrain atlas could not be loaded: " + GROUND_ATLAS_PATH)
 		return false
 	return true
@@ -469,6 +472,7 @@ static func _add_nature_sprite(
 ) -> bool:
 	var texture := load(texture_path) as Texture2D
 	if not is_instance_valid(texture):
+		EmberDiagnostics.record_warning_once("battlefield-nature-sprite-missing", "Часть декоративных объектов рельефа боя недоступна. Остальная сцена продолжит работу.", "BattlefieldVisuals._add_nature_sprite", false)
 		push_warning("BattlefieldVisuals: missing Mythryl terrain sprite %s" % texture_path)
 		return false
 	var sprite := Sprite3D.new()
@@ -516,6 +520,7 @@ static func _add_cliff_blocks(
 static func _add_cliff_sprite(parent: Node3D, texture_path: String, ground_position: Vector2, scale_value: float) -> bool:
 	var texture := load(texture_path) as Texture2D
 	if not is_instance_valid(texture):
+		EmberDiagnostics.record_warning_once("battlefield-cliff-sprite-missing", "Часть декоративных скал в бою недоступна. Базовая поверхность останется рабочей.", "BattlefieldVisuals._add_cliff_sprite", false)
 		push_warning("BattlefieldVisuals: missing cliff tile %s" % texture_path)
 		return false
 	var sprite := Sprite3D.new()

@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: compact world uses a 72-hex radius and 15,769 playable cells
+PASS: standard world uses an 81-hex radius and 19,927 playable cells
+PASS: large world preserves the original 89-hex radius and 24,031 playable cells
+PASS: unknown or legacy world-size values safely normalize to the original large world
+PASS: unknown or legacy difficulty values safely normalize to standard difficulty
+PASS: story difficulty reduces AI income and increases its military upkeep
+PASS: standard difficulty preserves existing AI economy and upkeep
+PASS: veteran difficulty strengthens AI income and lowers its military upkeep
+PASS: small active world reports the correct playable hex count
+PASS: small enforces its selected world boundary
+PASS: small keeps all nine AI capitals inside the world with unique cells
+PASS: fog coordinates retain the same max-grid encoding in small worlds
+PASS: standard active world reports the correct playable hex count
+PASS: standard enforces its selected world boundary
+PASS: standard keeps all nine AI capitals inside the world with unique cells
+PASS: fog coordinates retain the same max-grid encoding in standard worlds
+PASS: large active world reports the correct playable hex count
+PASS: large enforces its selected world boundary
+PASS: large keeps all nine AI capitals inside the world with unique cells
+PASS: fog coordinates retain the same max-grid encoding in large worlds
+PASS: new campaign stores both selected setup options
+PASS: selected world size is applied before campaign generation
+PASS: smaller world sizes retain all nine AI kingdoms
+PASS: all AI capitals and starting armies are generated inside the compact world
+PASS: valid starter faction can complete a story-difficulty campaign setup
+PASS: story difficulty applies its player starting reserves exactly once
+PASS: a new campaign is marked for first-run tutorial until it is completed
+PASS: campaign setup and tutorial completion save successfully
+PASS: world size, difficulty and tutorial completion survive save/load
+PASS: campaign setup uses optional fields without changing SAVE_VERSION
+PASS: a pre-setup save without a world-size field remains on the original map
+PASS: a pre-setup save without difficulty remains at standard balance
+All 32 campaign setup checks passed.

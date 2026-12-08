@@ -5,6 +5,7 @@ const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
 const ArmyUpgradeCatalogScript = preload("res://scripts/army_upgrade_catalog.gd")
 const KingdomAIScript = preload("res://scripts/kingdom_ai.gd")
 const BattleUnitScript = preload("res://scripts/battle_unit.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 var _failures: int = 0
 
@@ -91,7 +92,10 @@ func _run() -> void:
 	_check(is_equal_approx(upgraded_cavalry.charge_multiplier, 1.76), "rank-two cavalry equipment changes the actual charge multiplier")
 
 	state.new_campaign()
-	_check(state.begin_battle(), "progression integration test can begin a campaign battle")
+	var battle_target: Dictionary = state.kingdoms[0]
+	battle_target["army_cell"] = WorldGeneratorScript.cell_to_array(state.player_cell + Vector2i(1, 0))
+	state.kingdoms[0] = battle_target
+	_check(state.begin_battle("", 0), "progression integration test can begin a campaign battle against an adjacent army")
 	var battle_players: Array[Dictionary] = [{
 		"role": "melee",
 		"health": 100.0,
@@ -107,6 +111,11 @@ func _run() -> void:
 
 	state.free()
 	elite.free()
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	upgraded_archer.free()
 	upgraded_spearman.free()
 	upgraded_cavalry.free()

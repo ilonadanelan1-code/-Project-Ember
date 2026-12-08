@@ -1,0 +1,33 @@
+Project Ember v0.52.58 — Corrective QA Pass 40
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Focused runtime smoke tests: 270 PASS / 0 FAIL across 9 processes.
+- campaign_player_peace_clears_ai_siege_smoke_test: 12/12
+- campaign_capture_war_order_remap_smoke_test: 21/21
+- city_siege_smoke_test: 28/28
+- ai_siege_relief_live_allies_smoke_test: 10/10
+- ai_last_city_rear_threat_siege_recall_smoke_test: 29/29
+- campaign_siege_retry_index_remap_smoke_test: 11/11
+- diplomacy_smoke_test: 109/109
+- campaign_smoke_test: 19/19
+- android_release_readiness_smoke_test: 31/31
+
+Additional non-runtime validations:
+- Project-context GDScript parser: 239 checked / 0 failed.
+- City siege static validation: 69/69 checks passed.
+- Persistence/structure static validation: 39/39 checks passed.
+
+All focused runtime processes exited with code 0. Final logs contain no TEST FAILED,
+SCRIPT ERROR, Parse Error, ObjectDB leak or resources-still-in-use warning.
+
+Production fix:
+- Player-accepted and AI-accepted peace now use the same CampaignState finalizer.
+- The finalizer clears the AI field-war order, player-led sieges on AI cities, and AI-led
+  siege markers on player cities immediately.
+- Both diplomacy entry points are covered by the integration test.
+
+SAVE_VERSION: Campaign=1, Live World=1.
+Full project smoke suite: not run (deferred until user requests).
+Long-duration autonomous world simulation: not run.
+Android APK export: not run; Android build-tools unavailable in this environment.
+Physical Android-device validation: not run.

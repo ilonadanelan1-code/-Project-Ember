@@ -1,0 +1,115 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: CampaignState startup workers finish before the layer-visual fixture
+PASS: layer visual test uses the production Live World strategic map
+PASS: initial world-space layers are built in frame-budgeted slices
+PASS: visual political map covers every active-world hex, including explicit water cells
+PASS: every land hex receives a nearest-realm visual region
+PASS: water remains unpainted in the political territory layer
+PASS: visual territory map displays several distinct realms rather than isolated city circles
+PASS: visual territory partition never mutates the real gameplay ownership lookup
+PASS: observer capital is assigned to the observer's visual realm
+PASS: kingdom 0 capital keeps its own visual color
+PASS: kingdom 1 capital keeps its own visual color
+PASS: kingdom 2 capital keeps its own visual color
+PASS: kingdom 3 capital keeps its own visual color
+PASS: kingdom 4 capital keeps its own visual color
+PASS: kingdom 5 capital keeps its own visual color
+PASS: kingdom 6 capital keeps its own visual color
+PASS: kingdom 7 capital keeps its own visual color
+PASS: kingdom 8 capital keeps its own visual color
+PASS: political layer activates
+PASS: political map layer cache completes asynchronously
+PASS: political layer uses high-contrast alpha 0.30
+PASS: political layer exposes a complete on-map legend
+PASS: political layer does not emit per-cell ownership polygons
+PASS: political layer preserves the full set of painted land cells
+PASS: political layer uses a single ownership-texture draw call
+PASS: political layer rebuilds its fill texture only when the layer changes
+PASS: political layer keeps territory boundaries in a retained child layer
+PASS: political layer batches country borders into shadow and colored passes
+PASS: political layer renders both border passes with antialiasing
+PASS: political layer does not render country borders as decorative circles
+PASS: political layer retains the road geometry cache
+PASS: political layer retains the coastline geometry cache
+PASS: political layer retains the diplomacy cache node without forcing visible relation draws
+PASS: military layer activates
+PASS: military map layer cache completes asynchronously
+PASS: military layer uses high-contrast alpha 0.30
+PASS: military layer exposes a complete on-map legend
+PASS: military layer does not emit per-cell ownership polygons
+PASS: military layer preserves the full set of painted land cells
+PASS: military layer uses a single ownership-texture draw call
+PASS: military layer rebuilds its fill texture only when the layer changes
+PASS: military layer keeps territory boundaries in a retained child layer
+PASS: military layer batches country borders into shadow and colored passes
+PASS: military layer renders both border passes with antialiasing
+PASS: military layer does not render country borders as decorative circles
+PASS: military layer retains the road geometry cache
+PASS: military layer retains the coastline geometry cache
+PASS: military layer retains the diplomacy cache node without forcing visible relation draws
+PASS: diplomatic layer activates
+PASS: diplomatic map layer cache completes asynchronously
+PASS: diplomatic layer uses high-contrast alpha 0.64
+PASS: diplomatic layer exposes a complete on-map legend
+PASS: diplomatic layer does not emit per-cell ownership polygons
+PASS: diplomatic layer preserves the full set of painted land cells
+PASS: diplomatic layer uses a single ownership-texture draw call
+PASS: diplomatic layer rebuilds its fill texture only when the layer changes
+PASS: diplomatic layer keeps territory boundaries in a retained child layer
+PASS: diplomatic layer batches country borders into shadow and colored passes
+PASS: diplomatic layer renders both border passes with antialiasing
+PASS: diplomatic layer does not render country borders as decorative circles
+PASS: diplomatic layer retains the road geometry cache
+PASS: diplomatic layer retains the coastline geometry cache
+PASS: diplomatic layer keeps the relation cache warm
+PASS: economic layer activates
+PASS: economic map layer cache completes asynchronously
+PASS: economic layer uses high-contrast alpha 0.76
+PASS: economic layer exposes a complete on-map legend
+PASS: economic layer does not emit per-cell ownership polygons
+PASS: economic layer preserves the full set of painted land cells
+PASS: economic layer uses a single ownership-texture draw call
+PASS: economic layer rebuilds its fill texture only when the layer changes
+PASS: economic layer keeps territory boundaries in a retained child layer
+PASS: economic layer batches country borders into shadow and colored passes
+PASS: economic layer renders both border passes with antialiasing
+PASS: economic layer does not render country borders as decorative circles
+PASS: economic layer retains the road geometry cache
+PASS: economic layer retains the coastline geometry cache
+PASS: economic layer retains the diplomacy cache node without forcing visible relation draws
+PASS: unchanged owner signature stays ready without a new full-world pass
+PASS: dynamic turn notification does not rebuild static map caches when settlements are unchanged
+PASS: unchanged owner signature reuses the same fill texture
+PASS: every simulation notification invalidates dynamic army positions and war arrows
+PASS: legacy ownership notification remains compatible and also refreshes dynamic world state
+PASS: capital move rebuilds affected ownership in bounded frame slices
+PASS: capital ownership source change triggers a retained cache rebuild
+PASS: ownership change refreshes the political fill texture
+PASS: all ten realms receive distinct saturated political colors
+PASS: legacy territory-border helper remains available for compatibility
+PASS: legacy diplomatic-link helper remains available for compatibility
+PASS: territory borders render from a retained child layer
+PASS: player national borders use a cool blue identity instead of generic gold
+PASS: disputed borders keep a distinct amber warning color
+PASS: joined boundary segments overlap slightly to avoid raster gaps at hex corners
+PASS: diplomatic links render from a retained child layer
+PASS: cached diplomatic links retain their treaty endpoint markers
+PASS: neutral diplomatic relations do not draw cluttering map spokes
+PASS: war treaty produces a diplomatic map link
+PASS: alliance treaty produces a diplomatic map link
+PASS: strong hostility produces a diplomatic map link
+PASS: all four information layers share one ownership ImageTexture renderer
+PASS: ownership ImageTexture keeps the expected axial texture dimensions
+PASS: economic heatmap assigns a relative color to every realm
+PASS: economic rank normalization separates similar starting economies into visible bands
+PASS: active layer draws its compact on-map legend
+PASS: country nameplates are prepared for inhabited realms
+PASS: country nameplates use the zoom-aware screen-space label pass
+PASS: Live World camera drives the native pixel-art terrain layer
+PASS: terrain layer exposes full-world bake completion for QA
+All Live World layer visual tests passed. Checks: 108.
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

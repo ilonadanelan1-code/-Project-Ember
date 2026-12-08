@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: destructive action does not confirm with a normal press
+PASS: destructive confirmation completes only after a full hold
+PASS: bottom sheet opens
+PASS: bottom sheet closes
+PASS: IconButton enforces a 48 dp target
+PASS: ToastManager keeps at most two simultaneous toasts
+PASS: Haptics rate limit blocks calls before 80 ms
+PASS: Haptics permits the next call at the 80 ms boundary
+All UI foundation smoke tests passed.

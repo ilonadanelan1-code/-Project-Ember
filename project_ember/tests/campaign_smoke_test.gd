@@ -88,6 +88,11 @@ func _run() -> void:
 	_check(state.city_gold == saved_gold, "loading restores the saved active-city economy")
 
 	state.free()
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Campaign smoke tests failed: %d" % _failures)
 		quit(1)

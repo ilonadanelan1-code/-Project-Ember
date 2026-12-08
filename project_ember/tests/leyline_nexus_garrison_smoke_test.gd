@@ -41,8 +41,8 @@ func _find_nexus_index(locations: Array) -> int:
 
 
 func _run() -> void:
-	var seed := 841207
-	var generated := WorldLocationCatalogScript.generate_locations(seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
+	var world_seed := 841207
+	var generated := WorldLocationCatalogScript.generate_locations(world_seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
 	var nexus_index := _find_nexus_index(generated)
 	_check(nexus_index >= 0, "test world contains a leyline nexus")
 	var only_nexus_has_garrison := true
@@ -102,7 +102,7 @@ func _run() -> void:
 	legacy_records[nexus_index]["cleared_by"] = 4
 	legacy_records[nexus_index]["cleared_turn"] = 12
 	legacy_records[nexus_index].erase("garrison")
-	var legacy_normalized := WorldLocationCatalogScript.normalize_locations(legacy_records, seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
+	var legacy_normalized := WorldLocationCatalogScript.normalize_locations(legacy_records, world_seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
 	var legacy_normalized_index := _find_location_index(legacy_normalized, legacy_nexus_id)
 	_check(legacy_normalized_index >= 0 and legacy_normalized[legacy_normalized_index].get("garrison", []).is_empty(), "legacy save without a garrison loads the nexus with an empty garrison")
 	_check(legacy_normalized_index >= 0 and int(legacy_normalized[legacy_normalized_index].get("cleared_by", -2)) == 4, "legacy normalization preserves the existing AI owner id")
@@ -114,7 +114,7 @@ func _run() -> void:
 			ownership_records.append(location.duplicate(true))
 		ownership_records[nexus_index]["cleared"] = owner_id != -2
 		ownership_records[nexus_index]["cleared_by"] = owner_id
-		var normalized_owner := WorldLocationCatalogScript.normalize_locations(ownership_records, seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
+		var normalized_owner := WorldLocationCatalogScript.normalize_locations(ownership_records, world_seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
 		var owner_record: Dictionary = normalized_owner[_find_location_index(normalized_owner, legacy_nexus_id)]
 		ownership_preserved = ownership_preserved and int(owner_record.get("cleared_by", -99)) == owner_id
 	_check(ownership_preserved, "neutral, player and AI owner ids retain the established cleared_by encoding")
@@ -124,7 +124,7 @@ func _run() -> void:
 		if str(copy.get("type", "")) == ArcaneVictoryScript.NEXUS_LOCATION_ID:
 			copy["garrison"] = [oversized[0].duplicate(true)]
 		unowned_garrison_records.append(copy)
-	var unowned_normalized := WorldLocationCatalogScript.normalize_locations(unowned_garrison_records, seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
+	var unowned_normalized := WorldLocationCatalogScript.normalize_locations(unowned_garrison_records, world_seed, WorldGeneratorScript.WORLD_GENERATION_VERSION)
 	var unowned_nexus := unowned_normalized[_find_location_index(unowned_normalized, legacy_nexus_id)]
 	_check(unowned_nexus.get("garrison", []).is_empty(), "neutral or uncleared nexus cannot retain stored garrison units")
 
@@ -166,7 +166,7 @@ func _run() -> void:
 
 	var state: Variant = CampaignStateScript.new()
 	get_tree().root.add_child(state)
-	state.new_campaign(false, seed)
+	state.new_campaign(false, world_seed)
 	state._prevent_save_overwrite = false
 	var state_nexus_index := _find_nexus_index(state.neutral_locations)
 	_check(state_nexus_index >= 0, "campaign state exposes a generated nexus for transfer and persistence tests")

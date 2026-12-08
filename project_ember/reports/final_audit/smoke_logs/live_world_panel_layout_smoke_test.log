@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Live World initializes its production map and HUD
+PASS: compact top row and bottom control bar are present
+PASS: event feed is collapsed by default
+PASS: navigation is collapsed by default
+PASS: map legend is hidden by default
+PASS: FPS overlay is present in Live World
+PASS: FPS overlay starts as a compact FPS button
+PASS: detailed profiler is closed by default
+PASS: 1612×720: top row does not overlap bottom controls
+PASS: 1612×720: collapsed FPS button is above and clear of bottom controls
+PASS: 1612×720: top row remains within viewport width
+PASS: 1612×720: bottom controls remain within viewport width
+PASS: 1612×720: seven-row legend fits inside the safe area
+PASS: 1612×720: legend remains inside simulated cutout/rounded-corner insets
+PASS: 16:9: top row does not overlap bottom controls
+PASS: 16:9: collapsed FPS button is above and clear of bottom controls
+PASS: 16:9: top row remains within viewport width
+PASS: 16:9: bottom controls remain within viewport width
+PASS: 16:9: seven-row legend fits inside the safe area
+PASS: 16:9: legend remains inside simulated cutout/rounded-corner insets
+PASS: 19.5:9: top row does not overlap bottom controls
+PASS: 19.5:9: collapsed FPS button is above and clear of bottom controls
+PASS: 19.5:9: top row remains within viewport width
+PASS: 19.5:9: bottom controls remain within viewport width
+PASS: 19.5:9: seven-row legend fits inside the safe area
+PASS: 19.5:9: legend remains inside simulated cutout/rounded-corner insets
+PASS: 20:9: top row does not overlap bottom controls
+PASS: 20:9: collapsed FPS button is above and clear of bottom controls
+PASS: 20:9: top row remains within viewport width
+PASS: 20:9: bottom controls remain within viewport width
+PASS: 20:9: seven-row legend fits inside the safe area
+PASS: 20:9: legend remains inside simulated cutout/rounded-corner insets
+PASS: event feed is the only expanded utility panel
+PASS: opening navigation automatically closes the event feed
+PASS: opening legend automatically closes navigation
+PASS: active legend button collapses the legend
+PASS: expanded FPS panel closes navigation
+PASS: FPS report scroll has exactly one content child
+PASS: FPS metrics and benchmark status are inside the same scroll content
+PASS: FPS metrics and benchmark status do not overlap
+PASS: FPS panel collapses back to its compact button
+PASS: Live World SAVE_VERSION remains one
+All 42 Live World panel layout checks passed.
+ERROR: Invalid Task ID
+   at: wait_for_task_completion (core/object/worker_thread_pool.cpp:408)
+   GDScript backtrace (most recent call first):
+       [0] _join_startup_worker_tasks (res://scripts/campaign_state.gd:475)
+       [1] _exit_tree (res://scripts/campaign_state.gd:465)
+WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

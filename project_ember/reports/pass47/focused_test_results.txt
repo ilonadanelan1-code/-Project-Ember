@@ -1,0 +1,18 @@
+Project Ember v0.52.65 — Pass47 focused test results
+Godot 4.7.2.stable.official.ed1daf0bf
+
+COMPLETED PROCESSES:
+1. tests/live_world_autosave_cadence_smoke_test.tscn — 7 PASS / 0 FAIL; exit 0.
+2. tests/live_world_simulation_smoke_test.tscn — 46 PASS / 0 FAIL; exit 0.
+3. tests/save_load_validation_smoke_test.gd — 77 PASS / 0 FAIL; exit 0.
+
+Completed runtime total: 130 PASS / 0 FAIL.
+
+STATIC:
+- tools/qa/static_validate.py — 532/532; exit 0.
+- tools/qa/android_input_lifecycle_validate.py — 65/65; exit 0.
+
+UNFINISHED TEARDOWN (NOT INCLUDED IN COMPLETED RUNTIME TOTAL):
+- tests/android_release_readiness_smoke_test.tscn emitted 31 PASS / 0 FAIL and its final summary, but the process did not return before the tool execution limit. No process exit code is claimed.
+
+Known resource warnings from test shutdown are documented in corrective_qa_pass47_summary.txt.

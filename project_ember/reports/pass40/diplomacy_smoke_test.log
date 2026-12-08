@@ -1,0 +1,112 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: diplomacy starts with the existing nine AI kingdoms
+PASS: relationship matrix contains nine player pairs and 36 AI pairs
+PASS: pair keys are canonical and include player and AI pairs
+PASS: first realm receives the deterministic Aggressor personality
+PASS: second realm receives the deterministic Merchant personality
+PASS: every AI ruler receives a valid persistent alignment
+PASS: every AI ruler receives all six affinity scores
+PASS: AI ruler personality is derived and stored in the kingdom profile
+PASS: leader profiles are deterministic for the same world seed
+PASS: different rulers can develop different personalities from alignment and affinity
+PASS: legacy AI kingdom records gain a valid profile during normalization
+PASS: legacy profile migration is deterministic and does not reroll rulers
+PASS: relationship record explains alignment, affinity, personality and preference modifiers
+PASS: refreshing relationship modifiers never stacks the same bonus twice
+PASS: legacy diplomatic records are upgraded with an opinion breakdown
+PASS: legacy relation receives profile compatibility exactly once
+PASS: aligned leaders with compatible affinities prefer each other over opposing personalities
+PASS: leaders gain affinity when they share a formal ally
+PASS: leaders gain affinity when they share an active enemy
+PASS: a ruler's stated likes and honorable personality improve the response to a gift
+PASS: action reactions also account for the actor's alignment, personality and leading affinity
+PASS: diplomatic action reaction adds a personality and preference modifier to a gift
+PASS: gift is stored in the relationship's persistent event history
+PASS: the same diplomatic action cannot be applied twice in one turn
+PASS: lifetime positive relation gain from gifts is capped
+PASS: relationship history has a strict per-pair size limit
+PASS: a ruler publicly declares friendship after crossing the relation threshold
+PASS: public diplomatic statements are stored in the persistent pair record
+PASS: legacy save migration preserves and normalizes diplomatic memories
+PASS: gift cooldown and gift cap survive save normalization
+PASS: legacy public diplomatic statements survive normalization
+PASS: a friendly merchant AI can send a real gold gift to the player
+PASS: AI gift is paid from the sender's capital treasury
+PASS: AI gifts are also recorded in relationship memory
+PASS: merchant begins with a modest positive player relationship
+PASS: trade treaty is stored for the correct pair
+PASS: trade treaty uses the six-turn duration
+PASS: trade remains active through its final contracted turn
+PASS: trade is inactive after its expiry turn
+PASS: AI acceptance chance is clamped to five through 95 percent
+PASS: AI negotiation rolls are deterministic for the same campaign state
+PASS: relationship values are clamped when loading saves
+PASS: unknown treaty IDs fall back to peace
+PASS: legacy or partial relationship data receives every missing pair
+PASS: diplomacy normalization preserves the player sentinel and valid AI war participant IDs
+PASS: diplomacy normalization preserves valid AI war participant IDs
+PASS: tribute and vassal records preserve only a valid overlord who belongs to the treaty pair
+PASS: out-of-range war participant IDs are cleared instead of redirected to a real realm
+PASS: invalid or unrelated overlord IDs are cleared instead of redirecting tribute
+PASS: non-integer diplomatic references are rejected without coercion
+PASS: diplomacy normalization clears a war whose attacker and target are the same realm
+PASS: eliminating a third-party war initiator clears stale references without cancelling the surviving bilateral war
+PASS: casus belli rejects string and non-integer kingdom references
+PASS: containment coalition rejects a string kingdom target instead of coercing it
+PASS: containment coalition filters non-integer allies and retains unique valid AI members
+PASS: diplomacy turn processor returns events and pending offers
+PASS: merchant AI can send a concrete trade proposal
+PASS: two AI realms can sign a trade agreement from their relation score
+PASS: AI-AI treaty creation preserves the relation score updated this turn
+PASS: aggressive AI applies deterministic border tension near player territory
+PASS: aggressive border pressure creates a visible casus belli
+PASS: border claim records its concrete reason
+PASS: a player outpost near an AI city creates a distinct outpost encroachment claim
+PASS: legacy relationship records receive an empty casus belli list
+PASS: duplicate causes do not stack multiple active claims
+PASS: casus belli remains active through its eighth turn
+PASS: casus belli expires after its eight-turn window
+PASS: the same affinity improvement creates one permanent claim without stacking
+PASS: different affinity improvement sites retain distinct claims
+PASS: permanent affinity claims survive ordinary claim expiry
+PASS: peace and war justification do not consume permanent affinity claims
+PASS: save normalization preserves permanent source and affinity metadata
+PASS: containment motivation weighs hostility, ruler motive, power, allies and an existing war
+PASS: containment coalition membership and common allies persist in the pair record
+PASS: legacy-compatible normalization preserves optional coalition membership
+PASS: aggressive AI can declare war on a hostile neighbouring realm
+PASS: AI war record stores the casus belli that justified the declaration
+PASS: declaring war consumes the claim used as its justification
+PASS: AI-AI wars can resolve into a four-turn truce after war exhaustion
+PASS: border claim can trigger the AI-AI war that activates allied calls
+PASS: AI ally sends a formal call to war to the player
+PASS: war call preserves the original border claim after declaration consumes it
+PASS: war call gives the player three turns to answer
+PASS: aggressive AI can declare war after sustained border tension
+PASS: stale trade offers are rejected after diplomatic conditions change
+PASS: invalid pending offers are removed after failed acceptance
+PASS: new campaigns initialize all diplomacy relationships
+PASS: new campaigns initialize a persistent player diplomatic profile
+PASS: player profile includes alignment and affinity data
+PASS: player can declare war when no truce blocks it
+PASS: player war declaration succeeds through campaign state
+PASS: war declaration updates the persisted pair record
+PASS: war record stores the declared cause
+PASS: peace proposal becomes available while at war
+PASS: optional diplomacy fields preserve legacy save schema version
+PASS: a first gift is available without a false initial cooldown
+PASS: sending a gift spends the exact gold cost from city treasuries
+PASS: campaign gift persists its cooldown and event history
+PASS: a second gift is blocked during the cooldown
+PASS: player can explicitly decline a formal allied war call
+PASS: refusing a call to war reduces the caller's diplomatic relation
+PASS: player can accept an allied war call while the alliance and war remain active
+PASS: accepting a call to war enters the player into the ally's conflict
+PASS: joined war retains the original conflict cause
+PASS: joined war separately records that the player entered through an allied call
+PASS: player can accept an AI trade offer
+PASS: accepted AI trade offer activates the trade treaty
+PASS: accepted offer is removed from the pending queue
+PASS: accepted offers are reflected in the current relationship record
+All 109 diplomacy checks passed.

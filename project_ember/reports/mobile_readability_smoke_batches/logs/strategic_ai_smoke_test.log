@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: low treasury and negative net income trigger a gold-first plan
+PASS: army target accounts for the existing troops
+PASS: a kingdom without an expansion reserve does not found another city
+PASS: strategic recruitment selects a valid stable unit role
+PASS: recruitment choice is deterministic for identical kingdom state
+PASS: planner detects an active war against the player
+PASS: player remains a valid strategic war target
+PASS: war target selection returns the player army position
+PASS: planner detects AI-versus-AI war treaties
+PASS: war planner chooses only an active treaty opponent
+PASS: one-unit AI avoids an outmatched seven-unit field army and selects the enemy city instead
+PASS: a valid city destination can be retained during a march
+PASS: a captured or replaced city invalidates the previous destination instead of silently retargeting its array index
+PASS: weak-force march fixture finds a traversable land start away from the hostile army
+PASS: a one-unit AI does not initiate a repeated one-versus-seven field battle when a city objective is available
+PASS: numerically superior AI still selects an enemy field army for engagement
+PASS: a retained field-army target follows that army's current position
+PASS: planner never invents a war target during peace
+PASS: peaceful kingdoms have no strategic war destination
+PASS: nearby hostile neighbor triggers defensive readiness before war
+PASS: hostile border threat crosses the deterministic alert threshold
+PASS: defensive alert identifies the hostile neighboring kingdom
+PASS: a threatened but peaceful kingdom may recruit from sufficient reserves
+PASS: a threatened weaker kingdom delays expansion until it can defend itself
+PASS: peace-time threat is exposed as an alert posture
+PASS: hostile relations alone do not start a war
+PASS: pre-war defensive alert does not create an attack destination
+PASS: rival can hold a formal claim during peace
+PASS: nearby incoming casus belli raises a defensive alert even before relations collapse
+PASS: an allied neighbor is excluded from peace-time threat warnings
+PASS: an alliance suppresses hostile-neighbor scoring even with an old claim record
+PASS: a strong nearby neutral neighbor does not trigger a false defensive alert
+PASS: peace-time threat assessment never creates a war target
+PASS: expansion scoring is deterministic and returns a finite value
+PASS: strategic planner counts outpost upkeep as part of the realm economy
+PASS: strategic planner includes outpost stores in the kingdom reserve
+PASS: strategic expansion avoids founding cities beside player outposts
+PASS: war target kind and movement status survive kingdom normalization
+PASS: route diagnostics survive kingdom normalization
+PASS: legacy kingdoms preserve the explicit no-war-target sentinel instead of treating it as the player
+PASS: the strategic planner keeps legacy campaign save schema version one
+PASS: AI kingdoms found additional cities within 180 peaceful turns
+PASS: AI expansion is distributed across several kingdoms, not just one
+PASS: AI uses outposts or additional cities to extend its frontier
+All 44 strategic AI checks passed.

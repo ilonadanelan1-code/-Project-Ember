@@ -1,0 +1,16 @@
+Project Ember v0.52.72 — Pass54 focused runtime results
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+PASS54 eliminated kingdom owned entity load cleanup: 10 PASS / 0 FAIL
+PASS53 dead kingdom diplomacy load cleanup: 9 PASS / 0 FAIL
+PASS52 eliminated kingdom own order cleanup: 79 PASS / 0 FAIL
+Campaign AI kingdom reference normalization: 35 PASS / 0 FAIL
+Simultaneous settlement capture / army split: 20 PASS / 0 FAIL
+Campaign city capture war-order remap: 21 PASS / 0 FAIL
+Campaign city-load remap: 16 PASS / 0 FAIL
+Diplomacy: 109 PASS / 0 FAIL
+
+Total: 299 PASS / 0 FAIL across 8 Godot processes; all process exit codes were 0.
+Known shutdown warning: Pass52, Pass53 and Pass54 processes report 4 ObjectDB instances and 2 resources in use at exit. Their assertions pass and exit code remains 0.
+Godot editor import: completed with exit code 0.
+Full project-wide smoke suite, long-duration simulation, APK export and physical Android testing were not run.

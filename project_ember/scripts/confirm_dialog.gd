@@ -24,6 +24,8 @@ func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = maxi(z_index, 80)
+	_create_modal_input_shield()
 	anchor_left = 0.5
 	anchor_top = 0.5
 	anchor_right = 0.5
@@ -52,6 +54,7 @@ var _hold_elapsed: float = 0.0
 var _hold_active: bool = false
 var _hold_fill: ProgressBar
 var _cancel_button: Button
+var _modal_input_shield: ColorRect
 
 
 func _build_contents() -> void:
@@ -87,12 +90,18 @@ func _build_contents() -> void:
 	column.add_child(row)
 	_cancel_button = Button.new()
 	_cancel_button.text = _cancel_button_text
+	_cancel_button.focus_mode = Control.FOCUS_NONE
+	_cancel_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_cancel_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_cancel_button.custom_minimum_size.y = _dp(48.0)
 	_cancel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cancel_button.pressed.connect(cancel)
 	row.add_child(_cancel_button)
 	_confirm_button = Button.new()
 	_confirm_button.text = _confirm_label
+	_confirm_button.focus_mode = Control.FOCUS_NONE
+	_confirm_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_confirm_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_confirm_button.custom_minimum_size.y = _dp(48.0)
 	_confirm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm_button.button_down.connect(_on_confirm_button_down)
@@ -119,16 +128,36 @@ func _refresh_text() -> void:
 	_hold_elapsed = 0.0
 
 
+func _create_modal_input_shield() -> void:
+	var parent := get_parent()
+	if not is_instance_valid(parent):
+		return
+	_modal_input_shield = ColorRect.new()
+	_modal_input_shield.name = "%sInputShield" % name
+	_modal_input_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_modal_input_shield.color = Color(0.0, 0.0, 0.0, 0.0)
+	_modal_input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	_modal_input_shield.process_mode = Node.PROCESS_MODE_ALWAYS
+	_modal_input_shield.z_index = z_index - 1
+	_modal_input_shield.visible = false
+	parent.add_child(_modal_input_shield)
+	parent.move_child(_modal_input_shield, get_index())
+
+
 func open() -> void:
 	_hold_elapsed = 0.0
 	_hold_active = false
 	_hold_fill.value = 0.0
+	if is_instance_valid(_modal_input_shield):
+		_modal_input_shield.visible = true
 	visible = true
 
 
 func cancel() -> void:
 	_cancel_hold()
 	visible = false
+	if is_instance_valid(_modal_input_shield):
+		_modal_input_shield.visible = false
 	cancelled.emit()
 
 
@@ -153,6 +182,8 @@ func _on_confirm_pressed() -> void:
 		return
 	_cancel_hold()
 	visible = false
+	if is_instance_valid(_modal_input_shield):
+		_modal_input_shield.visible = false
 	confirmed.emit()
 
 
@@ -164,6 +195,8 @@ func _update_hold() -> void:
 	if _hold_elapsed >= hold_duration_seconds:
 		_cancel_hold()
 		visible = false
+		if is_instance_valid(_modal_input_shield):
+			_modal_input_shield.visible = false
 		confirmed.emit()
 
 
@@ -171,3 +204,13 @@ func _cancel_hold() -> void:
 	_hold_active = false
 	if is_instance_valid(_hold_timer):
 		_hold_timer.stop()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_modal_input_shield):
+		_modal_input_shield.queue_free()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cancel_hold()

@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: live ability scene spawns both commanders
+PASS: feature-off battle starts without either live ability system
+PASS: enabling abilities during battle initializes an independent enemy resource/cooldown system
+PASS: enabling abilities during battle also creates the player system and ability dock
+PASS: enemy AI spends a real Rally activation through HeroAbilitySystem
+PASS: enemy AI pays the same shared resource cost as the player
+PASS: feature-enabled enemy no longer double-fires the legacy auto-Rally path
+PASS: source-only runtime may omit derived art; enemy live ability logic still executes
+All 8 live commander integration checks passed.

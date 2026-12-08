@@ -1,0 +1,21 @@
+Project Ember v0.52.55 — Pass 37 focused QA summary
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Focused smoke groups:
+PASS ai_last_city_rear_threat_siege_recall_smoke_test: 29/29
+PASS ai_multi_city_loss_recovery_smoke_test: 23/23
+PASS strategic_ai_multi_front_threat_strength_smoke_test: 12/12
+PASS strategic_ai_smoke_test: 51/51
+PASS city_siege_smoke_test: 28/28
+PASS ai_simultaneous_settlement_capture_army_split_smoke_test: 20/20
+PASS live_world_ai_conquest_smoke_test: 25/25
+PASS android_release_readiness_smoke_test: 31/31
+
+TOTAL: 219 PASS / 0 FAIL across 8 focused processes.
+All 8 test processes exited with code 0. Logs checked: no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak warning, or resources-still-in-use warning.
+
+Project-context parser: 236 scripts checked / 0 errors; process exited with code 0.
+The project-wide smoke suite was not run.
+APK was not exported; no physical-device validation.
+Production GDScript: 90 files; 44,081 nonblank lines excluding full-line comments; 49,600 physical lines.
+Campaign SAVE_VERSION=1; Live World SAVE_VERSION=1.

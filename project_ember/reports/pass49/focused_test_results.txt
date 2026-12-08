@@ -1,0 +1,24 @@
+Godot 4.7.2 Stable — Pass49 focused test results
+
+12 PASS  ai_army_defender_single_battle_per_turn_smoke_test.gd
+11 PASS  kingdom_field_battle_turn_lock_smoke_test.gd
+109 PASS ai_army_war_order_lifecycle_smoke_test.gd
+20 PASS  ai_army_movement_recovery_smoke_test.gd
+7 PASS   ai_army_route_target_revalidation_smoke_test.gd
+8 PASS   ai_army_multi_chokepoint_contention_smoke_test.gd
+20 PASS  ai_simultaneous_settlement_capture_army_split_smoke_test.gd
+25 PASS  live_world_ai_conquest_smoke_test.gd
+21 PASS  campaign_capture_war_order_remap_smoke_test.gd
+57 PASS  ai_army_multi_chokepoint_fairness_smoke_test.gd
+51 PASS  strategic_ai_smoke_test.gd
+3 PASS   campaign_determinism_100_turns_smoke_test.gd
+31 PASS  android_release_readiness_smoke_test.tscn
+
+TOTAL: 375 PASS / 0 FAIL; 13 processes exited with code 0.
+
+Static validators:
+535/535 tools/qa/static_validate.py
+65/65 tools/qa/android_input_lifecycle_validate.py
+
+Pre-fix reproduction (v0.52.66): 3 FAIL / 10 checks. See defender_single_battle_baseline_reproduction.log.
+Final regression: 12 PASS / 0 FAIL. See defender_single_battle.log.

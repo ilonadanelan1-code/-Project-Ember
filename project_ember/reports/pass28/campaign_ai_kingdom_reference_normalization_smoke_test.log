@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds enough legal land cells and a water cell
+PASS: AI kingdom city normalization rejects duplicate cells and preserves the source-index remap
+PASS: AI city normalization rejects cities on water
+PASS: an invalid saved AI capital falls back to the validated template capital
+PASS: AI city normalization rejects fractional cell coordinates
+PASS: player city fixture covers the full supported city-index range
+PASS: war target city index follows the defender's city filtering remap
+PASS: war-target key is rebuilt from the normalized kingdom and city indexes
+PASS: remapped war target retains the same physical city, not a different array entry
+PASS: a war target referencing a discarded defender city is cleared instead of redirected
+PASS: AI war target against the player is remapped after player city filtering
+PASS: pending manual player-city siege index is remapped with its target city
+PASS: an out-of-range war target city index is discarded instead of clamped
+PASS: a fractional war target city index is rejected without integer coercion
+PASS: the highest legitimate player-city target index remains valid
+PASS: a saved military target without a matching war treaty is cleared
+PASS: dead kingdoms are removed from both strategic and active war targets
+PASS: a siege with a living adjacent attacker and an active war treaty is preserved
+PASS: an orphaned siege without a matching war treaty is cleared
+PASS: a player siege remains active when the player army is adjacent and war is active
+PASS: a player siege is cleared when the player army is no longer adjacent
+PASS: AI kingdom-reference normalization keeps campaign save version one
+PASS: AI reference integration fixture writes a valid campaign save
+PASS: corrupt AI city and valid old-index war-target fixture is written
+PASS: CampaignState loads and normalizes AI city references through the real save loader
+PASS: CampaignState filters the water city and retains the surviving city
+PASS: CampaignState remaps the cross-kingdom war target to the same surviving city after load
+PASS: discarded AI city reference fixture is written
+PASS: CampaignState safely loads a dangling AI target reference
+PASS: CampaignState clears a target to a discarded city instead of redirecting it to the surviving city
+All AI kingdom-reference normalization checks passed: 30 checks.

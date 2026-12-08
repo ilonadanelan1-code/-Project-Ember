@@ -1,0 +1,41 @@
+Project Ember v0.52.61 — Corrective QA Pass 43
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Focused runtime verification: 107 PASS / 0 FAIL across 4 processes.
+
+Test groups:
+- campaign_battle_entry_guards_smoke_test: 33 PASS
+- campaign_player_peace_clears_ai_siege_smoke_test: 12 PASS
+- campaign_repeated_city_attack_after_peace_smoke_test: 31 PASS
+- android_release_readiness_smoke_test scene: 31 PASS
+
+Final targeted logs contain no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak or resources-still-in-use warning markers.
+
+Production fix:
+- CampaignState.begin_player_city_defense_battle() now validates that both the defending city and attacking army coordinates are inside the world before checking adjacency. Malformed coordinates that previously could be identical sentinels no longer allow an invalid battle entry.
+
+Regression coverage:
+- Added a fixture with matching out-of-world city and army coordinates.
+- Added assertions that the defense entry is rejected and tactical battle state remains inactive.
+- Updated Android release readiness version assertions for 0.52.61 / 52061.
+
+Release metadata:
+- Application version: 0.52.61
+- Android versionName: 0.52.61
+- Android versionCode: 52061
+- Android export path: build/Project-Ember-v0.52.61-arm64.apk
+- Campaign SAVE_VERSION: 1
+- Live World SAVE_VERSION: 1
+- ARM64, landscape, GL Compatibility profile retained.
+
+Not performed:
+- Full project-context parser suite.
+- Full project smoke suite.
+- Long-duration autonomous Live World simulation.
+- APK export or physical Android-device test.
+- Economy, combat balance, population formulas or save format changes.
+
+Production GDScript under scripts/:
+- 90 files
+- 44,135 non-empty non-comment lines
+- 49,667 physical lines including blank lines and comments.

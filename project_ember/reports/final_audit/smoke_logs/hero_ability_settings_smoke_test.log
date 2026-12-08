@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: project feature flag is disabled by default
+PASS: fresh v2 device preference defaults to disabled
+PASS: legacy rc2 enabled preference is ignored
+PASS: gear settings contains the hero abilities test checkbox
+PASS: checkbox uses the requested label
+PASS: checkbox reflects default-off state
+PASS: turning checkbox on changes the device preference
+PASS: turning checkbox on enables B2 abilities
+PASS: enabled player settings file can be reloaded
+PASS: enabled state persists in v2 settings
+PASS: disabled player settings file can be reloaded
+PASS: disabled state persists in v2 settings
+PASS: turning checkbox off disables abilities
+All 13 hero ability settings checks passed.

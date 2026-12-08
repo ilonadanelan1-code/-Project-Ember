@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: roads and trade routes preserve save schema version one
+PASS: new campaigns begin without player-built trade routes
+PASS: cities have no trade income before a route is built
+PASS: test world contains a nearby land route candidate
+PASS: route quote accepts a fully explored land corridor in friendly or unclaimed territory
+PASS: route quote uses the deterministic axial hex distance
+PASS: road gold cost scales with route length
+PASS: road production cost scales with route length
+PASS: player can build a road and activate a trade route
+PASS: one route is registered at both endpoint cities
+PASS: built road remains operational across its explored land corridor
+PASS: both connected cities gain one gold of trade income per turn
+PASS: active city economy includes its trade-route gold
+PASS: city panel summary names the connected trade partner
+PASS: road construction charges the source city's gold
+PASS: road construction charges the source city's stored production
+PASS: duplicate routes between the same pair are rejected
+PASS: city tracks two separate trade connections
+PASS: a third connection is rejected by the per-city trade route cap
+PASS: trade route can be saved in the existing campaign format
+PASS: campaign with a trade route reloads
+PASS: trade route record survives save and load
+PASS: both city bonuses survive save and load
+PASS: restored road retains its validated land path
+PASS: legacy saves without trade-route data normalize to no routes
+PASS: malformed self-routes are ignored during normalization
+PASS: enemy-controlled corridor suspends trade income while retaining the road
+All 27 trade route checks passed.

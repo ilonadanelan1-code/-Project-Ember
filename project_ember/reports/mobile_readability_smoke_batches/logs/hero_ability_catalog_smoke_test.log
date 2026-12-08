@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: feature flag is disabled by default
+PASS: catalog has four abilities
+PASS: ability costs are distinct
+PASS: resource constants match B1 tuning
+PASS: hero_rally has data
+PASS: hero_rally cooldown is 10–20 seconds
+PASS: hero_rally has a single-line HUD caption
+PASS: hero_heal has data
+PASS: hero_heal cooldown is 10–20 seconds
+PASS: hero_heal has a single-line HUD caption
+PASS: hero_breakthrough has data
+PASS: hero_breakthrough cooldown is 10–20 seconds
+PASS: hero_breakthrough has a single-line HUD caption
+PASS: hero_fear has data
+PASS: hero_fear cooldown is 10–20 seconds
+PASS: hero_fear has a single-line HUD caption
+PASS: Leadership I unlocks Rally
+PASS: Leadership III unlocks Heal
+PASS: Tactics II unlocks Breakthrough
+PASS: Might II unlocks Fear
+PASS: unranked hero unlocks no abilities
+All hero ability catalog tests passed.

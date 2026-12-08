@@ -1,0 +1,31 @@
+Project Ember v0.52.47 — Corrective QA Pass 29
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+Focused checks only (not the full project test suite):
+- AI army war-order lifecycle: 109 PASS
+- CampaignState city capture and index remapping: 17 PASS
+- Live World diplomacy and real AI-AI peace cleanup: 22 PASS
+- AI army route target revalidation: 7 PASS
+- AI commander city references: 12 PASS
+- Campaign AI kingdom reference normalization: 30 PASS
+- Campaign runtime: 19 PASS
+- Diplomacy: 109 PASS
+- Player army: 58 PASS
+- Strategic AI: 51 PASS
+- Live World AI conquest: 25 PASS
+- Forced truce: 22 PASS
+- Android Release Readiness: 31 PASS
+
+Total: 512 PASS / 0 FAIL across 13 focused test processes.
+All processes exited with code 0.
+Final logs contain no ObjectDB leak or "resources still in use" warnings.
+
+Not performed:
+- Full project parser/test suite.
+- Long-duration autonomous simulation.
+- Android APK export or physical Android-device test.
+
+Campaign SAVE_VERSION: 1
+Live World SAVE_VERSION: 1
+Application version: 0.52.47
+Android versionCode: 52047

@@ -186,6 +186,12 @@ func _run() -> void:
 	ProjectSettings.set_setting(Catalog.FEATURE_SETTING, original_project_gate)
 	if is_instance_valid(_arena):
 		_arena.queue_free()
+	await process_frame
+	var audio_manager := root.get_node_or_null("AudioManager")
+	if audio_manager != null:
+		audio_manager.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures == 0:
 		print("All %d live commander ability AI checks passed." % _checks)
 	else:

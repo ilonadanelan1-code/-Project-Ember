@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: pathfinding fixture starts on land
+PASS: pathfinding fixture target is on land
+PASS: fixture blocks the only direct closer cell
+PASS: army finds a detour around a blocked direct route
+PASS: army does not enter a neutral-location blocker
+PASS: army route remains on traversable land
+PASS: first step deliberately routes around the obstacle instead of greedily getting stuck
+PASS: army waits safely when every exit is blocked
+All kingdom pathfinding smoke tests passed: 8 checks.

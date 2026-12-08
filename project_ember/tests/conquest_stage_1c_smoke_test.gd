@@ -1,6 +1,7 @@
 extends SceneTree
 
 const CampaignStateScript = preload("res://scripts/campaign_state.gd")
+const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 
 var _checks := 0
 var _failures := 0
@@ -36,6 +37,7 @@ func _run() -> void:
 	attacker["army"] = _force(3)
 	attacker["army_cell"] = [capital_state.city_cell.x + 1, capital_state.city_cell.y]
 	capital_state.kingdoms[0] = attacker
+	DiplomacyCatalogScript.set_treaty(capital_state.diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, 0, "war", capital_state.turn_number)
 	_check(capital_state.begin_player_city_defense_battle(0, 0), "the capital can enter the existing manual-defense battle")
 	var no_defenders: Array[Dictionary] = []
 	capital_state.complete_battle(no_defenders, _force(2), false, {"enemy_kills": 1, "enemy_damage": 20.0})
@@ -57,6 +59,7 @@ func _run() -> void:
 	frontier_attacker["army"] = _force(3)
 	frontier_attacker["army_cell"] = [frontier_state.city_cell.x + 1, frontier_state.city_cell.y]
 	frontier_state.kingdoms[0] = frontier_attacker
+	DiplomacyCatalogScript.set_treaty(frontier_state.diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, 0, "war", frontier_state.turn_number)
 	_check(frontier_state.begin_player_city_defense_battle(0, 0), "a non-capital settlement can be attacked")
 	frontier_state.complete_battle(no_defenders, _force(2), false, {"enemy_kills": 1, "enemy_damage": 20.0})
 	_check(not frontier_state.player_capital_lost and not frontier_state.campaign_lost, "losing a non-capital settlement does not end the campaign")
@@ -82,6 +85,7 @@ func _run() -> void:
 	empty_attacker["army"] = _force(3)
 	empty_attacker["army_cell"] = [empty_state.city_cell.x + 1, empty_state.city_cell.y]
 	empty_state.kingdoms[0] = empty_attacker
+	DiplomacyCatalogScript.set_treaty(empty_state.diplomacy_relations, DiplomacyCatalogScript.PLAYER_ID, 0, "war", empty_state.turn_number)
 	_check(empty_state.begin_player_city_defense_battle(0, 0), "an empty capital garrison is captured without starting a tactical battle")
 	_check(empty_state.player_capital_lost and empty_state.campaign_lost and not empty_state.battle_in_progress, "empty-garrison capital capture still ends the campaign")
 
@@ -111,6 +115,11 @@ func _run() -> void:
 	auto_state.queue_free()
 	migrated_state.queue_free()
 	await process_frame
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null and audio.has_method("_shutdown_audio"):
+		audio.call("_shutdown_audio")
+		await process_frame
+		await create_timer(0.15).timeout
 	if _failures > 0:
 		printerr("Conquest Stage 1c smoke tests failed: %d/%d" % [_failures, _checks])
 		quit(1)

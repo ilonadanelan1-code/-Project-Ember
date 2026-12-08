@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture corridor consists of land cells
+PASS: fixture creates blocked terrain around the one-cell corridor
+PASS: western army enters the corridor through its free first cell
+PASS: eastern army enters the opposite end of the corridor
+PASS: reproduction confirms both peaceful armies become mutually blocked
+PASS: the blocked armies occupy adjacent cells without overlapping
+PASS: both blocked armies retain pathfinding retry state
+PASS: mutually blocked peaceful armies perform a coordinated adjacent-cell swap
+PASS: the two armies exchange positions atomically without stacking
+PASS: the swap never places both armies on one cell
+PASS: both stale route caches are cleared after the crossing
+PASS: western army can continue toward its own target after yielding
+PASS: eastern army can continue toward its own target after yielding
+PASS: _move_army integration performs the coordinated passage crossing
+PASS: integrated movement keeps army occupancy unique after the swap
+PASS: western expedition resumes movement after passing
+PASS: eastern expedition resumes movement after passing
+PASS: both expeditions retain their independent destinations across the crossing
+PASS: hostile armies never use peaceful position-swap movement
+PASS: armies moving in the same direction are not unnecessarily swapped
+AI army chokepoint contention tests passed: 20 checks.

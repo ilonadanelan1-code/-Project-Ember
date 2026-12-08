@@ -1,0 +1,61 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: 4 armies / order 0: all corridor and target cells are land
+PASS: 4 armies / order 0: no two active armies ever occupy the same cell
+PASS: 4 armies / order 0: per-cell army occupancy never exceeds one
+PASS: 4 armies / order 0: every army clears its own assigned destination
+PASS: 4 armies / order 0: target ownership is preserved for every kingdom
+PASS: 4 armies / order 1: all corridor and target cells are land
+PASS: 4 armies / order 1: no two active armies ever occupy the same cell
+PASS: 4 armies / order 1: per-cell army occupancy never exceeds one
+PASS: 4 armies / order 1: every army clears its own assigned destination
+PASS: 4 armies / order 1: target ownership is preserved for every kingdom
+PASS: 4 armies / order 1: changing processing order does not reassign any destination
+PASS: 4 armies / order 1: destination completion stays within twelve turns of baseline order (three maximum movement intervals)
+PASS: 4 armies / order 2: all corridor and target cells are land
+PASS: 4 armies / order 2: no two active armies ever occupy the same cell
+PASS: 4 armies / order 2: per-cell army occupancy never exceeds one
+PASS: 4 armies / order 2: every army clears its own assigned destination
+PASS: 4 armies / order 2: target ownership is preserved for every kingdom
+PASS: 4 armies / order 2: changing processing order does not reassign any destination
+PASS: 4 armies / order 2: destination completion stays within twelve turns of baseline order (three maximum movement intervals)
+PASS: 5 armies / order 0: all corridor and target cells are land
+PASS: 5 armies / order 0: no two active armies ever occupy the same cell
+PASS: 5 armies / order 0: per-cell army occupancy never exceeds one
+PASS: 5 armies / order 0: every army clears its own assigned destination
+PASS: 5 armies / order 0: target ownership is preserved for every kingdom
+PASS: 5 armies / order 1: all corridor and target cells are land
+PASS: 5 armies / order 1: no two active armies ever occupy the same cell
+PASS: 5 armies / order 1: per-cell army occupancy never exceeds one
+PASS: 5 armies / order 1: every army clears its own assigned destination
+PASS: 5 armies / order 1: target ownership is preserved for every kingdom
+PASS: 5 armies / order 1: changing processing order does not reassign any destination
+PASS: 5 armies / order 1: destination completion stays within twelve turns of baseline order (three maximum movement intervals)
+PASS: 5 armies / order 2: all corridor and target cells are land
+PASS: 5 armies / order 2: no two active armies ever occupy the same cell
+PASS: 5 armies / order 2: per-cell army occupancy never exceeds one
+PASS: 5 armies / order 2: every army clears its own assigned destination
+PASS: 5 armies / order 2: target ownership is preserved for every kingdom
+PASS: 5 armies / order 2: changing processing order does not reassign any destination
+PASS: 5 armies / order 2: destination completion stays within twelve turns of baseline order (three maximum movement intervals)
+PASS: 6 armies / order 0: all corridor and target cells are land
+PASS: 6 armies / order 0: no two active armies ever occupy the same cell
+PASS: 6 armies / order 0: per-cell army occupancy never exceeds one
+PASS: 6 armies / order 0: every army clears its own assigned destination
+PASS: 6 armies / order 0: target ownership is preserved for every kingdom
+PASS: 6 armies / order 1: all corridor and target cells are land
+PASS: 6 armies / order 1: no two active armies ever occupy the same cell
+PASS: 6 armies / order 1: per-cell army occupancy never exceeds one
+PASS: 6 armies / order 1: every army clears its own assigned destination
+PASS: 6 armies / order 1: target ownership is preserved for every kingdom
+PASS: 6 armies / order 1: changing processing order does not reassign any destination
+PASS: 6 armies / order 1: destination completion stays within twelve turns of baseline order (three maximum movement intervals)
+PASS: 6 armies / order 2: all corridor and target cells are land
+PASS: 6 armies / order 2: no two active armies ever occupy the same cell
+PASS: 6 armies / order 2: per-cell army occupancy never exceeds one
+PASS: 6 armies / order 2: every army clears its own assigned destination
+PASS: 6 armies / order 2: target ownership is preserved for every kingdom
+PASS: 6 armies / order 2: changing processing order does not reassign any destination
+PASS: 6 armies / order 2: destination completion stays within twelve turns of baseline order (three maximum movement intervals)
+Maximum completion-time variance across processing orders: 10 turns (limit 12).
+AI multi-army fairness tests passed: 57 checks.

@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUG weak_first={ "turn": 20, "economy_focus": "military", "war_active": true, "threatened": true, "threat_score": 100, "threat_source_id": 2, "defensive_posture": "war", "nearest_threat_distance": 1, "army_strength": 169.125, "threat_strength": 33.825, "strongest_threat_strength": 405.9, "gold_reserve": 10000, "capital_gold": 10000, "expansion_reserve_required": 98, "food_reserve": 100, "production_reserve": 500, "gold_income": 17, "food_income": 15, "production_income": 12, "upkeep": 6, "army_upkeep": 6, "settlement_upkeep": 0, "outpost_count": 0, "settlement_count": 1, "net_gold_per_turn": 11, "desired_army_size": 11, "can_recruit": true, "recruit_role": "ranged", "recruit_unlock_building": "archery_range", "expansion_allowed": false }
+DEBUG strong_first={ "turn": 20, "economy_focus": "military", "war_active": true, "threatened": true, "threat_score": 100, "threat_source_id": 2, "defensive_posture": "war", "nearest_threat_distance": 1, "army_strength": 169.125, "threat_strength": 405.9, "strongest_threat_strength": 405.9, "gold_reserve": 10000, "capital_gold": 10000, "expansion_reserve_required": 98, "food_reserve": 100, "production_reserve": 500, "gold_income": 17, "food_income": 15, "production_income": 12, "upkeep": 6, "army_upkeep": 6, "settlement_upkeep": 0, "outpost_count": 0, "settlement_count": 1, "net_gold_per_turn": 11, "desired_army_size": 11, "can_recruit": true, "recruit_role": "ranged", "recruit_unlock_building": "archery_range", "expansion_allowed": false }
+PASS: the threatened state is detected with a weak nearest and strong farther enemy
+PASS: the planner keeps nearest and strongest threat strengths as separate values
+PASS: a strong secondary front prevents expansion even when a weaker enemy is closer
+PASS: moving the strong army to the nearest front preserves the same defensive decision
+PASS: the strongest-threat assessment is independent of which enemy is encountered first
+PASS: the threatened realm is assigned an elevated defensive army target
+PASS: the one-city realm with adequate reserves is allowed to rebuild its field army
+PASS: the surviving city accepts a post-loss AI order
+PASS: the surviving city prioritizes army replacement while under military threat
+PASS: the surviving realm still tracks active wars after all field armies are lost
+PASS: empty enemy field armies do not create false physical threats
+PASS: an empty field army contributes no military threat strength
+AI_MULTI_FRONT_THREAT_STRENGTH_SUMMARY checks=12 failures=0

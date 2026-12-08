@@ -10,6 +10,7 @@ const TouchGestureRouterScript = preload("res://scripts/touch_gesture_router.gd"
 const ToastManagerScript = preload("res://scripts/toast_manager.gd")
 const ConfirmDialogScript = preload("res://scripts/confirm_dialog.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const MapGeometryCatalogScript = preload("res://scripts/map_geometry_catalog.gd")
 const CityDevelopmentCatalogScript = preload("res://scripts/city_development_catalog.gd")
 const WorldLocationCatalogScript = preload("res://scripts/world_location_catalog.gd")
 const HeroAbilityCatalogScript = preload("res://scripts/hero_ability_catalog.gd")
@@ -18,6 +19,9 @@ const CampaignSetupCatalogScript = preload("res://scripts/campaign_setup_catalog
 const DiplomacyCatalogScript = preload("res://scripts/diplomacy_catalog.gd")
 const TerritoryCatalogScript = preload("res://scripts/territory_catalog.gd")
 const HexTerrainTileMapRendererScript = preload("res://scripts/hex_terrain_tilemap_renderer.gd")
+const LiveWorldCachedMapLayerScript = preload("res://scripts/live_world_cached_map_layer.gd")
+const LiveWorldArmyMotionLayerScript = preload("res://scripts/live_world_army_motion_layer.gd")
+const PerformanceCostTrackerScript = preload("res://scripts/performance_cost_tracker.gd")
 const StrategicMapDetailsScript = preload("res://scripts/strategic_map_details.gd")
 const GameIconCatalogScript = preload("res://scripts/game_icon_catalog.gd")
 const LordCatalogScript = preload("res://scripts/lord_catalog.gd")
@@ -25,16 +29,28 @@ const ItemCatalogScript = preload("res://scripts/item_catalog.gd")
 const SettlementCatalogScript = preload("res://scripts/settlement_catalog.gd")
 const UnitCatalogScript = preload("res://scripts/unit_catalog.gd")
 const ConquestCatalogScript = preload("res://scripts/conquest_catalog.gd")
-const CITY_MARKER_ATLAS: Texture2D = preload("res://assets/map/city_marker_atlas.png")
+const RandomEventCatalogScript = preload("res://scripts/world_random_event_catalog.gd")
+const CitySiegeCatalogScript = preload("res://scripts/city_siege_catalog.gd")
+const LiveWorldMapVisualCatalogScript = preload("res://scripts/live_world_map_visual_catalog.gd")
 
 ## Explored-world strategic map: fog of war, viewport streaming and AI kingdom markers.
 
 const MAP_RADIUS := WorldGeneratorScript.WORLD_RADIUS
-const HEX_SIZE := 30.0
+const HEX_SIZE := MapGeometryCatalogScript.HEX_SIZE
 const MAP_ZOOM_MIN := 0.075
 const MAP_ZOOM_MAX := 1.25
+const LIVE_WORLD_ZOOM_MIN := 0.035
+const LIVE_WORLD_ZOOM_MAX := 0.56
 # While the camera is moving, keep the map legible but defer expensive cartographic overlays.
-const MAP_MOTION_DETAIL_COOLDOWN_MS := 160
+const MAP_MOTION_DETAIL_COOLDOWN_MS := 250
+const LIVE_WORLD_CACHE_SLICE_USEC := 2200
+const LIVE_WORLD_CACHE_CHECK_INTERVAL := 24
+const MAX_VISIBLE_EVENT_BADGES := 48
+const HEX_CORNER_OFFSETS: Array[Vector2] = [
+	Vector2(25.980762, -15.0), Vector2(25.980762, 15.0),
+	Vector2(0.0, 30.0), Vector2(-25.980762, 15.0),
+	Vector2(-25.980762, -15.0), Vector2(0.0, -30.0),
+]
 const TUTORIAL_STEPS := [
 	{
 		"title": "Исследуй земли",
@@ -59,6 +75,14 @@ const TUTORIAL_STEPS := [
 ]
 const PLAYER_TEAM_COLOR := Palette.PLAYER_TEAM
 const ENEMY_TEAM_COLOR := Palette.ENEMY_TEAM
+const LIVE_WORLD_REALM_COLORS := [
+	Color("#d95d4f"), Color("#d59b32"), Color("#3d9b83"), Color("#477fbd"),
+	Color("#8b68b4"), Color("#c65e87"), Color("#8a9b42"), Color("#bd7945"),
+	Color("#4d9cae"), Color("#9b795d"),
+]
+const LIVE_WORLD_POLITICAL_ALPHA := 0.30
+const LIVE_WORLD_DIPLOMATIC_ALPHA := 0.64
+const LIVE_WORLD_ECONOMIC_ALPHA := 0.76
 
 const NEIGHBOR_OFFSETS: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -69,16 +93,214 @@ const NEIGHBOR_OFFSETS: Array[Vector2i] = [
 	Vector2i(0, 1),
 ]
 
+const LIVE_WORLD_DETAIL_PEOPLE_IDS: Array[String] = ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]
+
 var _cells: Array[Vector2i] = []
+var _performance_tracker: RefCounted
+var _last_known_player_hero_level: int = -1
+var _campaign_end_audio_played: bool = false
 var _map_motion_active: bool = false
 var _map_motion_last_input_msec: int = 0
+var _live_world_army_motion: Dictionary = {}
+var _live_world_army_motion_layer: Node2D
+var _live_world_army_motion_completed_keys: Array[String] = []
+var _live_world_army_motion_draw_records_cache: Array[Dictionary] = []
+var _live_world_army_motion_draw_records_dirty: bool = true
+var _live_world_military_route_records: Array[Dictionary] = []
+var _live_world_battle_marker_records: Array[Dictionary] = []
+var _live_world_war_pair_lookup: Dictionary = {}
+var _live_world_war_front_cells: Array[Vector2i] = []
+var _live_world_war_front_colors: Array[Color] = []
+var _live_world_war_front_cell_lookup: Dictionary = {}
+var _live_world_war_front_cache_dirty: bool = false
+var _player_faction_people_id_cache: String = "stoneborn"
+var _player_faction_standard_texture: Texture2D
+var _faction_standard_texture_cache: Dictionary = {}
+var _kingdom_standard_texture_cache: Dictionary = {}
+var _faction_settlement_texture_cache: Dictionary = {}
+var _army_marker_icon_cache: Texture2D
 var _hex_tileset_renderer: HexTerrainTileMapRenderer
 var _owner_lookup: Dictionary = {}
+var _live_world_visual_owner_lookup: Dictionary = {}
+var _live_world_visual_owner_distance: PackedInt32Array = PackedInt32Array()
+var _live_world_owner_source_keys: PackedStringArray = PackedStringArray()
+var _live_world_owner_source_cells: Array[Vector2i] = []
+var _live_world_owner_source_ids: PackedInt32Array = PackedInt32Array()
+var _live_world_visual_owner_world_signature: String = ""
+var _live_world_map_layer: String = "political"
+var _live_world_economy_colors: Dictionary = {}
+var _live_world_visual_cache_signature: String = ""
+var _live_world_economy_cache_signature: String = ""
+var _live_world_fast_motion_draw_count: int = 0
+var _live_world_fast_cell_draw_count: int = 0
+var _live_world_full_draw_count: int = 0
+var _live_world_cached_cell_step: int = 1
+var _live_world_last_draw_usec: int = 0
+var _live_world_last_visible_cell_count: int = 0
+var _live_world_last_full_draw_usec: int = 0
+var _live_world_last_cache_rebuild_usec: int = 0
+var _live_world_last_full_polygon_count: int = 0
+var _live_world_static_cache_rebuild_count: int = 0
+var _live_world_dynamic_state_revision: int = 0
+var _live_world_motion_frame_apply_count: int = 0
+var _live_world_static_cache_signature: String = ""
+var _live_world_fill_image_cache: Image
+var _live_world_pattern_image_cache: Image
+var _live_world_fill_image_radius: int = -1
+var _live_world_fill_image_layer: String = ""
+var _live_world_border_cache_signature: String = ""
+var _live_world_road_cache_signature: String = ""
+var _live_world_coast_cache_signature: String = ""
+var _live_world_diplomacy_cache_signature: String = ""
+var _live_world_cached_polygon_count: int = 0
+var _live_world_cached_fill_cell_count: int = 0
+var _live_world_visible_cache_cell_count: int = 0
+var _live_world_last_province_improvement_count: int = 0
+var _live_world_last_neutral_location_count: int = 0
+var _live_world_last_city_marker_count: int = 0
+var _live_world_last_outpost_marker_count: int = 0
+var _live_world_last_army_marker_count: int = 0
+var _live_world_detail_draw_cache_dirty: bool = true
+var _live_world_detail_draw_cache_building: bool = false
+var _live_world_detail_draw_cache_generation: int = 0
+var _live_world_detail_sources_revision: int = 0
+var _live_world_detail_cache_revision: int = -1
+var _live_world_detail_cache_active_generation: int = -1
+var _live_world_detail_cache_phase: int = 0
+var _live_world_detail_cache_player_city_index: int = 0
+var _live_world_detail_cache_player_improvement_index: int = 0
+var _live_world_detail_cache_player_outpost_index: int = 0
+var _live_world_detail_cache_kingdom_index: int = 0
+var _live_world_detail_cache_kingdom_city_index: int = 0
+var _live_world_detail_cache_kingdom_improvement_index: int = 0
+var _live_world_detail_cache_kingdom_outpost_index: int = 0
+var _live_world_detail_cache_neutral_index: int = 0
+var _live_world_detail_cache_current_city: Dictionary = {}
+var _live_world_detail_cache_current_improvements: Array = []
+var _live_world_detail_cache_current_kingdom: Dictionary = {}
+var _live_world_detail_cache_current_kingdom_cities: Array = []
+var _live_world_detail_cache_current_kingdom_outposts: Array = []
+var _live_world_detail_cache_current_people_id: String = "stoneborn"
+var _live_world_detail_cache_player_people_id: String = "stoneborn"
+var _live_world_detail_cache_next_improvements: Array[Dictionary] = []
+var _live_world_detail_cache_next_neutral: Array[Dictionary] = []
+var _live_world_detail_cache_next_cities: Array[Dictionary] = []
+var _live_world_detail_cache_next_outposts: Array[Dictionary] = []
+var _live_world_detail_visibility_building: bool = false
+var _live_world_detail_visibility_generation: int = 0
+var _live_world_detail_visibility_active_generation: int = -1
+var _live_world_detail_visibility_phase: int = 0
+var _live_world_detail_visibility_index: int = 0
+var _live_world_detail_visibility_signature_building: String = ""
+var _live_world_detail_visibility_half_extent: Vector2 = Vector2.ZERO
+var _live_world_detail_visibility_next_city_indices: Array[int] = []
+var _live_world_detail_visibility_next_outpost_indices: Array[int] = []
+var _live_world_detail_visibility_next_improvement_indices: Array[int] = []
+var _live_world_detail_visibility_next_neutral_indices: Array[int] = []
+var _live_world_cache_build_running: bool = false
+var _live_world_cache_build_generation: int = 0
+var _live_world_cache_build_request_signature: String = ""
+var _live_world_cache_build_restart_requested: bool = false
+var _live_world_static_cache_request_pending: bool = false
+var _live_world_static_cache_not_before_msec: int = 0
+var _live_world_cache_build_last_started_msec: int = 0
+var _live_world_heavy_cache_last_started_msec: int = 0
+var _live_world_detail_cache_not_before_msec: int = 0
+var _live_world_detail_cache_last_started_msec: int = 0
+var _live_world_detail_cache_build_source_revision: int = -1
+var _live_world_detail_visibility_build_source_revision: int = -1
+var _live_world_detail_visibility_source_revision: int = -1
+var _live_world_detail_visibility_pending_revision: bool = false
+var _live_world_simulation_speed_multiplier: float = 1.0
+var _live_world_turn_commit_active: bool = false
+var _live_world_last_notified_cities_revision: int = -1
+var _live_world_last_notified_outposts_revision: int = -1
+var _live_world_last_notified_ownership_revision: int = -1
+var _live_world_last_notified_geometry_revision: int = -1
+var _live_world_last_notified_neutral_revision: int = -1
+var _live_world_last_notified_armies_revision: int = -1
+var _live_world_last_notified_diplomacy_revision: int = -1
+var _live_world_last_notified_trade_routes_revision: int = -1
+var _live_world_last_notified_economy_revision: int = -1
+var _live_world_heavy_cache_work_window_started_msec: int = 0
+var _live_world_heavy_cache_work_window_usec: int = 0
+var _live_world_improvement_draw_records: Array[Dictionary] = []
+var _live_world_neutral_draw_records: Array[Dictionary] = []
+var _live_world_city_draw_records: Array[Dictionary] = []
+var _live_world_city_draw_record_indices: Dictionary = {}
+var _live_world_detail_cache_next_city_record_indices: Dictionary = {}
+var _live_world_outpost_draw_records: Array[Dictionary] = []
+var _live_world_visible_improvement_indices: Array[int] = []
+var _live_world_visible_neutral_indices: Array[int] = []
+var _live_world_visible_city_indices: Array[int] = []
+var _live_world_visible_outpost_indices: Array[int] = []
+var _live_world_settlement_level_snapshot: Dictionary = {}
+var _live_world_settlement_level_snapshot_initialized: bool = false
+var _live_world_settlement_flash_deadlines_usec: Dictionary = {}
+var _live_world_settlement_flash_keys: Array[String] = []
+var _live_world_settlement_flash_draw_records_cache: Array[Dictionary] = []
+var _live_world_settlement_flash_draw_records_dirty: bool = true
+var _live_world_detail_visibility_signature: String = ""
+var _live_world_detail_visibility_dirty: bool = true
+var _province_improvement_line_points: PackedVector2Array = PackedVector2Array()
+var _province_improvement_line_colors: PackedColorArray = PackedColorArray()
+var _neutral_location_line_points: PackedVector2Array = PackedVector2Array()
+var _neutral_location_line_colors: PackedColorArray = PackedColorArray()
+var _neutral_diamond_points: PackedVector2Array = PackedVector2Array()
+var _outpost_outer_diamond_points: PackedVector2Array = PackedVector2Array()
+var _outpost_inner_diamond_points: PackedVector2Array = PackedVector2Array()
+var _city_flag_triangle_points: PackedVector2Array = PackedVector2Array()
+var _closed_polygon_buffer: PackedVector2Array = PackedVector2Array()
+var _selected_hex_points_buffer: PackedVector2Array = PackedVector2Array()
+var _movement_hex_points_buffer: PackedVector2Array = PackedVector2Array()
+var _hex_grid_segments_buffer: PackedVector2Array = PackedVector2Array()
+var _hex_grid_cell_points_buffer: PackedVector2Array = PackedVector2Array()
+var _live_world_legend_cache_layer: String = ""
+var _live_world_legend_rows_cache: Array[Dictionary] = []
+var _live_world_legend_visible: bool = false
+var _live_world_city_label_render_cache: Array[Dictionary] = []
+var _live_world_realm_label_layout_cache: Array[Dictionary] = []
+var _live_world_realm_label_layout_dirty: bool = true
+var _live_world_realm_label_last_zoom: float = -1.0
+var _live_world_realm_label_last_safe_rect: Rect2 = Rect2()
+var _live_world_city_label_visibility_cache: Dictionary = {}
+var _live_world_city_label_layout_dirty: bool = true
+var _live_world_city_label_last_zoom: float = -1.0
+var _live_world_city_label_last_safe_rect: Rect2 = Rect2()
+var _safe_area_container_cache: Control
+var _live_world_navigation_panel_cache: Control
+var _live_world_event_panel_cache: Control
+var _live_world_realm_label_records: Array[Dictionary] = []
+var _live_world_pending_pan: Vector2 = Vector2.ZERO
+var _live_world_pending_zoom_factor: float = 1.0
+var _live_world_pending_zoom_anchor: Vector2 = Vector2.ZERO
+var _live_world_has_pending_zoom: bool = false
+var _live_world_pending_double_tap: bool = false
+var _live_world_pending_double_tap_position: Vector2 = Vector2.ZERO
+var _live_world_force_camera_apply: bool = false
+var _live_world_camera_flight_active: bool = false
+var _live_world_camera_flight_elapsed: float = 0.0
+var _live_world_camera_flight_duration: float = 0.45
+var _live_world_camera_flight_start_center: Vector2 = Vector2.ZERO
+var _live_world_camera_flight_target_center: Vector2 = Vector2.ZERO
+var _live_world_camera_flight_start_zoom: float = 0.26
+var _live_world_camera_flight_target_zoom: float = 0.30
+var _live_world_fill_layer: Node2D
+var _live_world_border_layer: Node2D
+var _live_world_road_layer: Node2D
+var _live_world_coast_layer: Node2D
+var _live_world_diplomacy_layer: Node2D
+var _live_world_selected_cell: Vector2i = Vector2i(9999, 9999)
 var _camera_center_world: Vector2 = Vector2.ZERO
 var _map_zoom: float = 1.08
 var _map_mouse_pan: bool = false
+var _application_backgrounded: bool = false
 var _kingdoms_panel: PanelContainer
 var _kingdoms_list: VBoxContainer
+var _arcane_race_leader_label: Label
+var _arcane_race_progress_bar: ProgressBar
+var _arcane_race_player_label: Label
+var _arcane_race_hint_label: Label
 var _kingdoms_button: Button
 var _diplomacy_panel: PanelContainer
 var _diplomacy_summary_label: Label
@@ -199,19 +421,127 @@ var _tutorial_next_button: Button
 var _tutorial_step_index: int = 0
 
 
+func _set_map_process_enabled(enabled: bool) -> void:
+	if is_processing() != enabled:
+		set_process(enabled)
+
+
+func _get_cached_faction_standard_texture(people_id: String) -> Texture2D:
+	var cache_key := people_id if not people_id.is_empty() else "stoneborn"
+	if _faction_standard_texture_cache.has(cache_key):
+		return _faction_standard_texture_cache[cache_key] as Texture2D
+	var texture := GameIconCatalogScript.faction_standard_icon(cache_key)
+	_faction_standard_texture_cache[cache_key] = texture
+	return texture
+
+
+func _get_cached_kingdom_standard_texture(kingdom_id: int) -> Texture2D:
+	if _kingdom_standard_texture_cache.has(kingdom_id):
+		return _kingdom_standard_texture_cache[kingdom_id] as Texture2D
+	var texture := GameIconCatalogScript.kingdom_standard_icon(kingdom_id)
+	_kingdom_standard_texture_cache[kingdom_id] = texture
+	return texture
+
+
+func _get_cached_army_marker_icon() -> Texture2D:
+	if not is_instance_valid(_army_marker_icon_cache):
+		_army_marker_icon_cache = GameIconCatalogScript.map_marker_icon("crossed_swords")
+	return _army_marker_icon_cache
+
+
+func _get_cached_faction_settlement_texture(people_id: String, is_capital: bool) -> Texture2D:
+	var cache_key := "%s:%s" % [people_id, "capital" if is_capital else "settlement"]
+	if _faction_settlement_texture_cache.has(cache_key):
+		return _faction_settlement_texture_cache[cache_key] as Texture2D
+	var texture := GameIconCatalogScript.faction_settlement_icon(people_id, is_capital)
+	_faction_settlement_texture_cache[cache_key] = texture
+	return texture
+
+
+func _refresh_player_faction_draw_cache() -> void:
+	var faction_value: Variant = CampaignState.player_faction
+	var faction: Dictionary = faction_value if faction_value is Dictionary else {}
+	_player_faction_people_id_cache = str(faction.get("people_id", "stoneborn"))
+	_player_faction_standard_texture = _get_cached_faction_standard_texture(_player_faction_people_id_cache)
+
+
 func _ready() -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "map_world")
+	_performance_tracker = PerformanceCostTrackerScript.new()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_process(false)
 	get_tree().set_auto_accept_quit(false)
 	if not CampaignState.campaign_started:
 		CampaignState.prepare_new_campaign(false)
+	_last_known_player_hero_level = int(CampaignState.player_hero.get("level", 1))
+	_refresh_player_faction_draw_cache()
 	_build_map()
 	_camera_center_world = _hex_world_position(CampaignState.player_cell)
 	_hex_tileset_renderer = HexTerrainTileMapRendererScript.new()
 	_hex_tileset_renderer.name = "HexTerrainTileMapRenderer"
+	if AppSession.live_world_mode:
+		# Preserve the authored pixel-art palette; political ownership is a separate translucent layer.
+		_hex_tileset_renderer.modulate = Color.WHITE
 	add_child(_hex_tileset_renderer)
+	if AppSession.live_world_mode:
+		# Frame the observer map for the device orientation rather than forcing
+		# the entire world into a tiny square inside a wide landscape viewport.
+		_camera_center_world = Vector2.ZERO
+		var viewport_size := get_viewport_rect().size
+		var active_radius := WorldGeneratorScript.get_active_world_radius()
+		var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+		var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+		var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
+		var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
+		# Use the device's long axis for the initial observer framing. On a
+		# landscape phone this fills the width; on portrait it fills the height.
+		# The Overview button always restores the complete-world fit.
+		var primary_fit := fit_x if viewport_size.x >= viewport_size.y else fit_y
+		_map_zoom = clampf(primary_fit * 0.90, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		add_to_group("live_world_strategy_map")
+		_create_live_world_cached_layers()
+		_live_world_last_notified_cities_revision = CampaignState.live_world_revision_cities
+		_live_world_last_notified_outposts_revision = CampaignState.live_world_revision_outposts
+		_live_world_last_notified_ownership_revision = CampaignState.live_world_revision_ownership
+		_live_world_last_notified_geometry_revision = CampaignState.live_world_revision_detail_geometry
+		_live_world_last_notified_neutral_revision = CampaignState.live_world_revision_neutral_locations
+		_live_world_last_notified_armies_revision = CampaignState.live_world_revision_armies
+		_live_world_last_notified_diplomacy_revision = CampaignState.live_world_revision_diplomacy
+		_live_world_last_notified_trade_routes_revision = CampaignState.live_world_revision_trade_routes
+		_live_world_last_notified_economy_revision = CampaignState.live_world_revision_economy
+		if is_instance_valid(_hex_tileset_renderer) and _hex_tileset_renderer.has_method("set_live_world_camera"):
+			_hex_tileset_renderer.call("set_live_world_camera", _map_zoom, _camera_center_world, get_viewport_rect().size)
+		_cells = _get_visible_map_cells()
+		_live_world_last_visible_cell_count = _cells.size()
+		_refresh_live_world_static_layers_if_needed(true)
+		_update_live_world_camera_layers()
+		set_process(true)
+		var live_perf_overlay := PerfOverlayScript.new()
+		live_perf_overlay.name = "LiveWorldPerformanceOverlay"
+		live_perf_overlay.call("set_live_world_mode", true)
+		add_child(live_perf_overlay)
+		_create_touch_gesture_router(self, null)
+		if live_perf_overlay.has_method("set_performance_tracker"):
+			live_perf_overlay.call("set_performance_tracker", _performance_tracker)
+		if is_instance_valid(_gesture_router) and _gesture_router.has_method("set_performance_tracker"):
+			_gesture_router.call("set_performance_tracker", _performance_tracker)
+		if is_instance_valid(_gesture_router) and live_perf_overlay.has_method("get_touch_ui_controls"):
+			var overlay_controls: Array[Control] = live_perf_overlay.call("get_touch_ui_controls")
+			for overlay_control in overlay_controls:
+				_gesture_router.add_ui_root(overlay_control)
+		queue_redraw()
+		return
 	_create_ui()
-	add_child(PerfOverlayScript.new())
+	var perf_overlay := PerfOverlayScript.new()
+	perf_overlay.name = "CampaignPerformanceOverlay"
+	perf_overlay.call("set_performance_tracker", _performance_tracker)
+	add_child(perf_overlay)
+	if is_instance_valid(_gesture_router) and perf_overlay.has_method("get_touch_ui_controls"):
+		var overlay_controls: Array[Control] = perf_overlay.call("get_touch_ui_controls")
+		for overlay_control in overlay_controls:
+			_gesture_router.add_ui_root(overlay_control)
 	if CampaignState.last_battle_report_pending:
 		_show_last_battle_report()
 	_refresh_ui()
@@ -219,6 +549,1351 @@ func _ready() -> void:
 	queue_redraw()
 	if CampaignState.is_campaign_finished():
 		call_deferred("_show_campaign_end_screen")
+
+
+func _create_live_world_cached_layers() -> void:
+	_live_world_fill_layer = LiveWorldCachedMapLayerScript.new()
+	_live_world_fill_layer.name = "LiveWorldPoliticalFillCache"
+	_live_world_fill_layer.z_index = -1
+	add_child(_live_world_fill_layer)
+
+	_live_world_coast_layer = LiveWorldCachedMapLayerScript.new()
+	_live_world_coast_layer.name = "LiveWorldCoastlineCache"
+	_live_world_coast_layer.z_index = -1
+	add_child(_live_world_coast_layer)
+
+	_live_world_road_layer = LiveWorldCachedMapLayerScript.new()
+	_live_world_road_layer.name = "LiveWorldRoadCache"
+	_live_world_road_layer.z_index = -1
+	add_child(_live_world_road_layer)
+
+	_live_world_diplomacy_layer = LiveWorldCachedMapLayerScript.new()
+	_live_world_diplomacy_layer.name = "LiveWorldDiplomacyCache"
+	_live_world_diplomacy_layer.z_index = -1
+	add_child(_live_world_diplomacy_layer)
+
+	_live_world_border_layer = LiveWorldCachedMapLayerScript.new()
+	_live_world_border_layer.name = "LiveWorldTerritoryBorderCache"
+
+	_live_world_army_motion_layer = LiveWorldArmyMotionLayerScript.new()
+	_live_world_army_motion_layer.name = "LiveWorldArmyMotionLayer"
+	_live_world_army_motion_layer.z_index = 2
+	_live_world_army_motion_layer.call("set_map", self)
+	add_child(_live_world_army_motion_layer)
+	call_deferred("_refresh_live_world_military_visual_cache")
+	_live_world_border_layer.z_index = -1
+	add_child(_live_world_border_layer)
+
+
+func _all_live_world_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var radius := WorldGeneratorScript.get_active_world_radius()
+	for q in range(-radius, radius + 1):
+		for r in range(-radius, radius + 1):
+			var cell := Vector2i(q, r)
+			if WorldGeneratorScript.is_inside_world(cell):
+				cells.append(cell)
+	return cells
+
+
+func _live_world_hex_points_world(cell: Vector2i) -> PackedVector2Array:
+	var center := _hex_world_position(cell)
+	var points := PackedVector2Array()
+	for index in range(6):
+		var angle := deg_to_rad(-30.0 + 60.0 * float(index))
+		points.append(center + Vector2(cos(angle), sin(angle)) * HEX_SIZE)
+	return points
+
+
+func _append_live_world_line(
+		points: PackedVector2Array,
+		colors: PackedColorArray,
+		start_point: Vector2,
+		finish_point: Vector2,
+		color: Color
+) -> void:
+	points.append(start_point)
+	points.append(finish_point)
+	colors.append(color)
+	colors.append(color)
+
+
+func _append_live_world_segment(points: PackedVector2Array, start_point: Vector2, finish_point: Vector2) -> void:
+	points.append(start_point)
+	points.append(finish_point)
+
+
+func _append_live_world_joined_segment(
+		points: PackedVector2Array,
+		start_point: Vector2,
+		finish_point: Vector2,
+		overlap: float
+) -> void:
+	var delta := finish_point - start_point
+	var segment_length := delta.length()
+	if segment_length <= 0.001:
+		return
+	var extension := minf(maxf(0.0, overlap), segment_length * 0.12)
+	var direction := delta / segment_length
+	points.append(start_point - direction * extension)
+	points.append(finish_point + direction * extension)
+
+
+func _append_live_world_joined_line(
+		points: PackedVector2Array,
+		colors: PackedColorArray,
+		start_point: Vector2,
+		finish_point: Vector2,
+		color: Color,
+		overlap: float
+) -> void:
+	var delta := finish_point - start_point
+	var segment_length := delta.length()
+	if segment_length <= 0.001:
+		return
+	var extension := minf(maxf(0.0, overlap), segment_length * 0.12)
+	var direction := delta / segment_length
+	var joined_start := start_point - direction * extension
+	var joined_finish := finish_point + direction * extension
+	_append_live_world_line(points, colors, joined_start, joined_finish, color)
+
+
+func _live_world_boundary_color(owner_a: int, owner_b: int) -> Color:
+	if owner_a == TerritoryCatalogScript.OWNER_DISPUTED or owner_b == TerritoryCatalogScript.OWNER_DISPUTED:
+		return Color("#efad54", 0.98)
+	if owner_a == TerritoryCatalogScript.OWNER_PLAYER or owner_b == TerritoryCatalogScript.OWNER_PLAYER:
+		# Player borders use the same cool identity as the player's realm, not a
+		# generic gold highlight that can be confused with settlement markers.
+		return Color("#a8d8ff", 0.98) if _live_world_map_layer == "political" else Color("#85b9e8", 0.96)
+	if owner_a == TerritoryCatalogScript.OWNER_UNCLAIMED or owner_b == TerritoryCatalogScript.OWNER_UNCLAIMED:
+		return Color("#b9c5cc", 0.88)
+	var color_a := _live_world_layer_border_color(owner_a)
+	var color_b := _live_world_layer_border_color(owner_b)
+	var result := color_a.lerp(color_b, 0.5).lightened(0.12)
+	result.a = 0.92
+	return result
+
+
+func _make_live_world_line_group(
+		points: PackedVector2Array,
+		color: Color,
+		min_screen_width: float,
+		zoom_width_factor: float,
+		antialiased: bool = false
+) -> Dictionary:
+	return {
+		"points": points,
+		"color": color,
+		"min_screen_width": min_screen_width,
+		"zoom_width_factor": zoom_width_factor,
+		"antialiased": antialiased,
+	}
+
+
+func _build_live_world_fill_image() -> Dictionary:
+	var radius := WorldGeneratorScript.get_active_world_radius()
+	var texture_size := radius * 2 + 1
+	var image := Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+	var painted_cells := 0
+	for cell in _all_live_world_cells():
+		if CampaignState.get_world_terrain(cell) == "water":
+			continue
+		var owner_id := int(_live_world_visual_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+		var fill_color := _get_owner_overlay_color(owner_id)
+		if fill_color.a <= 0.0:
+			continue
+		# One RGBA texel per axial hex. The fill-layer shader expands that texel
+		# over the exact nearest-hex footprint, avoiding one polygon per cell.
+		image.set_pixel(cell.x + radius, cell.y + radius, fill_color)
+		painted_cells += 1
+	var world_half_extent := Vector2(
+		sqrt(3.0) * HEX_SIZE * float(radius) + HEX_SIZE,
+		1.5 * HEX_SIZE * float(radius) + HEX_SIZE
+	)
+	return {
+		"image": image,
+		"radius": radius,
+		"world_half_extent": world_half_extent,
+		"painted_cells": painted_cells,
+	}
+
+
+func _refresh_live_world_static_layers_if_needed(force: bool = false) -> void:
+	if not AppSession.live_world_mode or not is_instance_valid(_live_world_fill_layer):
+		return
+	if _live_world_map_layer == "economic":
+		_refresh_live_world_economy_colors_if_needed()
+
+	var world_signature := "%d:%d:%d" % [
+		CampaignState.world_seed,
+		CampaignState.world_generation_version,
+		WorldGeneratorScript.get_active_world_radius(),
+	]
+	var owner_signature := _live_world_visual_sources_signature() + "|W:" + world_signature
+	var diplomacy_signature := str(CampaignState.live_world_revision_diplomacy) if _live_world_map_layer == "diplomatic" else ""
+	var economy_signature := str(CampaignState.live_world_revision_economy) if _live_world_map_layer == "economic" else ""
+	var diplomacy_fill_signature := diplomacy_signature if _live_world_map_layer == "diplomatic" else ""
+	var fill_signature := "%s|L:%s|E:%s|D:%s" % [
+		owner_signature, _live_world_map_layer, economy_signature, diplomacy_fill_signature,
+	]
+	var border_signature := owner_signature
+	var road_signature := owner_signature + "|T:" + str(CampaignState.live_world_revision_trade_routes)
+	var coast_signature := world_signature
+	var diplomacy_cache_signature := diplomacy_signature + "|O:" + owner_signature if _live_world_map_layer == "diplomatic" else ""
+
+	var options := {
+		"radius": WorldGeneratorScript.get_active_world_radius(),
+		"force": force,
+		"owner_signature": owner_signature,
+		"world_signature": world_signature,
+		"fill_signature": fill_signature,
+		"border_signature": border_signature,
+		"road_signature": road_signature,
+		"coast_signature": coast_signature,
+		"diplomacy_cache_signature": diplomacy_cache_signature,
+		"need_owner": force or owner_signature != _live_world_visual_cache_signature or _live_world_visual_owner_lookup.is_empty(),
+		"need_fill": force or fill_signature != _live_world_static_cache_signature,
+		"need_border": force or border_signature != _live_world_border_cache_signature,
+		"need_roads": force or road_signature != _live_world_road_cache_signature,
+		"need_coast": force or coast_signature != _live_world_coast_cache_signature,
+		"need_diplomacy": _live_world_map_layer == "diplomatic" and (force or diplomacy_cache_signature != _live_world_diplomacy_cache_signature),
+	}
+	options["need_cells"] = bool(options["need_owner"]) or bool(options["need_fill"]) or bool(options["need_border"]) or bool(options["need_coast"])
+	var needs_rebuild := (
+		bool(options["need_owner"]) or bool(options["need_fill"]) or bool(options["need_border"])
+		or bool(options["need_roads"]) or bool(options["need_coast"]) or bool(options["need_diplomacy"])
+	)
+	_live_world_road_layer.visible = _map_zoom >= 0.32
+	_live_world_coast_layer.visible = _map_zoom >= 0.28
+	_live_world_diplomacy_layer.visible = _live_world_map_layer == "diplomatic"
+	if not needs_rebuild:
+		_live_world_static_cache_request_pending = false
+		return
+
+	var request_signature := "%s|%s|%s|%s|%s|%s" % [
+		owner_signature, fill_signature, border_signature, road_signature,
+		coast_signature, diplomacy_cache_signature,
+	]
+	if _live_world_cache_build_running:
+		# A repeated mutation only changes the queued target; it never restarts
+		# the active generation. If the state returns to the active signature,
+		# clear the redundant follow-up request.
+		_live_world_cache_build_restart_requested = request_signature != _live_world_cache_build_request_signature
+		return
+	var now_msec := Time.get_ticks_msec()
+	var minimum_interval_msec := 1500 if _live_world_simulation_speed_multiplier >= 2.0 else 300
+	var another_heavy_build_active := _live_world_detail_draw_cache_building or _live_world_detail_visibility_building
+	if _map_motion_active or _live_world_turn_commit_active or another_heavy_build_active or now_msec < _live_world_static_cache_not_before_msec or now_msec - _live_world_heavy_cache_last_started_msec < minimum_interval_msec:
+		_live_world_static_cache_request_pending = true
+		_live_world_static_cache_not_before_msec = maxi(_live_world_static_cache_not_before_msec, now_msec + 250)
+		_set_map_process_enabled(true)
+		return
+
+	_live_world_cache_build_generation += 1
+	var generation := _live_world_cache_build_generation
+	_live_world_cache_build_request_signature = request_signature
+	_live_world_cache_build_restart_requested = false
+	_live_world_static_cache_request_pending = false
+	_live_world_cache_build_running = true
+	_live_world_cache_build_last_started_msec = now_msec
+	_live_world_heavy_cache_last_started_msec = now_msec
+	call_deferred("_run_live_world_static_cache_builder", generation, options)
+
+
+func _abort_live_world_cache_build(generation: int) -> void:
+	if generation == _live_world_cache_build_generation:
+		return
+	_live_world_cache_build_running = false
+	_live_world_static_cache_request_pending = true
+	_live_world_static_cache_not_before_msec = maxi(_live_world_static_cache_not_before_msec, Time.get_ticks_msec() + 250)
+	_set_map_process_enabled(true)
+
+
+func _run_live_world_static_cache_builder(generation: int, options: Dictionary) -> void:
+	var slice_started_usec := Time.get_ticks_usec()
+	var radius := int(options.get("radius", WorldGeneratorScript.get_active_world_radius()))
+	var cells: Array[Vector2i] = []
+	var work_counter := 0
+
+	# Full-world list is created in small slices; viewport coverage is not part of any signature.
+	if bool(options.get("need_cells", false)):
+		for q in range(-radius, radius + 1):
+			for r in range(-radius, radius + 1):
+				if (absi(q) + absi(r) + absi(q + r)) / 2 <= radius:
+					cells.append(Vector2i(q, r))
+				work_counter += 1
+				if work_counter % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+					_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)
+					await get_tree().process_frame
+					if not is_instance_valid(self):
+						return
+					if generation != _live_world_cache_build_generation or not is_inside_tree():
+						_abort_live_world_cache_build(generation)
+						return
+					slice_started_usec = Time.get_ticks_usec()
+		_live_world_visible_cache_cell_count = cells.size()
+
+	var next_owner_lookup: Dictionary = _live_world_visual_owner_lookup
+	var next_owner_distances: PackedInt32Array = _live_world_visual_owner_distance
+	var next_owner_source_keys: PackedStringArray = _live_world_owner_source_keys
+	var next_owner_source_cells: Array[Vector2i] = _live_world_owner_source_cells
+	var next_owner_source_ids: PackedInt32Array = _live_world_owner_source_ids
+	if bool(options.get("need_owner", false)):
+		var owner_sources: Array[Vector2i] = []
+		var owner_source_ids: PackedInt32Array = PackedInt32Array()
+		var owner_source_keys: PackedStringArray = PackedStringArray()
+		for city_value in CampaignState.cities:
+			if not city_value is Dictionary:
+				continue
+			var player_cell: Vector2i = WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+			if WorldGeneratorScript.is_inside_world(player_cell):
+				owner_sources.append(player_cell)
+				owner_source_ids.append(TerritoryCatalogScript.OWNER_PLAYER)
+				owner_source_keys.append("%d:%d:%d" % [TerritoryCatalogScript.OWNER_PLAYER, player_cell.x, player_cell.y])
+		for kingdom_index in range(CampaignState.kingdoms.size()):
+			var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+			if not bool(kingdom.get("alive", true)):
+				continue
+			for city_value in kingdom.get("cities", []):
+				if not city_value is Dictionary:
+					continue
+				var city_cell: Vector2i = WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+				if WorldGeneratorScript.is_inside_world(city_cell):
+					owner_sources.append(city_cell)
+					owner_source_ids.append(kingdom_index)
+					owner_source_keys.append("%d:%d:%d" % [kingdom_index, city_cell.x, city_cell.y])
+
+		var owner_world_signature := str(options.get("world_signature", ""))
+		var distance_width := radius * 2 + 1
+		var has_previous_owner_map := (
+			_live_world_visual_owner_world_signature == owner_world_signature
+			and _live_world_visual_owner_distance.size() == distance_width * distance_width
+			and not _live_world_visual_owner_lookup.is_empty()
+		)
+		var can_incrementally_add := has_previous_owner_map
+		for previous_key in _live_world_owner_source_keys:
+			if not owner_source_keys.has(previous_key):
+				can_incrementally_add = false
+				break
+		var added_source_cells: Array[Vector2i] = []
+		var added_source_ids: PackedInt32Array = PackedInt32Array()
+		if can_incrementally_add:
+			for source_index in range(owner_sources.size()):
+				if not _live_world_owner_source_keys.has(owner_source_keys[source_index]):
+					added_source_cells.append(owner_sources[source_index])
+					added_source_ids.append(owner_source_ids[source_index])
+		else:
+			can_incrementally_add = false
+
+		if can_incrementally_add and not added_source_cells.is_empty():
+			# A newly-founded city can only steal cells where it is closer than
+			# the previous nearest source. Re-evaluate one candidate distance per
+			# cell instead of a distance against every realm for every cell.
+			next_owner_lookup = _live_world_visual_owner_lookup.duplicate()
+			next_owner_distances = _live_world_visual_owner_distance.duplicate()
+			for cell_index in range(cells.size()):
+				var cell: Vector2i = cells[cell_index]
+				if CampaignState.get_world_terrain(cell) == "water":
+					continue
+				var distance_index := (cell.x + radius) * distance_width + cell.y + radius
+				var best_distance := int(next_owner_distances[distance_index])
+				var best_owner := int(next_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+				for added_index in range(added_source_cells.size()):
+					var added_distance := WorldGeneratorScript.hex_distance(cell, added_source_cells[added_index])
+					var added_owner := added_source_ids[added_index]
+					if added_distance < best_distance:
+						best_distance = added_distance
+						best_owner = added_owner
+					elif added_distance == best_distance and added_owner != best_owner:
+						best_owner = TerritoryCatalogScript.OWNER_DISPUTED
+				if best_distance < 2147483647:
+					next_owner_distances[distance_index] = best_distance
+					next_owner_lookup[cell] = best_owner
+				if cell_index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+					_record_performance_sample("Карта · кэш владения, фрагмент", slice_started_usec)
+					await get_tree().process_frame
+					if not is_instance_valid(self):
+						return
+					if generation != _live_world_cache_build_generation or not is_inside_tree():
+						_abort_live_world_cache_build(generation)
+						return
+					slice_started_usec = Time.get_ticks_usec()
+		elif not can_incrementally_add:
+			# Initial generation, removals and moved cities use the deterministic
+			# full Voronoi pass, but it is still sliced across frames.
+			next_owner_lookup = {}
+			next_owner_distances = PackedInt32Array()
+			next_owner_distances.resize(distance_width * distance_width)
+			next_owner_distances.fill(2147483647)
+			for cell_index in range(cells.size()):
+				var cell: Vector2i = cells[cell_index]
+				var distance_index := (cell.x + radius) * distance_width + cell.y + radius
+				if CampaignState.get_world_terrain(cell) == "water":
+					next_owner_lookup[cell] = TerritoryCatalogScript.OWNER_UNCLAIMED
+				else:
+					var best_distance := 2147483647
+					var best_owner := TerritoryCatalogScript.OWNER_UNCLAIMED
+					var contested := false
+					for source_index in range(owner_sources.size()):
+						var distance := WorldGeneratorScript.hex_distance(cell, owner_sources[source_index])
+						var owner_id := owner_source_ids[source_index]
+						if distance < best_distance:
+							best_distance = distance
+							best_owner = owner_id
+							contested = false
+						elif distance == best_distance and owner_id != best_owner:
+							contested = true
+					next_owner_distances[distance_index] = best_distance
+					if best_owner != TerritoryCatalogScript.OWNER_UNCLAIMED:
+						next_owner_lookup[cell] = TerritoryCatalogScript.OWNER_DISPUTED if contested else best_owner
+				if cell_index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+					_record_performance_sample("Карта · кэш владения, фрагмент", slice_started_usec)
+					await get_tree().process_frame
+					if not is_instance_valid(self):
+						return
+					if generation != _live_world_cache_build_generation or not is_inside_tree():
+						_abort_live_world_cache_build(generation)
+						return
+					slice_started_usec = Time.get_ticks_usec()
+		next_owner_source_cells = owner_sources
+		next_owner_source_ids = owner_source_ids
+		next_owner_source_keys = owner_source_keys
+
+	var owner_lookup_for_build: Dictionary = next_owner_lookup
+	var next_realm_labels: Array[Dictionary] = _live_world_realm_label_records
+	if bool(options.get("need_owner", false)):
+		next_realm_labels = await _build_live_world_realm_label_records(cells, owner_lookup_for_build, generation)
+		if not is_instance_valid(self):
+			return
+		if generation != _live_world_cache_build_generation or not is_inside_tree():
+			_abort_live_world_cache_build(generation)
+			return
+	var need_fill := bool(options.get("need_fill", false))
+	var need_border := bool(options.get("need_border", false))
+	var need_coast := bool(options.get("need_coast", false))
+	var fill_image: Image
+	var pattern_image: Image
+	var pattern_enabled := _live_world_map_layer == "political"
+	var painted_cells := 0
+	var fill_full_repaint := false
+	if need_fill:
+		var texture_size := radius * 2 + 1
+		var reusable_image := is_instance_valid(_live_world_fill_image_cache) and _live_world_fill_image_radius == radius and _live_world_fill_image_cache.get_width() == texture_size
+		var reusable_pattern := is_instance_valid(_live_world_pattern_image_cache) and _live_world_fill_image_radius == radius and _live_world_pattern_image_cache.get_width() == texture_size
+		fill_full_repaint = bool(options.get("force", false)) or not reusable_image or not reusable_pattern or _live_world_fill_image_layer != _live_world_map_layer or _live_world_visual_owner_lookup.is_empty() or str(options.get("world_signature", "")) != _live_world_visual_owner_world_signature or _live_world_map_layer in ["economic", "diplomatic"]
+		if reusable_image:
+			fill_image = _live_world_fill_image_cache.duplicate() as Image
+		else:
+			fill_image = Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
+			fill_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		if reusable_pattern:
+			pattern_image = _live_world_pattern_image_cache.duplicate() as Image
+		else:
+			pattern_image = Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
+			pattern_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		if fill_full_repaint:
+			fill_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+			pattern_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+
+	var border_shadow := PackedVector2Array()
+	var border_points := PackedVector2Array()
+	var border_colors := PackedColorArray()
+	var coastline_points := PackedVector2Array()
+	if need_fill or need_border or need_coast:
+		for cell_index in range(cells.size()):
+			var cell: Vector2i = cells[cell_index]
+			var is_water := CampaignState.get_world_terrain(cell) == "water"
+			var center := _hex_world_position(cell)
+			if not is_water:
+				if need_fill:
+					var owner_id := int(owner_lookup_for_build.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+					var fill_color := _get_owner_overlay_color(owner_id)
+					var previous_owner_id := int(_live_world_visual_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+					var owner_texel_changed := fill_full_repaint or (bool(options.get("need_owner", false)) and owner_id != previous_owner_id)
+					if owner_texel_changed:
+						# Clear as well as paint: an owner can become unclaimed or a cell
+						# can lose its overlay. The staged Image is swapped only at commit.
+						fill_image.set_pixel(cell.x + radius, cell.y + radius, fill_color)
+						var pattern_color := Color(0.0, 0.0, 0.0, 0.0)
+						if pattern_enabled and fill_color.a > 0.0 and owner_id != TerritoryCatalogScript.OWNER_DISPUTED:
+							var owner_index := _get_live_world_owner_index(owner_id)
+							if owner_index >= 0:
+								var pattern_id := LiveWorldMapVisualCatalogScript.get_realm_pattern_id(owner_index)
+								pattern_color = Color(float(pattern_id) / 255.0, 0.0, 0.0, 1.0)
+						pattern_image.set_pixel(cell.x + radius, cell.y + radius, pattern_color)
+					if fill_color.a > 0.0:
+						painted_cells += 1
+				if need_border:
+					var cell_owner := int(owner_lookup_for_build.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+					for direction_index in range(3):
+						var neighbor: Vector2i = cell + NEIGHBOR_OFFSETS[direction_index]
+						if not WorldGeneratorScript.is_inside_world(neighbor) or CampaignState.get_world_terrain(neighbor) == "water":
+							continue
+						var neighbor_owner := int(owner_lookup_for_build.get(neighbor, TerritoryCatalogScript.OWNER_UNCLAIMED))
+						if cell_owner == neighbor_owner:
+							continue
+						var edge_index := posmod(-direction_index, 6)
+						var edge_start := center + HEX_CORNER_OFFSETS[edge_index]
+						var edge_finish := center + HEX_CORNER_OFFSETS[(edge_index + 1) % 6]
+						var line_color := _live_world_boundary_color(cell_owner, neighbor_owner)
+						# Adjacent hex-edge segments are stored as independent pairs for one
+						# batched draw. A small world-space overlap prevents raster gaps at
+						# corners, which previously made borders look like dotted beads.
+						_append_live_world_joined_segment(border_shadow, edge_start, edge_finish, 1.6)
+						_append_live_world_joined_line(border_points, border_colors, edge_start, edge_finish, line_color, 1.6)
+			if need_coast and is_water:
+				for direction_index in range(3):
+					var coast_neighbor: Vector2i = cell + NEIGHBOR_OFFSETS[direction_index]
+					if not WorldGeneratorScript.is_inside_world(coast_neighbor) or CampaignState.get_world_terrain(coast_neighbor) == "water":
+						continue
+					var coast_edge_index := posmod(-direction_index, 6)
+					coastline_points.append(center + HEX_CORNER_OFFSETS[coast_edge_index])
+					coastline_points.append(center + HEX_CORNER_OFFSETS[(coast_edge_index + 1) % 6])
+			if cell_index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+				_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)
+				await get_tree().process_frame
+				if not is_instance_valid(self):
+					return
+				if generation != _live_world_cache_build_generation or not is_inside_tree():
+					_abort_live_world_cache_build(generation)
+					return
+				slice_started_usec = Time.get_ticks_usec()
+
+	var road_shadow := PackedVector2Array()
+	var road_light := PackedVector2Array()
+	var route_groups: Array[Dictionary] = []
+	if bool(options.get("need_roads", false)):
+		var settlement_lists: Array[Dictionary] = [
+			{"cities": CampaignState.cities, "player_owned": true},
+		]
+		for kingdom_value in CampaignState.kingdoms:
+			if kingdom_value is Dictionary:
+				settlement_lists.append({"cities": kingdom_value.get("cities", []), "player_owned": false})
+		var route_work := 0
+		for settlement_data in settlement_lists:
+			var cities_value: Variant = settlement_data.get("cities", [])
+			if not cities_value is Array:
+				continue
+			var cities: Array = cities_value
+			if cities.size() < 2:
+				continue
+			var capital_cell := _get_city_capital_anchor_cell(cities, bool(settlement_data.get("player_owned", false)))
+			if not WorldGeneratorScript.is_inside_world(capital_cell):
+				continue
+			for city_index in range(cities.size()):
+				var city_value: Variant = cities[city_index]
+				if not city_value is Dictionary:
+					continue
+				var destination := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+				if destination == capital_cell:
+					continue
+				var route: Array[Vector2i] = StrategicMapDetailsScript.axial_line(capital_cell, destination)
+				for step in range(route.size() - 1):
+					var start_cell := route[step]
+					var finish_cell := route[step + 1]
+					if not _is_map_cell_explored(start_cell) or not _is_map_cell_explored(finish_cell):
+						continue
+					if CampaignState.get_world_terrain(start_cell) == "water" or CampaignState.get_world_terrain(finish_cell) == "water":
+						continue
+					var start_point := _hex_world_position(start_cell)
+					var finish_point := _hex_world_position(finish_cell)
+					var direction := (finish_point - start_point).normalized()
+					if step == 0:
+						start_point += direction * 12.0
+					if step == route.size() - 2:
+						finish_point -= direction * 12.0
+					if start_point.distance_to(finish_point) < 3.0:
+						continue
+					_append_live_world_segment(road_shadow, start_point, finish_point)
+					_append_live_world_segment(road_light, start_point, finish_point)
+					route_work += 1
+					if route_work % 32 == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+						_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)
+						await get_tree().process_frame
+						if not is_instance_valid(self):
+							return
+						if generation != _live_world_cache_build_generation or not is_inside_tree():
+							_abort_live_world_cache_build(generation)
+							return
+						slice_started_usec = Time.get_ticks_usec()
+		for route_value in CampaignState.trade_routes:
+			if not route_value is Dictionary:
+				continue
+			var route_cells_value: Variant = route_value.get("cells", [])
+			if not route_cells_value is Array or route_cells_value.size() < 2:
+				continue
+			var trade_points := PackedVector2Array()
+			for index in range(route_cells_value.size() - 1):
+				var start_cell := WorldGeneratorScript.array_to_cell(route_cells_value[index], Vector2i(9999, 9999))
+				var finish_cell := WorldGeneratorScript.array_to_cell(route_cells_value[index + 1], Vector2i(9999, 9999))
+				if not _is_map_cell_explored(start_cell) or not _is_map_cell_explored(finish_cell):
+					continue
+				var segment_start := _hex_world_position(start_cell)
+				var segment_finish := _hex_world_position(finish_cell)
+				_append_live_world_segment(road_shadow, segment_start, segment_finish)
+				trade_points.append(segment_start)
+				trade_points.append(segment_finish)
+				if index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+					_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)
+					await get_tree().process_frame
+					if not is_instance_valid(self):
+						return
+					if generation != _live_world_cache_build_generation or not is_inside_tree():
+						_abort_live_world_cache_build(generation)
+						return
+					slice_started_usec = Time.get_ticks_usec()
+			if not trade_points.is_empty():
+				var route_open := CampaignState.is_trade_route_operational(route_value)
+				var route_color := Color("#e8ae4a", 0.96) if route_open else Color("#8c7057", 0.82)
+				route_groups.append(_make_live_world_line_group(trade_points, route_color, 1.2, 2.6))
+
+	var diplomacy_groups: Array[Dictionary] = []
+	var diplomacy_markers: Array[Dictionary] = []
+	if bool(options.get("need_diplomacy", false)) and not CampaignState.cities.is_empty():
+		var observer_capital := _get_city_capital_anchor_cell(CampaignState.cities, true)
+		if WorldGeneratorScript.is_inside_world(observer_capital):
+			var origin := _hex_world_position(observer_capital)
+			var shadow_points := PackedVector2Array()
+			var relation_points := PackedVector2Array()
+			var relation_colors := PackedColorArray()
+			var observer_id := CampaignState.kingdoms.size()
+			for kingdom_index in range(CampaignState.kingdoms.size()):
+				var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+				if not bool(kingdom.get("alive", true)):
+					continue
+				var cities: Array = kingdom.get("cities", [])
+				if cities.is_empty():
+					continue
+				var relation := DiplomacyCatalogScript.get_record(CampaignState.diplomacy_relations, observer_id, kingdom_index)
+				if not _should_show_live_world_diplomatic_link(relation):
+					continue
+				var target_cell := _get_city_capital_anchor_cell(cities)
+				if not WorldGeneratorScript.is_inside_world(target_cell):
+					continue
+				var target := _hex_world_position(target_cell)
+				_append_live_world_segment(shadow_points, origin, target)
+				var relation_color := _get_live_world_diplomacy_color(kingdom_index)
+				_append_live_world_dashed_line(relation_points, relation_colors, origin, target, relation_color.lightened(0.28), 14.0)
+				diplomacy_markers.append({
+					"center": target,
+					"fill_color": Color("#111820", 0.92),
+					"fill_min_screen_radius": 4.5,
+					"fill_zoom_radius_factor": 6.0,
+					"ring_color": relation_color.lightened(0.35),
+					"ring_min_screen_radius": 6.0,
+					"ring_zoom_radius_factor": 8.0,
+					"ring_min_screen_width": 2.0,
+					"ring_zoom_width_factor": 2.5,
+				})
+			diplomacy_groups.append(_make_live_world_line_group(shadow_points, Color("#111820", 0.58), 1.8, 2.4))
+			diplomacy_groups.append({
+				"points": relation_points,
+				"colors": relation_colors,
+				"min_screen_width": 2.1,
+				"zoom_width_factor": 3.0,
+			})
+
+	if generation != _live_world_cache_build_generation or not is_inside_tree():
+		_abort_live_world_cache_build(generation)
+		return
+
+	if bool(options.get("need_owner", false)):
+		_live_world_visual_owner_lookup = next_owner_lookup
+		_live_world_visual_owner_distance = next_owner_distances
+		_live_world_owner_source_keys = next_owner_source_keys
+		_live_world_owner_source_cells = next_owner_source_cells
+		_live_world_owner_source_ids = next_owner_source_ids
+		_live_world_visual_owner_world_signature = str(options.get("world_signature", ""))
+		_live_world_visual_cache_signature = str(options.get("owner_signature", ""))
+		_live_world_realm_label_records = next_realm_labels
+		_live_world_realm_label_layout_dirty = true
+		if _live_world_map_layer == "military":
+			_refresh_live_world_war_front_edges()
+			if is_instance_valid(_live_world_army_motion_layer):
+				_live_world_army_motion_layer.call("refresh_motion")
+	if need_fill:
+		var world_half_extent := Vector2(
+			sqrt(3.0) * HEX_SIZE * float(radius) + HEX_SIZE,
+			1.5 * HEX_SIZE * float(radius) + HEX_SIZE
+		)
+		# Keep the CPU-side ownership/pattern images for cell-level diff updates on
+		# the next successful build. The visible ImageTexture is updated only here.
+		_live_world_fill_image_cache = fill_image
+		_live_world_pattern_image_cache = pattern_image
+		_live_world_fill_image_radius = radius
+		_live_world_fill_image_layer = _live_world_map_layer
+		_live_world_fill_layer.call("set_fill_texture", fill_image, radius, HEX_SIZE, world_half_extent, painted_cells)
+		_live_world_fill_layer.call("set_pattern_texture", pattern_image, pattern_enabled)
+		_live_world_cached_polygon_count = 0
+		_live_world_cached_fill_cell_count = painted_cells
+		_live_world_last_full_polygon_count = 0
+		_live_world_static_cache_signature = str(options.get("fill_signature", ""))
+	if need_border:
+		var border_groups: Array[Dictionary] = [
+			_make_live_world_line_group(border_shadow, Color("#111b27", 0.90), 1.5, 2.8, true),
+			{
+				"points": border_points,
+				"colors": border_colors,
+				"min_screen_width": 0.9,
+				"zoom_width_factor": 1.55,
+				"antialiased": true,
+			},
+		]
+		_live_world_border_layer.call("set_line_geometry", border_groups)
+		_live_world_border_cache_signature = str(options.get("border_signature", ""))
+	if bool(options.get("need_roads", false)):
+		var road_groups: Array[Dictionary] = [
+			_make_live_world_line_group(road_shadow, Palette.MAP_ROAD_SHADOW, 1.1, 4.2),
+			_make_live_world_line_group(road_light, Palette.MAP_ROAD_LIGHT, 0.7, 1.8),
+		]
+		road_groups.append_array(route_groups)
+		_live_world_road_layer.call("set_line_geometry", road_groups)
+		_live_world_road_cache_signature = str(options.get("road_signature", ""))
+	if need_coast:
+		var coastline_groups: Array[Dictionary] = [
+			_make_live_world_line_group(coastline_points, Palette.MAP_COASTLINE, 0.7, 1.1),
+		]
+		_live_world_coast_layer.call("set_line_geometry", coastline_groups)
+		_live_world_coast_cache_signature = str(options.get("coast_signature", ""))
+	if bool(options.get("need_diplomacy", false)):
+		_live_world_diplomacy_layer.call("set_line_geometry", diplomacy_groups, diplomacy_markers)
+		_live_world_diplomacy_cache_signature = str(options.get("diplomacy_cache_signature", ""))
+
+	_live_world_road_layer.visible = _map_zoom >= 0.32
+	_live_world_coast_layer.visible = _map_zoom >= 0.28
+	_live_world_diplomacy_layer.visible = _live_world_map_layer == "diplomatic"
+	_live_world_static_cache_rebuild_count += 1
+	_live_world_cache_build_running = false
+	if _live_world_cache_build_restart_requested:
+		_live_world_cache_build_restart_requested = false
+		_live_world_static_cache_request_pending = true
+		var minimum_interval_msec := 1500 if _live_world_simulation_speed_multiplier >= 2.0 else 300
+		_live_world_static_cache_not_before_msec = maxi(
+			Time.get_ticks_msec() + 250,
+			_live_world_cache_build_last_started_msec + minimum_interval_msec
+		)
+		_set_map_process_enabled(true)
+	_record_performance_sample("Карта · кэш, фрагмент", slice_started_usec)
+	queue_redraw()
+
+func _build_live_world_realm_label_records(
+		cells: Array[Vector2i],
+		owner_lookup: Dictionary,
+		generation: int
+) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var kingdom_count := CampaignState.kingdoms.size()
+	var realm_count := kingdom_count + 1
+	var position_sums: Array[Vector2] = []
+	position_sums.resize(realm_count)
+	var cell_counts := PackedInt32Array()
+	cell_counts.resize(realm_count)
+	var slice_started_usec := Time.get_ticks_usec()
+
+	for cell_index in range(cells.size()):
+		var cell: Vector2i = cells[cell_index]
+		var owner_id := int(owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+		var label_index := kingdom_count if owner_id == TerritoryCatalogScript.OWNER_PLAYER else owner_id
+		if label_index >= 0 and label_index < realm_count:
+			position_sums[label_index] += _hex_world_position(cell)
+			cell_counts[label_index] += 1
+		if cell_index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+			await get_tree().process_frame
+			if not is_instance_valid(self):
+				return result
+			if generation != _live_world_cache_build_generation or not is_inside_tree():
+				return result
+			slice_started_usec = Time.get_ticks_usec()
+
+	var average_positions := PackedVector2Array()
+	average_positions.resize(realm_count)
+	var best_cells: Array[Vector2i] = []
+	best_cells.resize(realm_count)
+	var best_distances := PackedFloat32Array()
+	best_distances.resize(realm_count)
+	best_distances.fill(INF)
+	for realm_index in range(realm_count):
+		if cell_counts[realm_index] > 0:
+			average_positions[realm_index] = position_sums[realm_index] / float(cell_counts[realm_index])
+
+	for cell_index in range(cells.size()):
+		var cell: Vector2i = cells[cell_index]
+		var owner_id := int(owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+		var label_index := kingdom_count if owner_id == TerritoryCatalogScript.OWNER_PLAYER else owner_id
+		if label_index < 0 or label_index >= realm_count or cell_counts[label_index] < 48:
+			continue
+		var distance := _hex_world_position(cell).distance_squared_to(average_positions[label_index])
+		if distance < best_distances[label_index]:
+			best_distances[label_index] = distance
+			best_cells[label_index] = cell
+		if cell_index % LIVE_WORLD_CACHE_CHECK_INTERVAL == 0 and Time.get_ticks_usec() - slice_started_usec >= LIVE_WORLD_CACHE_SLICE_USEC:
+			await get_tree().process_frame
+			if not is_instance_valid(self):
+				return result
+			if generation != _live_world_cache_build_generation or not is_inside_tree():
+				return result
+			slice_started_usec = Time.get_ticks_usec()
+
+	for realm_index in range(realm_count):
+		if cell_counts[realm_index] < 48:
+			continue
+		var realm_name := ""
+		var standard: Texture2D
+		var is_player := realm_index == kingdom_count
+		if is_player:
+			realm_name = str(CampaignState.player_faction.get("kingdom_name", "Твоя держава"))
+			if realm_name.strip_edges().is_empty():
+				realm_name = "Твоя держава"
+			standard = _player_faction_standard_texture
+		else:
+			if realm_index >= CampaignState.kingdoms.size():
+				continue
+			var kingdom: Dictionary = CampaignState.kingdoms[realm_index]
+			if not bool(kingdom.get("alive", true)):
+				continue
+			realm_name = str(kingdom.get("name", "Держава %d" % (realm_index + 1)))
+			standard = GameIconCatalogScript.kingdom_standard_icon(realm_index)
+		if realm_name.strip_edges().is_empty():
+			continue
+		result.append({
+			"owner_index": realm_index,
+			"name": realm_name,
+			"cell": best_cells[realm_index],
+			"color": _get_live_world_faction_color(realm_index),
+			"standard": standard,
+			"is_player": is_player,
+			"territory_cells": cell_counts[realm_index],
+		})
+	# Larger realms get first choice of non-overlapping label positions.
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("territory_cells", 0)) > int(b.get("territory_cells", 0))
+	)
+	return result
+
+
+func _append_live_world_dashed_line(
+		points: PackedVector2Array,
+		colors: PackedColorArray,
+		start_point: Vector2,
+		finish_point: Vector2,
+		color: Color,
+		dash_length: float
+) -> void:
+	var delta := finish_point - start_point
+	var distance := delta.length()
+	if distance <= 0.001:
+		return
+	var direction := delta / distance
+	var cursor := 0.0
+	while cursor < distance:
+		var segment_end := minf(distance, cursor + dash_length * 0.58)
+		_append_live_world_line(points, colors, start_point + direction * cursor, start_point + direction * segment_end, color)
+		cursor += dash_length
+
+
+func _append_live_world_circle(
+		points: PackedVector2Array,
+		colors: PackedColorArray,
+		center: Vector2,
+		radius: float,
+		color: Color
+) -> void:
+	var previous := center + Vector2(radius, 0.0)
+	for index in range(1, 25):
+		var angle := TAU * float(index) / 24.0
+		var next := center + Vector2(cos(angle), sin(angle)) * radius
+		_append_live_world_line(points, colors, previous, next, color)
+		previous = next
+
+
+func _update_live_world_camera_layers() -> void:
+	_update_live_world_camera_layers_internal(true)
+
+
+func _update_live_world_camera_layers_for_flight() -> void:
+	_update_live_world_camera_layers_internal(false)
+
+
+func _update_live_world_camera_layers_internal(allow_cache_updates: bool, force_detail_cache: bool = false) -> void:
+	if not AppSession.live_world_mode:
+		return
+	var viewport_size := get_viewport_rect().size
+	var screen_origin := viewport_size * 0.5 - _camera_center_world * _map_zoom
+	var camera_scale := Vector2.ONE * _map_zoom
+	# These are five stable retained layers. Do not construct a temporary Array
+	# while applying pan/zoom every frame.
+	if is_instance_valid(_live_world_fill_layer):
+		_live_world_fill_layer.position = screen_origin
+		_live_world_fill_layer.scale = camera_scale
+		_live_world_fill_layer.call("set_camera_zoom", _map_zoom)
+	if is_instance_valid(_live_world_border_layer):
+		_live_world_border_layer.position = screen_origin
+		_live_world_border_layer.scale = camera_scale
+		_live_world_border_layer.call("set_camera_zoom", _map_zoom)
+	if is_instance_valid(_live_world_road_layer):
+		_live_world_road_layer.position = screen_origin
+		_live_world_road_layer.scale = camera_scale
+		_live_world_road_layer.call("set_camera_zoom", _map_zoom)
+	if is_instance_valid(_live_world_coast_layer):
+		_live_world_coast_layer.position = screen_origin
+		_live_world_coast_layer.scale = camera_scale
+		_live_world_coast_layer.call("set_camera_zoom", _map_zoom)
+	if is_instance_valid(_live_world_diplomacy_layer):
+		_live_world_diplomacy_layer.position = screen_origin
+		_live_world_diplomacy_layer.scale = camera_scale
+		_live_world_diplomacy_layer.call("set_camera_zoom", _map_zoom)
+	if allow_cache_updates and _live_world_map_layer == "military":
+		_invalidate_live_world_war_front_cache()
+	if is_instance_valid(_live_world_army_motion_layer):
+		if allow_cache_updates:
+			_live_world_army_motion_layer.call("refresh_motion")
+		else:
+			_live_world_army_motion_layer.queue_redraw()
+	if is_instance_valid(_live_world_road_layer):
+		_live_world_road_layer.visible = _map_zoom >= 0.32
+	if is_instance_valid(_live_world_coast_layer):
+		_live_world_coast_layer.visible = _map_zoom >= 0.28
+	if is_instance_valid(_live_world_diplomacy_layer):
+		_live_world_diplomacy_layer.visible = _live_world_map_layer == "diplomatic"
+	if is_instance_valid(_hex_tileset_renderer):
+		if allow_cache_updates and _hex_tileset_renderer.has_method("set_live_world_camera"):
+			_hex_tileset_renderer.call("set_live_world_camera", _map_zoom, _camera_center_world, viewport_size)
+		elif not allow_cache_updates and _hex_tileset_renderer.has_method("set_live_world_camera_transform_only"):
+			_hex_tileset_renderer.call("set_live_world_camera_transform_only", _map_zoom, _camera_center_world, viewport_size)
+	if allow_cache_updates and not _live_world_turn_commit_active:
+		_refresh_live_world_detail_visibility_cache(force_detail_cache)
+
+
+func _settlement_visual_key(owner_id: int, cell: Vector2i) -> String:
+	return "%d:%d:%d" % [owner_id, cell.x, cell.y]
+
+
+func _track_live_world_settlement_level_changes() -> void:
+	var now_usec := Time.get_ticks_usec()
+	if not _live_world_settlement_level_snapshot_initialized:
+		for city_value in CampaignState.cities:
+			if not city_value is Dictionary:
+				continue
+			var cell := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+			var key := _settlement_visual_key(-1, cell)
+			_live_world_settlement_level_snapshot[key] = CityDevelopmentCatalogScript.get_city_level(int(city_value.get("population", 1)))
+		for kingdom_index in range(CampaignState.kingdoms.size()):
+			var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+			for city_value in kingdom.get("cities", []):
+				if not city_value is Dictionary:
+					continue
+				var cell := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+				var key := _settlement_visual_key(kingdom_index, cell)
+				_live_world_settlement_level_snapshot[key] = CityDevelopmentCatalogScript.get_city_level(int(city_value.get("population", 1)))
+		_live_world_settlement_level_snapshot_initialized = true
+		return
+
+	for city_value in CampaignState.cities:
+		if not city_value is Dictionary:
+			continue
+		var cell := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+		var key := _settlement_visual_key(-1, cell)
+		_register_live_world_settlement_level(key, CityDevelopmentCatalogScript.get_city_level(int(city_value.get("population", 1))), now_usec)
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		for city_value in kingdom.get("cities", []):
+			if not city_value is Dictionary:
+				continue
+			var cell := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+			var key := _settlement_visual_key(kingdom_index, cell)
+			_register_live_world_settlement_level(key, CityDevelopmentCatalogScript.get_city_level(int(city_value.get("population", 1))), now_usec)
+
+
+func _register_live_world_settlement_level(key: String, level: int, now_usec: int) -> void:
+	var previous_level := int(_live_world_settlement_level_snapshot.get(key, 0))
+	if previous_level > 0 and level > previous_level:
+		if not _live_world_settlement_flash_deadlines_usec.has(key):
+			_live_world_settlement_flash_keys.append(key)
+		_live_world_settlement_flash_deadlines_usec[key] = now_usec + 700000
+		_live_world_settlement_flash_draw_records_dirty = true
+		_set_map_process_enabled(true)
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+	_live_world_settlement_level_snapshot[key] = level
+
+
+func _get_settlement_level_flash_strength(key: String) -> float:
+	if key.is_empty() or not _live_world_settlement_flash_deadlines_usec.has(key):
+		return 0.0
+	var remaining_usec := int(_live_world_settlement_flash_deadlines_usec[key]) - Time.get_ticks_usec()
+	return clampf(float(remaining_usec) / 700000.0, 0.0, 1.0)
+
+
+func _update_live_world_settlement_flashes() -> bool:
+	if _live_world_settlement_flash_keys.is_empty():
+		return false
+	var now_usec := Time.get_ticks_usec()
+	var index := 0
+	var active := false
+	var expired := false
+	while index < _live_world_settlement_flash_keys.size():
+		var key := _live_world_settlement_flash_keys[index]
+		if now_usec >= int(_live_world_settlement_flash_deadlines_usec.get(key, 0)):
+			_live_world_settlement_flash_deadlines_usec.erase(key)
+			_live_world_settlement_flash_keys.remove_at(index)
+			_live_world_settlement_flash_draw_records_dirty = true
+			expired = true
+		else:
+			active = true
+			index += 1
+	if expired and is_instance_valid(_live_world_army_motion_layer):
+		_live_world_army_motion_layer.call("refresh_motion")
+	return active
+
+
+func _live_world_detail_sources_signature() -> int:
+	# A committed observer turn is the authoritative detail-source revision.
+	# This avoids building a long string by walking every city and improvement.
+	return _live_world_detail_sources_revision
+
+
+func set_live_world_army_motion_transitions(previous_positions: Dictionary, next_positions: Dictionary, duration_seconds: float) -> void:
+	if not AppSession.live_world_mode:
+		return
+	var now_usec := Time.get_ticks_usec()
+	var expired_keys: Array[String] = []
+	for existing_key in _live_world_army_motion.keys():
+		if not next_positions.has(existing_key):
+			expired_keys.append(str(existing_key))
+	for key in expired_keys:
+		_live_world_army_motion.erase(key)
+	var duration_usec := maxi(120000, roundi(clampf(duration_seconds, 0.12, 2.0) * 1000000.0))
+	var motion_changed := not expired_keys.is_empty()
+	for key_value in next_positions.keys():
+		var key := str(key_value)
+		var next_cell_value: Variant = next_positions[key_value]
+		if not next_cell_value is Vector2i:
+			continue
+		var next_cell: Vector2i = next_cell_value
+		var previous_cell_value: Variant = previous_positions.get(key, next_cell)
+		if not previous_cell_value is Vector2i:
+			continue
+		var previous_cell: Vector2i = previous_cell_value
+		if previous_cell == next_cell:
+			# A preceding animation may still be in flight when a no-move turn
+			# commits. Keep it running rather than snapping to the logical cell.
+			continue
+		var from_world := _hex_world_position(previous_cell)
+		if _live_world_army_motion.has(key):
+			from_world = _get_live_world_army_world_position(key, previous_cell)
+		var to_world := _hex_world_position(next_cell)
+		if from_world.distance_squared_to(to_world) <= 0.0001:
+			continue
+		_live_world_army_motion[key] = {
+			"from_world": from_world,
+			"to_world": to_world,
+			"start_usec": now_usec,
+			"duration_usec": duration_usec,
+		}
+		motion_changed = true
+	if motion_changed:
+		_live_world_army_motion_draw_records_dirty = true
+		# Start one lightweight processing loop; it will stop itself only after
+		# all animation and cache work has completed.
+		_set_map_process_enabled(true)
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+		queue_redraw()
+
+
+func _get_live_world_army_world_position(key: String, fallback_cell: Vector2i) -> Vector2:
+	if not _live_world_army_motion.has(key):
+		return _hex_world_position(fallback_cell)
+	var motion: Dictionary = _live_world_army_motion[key]
+	var from_world: Vector2 = motion.get("from_world", _hex_world_position(fallback_cell))
+	var to_world: Vector2 = motion.get("to_world", _hex_world_position(fallback_cell))
+	var duration_usec := maxi(1, int(motion.get("duration_usec", 1)))
+	var elapsed_usec := maxi(0, Time.get_ticks_usec() - int(motion.get("start_usec", 0)))
+	var progress := clampf(float(elapsed_usec) / float(duration_usec), 0.0, 1.0)
+	# Smoothstep eases acceleration and arrival while leaving the campaign's
+	# authoritative hex position untouched.
+	var eased_progress := progress * progress * (3.0 - 2.0 * progress)
+	return from_world.lerp(to_world, eased_progress)
+
+
+func _get_live_world_army_display_center(key: String, logical_cell: Vector2i) -> Vector2:
+	var world_position := _get_live_world_army_world_position(key, logical_cell)
+	return get_viewport_rect().size * 0.5 + (world_position - _camera_center_world) * _map_zoom
+
+
+func _update_live_world_army_motion() -> bool:
+	if _live_world_army_motion.is_empty():
+		return false
+	var now_usec := Time.get_ticks_usec()
+	_live_world_army_motion_completed_keys.clear()
+	for key_value in _live_world_army_motion:
+		var motion: Dictionary = _live_world_army_motion[key_value]
+		var duration_usec := maxi(1, int(motion.get("duration_usec", 1)))
+		if now_usec - int(motion.get("start_usec", 0)) >= duration_usec:
+			_live_world_army_motion_completed_keys.append(str(key_value))
+	for key in _live_world_army_motion_completed_keys:
+		_live_world_army_motion.erase(key)
+	if not _live_world_army_motion_completed_keys.is_empty():
+		_live_world_army_motion_draw_records_dirty = true
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+		# One base-map redraw restores completed armies at their authoritative cells.
+		queue_redraw()
+	return not _live_world_army_motion.is_empty()
+
+
+func has_live_world_army_motion() -> bool:
+	return not _live_world_army_motion.is_empty()
+
+
+func _get_live_world_army_motion_draw_records() -> Array[Dictionary]:
+	if _live_world_army_motion_draw_records_dirty:
+		_rebuild_live_world_army_motion_draw_records()
+	return _live_world_army_motion_draw_records_cache
+
+
+func _rebuild_live_world_army_motion_draw_records() -> void:
+	_live_world_army_motion_draw_records_cache.clear()
+	_live_world_army_motion_draw_records_dirty = false
+	if not AppSession.live_world_mode or _live_world_army_motion.is_empty():
+		return
+	for key_value in _live_world_army_motion:
+		var key := str(key_value)
+		if key.begins_with("kingdom:"):
+			var kingdom_index := int(key.trim_prefix("kingdom:"))
+			if kingdom_index < 0 or kingdom_index >= CampaignState.kingdoms.size():
+				continue
+			var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+			var army_value: Variant = kingdom.get("army", [])
+			if not bool(kingdom.get("alive", true)) or not army_value is Array or (army_value as Array).is_empty():
+				continue
+			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []), Vector2i(9999, 9999))
+			if not WorldGeneratorScript.is_inside_world(army_cell):
+				continue
+			_live_world_army_motion_draw_records_cache.append({
+				"key": key,
+				"cell": army_cell,
+				"color": _kingdom_color(kingdom_index),
+				"letter": str(kingdom_index + 1),
+				"standard": _get_cached_kingdom_standard_texture(kingdom_index),
+				"army_size": army_value.size(),
+			})
+		elif key.begins_with("player:"):
+			var army_id := key.trim_prefix("player:")
+			for army_index in range(CampaignState.player_armies.size()):
+				var army_record: Dictionary = CampaignState.player_armies[army_index]
+				if str(army_record.get("id", "player_%d" % army_index)) != army_id:
+					continue
+				var units_value: Variant = army_record.get("units", [])
+				if not units_value is Array or (units_value as Array).is_empty():
+					break
+				var army_cell := WorldGeneratorScript.array_to_cell(army_record.get("cell", []), Vector2i(9999, 9999))
+				if not WorldGeneratorScript.is_inside_world(army_cell):
+					break
+				var is_selected := army_id == CampaignState.selected_player_army_id
+				_live_world_army_motion_draw_records_cache.append({
+					"key": key,
+					"cell": army_cell,
+					"color": PLAYER_TEAM_COLOR if is_selected else PLAYER_TEAM_COLOR.darkened(0.20),
+					"letter": "P" if is_selected else str(army_index + 1),
+					"standard": _player_faction_standard_texture,
+					"army_size": units_value.size(),
+				})
+				break
+
+
+func _has_live_world_settlement_flashes() -> bool:
+	return not _live_world_settlement_flash_keys.is_empty()
+
+
+func _get_live_world_settlement_flash_draw_records() -> Array[Dictionary]:
+	if _live_world_settlement_flash_draw_records_dirty:
+		_rebuild_live_world_settlement_flash_draw_records()
+	return _live_world_settlement_flash_draw_records_cache
+
+
+func _rebuild_live_world_settlement_flash_draw_records() -> void:
+	_live_world_settlement_flash_draw_records_cache.clear()
+	_live_world_settlement_flash_draw_records_dirty = false
+	if not AppSession.live_world_mode or _live_world_settlement_flash_keys.is_empty():
+		return
+	for flash_key in _live_world_settlement_flash_keys:
+		var record_index := int(_live_world_city_draw_record_indices.get(flash_key, -1))
+		if record_index < 0 or record_index >= _live_world_city_draw_records.size():
+			continue
+		var record: Dictionary = _live_world_city_draw_records[record_index]
+		var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+		if not _is_map_cell_explored(cell):
+			continue
+		var city_level := int(record.get("development_level", 1))
+		var is_capital := bool(record.get("is_capital", false))
+		var level_scale := 1.0 if city_level == 1 else (1.16 if city_level == 2 else 1.32)
+		_live_world_settlement_flash_draw_records_cache.append({
+			"key": flash_key,
+			"cell": cell,
+			"base_marker_scale": (1.0 if is_capital else 0.84) * level_scale,
+		})
+
+
+func _should_show_live_world_settlement_detail() -> bool:
+	return StrategicMapDetailsScript.should_show_settlement_detail(_map_zoom, true)
+
+
+func notify_live_world_state_changed() -> void:
+	if not AppSession.live_world_mode:
+		return
+	# The world clock advances every turn, but map data revisions advance only
+	# when the corresponding visual data differs from the previous committed state.
+	var cities_changed := _live_world_last_notified_cities_revision != CampaignState.live_world_revision_cities
+	var outposts_changed := _live_world_last_notified_outposts_revision != CampaignState.live_world_revision_outposts
+	var ownership_changed := _live_world_last_notified_ownership_revision != CampaignState.live_world_revision_ownership
+	var geometry_changed := _live_world_last_notified_geometry_revision != CampaignState.live_world_revision_detail_geometry
+	var neutral_changed := _live_world_last_notified_neutral_revision != CampaignState.live_world_revision_neutral_locations
+	var armies_changed := _live_world_last_notified_armies_revision != CampaignState.live_world_revision_armies
+	var diplomacy_changed := _live_world_last_notified_diplomacy_revision != CampaignState.live_world_revision_diplomacy
+	var trade_routes_changed := _live_world_last_notified_trade_routes_revision != CampaignState.live_world_revision_trade_routes
+	var economy_changed := _live_world_last_notified_economy_revision != CampaignState.live_world_revision_economy
+	if cities_changed or outposts_changed or ownership_changed or geometry_changed or neutral_changed or armies_changed or diplomacy_changed or trade_routes_changed or economy_changed:
+		_live_world_dynamic_state_revision += 1
+
+	_live_world_last_notified_cities_revision = CampaignState.live_world_revision_cities
+	_live_world_last_notified_outposts_revision = CampaignState.live_world_revision_outposts
+	_live_world_last_notified_ownership_revision = CampaignState.live_world_revision_ownership
+	_live_world_last_notified_geometry_revision = CampaignState.live_world_revision_detail_geometry
+	_live_world_last_notified_neutral_revision = CampaignState.live_world_revision_neutral_locations
+	_live_world_last_notified_armies_revision = CampaignState.live_world_revision_armies
+	_live_world_last_notified_diplomacy_revision = CampaignState.live_world_revision_diplomacy
+	_live_world_last_notified_trade_routes_revision = CampaignState.live_world_revision_trade_routes
+	_live_world_last_notified_economy_revision = CampaignState.live_world_revision_economy
+
+	var details_changed := cities_changed or outposts_changed or neutral_changed
+	if details_changed:
+		_live_world_detail_sources_revision += 1
+		_live_world_detail_draw_cache_dirty = true
+		_live_world_settlement_flash_draw_records_dirty = true
+		if not _live_world_detail_draw_cache_building:
+			_live_world_detail_draw_cache_generation += 1
+		var now_msec := Time.get_ticks_msec()
+		var minimum_interval_msec := 1500 if _live_world_simulation_speed_multiplier >= 2.0 else 300
+		_live_world_detail_cache_not_before_msec = maxi(
+			_live_world_detail_cache_not_before_msec,
+			maxi(now_msec + 250, _live_world_detail_cache_last_started_msec + minimum_interval_msec)
+		)
+		if cities_changed:
+			_track_live_world_settlement_level_changes()
+			_live_world_city_label_layout_dirty = true
+	if geometry_changed:
+		_live_world_detail_visibility_dirty = true
+		if _live_world_detail_visibility_building:
+			_live_world_detail_visibility_pending_revision = true
+		else:
+			_live_world_detail_visibility_generation += 1
+		var visibility_delay := maxi(Time.get_ticks_msec() + 250, _live_world_detail_cache_last_started_msec + 250)
+		_live_world_detail_cache_not_before_msec = maxi(_live_world_detail_cache_not_before_msec, visibility_delay)
+	if ownership_changed:
+		_live_world_realm_label_layout_dirty = true
+	if armies_changed or diplomacy_changed:
+		_refresh_live_world_military_visual_cache()
+		_invalidate_live_world_war_front_cache()
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+	_set_map_process_enabled(true)
+	# This call compares only revision numbers and queues any static layer that
+	# really changed. An active build is never cancelled or restarted here.
+	_refresh_live_world_static_layers_if_needed()
+	queue_redraw()
+
+
+func set_live_world_simulation_speed(multiplier: float) -> void:
+	_live_world_simulation_speed_multiplier = clampf(multiplier, 1.0, 4.0)
+
+
+func set_live_world_turn_commit_active(active: bool) -> void:
+	_live_world_turn_commit_active = active
+	if not active:
+		var not_before := Time.get_ticks_msec() + 250
+		if _live_world_detail_draw_cache_dirty:
+			_live_world_detail_cache_not_before_msec = maxi(_live_world_detail_cache_not_before_msec, not_before)
+		if _live_world_static_cache_request_pending:
+			_live_world_static_cache_not_before_msec = maxi(_live_world_static_cache_not_before_msec, not_before)
+		_set_map_process_enabled(true)
+
+
+func get_live_world_heavy_cache_recent_work_ms() -> float:
+	# Consume the cache CPU accumulated since the previous completed turn. The
+	# adaptive scheduler can then charge the real cache cost to that turn once.
+	var elapsed_ms := float(_live_world_heavy_cache_work_window_usec) / 1000.0
+	_live_world_heavy_cache_work_window_usec = 0
+	_live_world_heavy_cache_work_window_started_msec = Time.get_ticks_msec()
+	return elapsed_ms
+
+
+func is_live_world_cache_rebuilding() -> bool:
+	# Matches the status label in PerfOverlay: static map or detail draw cache.
+	return _live_world_cache_build_running or _live_world_detail_draw_cache_building
+
+
+func notify_live_world_ownership_changed() -> void:
+	# Compatibility alias retained for existing callers and external integrations.
+	notify_live_world_state_changed()
+
+
+func is_live_world_map_in_motion() -> bool:
+	return _map_motion_active or _live_world_pending_pan.length_squared() > 0.0001 or _live_world_has_pending_zoom or _live_world_pending_double_tap
+
+func get_performance_cost_tracker() -> RefCounted:
+	return _performance_tracker
+
+
+func _record_performance_sample(scope_name: String, started_usec: int) -> void:
+	var elapsed_usec := Time.get_ticks_usec() - started_usec
+	if scope_name in [
+		"Карта · кэш, фрагмент",
+		"Карта · кэш владения, фрагмент",
+		"Карта · кэш деталей, фрагмент",
+		"Карта · кэш видимости, фрагмент",
+	]:
+		if _live_world_heavy_cache_work_window_started_msec <= 0:
+			_live_world_heavy_cache_work_window_started_msec = Time.get_ticks_msec()
+		_live_world_heavy_cache_work_window_usec += elapsed_usec
+	if _performance_tracker != null:
+		_performance_tracker.call("record_usec", scope_name, elapsed_usec)
+
+
+func get_live_world_terrain_cache_stats() -> Dictionary:
+	if is_instance_valid(_hex_tileset_renderer) and _hex_tileset_renderer.has_method("get_live_world_terrain_cache_stats"):
+		var stats_value: Variant = _hex_tileset_renderer.call("get_live_world_terrain_cache_stats")
+		if stats_value is Dictionary:
+			return stats_value
+	return {}
+
+
+func get_live_world_cached_layer_stats() -> Dictionary:
+	return {
+		"cached_polygon_count": _live_world_cached_polygon_count,
+		"cached_fill_cell_count": _live_world_cached_fill_cell_count,
+		"fill_draw_calls": _live_world_fill_layer.call("get_fill_draw_call_count") if is_instance_valid(_live_world_fill_layer) else 0,
+		"fill_texture_size": _live_world_fill_layer.call("get_fill_texture_size") if is_instance_valid(_live_world_fill_layer) else Vector2i.ZERO,
+		"world_cache_cells": _live_world_visible_cache_cell_count if AppSession.live_world_mode else 0,
+		"visible_cache_cells": _live_world_visible_cache_cell_count if AppSession.live_world_mode else 0,
+		"static_cache_rebuild_count": _live_world_static_cache_rebuild_count,
+		"static_cache_building": _live_world_cache_build_running,
+		"dynamic_state_revision": _live_world_dynamic_state_revision,
+		"fill_revision": _live_world_fill_layer.call("get_geometry_revision") if is_instance_valid(_live_world_fill_layer) else 0,
+		"border_revision": _live_world_border_layer.call("get_geometry_revision") if is_instance_valid(_live_world_border_layer) else 0,
+		"road_revision": _live_world_road_layer.call("get_geometry_revision") if is_instance_valid(_live_world_road_layer) else 0,
+		"coast_revision": _live_world_coast_layer.call("get_geometry_revision") if is_instance_valid(_live_world_coast_layer) else 0,
+		"diplomacy_revision": _live_world_diplomacy_layer.call("get_geometry_revision") if is_instance_valid(_live_world_diplomacy_layer) else 0,
+		"border_line_vertices": _live_world_border_layer.call("get_line_vertex_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"border_line_groups": _live_world_border_layer.call("get_line_group_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"border_antialiased_groups": _live_world_border_layer.call("get_antialiased_line_group_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"border_circle_markers": _live_world_border_layer.call("get_circle_marker_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"road_line_vertices": _live_world_road_layer.call("get_line_vertex_count") if is_instance_valid(_live_world_road_layer) else 0,
+		"coast_line_vertices": _live_world_coast_layer.call("get_line_vertex_count") if is_instance_valid(_live_world_coast_layer) else 0,
+		"diplomacy_line_vertices": _live_world_diplomacy_layer.call("get_line_vertex_count") if is_instance_valid(_live_world_diplomacy_layer) else 0,
+		"diplomacy_marker_count": _live_world_diplomacy_layer.call("get_circle_marker_count") if is_instance_valid(_live_world_diplomacy_layer) else 0,
+	}
 
 
 func _restore_selection_after_scene_return() -> void:
@@ -239,32 +1914,37 @@ func _resume_pending_city_defense_if_needed() -> void:
 
 
 func _draw() -> void:
-	_cells = _get_visible_map_cells()
-	if not _map_motion_active:
-		_refresh_owner_lookup()
-	for index in range(_cells.size()):
-		var cell: Vector2i = _cells[index]
-		var center := _hex_center(cell)
+	var draw_started_usec: int = Time.get_ticks_usec()
+	if not AppSession.live_world_mode:
+		# Campaign map redraws are event-driven. Inspect the tier snapshot here so
+		# a city promotion also receives its one-shot visual flash outside Live World.
+		_track_live_world_settlement_level_changes()
+	if AppSession.live_world_mode:
+		# Static world layers move by transform. Cached dynamic markers remain
+		# visible during gestures, so they do not pop back in after the gesture.
+		_live_world_fast_cell_draw_count = 0
 		if _map_motion_active:
-			# Fog remains accurate during the drag; ownership tint is restored on the settled frame.
-			if not CampaignState.is_cell_visible(cell):
-				draw_colored_polygon(_hex_points(center), Color(0.012, 0.020, 0.025, 0.28))
-			continue
-		var overlay := Color(0.0, 0.0, 0.0, 0.0)
-		var owner_id := int(_owner_lookup.get(cell, -1))
-		if owner_id == -2:
-			overlay = Color(PLAYER_TEAM_COLOR.r, PLAYER_TEAM_COLOR.g, PLAYER_TEAM_COLOR.b, 0.075)
-		elif owner_id >= 0:
-			var faction_color := _kingdom_color(owner_id)
-			overlay = Color(faction_color.r, faction_color.g, faction_color.b, 0.065)
-		elif owner_id == TerritoryCatalogScript.OWNER_DISPUTED:
-			overlay = Color(0.78, 0.52, 0.18, 0.085)
-		if not CampaignState.is_cell_visible(cell):
-			overlay = Color(0.012, 0.020, 0.025, 0.28)
-		if overlay.a > 0.0:
-			draw_colored_polygon(_hex_points(center), overlay)
+			_live_world_fast_motion_draw_count += 1
+		_live_world_last_visible_cell_count = _live_world_visible_cache_cell_count
+		_live_world_full_draw_count += 1
+		_live_world_cached_cell_step = _live_world_draw_cell_step()
+	else:
+		_cells = _get_visible_map_cells()
+		_live_world_last_visible_cell_count = _cells.size()
+		_refresh_owner_lookup()
 
-	if is_instance_valid(_hex_tileset_renderer):
+	if not AppSession.live_world_mode:
+		for cell_value in _cells:
+			var cell: Vector2i = cell_value
+			var center: Vector2 = _hex_center(cell)
+			var owner_id: int = int(_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+			var overlay: Color = _get_campaign_owner_overlay_color(owner_id)
+			if not _is_map_cell_visible(cell):
+				overlay = Color(0.012, 0.020, 0.025, 0.28)
+			if overlay.a > 0.0:
+				draw_colored_polygon(_hex_points_scaled(center, 1), overlay)
+
+	if not AppSession.live_world_mode and is_instance_valid(_hex_tileset_renderer):
 		_hex_tileset_renderer.set_map_tiles(
 			_cells,
 			_map_zoom,
@@ -272,105 +1952,362 @@ func _draw() -> void:
 			get_viewport_rect().size
 		)
 
-	if not _map_motion_active:
+	if not AppSession.live_world_mode:
 		_draw_hex_grid()
 		_draw_coastlines()
 		_draw_roads()
 		_draw_province_improvements()
 		_draw_neutral_locations()
 		_draw_territory_borders()
+	else:
+		# The high-zoom cell grid remains a viewport detail, so it is drawn only
+		# on the settled pass; the retained ownership/border/road/coast layers
+		# above it are independent of camera position.
+		if _map_zoom >= 1.15:
+			_draw_hex_grid()
+		if not _map_motion_active and _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_PROVINCE_IMPROVEMENTS:
+			var improvements_started_usec: int = Time.get_ticks_usec()
+			_draw_province_improvements()
+			_record_performance_sample("Карта · улучшения провинций", improvements_started_usec)
+		else:
+			_live_world_last_province_improvement_count = 0
+		if not _map_motion_active and _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_NEUTRAL_LOCATIONS:
+			var neutral_started_usec: int = Time.get_ticks_usec()
+			_draw_neutral_locations()
+			_record_performance_sample("Карта · нейтральные объекты", neutral_started_usec)
+		else:
+			_live_world_last_neutral_location_count = 0
 
 	# Explored cities remain on the map as remembered locations. Enemy armies,
 	# unlike cities, are shown only while currently inside the player's sight.
-	for city_index in range(CampaignState.cities.size()):
-		var city_data: Dictionary = CampaignState.cities[city_index]
-		var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
-		var center := _hex_center(cell)
-		if CampaignState.is_cell_explored(cell) and _point_is_visible(center, 36.0 * _map_zoom):
-			var player_people_id := str(CampaignState.player_faction.get("people_id", "stoneborn"))
-			_draw_city_marker(center, PLAYER_TEAM_COLOR, city_index == 0, true, 1, player_people_id)
-			if not _map_motion_active and StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
-				_draw_city_label(center, str(city_data.get("name", "Поселение")), PLAYER_TEAM_COLOR)
-
-	for outpost_data in CampaignState.outposts:
-		var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
-		var outpost_center := _hex_center(outpost_cell)
-		if CampaignState.is_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
-			var player_outpost_people_id := str(CampaignState.player_faction.get("people_id", "stoneborn"))
-			_draw_outpost_marker(
-				outpost_center,
-				PLAYER_TEAM_COLOR,
-				GameIconCatalogScript.faction_standard_icon(player_outpost_people_id)
-			)
-			if not _map_motion_active and _map_zoom >= 0.55:
-				_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), Color(0.95, 0.78, 0.36))
-
-	for kingdom_index in range(CampaignState.kingdoms.size()):
-		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
-		var faction_color := _kingdom_color(kingdom_index)
-		var kingdom_cities: Array = kingdom.get("cities", [])
-		for city_index in range(kingdom_cities.size()):
-			var city_data: Dictionary = kingdom_cities[city_index]
-			var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+	var marker_pass_started_usec: int = Time.get_ticks_usec()
+	var campaign_defense_marker_budget: Dictionary = {"walls": 0, "sieges": 0}
+	_live_world_last_city_marker_count = 0
+	_live_world_last_outpost_marker_count = 0
+	_live_world_last_army_marker_count = 0
+	if AppSession.live_world_mode:
+		if _map_motion_active:
+			_draw_live_world_motion_markers()
+		elif _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS:
+			_draw_live_world_overview_city_markers()
+		else:
+			_draw_live_world_cached_city_outpost_markers()
+	else:
+		for city_index in range(CampaignState.cities.size()):
+			var city_data: Dictionary = CampaignState.cities[city_index]
+			var cell: Vector2i = WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
 			var center := _hex_center(cell)
-			if CampaignState.is_cell_explored(cell) and _point_is_visible(center, 36.0 * _map_zoom):
-				var remembered_color := faction_color if CampaignState.is_cell_visible(cell) else faction_color.darkened(0.34)
-				var map_faction_value: Variant = kingdom.get("faction", {})
-				var map_faction_record: Dictionary = map_faction_value if map_faction_value is Dictionary else {}
-				var map_people_id := str(map_faction_record.get("people_id", "stoneborn"))
-				_draw_city_marker(center, remembered_color, city_index == 0, false, kingdom_index + 2, map_people_id)
-				if not _map_motion_active and StrategicMapDetailsScript.should_show_city_labels(_map_zoom):
-					_draw_city_label(center, str(city_data.get("name", "Поселение")), remembered_color)
-		var ai_outposts: Array = kingdom.get("outposts", [])
-		for outpost_data in ai_outposts:
-			if not outpost_data is Dictionary:
-				continue
-			var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
-			var outpost_center := _hex_center(outpost_cell)
-			if CampaignState.is_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
-				var marker_color := faction_color if CampaignState.is_cell_visible(outpost_cell) else faction_color.darkened(0.34)
+			if _is_map_cell_explored(cell) and _point_is_visible(center, 156.0 * _map_zoom):
+				_live_world_last_city_marker_count += 1
+				var player_people_id: String = _player_faction_people_id_cache
+				var development_level: int = CityDevelopmentCatalogScript.get_city_level(int(city_data.get("population", 1)))
+				_draw_city_marker(center, PLAYER_TEAM_COLOR, LiveWorldMapVisualCatalogScript.is_capital_city(city_data, city_index, true, CampaignState.player_capital_cell), true, 1, player_people_id, development_level)
+				_draw_campaign_city_defense_markers(center, city_data, campaign_defense_marker_budget)
+				if _should_show_city_labels(city_index, LiveWorldMapVisualCatalogScript.is_capital_city(city_data, city_index, true, CampaignState.player_capital_cell)):
+					_draw_city_label(center, str(city_data.get("name", "Поселение")), PLAYER_TEAM_COLOR)
+
+		for outpost_data in CampaignState.outposts:
+			var outpost_cell: Vector2i = WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
+			var outpost_center: Vector2 = _hex_center(outpost_cell)
+			if _is_map_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
+				_live_world_last_outpost_marker_count += 1
 				_draw_outpost_marker(
 					outpost_center,
-					marker_color,
-					GameIconCatalogScript.kingdom_standard_icon(kingdom_index)
+					PLAYER_TEAM_COLOR,
+					_player_faction_standard_texture
 				)
 				if not _map_motion_active and _map_zoom >= 0.55:
-					_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), marker_color.lightened(0.25))
+					_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), Color(0.95, 0.78, 0.36))
+
+		for kingdom_index in range(CampaignState.kingdoms.size()):
+			var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+			var faction_color: Color = _kingdom_color(kingdom_index)
+			var map_faction_value: Variant = kingdom.get("faction", {})
+			var map_faction_record: Dictionary = map_faction_value if map_faction_value is Dictionary else {}
+			var map_people_id := str(map_faction_record.get("people_id", "stoneborn"))
+			var ai_standard_texture := _get_cached_kingdom_standard_texture(kingdom_index)
+			var kingdom_cities: Array = kingdom.get("cities", [])
+			for city_index in range(kingdom_cities.size()):
+				var city_data: Dictionary = kingdom_cities[city_index]
+				var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+				var center: Vector2 = _hex_center(cell)
+				if _is_map_cell_explored(cell) and _point_is_visible(center, 156.0 * _map_zoom):
+					_live_world_last_city_marker_count += 1
+					var remembered_color := faction_color if _is_map_cell_visible(cell) else faction_color.darkened(0.34)
+					var development_level := CityDevelopmentCatalogScript.get_city_level(int(city_data.get("population", 1)))
+					_draw_city_marker(center, remembered_color, LiveWorldMapVisualCatalogScript.is_capital_city(city_data, city_index), false, kingdom_index + 2, map_people_id, development_level)
+					_draw_campaign_city_defense_markers(center, city_data, campaign_defense_marker_budget)
+					if _should_show_city_labels(city_index, LiveWorldMapVisualCatalogScript.is_capital_city(city_data, city_index)):
+						_draw_city_label(center, str(city_data.get("name", "Поселение")), remembered_color)
+			var ai_outposts: Array = kingdom.get("outposts", [])
+			for outpost_data in ai_outposts:
+				if not outpost_data is Dictionary:
+					continue
+				var outpost_cell := WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999))
+				var outpost_center := _hex_center(outpost_cell)
+				if _is_map_cell_explored(outpost_cell) and _point_is_visible(outpost_center, 30.0 * _map_zoom):
+					_live_world_last_outpost_marker_count += 1
+					var marker_color := faction_color if _is_map_cell_visible(outpost_cell) else faction_color.darkened(0.34)
+					_draw_outpost_marker(
+						outpost_center,
+						marker_color,
+						ai_standard_texture
+					)
+					if not _map_motion_active and _map_zoom >= 0.55:
+						_draw_city_label(outpost_center, str(outpost_data.get("name", "Застава")), marker_color.lightened(0.25))
+
+	# Armies move every turn, so only their static settlement data is cached.
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
 		var army: Array = kingdom.get("army", [])
-		if not army.is_empty():
+		if army.is_empty() or (AppSession.live_world_mode and _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS and army.size() < LiveWorldMapVisualCatalogScript.MIN_LARGE_ARMY_UNITS):
+			continue
+		var army_key := "kingdom:%d" % kingdom_index
+		if not _live_world_army_motion.has(army_key):
 			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []))
-			var army_center := _hex_center(army_cell)
-			if CampaignState.is_cell_visible(army_cell) and _point_is_visible(army_center, 30.0 * _map_zoom):
-				_draw_army_marker(army_cell, faction_color, str(kingdom_index + 1), GameIconCatalogScript.kingdom_standard_icon(kingdom_index))
+			var army_center := _get_live_world_army_display_center(army_key, army_cell)
+			if _is_map_cell_visible(army_cell) and _point_is_visible(army_center, 30.0 * _map_zoom):
+				_live_world_last_army_marker_count += 1
+				if AppSession.live_world_mode and _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS:
+					draw_circle(army_center, maxf(2.5, 5.5 * _map_zoom), _kingdom_color(kingdom_index))
+				else:
+					_draw_army_marker_at(army_center, _kingdom_color(kingdom_index), str(kingdom_index + 1), _get_cached_kingdom_standard_texture(kingdom_index))
 
 	if CampaignState.settler_active:
 		var settler_center := _hex_center(CampaignState.settler_cell)
-		if CampaignState.is_cell_visible(CampaignState.settler_cell) and _point_is_visible(settler_center, 24.0 * _map_zoom):
+		if _is_map_cell_visible(CampaignState.settler_cell) and _point_is_visible(settler_center, 24.0 * _map_zoom):
 			_draw_settler_marker(settler_center)
 	for army_index in range(CampaignState.player_armies.size()):
 		var army_record: Dictionary = CampaignState.player_armies[army_index]
 		var army_units: Variant = army_record.get("units", [])
-		if not army_units is Array or army_units.is_empty():
+		if not army_units is Array or army_units.is_empty() or (AppSession.live_world_mode and _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS and (army_units as Array).size() < LiveWorldMapVisualCatalogScript.MIN_LARGE_ARMY_UNITS):
 			continue
 		var army_cell := WorldGeneratorScript.array_to_cell(army_record.get("cell", []), Vector2i(9999, 9999))
-		var army_center := _hex_center(army_cell)
-		if _point_is_visible(army_center, 30.0 * _map_zoom):
-			var is_selected := str(army_record.get("id", "")) == CampaignState.selected_player_army_id
-			var marker := "P" if is_selected else str(army_index + 1)
-			_draw_army_marker(
-				army_cell,
-				PLAYER_TEAM_COLOR if is_selected else PLAYER_TEAM_COLOR.darkened(0.20),
-				marker,
-				GameIconCatalogScript.faction_standard_icon(str(CampaignState.player_faction.get("people_id", "stoneborn")))
-			)
+		var army_id := str(army_record.get("id", "player_%d" % army_index))
+		var army_key := "player:%s" % army_id
+		if not _live_world_army_motion.has(army_key):
+			var army_center := _get_live_world_army_display_center(army_key, army_cell)
+			if _point_is_visible(army_center, 30.0 * _map_zoom):
+				var is_selected := str(army_record.get("id", "")) == CampaignState.selected_player_army_id
+				var marker := "P" if is_selected else str(army_index + 1)
+				_live_world_last_army_marker_count += 1
+				var army_marker_color := PLAYER_TEAM_COLOR if is_selected else PLAYER_TEAM_COLOR.darkened(0.20)
+				if AppSession.live_world_mode and _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS:
+					draw_circle(army_center, maxf(2.5, 5.5 * _map_zoom), army_marker_color)
+				else:
+					_draw_army_marker_at(army_center, army_marker_color, marker, _player_faction_standard_texture)
+
+	_record_performance_sample("Карта · маркеры городов и армий", marker_pass_started_usec)
+	if AppSession.live_world_mode and not _map_motion_active:
+		var realm_labels_started_usec: int = Time.get_ticks_usec()
+		_draw_live_world_realm_labels()
+		_record_performance_sample("Карта · подписи держав", realm_labels_started_usec)
+	if AppSession.live_world_mode and WorldGeneratorScript.is_inside_world(_live_world_selected_cell):
+		var selected_center := _hex_center(_live_world_selected_cell)
+		_fill_hex_points(selected_center, _selected_hex_points_buffer)
+		draw_colored_polygon(_selected_hex_points_buffer, Color(0.96, 0.78, 0.34, 0.10))
+		draw_polyline(_closed_polygon(_selected_hex_points_buffer), Color("#f5d17b"), maxf(1.8, 3.2 * _map_zoom), true)
 
 	if _army_selected:
 		for offset in NEIGHBOR_OFFSETS:
 			var neighbor: Vector2i = CampaignState.player_cell + offset
 			if _is_traversable(neighbor) and CampaignState.get_kingdom_index_at_army(neighbor) < 0:
-				draw_colored_polygon(_hex_points(_hex_center(neighbor)), Palette.MAP_MOVE_FILL)
-				draw_polyline(_closed_polygon(_hex_points(_hex_center(neighbor))), Palette.MAP_MOVE_BORDER, maxf(1.0, 2.3 * _map_zoom), true)
+				_fill_hex_points(_hex_center(neighbor), _movement_hex_points_buffer)
+				draw_colored_polygon(_movement_hex_points_buffer, Palette.MAP_MOVE_FILL)
+				draw_polyline(_closed_polygon(_movement_hex_points_buffer), Palette.MAP_MOVE_BORDER, maxf(1.0, 2.3 * _map_zoom), true)
 
+	if AppSession.live_world_mode and _live_world_legend_visible and not _map_motion_active:
+		var legend_started_usec: int = Time.get_ticks_usec()
+		_draw_live_world_layer_legend()
+		_record_performance_sample("UI · легенда карты", legend_started_usec)
+		_live_world_last_draw_usec = Time.get_ticks_usec() - draw_started_usec
+		if not _map_motion_active:
+			_live_world_last_full_draw_usec = _live_world_last_draw_usec
+	else:
+		_live_world_last_draw_usec = Time.get_ticks_usec() - draw_started_usec
+	_record_performance_sample("Карта · _draw", draw_started_usec)
+
+
+
+func _rebuild_live_world_realm_label_layout_cache(safe_rect: Rect2) -> void:
+	_live_world_realm_label_layout_cache.clear()
+	var font := ThemeDB.fallback_font
+	var font_size := 12
+	var label_height := 28.0
+	var occupied_rects: Array[Rect2] = []
+	for record in _live_world_realm_label_records:
+		var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+		if not WorldGeneratorScript.is_inside_world(cell):
+			continue
+		var center := _hex_center(cell)
+		if not _point_is_visible(center, 100.0):
+			continue
+		var realm_name := String(record.get("name", ""))
+		if realm_name.is_empty():
+			continue
+		var measured := font.get_string_size(realm_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
+		var standard := record.get("standard") as Texture2D
+		var icon_width := 24.0 if is_instance_valid(standard) else 0.0
+		var maximum_label_width := maxf(88.0, minf(196.0, safe_rect.size.x * 0.48))
+		var label_width := clampf(measured.x + icon_width + 38.0, 84.0, maximum_label_width)
+		var label_rect := Rect2(center - Vector2(label_width * 0.5, 28.0), Vector2(label_width, label_height))
+		label_rect.position.x = clampf(label_rect.position.x, safe_rect.position.x + 4.0, maxf(safe_rect.position.x + 4.0, safe_rect.end.x - label_width - 4.0))
+		label_rect.position.y = clampf(label_rect.position.y, safe_rect.position.y + 4.0, maxf(safe_rect.position.y + 4.0, safe_rect.end.y - label_height - 4.0))
+		var overlaps := false
+		for occupied in occupied_rects:
+			if label_rect.intersects(occupied):
+				overlaps = true
+				break
+		if overlaps:
+			var shifted_rect := label_rect
+			shifted_rect.position.y += label_height + 3.0
+			if shifted_rect.end.y > safe_rect.end.y - 4.0:
+				continue
+			var shifted_overlaps := false
+			for occupied in occupied_rects:
+				if shifted_rect.intersects(occupied):
+					shifted_overlaps = true
+					break
+			if shifted_overlaps:
+				continue
+			label_rect = shifted_rect
+		occupied_rects.append(label_rect)
+		var text_x := label_rect.position.x + 8.0
+		var icon_rect := Rect2()
+		if is_instance_valid(standard):
+			icon_rect = Rect2(label_rect.position + Vector2(2.0, 2.0), Vector2(24.0, 24.0))
+			text_x = icon_rect.end.x + 4.0
+		var available_text_width := maxf(0.0, label_rect.end.x - text_x - 24.0)
+		var display_name := realm_name
+		if measured.x > available_text_width:
+			var low := 0
+			var high := realm_name.length()
+			while low < high:
+				var middle := int((low + high + 1) / 2)
+				if font.get_string_size(realm_name.substr(0, middle) + "…", HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= available_text_width:
+					low = middle
+				else:
+					high = middle - 1
+			display_name = realm_name.substr(0, low) + "…" if low > 0 else "…"
+		var realm_color: Color = record.get("color", Color.WHITE)
+		var motif_points := PackedVector2Array()
+		var motif_colors := PackedColorArray()
+		var pattern_id := LiveWorldMapVisualCatalogScript.get_realm_pattern_id(int(record.get("owner_index", 0)))
+		_append_realm_heraldic_motif(pattern_id, Rect2(label_rect.end - Vector2(20.0, 20.0), Vector2(14.0, 14.0)), motif_points, motif_colors, realm_color.lightened(0.45))
+		_live_world_realm_label_layout_cache.append({
+			"rect": label_rect,
+			"color": realm_color,
+			"standard": standard,
+			"icon_rect": icon_rect,
+			"text_position": Vector2(text_x, label_rect.position.y + (label_height + font.get_ascent(font_size)) * 0.5 - 1.0),
+			"text_width": available_text_width,
+			"text": display_name,
+			"motif_points": motif_points,
+			"motif_colors": motif_colors,
+		})
+	_live_world_realm_label_last_zoom = _map_zoom
+	_live_world_realm_label_last_safe_rect = safe_rect
+	_live_world_realm_label_layout_dirty = false
+
+
+func _draw_live_world_realm_labels() -> void:
+	if _map_motion_active or _live_world_realm_label_records.is_empty() or _map_zoom < 0.075 or _map_zoom > 0.43:
+		return
+	var safe_rect := _get_map_safe_viewport_rect()
+	if safe_rect.size.x <= 0.0 or safe_rect.size.y <= 0.0:
+		safe_rect = Rect2(Vector2.ZERO, get_viewport_rect().size)
+	var zoom_changed := _live_world_realm_label_last_zoom < 0.0 or absf(_map_zoom - _live_world_realm_label_last_zoom) >= 0.015
+	var safe_changed := safe_rect.position.distance_to(_live_world_realm_label_last_safe_rect.position) > 1.0 or safe_rect.size.distance_to(_live_world_realm_label_last_safe_rect.size) > 1.0
+	if zoom_changed or safe_changed:
+		_live_world_realm_label_layout_dirty = true
+	if _live_world_realm_label_layout_dirty:
+		_rebuild_live_world_realm_label_layout_cache(safe_rect)
+	var font := ThemeDB.fallback_font
+	var font_size := 12
+	var heraldic_points := PackedVector2Array()
+	var heraldic_colors := PackedColorArray()
+	for label_record in _live_world_realm_label_layout_cache:
+		var label_rect: Rect2 = label_record.get("rect", Rect2())
+		var realm_color: Color = label_record.get("color", Color.WHITE)
+		draw_rect(label_rect, Color("#0b1420", 0.91), true)
+		draw_rect(label_rect, realm_color.lightened(0.25), false, 1.25)
+		var standard := label_record.get("standard") as Texture2D
+		if is_instance_valid(standard):
+			draw_texture_rect(standard, label_record.get("icon_rect", Rect2()), false, Color.WHITE)
+		draw_string(font, label_record.get("text_position", Vector2.ZERO), str(label_record.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, float(label_record.get("text_width", 0.0)), font_size, Color("#f4eddd"))
+		var record_points: PackedVector2Array = label_record.get("motif_points", PackedVector2Array())
+		var record_colors: PackedColorArray = label_record.get("motif_colors", PackedColorArray())
+		heraldic_points.append_array(record_points)
+		heraldic_colors.append_array(record_colors)
+	if not heraldic_points.is_empty():
+		draw_multiline_colors(heraldic_points, heraldic_colors, 1.15, false)
+
+
+func _append_realm_heraldic_motif(pattern_id: int, rect: Rect2, points: PackedVector2Array, colors: PackedColorArray, color: Color) -> void:
+	var segments := LiveWorldMapVisualCatalogScript.get_realm_plaque_motif_segments(pattern_id, rect)
+	for index in range(0, segments.size(), 2):
+		points.append(segments[index])
+		points.append(segments[index + 1])
+		colors.append(color)
+
+func _draw_live_world_overview_city_markers() -> void:
+	# The distant overview keeps every visible settlement recognizable while
+	# avoiding per-city atlas/material switches from the detailed pixel markers.
+	for record_index in _live_world_visible_city_indices:
+		if record_index < 0 or record_index >= _live_world_city_draw_records.size():
+			continue
+		var record: Dictionary = _live_world_city_draw_records[record_index]
+		var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+		if not _is_map_cell_explored(cell):
+			continue
+		var center := _hex_center(cell)
+		if not _point_is_visible(center, 156.0 * _map_zoom):
+			continue
+		_live_world_last_city_marker_count += 1
+		var marker_color: Color = record.get("color", PLAYER_TEAM_COLOR)
+		if not bool(record.get("is_player", false)) and not _is_map_cell_visible(cell):
+			marker_color = marker_color.darkened(0.34)
+		var marker_radius := maxf(2.0, (6.0 if bool(record.get("is_capital", false)) else 3.8) * _map_zoom)
+		draw_circle(center, marker_radius, marker_color)
+
+
+func _draw_live_world_motion_markers() -> void:
+	# During gestures keep capital and field-army anchors visible without
+	# rebuilding all labels, outposts, province icons and neutral POIs.
+	var marker_radius := maxf(2.0, 6.0 * _map_zoom)
+	var overview := _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS
+	for player_city_value in CampaignState.cities:
+		if not player_city_value is Dictionary:
+			continue
+		var player_city: Dictionary = player_city_value
+		if not LiveWorldMapVisualCatalogScript.is_capital_city(player_city, int(player_city.get("id", -1)), true, CampaignState.player_capital_cell):
+			continue
+		var player_cell := WorldGeneratorScript.array_to_cell(player_city.get("cell", []), Vector2i(9999, 9999))
+		var player_center := _hex_center(player_cell)
+		if _point_is_visible(player_center, marker_radius):
+			draw_circle(player_center, marker_radius, PLAYER_TEAM_COLOR)
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		if not bool(kingdom.get("alive", true)):
+			continue
+		var cities: Array = kingdom.get("cities", [])
+		for city_index in range(cities.size()):
+			var city_value: Variant = cities[city_index]
+			if not city_value is Dictionary:
+				continue
+			var city: Dictionary = city_value
+			if not LiveWorldMapVisualCatalogScript.is_capital_city(city, city_index):
+				continue
+			var capital_cell := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+			var capital_center := _hex_center(capital_cell)
+			if _is_map_cell_explored(capital_cell) and _point_is_visible(capital_center, marker_radius):
+				draw_circle(capital_center, marker_radius, _kingdom_color(kingdom_index))
+		var army: Array = kingdom.get("army", [])
+		if not army.is_empty() and (not overview or army.size() >= LiveWorldMapVisualCatalogScript.MIN_LARGE_ARMY_UNITS):
+			var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []), Vector2i(9999, 9999))
+			var army_center := _get_live_world_army_display_center("kingdom:%d" % kingdom_index, army_cell)
+			if _is_map_cell_visible(army_cell) and _point_is_visible(army_center, marker_radius):
+				draw_circle(army_center, maxf(2.0, marker_radius * 0.82), Color("#f4e8c8"))
 
 func _refresh_owner_lookup() -> void:
 	var lookup_cells: Array[Vector2i] = []
@@ -395,47 +2332,811 @@ func _refresh_owner_lookup() -> void:
 	)
 
 
+func _live_world_visual_sources_signature() -> String:
+	# Revisions are advanced when the detached turn result is committed. This
+	# replaces repeated per-turn traversal/stringification of settlement data.
+	return "%d:%d:%d:%d" % [
+		CampaignState.world_seed,
+		CampaignState.world_generation_version,
+		WorldGeneratorScript.get_active_world_radius(),
+		CampaignState.live_world_revision_ownership,
+	]
+
+
+func _refresh_live_world_visual_cache_if_needed() -> void:
+	# A tap may request ownership, but it must never synchronously rebuild all 24k cells.
+	var world_signature := "%d:%d:%d" % [
+		CampaignState.world_seed,
+		CampaignState.world_generation_version,
+		WorldGeneratorScript.get_active_world_radius(),
+	]
+	var signature := _live_world_visual_sources_signature() + "|W:" + world_signature
+	if signature == _live_world_visual_cache_signature and not _live_world_visual_owner_lookup.is_empty():
+		return
+	_refresh_live_world_static_layers_if_needed()
+
+
+func _refresh_live_world_economy_colors_if_needed() -> void:
+	var signature := str(CampaignState.live_world_revision_economy)
+	if signature == _live_world_economy_cache_signature and not _live_world_economy_colors.is_empty():
+		return
+	_refresh_live_world_economy_colors()
+	_live_world_economy_cache_signature = signature
+
+
+func _build_live_world_visual_territories(cells: Array[Vector2i]) -> Dictionary:
+	# Live World has no permanent province-ownership simulation yet. For the map
+	# overlay only, partition land into nearest-realm influence regions. This is
+	# visual cartography and never feeds combat, diplomacy, save data or conquest.
+	var sources: Array[Dictionary] = []
+	for city_value in CampaignState.cities:
+		if not city_value is Dictionary:
+			continue
+		var city_cell := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+		if WorldGeneratorScript.is_inside_world(city_cell):
+			sources.append({"cell": city_cell, "owner": TerritoryCatalogScript.OWNER_PLAYER})
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		if not bool(kingdom.get("alive", true)):
+			continue
+		var cities: Array = kingdom.get("cities", [])
+		for city_value in cities:
+			if not city_value is Dictionary:
+				continue
+			var city_cell := WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999))
+			if WorldGeneratorScript.is_inside_world(city_cell):
+				sources.append({"cell": city_cell, "owner": kingdom_index})
+	var result: Dictionary = {}
+	if sources.is_empty():
+		return result
+
+	for cell in cells:
+		if not WorldGeneratorScript.is_inside_world(cell):
+			continue
+		if CampaignState.get_world_terrain(cell) == "water":
+			result[cell] = TerritoryCatalogScript.OWNER_UNCLAIMED
+			continue
+		var best_distance := 2147483647
+		var best_owner := TerritoryCatalogScript.OWNER_UNCLAIMED
+		var contested := false
+		for source in sources:
+			var source_cell: Vector2i = source.get("cell", Vector2i(9999, 9999))
+			var distance := WorldGeneratorScript.hex_distance(cell, source_cell)
+			var owner_id := int(source.get("owner", TerritoryCatalogScript.OWNER_UNCLAIMED))
+			if distance < best_distance:
+				best_distance = distance
+				best_owner = owner_id
+				contested = false
+			elif distance == best_distance and owner_id != best_owner:
+				contested = true
+		if best_owner != TerritoryCatalogScript.OWNER_UNCLAIMED:
+			result[cell] = TerritoryCatalogScript.OWNER_DISPUTED if contested else best_owner
+	return result
+
+
+func _get_campaign_owner_overlay_color(owner_id: int) -> Color:
+	if owner_id == TerritoryCatalogScript.OWNER_PLAYER:
+		return Color(PLAYER_TEAM_COLOR.r, PLAYER_TEAM_COLOR.g, PLAYER_TEAM_COLOR.b, 0.075)
+	if owner_id >= 0:
+		var faction_color := _kingdom_color(owner_id)
+		return Color(faction_color.r, faction_color.g, faction_color.b, 0.065)
+	if owner_id == TerritoryCatalogScript.OWNER_DISPUTED:
+		return Color(0.78, 0.52, 0.18, 0.085)
+	return Color(0.0, 0.0, 0.0, 0.0)
+
+
+func _get_live_world_owner_index(owner_id: int) -> int:
+	if owner_id == TerritoryCatalogScript.OWNER_PLAYER:
+		return CampaignState.kingdoms.size()
+	return owner_id
+
+
+func _get_live_world_faction_color(owner_index: int) -> Color:
+	if owner_index == CampaignState.kingdoms.size():
+		return Color("#3e91d1")
+	if owner_index < 0:
+		return Color("#6b6d72")
+	return LIVE_WORLD_REALM_COLORS[posmod(owner_index, LIVE_WORLD_REALM_COLORS.size())]
+
+
+func _get_live_world_diplomacy_color(owner_index: int) -> Color:
+	if owner_index == CampaignState.kingdoms.size():
+		return Color("#3e91d1", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	if owner_index < 0 or owner_index >= CampaignState.kingdoms.size():
+		return Color("#6d7177", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	var observer_id := CampaignState.kingdoms.size()
+	var record := DiplomacyCatalogScript.get_record(CampaignState.diplomacy_relations, observer_id, owner_index)
+	var treaty := str(record.get("treaty", "peace"))
+	if treaty == "war":
+		return Color("#e34843", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	if treaty == "alliance":
+		return Color("#35b86c", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	if treaty == "trade":
+		return Color("#398fdb", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	var relation := int(record.get("relation", 0))
+	if relation <= -50:
+		return Color("#c96a45", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	if relation >= 45:
+		return Color("#80a94c", LIVE_WORLD_DIPLOMATIC_ALPHA)
+	return Color("#c9a54c", LIVE_WORLD_DIPLOMATIC_ALPHA)
+
+
+func _get_owner_overlay_color(owner_id: int) -> Color:
+	if owner_id == TerritoryCatalogScript.OWNER_DISPUTED:
+		return Color("#ffc04f", 0.74)
+	if owner_id < 0 and owner_id != TerritoryCatalogScript.OWNER_PLAYER:
+		return Color(0.0, 0.0, 0.0, 0.0)
+	var owner_index := _get_live_world_owner_index(owner_id)
+	match _live_world_map_layer:
+		"political":
+			var political_color := _get_live_world_faction_color(owner_index)
+			political_color.a = LIVE_WORLD_POLITICAL_ALPHA
+			return political_color
+		"military":
+			return Color("#465463", 0.30)
+		"diplomatic":
+			return _get_live_world_diplomacy_color(owner_index)
+		"economic":
+			var economy_color: Color = _live_world_economy_colors.get(owner_index, Color("#c9a54c"))
+			economy_color.a = LIVE_WORLD_ECONOMIC_ALPHA
+			return economy_color
+	return Color(0.0, 0.0, 0.0, 0.0)
+
+
+func _refresh_live_world_economy_colors() -> void:
+	var scores: Dictionary = {}
+	for kingdom_index in range(CampaignState.kingdoms.size() + 1):
+		var cities: Array = CampaignState.cities if kingdom_index == CampaignState.kingdoms.size() else CampaignState.kingdoms[kingdom_index].get("cities", [])
+		var outposts: Array = CampaignState.outposts if kingdom_index == CampaignState.kingdoms.size() else CampaignState.kingdoms[kingdom_index].get("outposts", [])
+		var score := 0.0
+		for city_value in cities:
+			if not city_value is Dictionary:
+				continue
+			score += float(int(city_value.get("gold", 0)))
+			score += float(int(city_value.get("food", 0))) * 0.45
+			score += float(int(city_value.get("production_bank", 0))) * 0.60
+			score += float(int(city_value.get("population", 1))) * 12.0
+			var garrison_value: Variant = city_value.get("garrison", [])
+			if garrison_value is Array:
+				score += float(garrison_value.size()) * 6.0
+		for outpost_value in outposts:
+			if outpost_value is Dictionary:
+				score += float(int(outpost_value.get("gold", 0))) + float(int(outpost_value.get("food", 0))) * 0.35
+		scores[kingdom_index] = score
+	_live_world_economy_colors.clear()
+	# Use relative rank rather than raw / maximum. Starting realms often have
+	# similar resources, so max-normalization compresses nearly every realm into
+	# the same yellow-green range and makes the heatmap unreadable.
+	var ranked_realms: Array = scores.keys()
+	ranked_realms.sort_custom(func(first_id: Variant, second_id: Variant) -> bool:
+		return float(scores[first_id]) < float(scores[second_id])
+	)
+	var last_rank := maxi(1, ranked_realms.size() - 1)
+	for rank_index in range(ranked_realms.size()):
+		var kingdom_index := int(ranked_realms[rank_index])
+		var normalized := float(rank_index) / float(last_rank)
+		var color := Color("#c8423e").lerp(Color("#ed933e"), clampf(normalized * 2.0, 0.0, 1.0))
+		if normalized > 0.5:
+			color = Color("#e8c044").lerp(Color("#28a96b"), (normalized - 0.5) * 2.0)
+		color.a = LIVE_WORLD_ECONOMIC_ALPHA
+		_live_world_economy_colors[kingdom_index] = color
+
+
+func _refresh_live_world_military_visual_cache() -> void:
+	_live_world_military_route_records.clear()
+	_live_world_battle_marker_records.clear()
+	_live_world_war_pair_lookup.clear()
+	_live_world_war_front_cells.clear()
+	_live_world_war_front_colors.clear()
+	if not AppSession.live_world_mode:
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+		return
+	var observer_id := CampaignState.kingdoms.size()
+	var battle_pair_lookup: Dictionary = {}
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		if not bool(kingdom.get("alive", true)):
+			continue
+		var army_value: Variant = kingdom.get("army", [])
+		if not army_value is Array or (army_value as Array).is_empty():
+			continue
+		var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []), Vector2i(9999, 9999))
+		if not WorldGeneratorScript.is_inside_world(army_cell):
+			continue
+		var target_id := int(kingdom.get("war_target_kingdom_id", -99))
+		var target_kind := str(kingdom.get("war_target_kind", ""))
+		if target_id < -1 or target_id > observer_id or target_id == kingdom_index:
+			continue
+		if target_kind not in ["army", "city", "player"]:
+			continue
+		var relation := DiplomacyCatalogScript.get_record(CampaignState.diplomacy_relations, kingdom_index, target_id)
+		if str(relation.get("treaty", "peace")) != "war":
+			continue
+		var target_cell := Vector2i(9999, 9999)
+		var target_city_index := int(kingdom.get("war_target_city_index", -1))
+		if target_kind == "player":
+			target_cell = CampaignState.player_cell
+		elif target_id == observer_id or target_id == -1:
+			if target_kind == "army":
+				target_cell = CampaignState.player_cell
+			elif target_city_index >= 0 and target_city_index < CampaignState.cities.size():
+				var observer_city: Dictionary = CampaignState.cities[target_city_index]
+				target_cell = WorldGeneratorScript.array_to_cell(observer_city.get("cell", []), Vector2i(9999, 9999))
+		elif target_id >= 0 and target_id < CampaignState.kingdoms.size():
+			var target_kingdom: Dictionary = CampaignState.kingdoms[target_id]
+			if target_kind == "army":
+				target_cell = WorldGeneratorScript.array_to_cell(target_kingdom.get("army_cell", []), Vector2i(9999, 9999))
+			elif target_kind == "city":
+				var target_cities: Array = target_kingdom.get("cities", [])
+				if target_city_index >= 0 and target_city_index < target_cities.size() and target_cities[target_city_index] is Dictionary:
+					target_cell = WorldGeneratorScript.array_to_cell(target_cities[target_city_index].get("cell", []), Vector2i(9999, 9999))
+		if not WorldGeneratorScript.is_inside_world(target_cell):
+			continue
+		var target_owner_index := observer_id if target_id < 0 else target_id
+		var pair := Vector2i(mini(kingdom_index, target_owner_index), maxi(kingdom_index, target_owner_index))
+		_live_world_war_pair_lookup[pair] = true
+		var movement_status := str(kingdom.get("war_movement_status", "marching"))
+		var route_record := {
+			"key": "kingdom:%d" % kingdom_index,
+			"start_cell": army_cell,
+			"target_cell": target_cell,
+			"faction_color": _get_live_world_faction_color(kingdom_index),
+			"army_size": army_value.size(),
+			"movement_status": movement_status,
+			"target_kind": target_kind,
+		}
+		_live_world_military_route_records.append(route_record)
+		if movement_status == "engaging" and target_kind == "army":
+			var battle_key := "%d:%d" % [pair.x, pair.y]
+			if not battle_pair_lookup.has(battle_key):
+				battle_pair_lookup[battle_key] = true
+				_live_world_battle_marker_records.append({
+					"key": "kingdom:%d" % kingdom_index,
+					"start_cell": army_cell,
+					"target_cell": target_cell,
+					"color": _get_live_world_faction_color(kingdom_index),
+				})
+	_live_world_army_motion_draw_records_dirty = true
+	_live_world_settlement_flash_draw_records_dirty = true
+	_refresh_live_world_war_front_edges()
+	if is_instance_valid(_live_world_army_motion_layer):
+		_live_world_army_motion_layer.call("refresh_motion")
+
+
+func _invalidate_live_world_war_front_cache() -> void:
+	_live_world_war_front_cache_dirty = true
+	_live_world_war_front_cells.clear()
+	_live_world_war_front_colors.clear()
+	_live_world_war_front_cell_lookup.clear()
+
+
+func _refresh_live_world_war_front_edges() -> void:
+	_live_world_war_front_cache_dirty = false
+	_live_world_war_front_cells.clear()
+	_live_world_war_front_colors.clear()
+	_live_world_war_front_cell_lookup.clear()
+	if not AppSession.live_world_mode or _live_world_map_layer != "military":
+		return
+	if _live_world_war_pair_lookup.is_empty() or _live_world_visual_owner_lookup.is_empty():
+		return
+	var cells := _get_visible_map_cells()
+	var cell_step := _live_world_draw_cell_step()
+	for cell in cells:
+		if CampaignState.get_world_terrain(cell) == "water":
+			continue
+		var raw_owner_a := int(_live_world_visual_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+		if raw_owner_a == TerritoryCatalogScript.OWNER_UNCLAIMED or raw_owner_a == TerritoryCatalogScript.OWNER_DISPUTED:
+			continue
+		var owner_a := _get_live_world_owner_index(raw_owner_a)
+		for direction_index in range(3):
+			var neighbor: Vector2i = cell + NEIGHBOR_OFFSETS[direction_index] * cell_step
+			if not WorldGeneratorScript.is_inside_world(neighbor) or CampaignState.get_world_terrain(neighbor) == "water":
+				continue
+			var raw_owner_b := int(_live_world_visual_owner_lookup.get(neighbor, TerritoryCatalogScript.OWNER_UNCLAIMED))
+			if raw_owner_b == TerritoryCatalogScript.OWNER_UNCLAIMED or raw_owner_b == TerritoryCatalogScript.OWNER_DISPUTED:
+				continue
+			var owner_b := _get_live_world_owner_index(raw_owner_b)
+			if owner_a == owner_b:
+				continue
+			var pair := Vector2i(mini(owner_a, owner_b), maxi(owner_a, owner_b))
+			if not _live_world_war_pair_lookup.has(pair):
+				continue
+			# Keep one entry per province so the renderer can pulse complete hexes
+			# in one retained batch instead of issuing a command per border cell.
+			if not _live_world_war_front_cell_lookup.has(cell):
+				_live_world_war_front_cell_lookup[cell] = true
+				_live_world_war_front_cells.append(cell)
+				_live_world_war_front_colors.append(_get_live_world_faction_color(owner_a))
+			if not _live_world_war_front_cell_lookup.has(neighbor):
+				_live_world_war_front_cell_lookup[neighbor] = true
+				_live_world_war_front_cells.append(neighbor)
+				_live_world_war_front_colors.append(_get_live_world_faction_color(owner_b))
+
+
+func _has_live_world_military_visuals() -> bool:
+	return AppSession.live_world_mode and _live_world_map_layer == "military" and (
+		not _live_world_military_route_records.is_empty()
+		or not _live_world_battle_marker_records.is_empty()
+		or not _live_world_war_front_cells.is_empty()
+	)
+
+
+func _should_animate_live_world_war_fronts() -> bool:
+	return AppSession.live_world_mode and _live_world_map_layer == "military" and not _live_world_war_front_cells.is_empty()
+
+
+func _get_live_world_military_route_records() -> Array[Dictionary]:
+	return _live_world_military_route_records
+
+
+func _get_live_world_battle_marker_records() -> Array[Dictionary]:
+	return _live_world_battle_marker_records
+
+
+func _get_live_world_war_front_cells() -> Array[Vector2i]:
+	return _live_world_war_front_cells
+
+
+func _get_live_world_war_front_colors() -> Array[Color]:
+	return _live_world_war_front_colors
+
+
+func _live_world_layer_border_color(owner_id: int) -> Color:
+	if owner_id == TerritoryCatalogScript.OWNER_DISPUTED:
+		return Color("#ffd36b")
+	if owner_id == TerritoryCatalogScript.OWNER_UNCLAIMED:
+		return Color("#a2aab2")
+	if _live_world_map_layer == "military":
+		var military_owner_index := _get_live_world_owner_index(owner_id)
+		return _get_live_world_faction_color(military_owner_index).lightened(0.25)
+	var fill := _get_owner_overlay_color(owner_id)
+	fill.a = 1.0
+	return fill.lightened(0.24)
+
+
+func _draw_live_world_territory_borders() -> void:
+	if _cells.is_empty():
+		return
+	var cell_step := _live_world_draw_cell_step()
+	var outer_width := maxf(1.4, 2.2 * _map_zoom * float(cell_step))
+	var inner_width := maxf(0.9, 1.35 * _map_zoom * float(cell_step))
+	for cell in _cells:
+		if CampaignState.get_world_terrain(cell) == "water":
+			continue
+		var cell_owner := int(_live_world_visual_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+		for direction_index in range(3):
+			var neighbor: Vector2i = cell + NEIGHBOR_OFFSETS[direction_index] * cell_step
+			if not WorldGeneratorScript.is_inside_world(neighbor) or CampaignState.get_world_terrain(neighbor) == "water":
+				continue
+			var neighbor_owner := int(_live_world_visual_owner_lookup.get(neighbor, TerritoryCatalogScript.OWNER_UNCLAIMED))
+			if cell_owner == neighbor_owner:
+				continue
+			var corners := _hex_points_scaled(_hex_center(cell), cell_step)
+			var edge_index := posmod(-direction_index, 6)
+			var edge_start := corners[edge_index]
+			var edge_finish := corners[(edge_index + 1) % 6]
+			if not _point_is_visible((edge_start + edge_finish) * 0.5, 14.0 * _map_zoom * float(cell_step)):
+				continue
+			var line_color := _live_world_boundary_color(cell_owner, neighbor_owner)
+			var delta := edge_finish - edge_start
+			var direction := delta.normalized()
+			var joined_start := edge_start - direction * 1.6
+			var joined_finish := edge_finish + direction * 1.6
+			draw_line(joined_start, joined_finish, Color("#111b27", 0.90), outer_width, true)
+			draw_line(joined_start, joined_finish, line_color, inner_width, true)
+
+
+func _should_show_live_world_diplomatic_link(relation: Dictionary) -> bool:
+	var treaty := str(relation.get("treaty", "peace"))
+	var relation_value := int(relation.get("relation", 0))
+	return treaty in ["war", "alliance", "trade"] or relation_value <= -50 or relation_value >= 45
+
+
+func _draw_live_world_diplomatic_links() -> void:
+	if CampaignState.cities.is_empty():
+		return
+	var observer_capital := _get_city_capital_anchor_cell(CampaignState.cities, true)
+	if not WorldGeneratorScript.is_inside_world(observer_capital):
+		return
+	var origin := _hex_center(observer_capital)
+	var observer_id := CampaignState.kingdoms.size()
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		if not bool(kingdom.get("alive", true)):
+			continue
+		var cities: Array = kingdom.get("cities", [])
+		if cities.is_empty():
+			continue
+		var relation := DiplomacyCatalogScript.get_record(CampaignState.diplomacy_relations, observer_id, kingdom_index)
+		# Do not draw a spoke for every neutral realm. Only actual treaties and
+		# strong diplomatic positions deserve a connection line on this layer.
+		if not _should_show_live_world_diplomatic_link(relation):
+			continue
+		var target_cell := _get_city_capital_anchor_cell(cities)
+		if not WorldGeneratorScript.is_inside_world(target_cell):
+			continue
+		var target := _hex_center(target_cell)
+		if not _point_is_visible(origin, 18.0) and not _point_is_visible(target, 18.0):
+			continue
+		var relation_color := _get_live_world_diplomacy_color(kingdom_index)
+		draw_line(origin, target, Color("#111820", 0.58), maxf(1.8, 2.4 * _map_zoom), true)
+		draw_dashed_line(origin, target, relation_color.lightened(0.28), maxf(2.1, 3.0 * _map_zoom), 14.0, true)
+		draw_circle(target, maxf(4.5, 6.0 * _map_zoom), Color("#111820", 0.92))
+		draw_arc(target, maxf(6.0, 8.0 * _map_zoom), 0.0, TAU, 24, relation_color.lightened(0.35), maxf(2.0, 2.5 * _map_zoom), true)
+
+func _get_live_world_layer_legend_rows() -> Array[Dictionary]:
+	if _live_world_legend_cache_layer == _live_world_map_layer and not _live_world_legend_rows_cache.is_empty():
+		return _live_world_legend_rows_cache
+	_live_world_legend_rows_cache.clear()
+	match _live_world_map_layer:
+		"political":
+			_live_world_legend_rows_cache = [
+				{"color": Color("#3e91d1"), "text": "Синяя заливка — наблюдатель"},
+				{"color": LIVE_WORLD_REALM_COLORS[0], "text": "Другие цвета — ближайшие столицы"},
+				{"color": Color("#f0d17b"), "text": "Контур — визуальная граница"},
+				{"color": Color("#ffc04f"), "text": "Золотой — спорная зона"},
+			]
+		"military":
+			_live_world_legend_rows_cache = [
+				{"color": Color("#e34843"), "text": "Штриховая стрелка — маршрут"},
+				{"color": Color("#f0d17b"), "text": "Пульсирующий контур — фронт"},
+				{"color": Color("#3e91d1"), "text": "Цвет — фракция армии"},
+				{"color": Color("#f4e3b2"), "text": "Мечи — столкновение армий"},
+			]
+		"diplomatic":
+			_live_world_legend_rows_cache = [
+				{"color": Color("#e34843"), "text": "Красный — война"},
+				{"color": Color("#35b86c"), "text": "Зелёный — союз"},
+				{"color": Color("#398fdb"), "text": "Синий — торговля"},
+				{"color": Color("#e08a3d"), "text": "Оранжевый — напряжение"},
+				{"color": Color("#80a94c"), "text": "Светло-зелёный — дружба"},
+				{"color": Color("#c9a54c"), "text": "Золото — нейтралитет"},
+				{"color": Color("#9b795d"), "text": "Линия — активная связь"},
+			]
+		"economic":
+			_live_world_legend_rows_cache = [
+				{"color": Color("#c8423e"), "text": "Низкая обеспеченность"},
+				{"color": Color("#e08a3d"), "text": "Ниже среднего"},
+				{"color": Color("#e0b13d"), "text": "Средняя"},
+				{"color": Color("#82ad52"), "text": "Выше среднего"},
+				{"color": Color("#28a96b"), "text": "Высокая обеспеченность"},
+				{"color": Color("#f1d49a"), "text": "Относительно других держав"},
+			]
+	_live_world_legend_cache_layer = _live_world_map_layer
+	return _live_world_legend_rows_cache
+
+
+func _draw_live_world_layer_legend() -> void:
+	var safe_rect := _get_map_safe_viewport_rect()
+	var viewport_size := safe_rect.size
+	if viewport_size.x < 260.0 or viewport_size.y < 240.0:
+		return
+	var rows := _get_live_world_layer_legend_rows()
+	if rows.is_empty():
+		return
+	var navigation_rect := _get_live_world_navigation_panel_rect()
+	var event_feed_rect := _get_live_world_event_panel_rect()
+	var panel_rect := LiveWorldMapVisualCatalogScript.get_live_world_layer_legend_rect(safe_rect, rows.size(), navigation_rect, event_feed_rect)
+	if panel_rect.size.x <= 0.0 or panel_rect.size.y <= 0.0:
+		return
+	var panel_width := panel_rect.size.x
+	var panel_height := panel_rect.size.y
+	var panel_position := panel_rect.position
+	var row_height := 20.0
+	draw_rect(panel_rect, Color("#11151b", 0.94), true)
+	draw_rect(panel_rect, Color("#d1a96b", 0.98), false, 1.6)
+	var font := ThemeDB.fallback_font
+	var font_size := 12
+	draw_string(font, panel_position + Vector2(10.0, 19.0), "УСЛОВНЫЕ ОБОЗНАЧЕНИЯ", HORIZONTAL_ALIGNMENT_LEFT, panel_width - 18.0, font_size + 1, Color("#f1d49a"))
+	for index in range(rows.size()):
+		var row: Dictionary = rows[index]
+		var row_y := panel_position.y + 31.0 + row_height * float(index)
+		var swatch := Rect2(Vector2(panel_position.x + 10.0, row_y + 2.0), Vector2(13.0, 11.0))
+		draw_rect(swatch, row["color"], true)
+		draw_rect(swatch, Color("#101318"), false, 0.8)
+		draw_string(font, Vector2(panel_position.x + 31.0, row_y + 12.0), str(row.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, panel_width - 39.0, font_size, Color("#f2eee5"))
+
+
+func _get_live_world_navigation_panel_rect() -> Rect2:
+	if not is_instance_valid(_live_world_navigation_panel_cache):
+		var navigation_node := get_tree().get_first_node_in_group("ember_live_world_navigation_panel")
+		if navigation_node is Control:
+			_live_world_navigation_panel_cache = navigation_node as Control
+	if is_instance_valid(_live_world_navigation_panel_cache) and _live_world_navigation_panel_cache.is_visible_in_tree():
+		return _live_world_navigation_panel_cache.get_global_rect()
+	return Rect2()
+
+
+func _get_live_world_event_panel_rect() -> Rect2:
+	if not is_instance_valid(_live_world_event_panel_cache):
+		var event_node := get_tree().get_first_node_in_group("ember_live_world_event_panel")
+		if event_node is Control:
+			_live_world_event_panel_cache = event_node as Control
+	if is_instance_valid(_live_world_event_panel_cache) and _live_world_event_panel_cache.is_visible_in_tree():
+		return _live_world_event_panel_cache.get_global_rect()
+	return Rect2()
+
+
+func get_live_world_map_layer() -> String:
+	return _live_world_map_layer
+
+
+func set_live_world_legend_visible(value: bool) -> void:
+	if not AppSession.live_world_mode:
+		return
+	if _live_world_legend_visible == value:
+		return
+	_live_world_legend_visible = value
+	queue_redraw()
+
+
+func is_live_world_legend_visible() -> bool:
+	return _live_world_legend_visible
+
+
+func set_live_world_map_layer(layer_id: String) -> bool:
+	if not AppSession.live_world_mode or not ["political", "military", "diplomatic", "economic"].has(layer_id):
+		return false
+	if layer_id == _live_world_map_layer:
+		return true
+	_live_world_map_layer = layer_id
+	if layer_id == "economic":
+		_refresh_live_world_economy_colors_if_needed()
+	_refresh_live_world_static_layers_if_needed()
+	_invalidate_live_world_war_front_cache()
+	if is_instance_valid(_live_world_army_motion_layer):
+		_live_world_army_motion_layer.call("refresh_motion")
+	_mark_map_motion()
+	return true
+
+
+func get_live_world_entity_at_screen_position(screen_position: Vector2) -> Dictionary:
+	return get_live_world_entity_at_cell(_screen_to_cell(screen_position))
+
+
+func get_live_world_entity_at_cell(cell: Vector2i) -> Dictionary:
+	if not AppSession.live_world_mode or not WorldGeneratorScript.is_inside_world(cell):
+		return {}
+	var observer_id := CampaignState.kingdoms.size()
+	for city_index in range(CampaignState.cities.size()):
+		var city: Dictionary = CampaignState.cities[city_index]
+		if WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999)) == cell:
+			return {"kind": "settlement", "owner_id": observer_id, "city_index": city_index, "city": city.duplicate(true), "cell": cell}
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		var cities: Array = kingdom.get("cities", [])
+		for city_index in range(cities.size()):
+			var city_value: Variant = cities[city_index]
+			if city_value is Dictionary and WorldGeneratorScript.array_to_cell(city_value.get("cell", []), Vector2i(9999, 9999)) == cell:
+				return {"kind": "settlement", "owner_id": kingdom_index, "city_index": city_index, "city": city_value.duplicate(true), "cell": cell}
+	for kingdom_index in range(CampaignState.kingdoms.size()):
+		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
+		var army: Array = kingdom.get("army", [])
+		if not army.is_empty() and WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []), Vector2i(9999, 9999)) == cell:
+			return {"kind": "army", "owner_id": kingdom_index, "units": army.duplicate(true), "cell": cell}
+	if not CampaignState.player_units.is_empty() and CampaignState.player_cell == cell:
+		return {"kind": "army", "owner_id": observer_id, "units": CampaignState.player_units.duplicate(true), "cell": cell}
+	for location_value in CampaignState.neutral_locations:
+		if location_value is Dictionary and WorldGeneratorScript.array_to_cell(location_value.get("cell", []), Vector2i(9999, 9999)) == cell:
+			return {"kind": "location", "owner_id": int(location_value.get("cleared_by", -1)), "location": location_value.duplicate(true), "cell": cell}
+	var owner_id := TerritoryCatalogScript.OWNER_UNCLAIMED
+	if AppSession.live_world_mode:
+		_refresh_live_world_visual_cache_if_needed()
+		if _live_world_visual_owner_lookup.has(cell):
+			owner_id = int(_live_world_visual_owner_lookup[cell])
+		else:
+			var one_cell: Array[Vector2i] = [cell]
+			var resolved := _build_live_world_visual_territories(one_cell)
+			owner_id = int(resolved.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+	else:
+		if _owner_lookup.is_empty():
+			_refresh_owner_lookup()
+		owner_id = int(_owner_lookup.get(cell, TerritoryCatalogScript.OWNER_UNCLAIMED))
+	if owner_id == TerritoryCatalogScript.OWNER_PLAYER:
+		owner_id = observer_id
+	if owner_id >= 0:
+		return {"kind": "territory", "owner_id": owner_id, "cell": cell}
+	return {"kind": "terrain", "owner_id": -1, "terrain": CampaignState.get_world_terrain(cell), "cell": cell}
+
+
+func set_live_world_selected_cell(cell: Vector2i) -> void:
+	_live_world_selected_cell = cell if WorldGeneratorScript.is_inside_world(cell) else Vector2i(9999, 9999)
+	if AppSession.live_world_mode:
+		_mark_map_motion()
+	else:
+		queue_redraw()
+
+
+func center_live_world_on_cell(cell: Vector2i, zoom_target: float = 0.26) -> void:
+	if not AppSession.live_world_mode or not WorldGeneratorScript.is_inside_world(cell):
+		return
+	_live_world_camera_flight_active = false
+	_camera_center_world = _hex_world_position(cell)
+	_map_zoom = clampf(maxf(_map_zoom, zoom_target), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_clamp_live_world_camera()
+	_live_world_force_camera_apply = true
+	_mark_map_motion()
+
+
+func animate_live_world_camera_to_cell(
+	cell: Vector2i,
+	duration_seconds: float = 0.45,
+	zoom_target: float = 0.30
+) -> bool:
+	if not AppSession.live_world_mode or not WorldGeneratorScript.is_inside_world(cell):
+		return false
+	_live_world_camera_flight_active = true
+	_live_world_camera_flight_elapsed = 0.0
+	_live_world_camera_flight_duration = clampf(duration_seconds, 0.30, 0.60)
+	_live_world_camera_flight_start_center = _camera_center_world
+	_live_world_camera_flight_target_center = _hex_world_position(cell)
+	_live_world_camera_flight_start_zoom = _map_zoom
+	_live_world_camera_flight_target_zoom = clampf(
+		maxf(_map_zoom, zoom_target),
+		LIVE_WORLD_ZOOM_MIN,
+		LIVE_WORLD_ZOOM_MAX
+	)
+	_live_world_pending_pan = Vector2.ZERO
+	_live_world_has_pending_zoom = false
+	_live_world_pending_zoom_factor = 1.0
+	_live_world_pending_double_tap = false
+	_map_motion_active = true
+	_map_motion_last_input_msec = Time.get_ticks_msec()
+	_set_map_process_enabled(true)
+	return true
+
+
+func _process_live_world_camera_flight(delta: float) -> bool:
+	if not _live_world_camera_flight_active:
+		return false
+	_live_world_camera_flight_elapsed = minf(
+		_live_world_camera_flight_elapsed + maxf(delta, 0.0),
+		_live_world_camera_flight_duration
+	)
+	var progress := clampf(
+		_live_world_camera_flight_elapsed / maxf(0.001, _live_world_camera_flight_duration),
+		0.0,
+		1.0
+	)
+	var eased := progress * progress * (3.0 - 2.0 * progress)
+	_camera_center_world = _live_world_camera_flight_start_center.lerp(
+		_live_world_camera_flight_target_center,
+		eased
+	)
+	_map_zoom = clampf(
+		lerpf(_live_world_camera_flight_start_zoom, _live_world_camera_flight_target_zoom, eased),
+		LIVE_WORLD_ZOOM_MIN,
+		LIVE_WORLD_ZOOM_MAX
+	)
+	_clamp_live_world_camera()
+	# Keep the normal map-motion cooldown active for the whole flight. This
+	# prevents the background cache slices below _process from rebuilding layers
+	# before the destination is reached, even on a slow device.
+	_map_motion_last_input_msec = Time.get_ticks_msec()
+	# Only move/scale the five already-created retained layers. No static-layer
+	# invalidation, map geometry rebuild or detail-cache rebuild is permitted
+	# while the camera is in flight.
+	_update_live_world_camera_layers_for_flight()
+	queue_redraw()
+	if progress >= 1.0:
+		_live_world_camera_flight_active = false
+		_map_motion_last_input_msec = Time.get_ticks_msec()
+		# Final arrival commits the full camera state once. The terrain renderer
+		# may now select/rebuild its LOD window for the destination viewport.
+		_update_live_world_camera_layers_internal(true, true)
+	return true
+
+
+func _is_map_cell_explored(cell: Vector2i) -> bool:
+	if CampaignState.live_world_observer_mode:
+		return WorldGeneratorScript.is_inside_world(cell)
+	return CampaignState.is_cell_explored(cell)
+
+
+func is_live_world_audio_location_visible(cell: Vector2i) -> bool:
+	if not WorldGeneratorScript.is_inside_world(cell):
+		return false
+	# Nearby sounds remain audible even just beyond the current viewport.
+	if WorldGeneratorScript.hex_distance(CampaignState.player_cell, cell) <= 3:
+		return true
+	return _is_map_cell_visible(cell) and _point_is_visible(_hex_center(cell), HEX_SIZE * 0.75)
+
+
+func _is_map_cell_visible(cell: Vector2i) -> bool:
+	if CampaignState.live_world_observer_mode:
+		return WorldGeneratorScript.is_inside_world(cell)
+	return CampaignState.is_cell_visible(cell)
+
+
+func _live_world_draw_cell_step() -> int:
+	if not AppSession.live_world_mode:
+		return 1
+	# The terrain TileMap remains full-detail. Strategic tint/borders use at
+	# least a 2-cell sample even at max zoom to avoid thousands of redundant
+	# per-hex polygon and border calls on mobile GPUs/CPUs.
+	return clampi(ceili(0.60 / maxf(_map_zoom, 0.001)), 2, 8)
+
+
+func get_live_world_performance_snapshot() -> Dictionary:
+	return {
+		"fast_motion_draw_count": _live_world_fast_motion_draw_count,
+		"fast_cell_draw_count": _live_world_fast_cell_draw_count,
+		"full_draw_count": _live_world_full_draw_count,
+		"last_draw_usec": _live_world_last_draw_usec,
+		"last_full_draw_usec": _live_world_last_full_draw_usec,
+		"last_cache_rebuild_usec": _live_world_last_cache_rebuild_usec,
+		"last_visible_cell_count": _live_world_last_visible_cell_count,
+		"drawn_polygon_count": 0,
+		"drawn_cell_count": _live_world_cached_fill_cell_count,
+		"cached_polygon_count": _live_world_cached_polygon_count,
+		"cached_fill_cell_count": _live_world_cached_fill_cell_count,
+		"fill_draw_calls": _live_world_fill_layer.call("get_fill_draw_call_count") if is_instance_valid(_live_world_fill_layer) else 0,
+		"fill_texture_size": _live_world_fill_layer.call("get_fill_texture_size") if is_instance_valid(_live_world_fill_layer) else Vector2i.ZERO,
+		"border_line_vertices": _live_world_border_layer.call("get_line_vertex_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"border_line_groups": _live_world_border_layer.call("get_line_group_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"border_antialiased_groups": _live_world_border_layer.call("get_antialiased_line_group_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"border_circle_markers": _live_world_border_layer.call("get_circle_marker_count") if is_instance_valid(_live_world_border_layer) else 0,
+		"static_cache_rebuild_count": _live_world_static_cache_rebuild_count,
+		"static_cache_building": _live_world_cache_build_running,
+		"dynamic_state_revision": _live_world_dynamic_state_revision,
+		"motion_frame_apply_count": _live_world_motion_frame_apply_count,
+		"cell_lod_step": _live_world_draw_cell_step(),
+		"province_improvement_markers": _live_world_last_province_improvement_count,
+		"neutral_location_markers": _live_world_last_neutral_location_count,
+		"city_markers": _live_world_last_city_marker_count,
+		"outpost_markers": _live_world_last_outpost_marker_count,
+		"army_markers": _live_world_last_army_marker_count,
+		"army_motion_active": _live_world_army_motion.size(),
+		"detail_cache_records": _live_world_improvement_draw_records.size() + _live_world_neutral_draw_records.size() + _live_world_city_draw_records.size() + _live_world_outpost_draw_records.size(),
+		"visible_detail_records": _live_world_visible_improvement_indices.size() + _live_world_visible_neutral_indices.size() + _live_world_visible_city_indices.size() + _live_world_visible_outpost_indices.size(),
+		"detail_cache_building": _live_world_detail_draw_cache_building,
+		"detail_cache_dirty": _live_world_detail_draw_cache_dirty,
+		"performance_top5": _performance_tracker.call("get_top_slowest", 5) if _performance_tracker != null else [],
+		"cached_layer_stats": get_live_world_cached_layer_stats(),
+	}
+
+
 func _get_visible_map_cells() -> Array[Vector2i]:
-	# Choose the cheaper source: scan the small viewport rectangle when zoomed
-	# in, or scan the sparse explored-cell index when zoomed out over the world.
-	var result: Array[Vector2i] = []
+	# Reuse the current frame's typed array. Camera motion uses a separate fast
+	# path and doesn't request this list until movement settles.
+	_cells.clear()
+	var result: Array[Vector2i] = _cells
 	var viewport_size := get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return result
-	var half_world := viewport_size * (0.5 / _map_zoom) + Vector2(HEX_SIZE * 2.5, HEX_SIZE * 2.5)
-	var corners := [
-		_camera_center_world + Vector2(-half_world.x, -half_world.y),
-		_camera_center_world + Vector2(half_world.x, -half_world.y),
-		_camera_center_world + Vector2(half_world.x, half_world.y),
-		_camera_center_world + Vector2(-half_world.x, half_world.y),
-	]
-	var min_q := 9999.0
-	var max_q := -9999.0
-	var min_r := 9999.0
-	var max_r := -9999.0
-	for corner in corners:
-		var axial := _world_to_axial(corner)
-		min_q = minf(min_q, axial.x)
-		max_q = maxf(max_q, axial.x)
-		min_r = minf(min_r, axial.y)
-		max_r = maxf(max_r, axial.y)
+	var viewport_factor := 0.82 if AppSession.live_world_mode else 0.5
+	var half_world := viewport_size * (viewport_factor / _map_zoom) + Vector2(HEX_SIZE * 2.5, HEX_SIZE * 2.5)
+	# _world_to_axial() is linear. Projecting the rectangle's half-extents
+	# directly is equivalent to transforming four temporary corner vectors.
+	var center_axial := _world_to_axial(_camera_center_world)
+	var q_extent := (half_world.x / sqrt(3.0) + half_world.y / 3.0) / HEX_SIZE
+	var r_extent := (2.0 / 3.0) * half_world.y / HEX_SIZE
+	var min_q := center_axial.x - q_extent
+	var max_q := center_axial.x + q_extent
+	var min_r := center_axial.y - r_extent
+	var max_r := center_axial.y + r_extent
 	var q_start := maxi(-MAP_RADIUS, floori(min_q) - 2)
 	var q_end := mini(MAP_RADIUS, ceili(max_q) + 2)
 	var r_start := maxi(-MAP_RADIUS, floori(min_r) - 2)
 	var r_end := mini(MAP_RADIUS, ceili(max_r) + 2)
 	var rectangle_candidates := maxi(0, q_end - q_start + 1) * maxi(0, r_end - r_start + 1)
+	var cell_step := _live_world_draw_cell_step() if AppSession.live_world_mode else 1
+	if AppSession.live_world_mode and cell_step > 1:
+		q_start = floori(float(q_start) / float(cell_step)) * cell_step
+		r_start = floori(float(r_start) / float(cell_step)) * cell_step
 
-	if rectangle_candidates <= CampaignState.explored_cells.size():
-		for q in range(q_start, q_end + 1):
-			for r in range(r_start, r_end + 1):
+	if CampaignState.live_world_observer_mode or rectangle_candidates <= CampaignState.explored_cells.size():
+		for q in range(q_start, q_end + 1, cell_step):
+			for r in range(r_start, r_end + 1, cell_step):
 				var cell := Vector2i(q, r)
-				if not WorldGeneratorScript.is_inside_world(cell) or not CampaignState.is_cell_explored(cell):
+				if not WorldGeneratorScript.is_inside_world(cell) or (not CampaignState.live_world_observer_mode and not _is_map_cell_explored(cell)):
 					continue
 				var world_center := _hex_world_position(cell)
 				if absf(world_center.x - _camera_center_world.x) <= half_world.x and absf(world_center.y - _camera_center_world.y) <= half_world.y:
 					result.append(cell)
 	else:
-		for encoded_value in CampaignState.explored_cells.keys():
+		for encoded_value in CampaignState.explored_cells:
 			var cell := WorldGeneratorScript.decode_cell(int(encoded_value))
 			if cell == Vector2i(9999, 9999):
 				continue
@@ -460,29 +3161,30 @@ func _point_is_visible(point: Vector2, margin: float = 0.0) -> bool:
 
 
 func _kingdom_color(index: int) -> Color:
+	if AppSession.live_world_mode:
+		return _get_live_world_faction_color(index)
 	return Color.from_hsv(float(posmod(index, WorldGeneratorScript.KINGDOM_COUNT)) / float(WorldGeneratorScript.KINGDOM_COUNT), 0.68, 0.92, 1.0)
 
 
 func _draw_outpost_marker(center: Vector2, marker_color: Color, standard: Texture2D = null) -> void:
 	var marker_size := maxf(3.0, 8.0 * _map_zoom)
-	var points := PackedVector2Array([
-		center + Vector2(0.0, -marker_size),
-		center + Vector2(marker_size, 0.0),
-		center + Vector2(0.0, marker_size),
-		center + Vector2(-marker_size, 0.0),
-	])
-	draw_colored_polygon(points, Palette.MAP_OBJECT_SHADOW)
+	_outpost_outer_diamond_points.clear()
+	_outpost_outer_diamond_points.append(center + Vector2(0.0, -marker_size))
+	_outpost_outer_diamond_points.append(center + Vector2(marker_size, 0.0))
+	_outpost_outer_diamond_points.append(center + Vector2(0.0, marker_size))
+	_outpost_outer_diamond_points.append(center + Vector2(-marker_size, 0.0))
+	draw_colored_polygon(_outpost_outer_diamond_points, Palette.MAP_OBJECT_SHADOW)
 	var inner_size := marker_size * 0.72
-	var inner := PackedVector2Array([
-		center + Vector2(0.0, -inner_size),
-		center + Vector2(inner_size, 0.0),
-		center + Vector2(0.0, inner_size),
-		center + Vector2(-inner_size, 0.0),
-	])
-	draw_colored_polygon(inner, marker_color)
+	_outpost_inner_diamond_points.clear()
+	_outpost_inner_diamond_points.append(center + Vector2(0.0, -inner_size))
+	_outpost_inner_diamond_points.append(center + Vector2(inner_size, 0.0))
+	_outpost_inner_diamond_points.append(center + Vector2(0.0, inner_size))
+	_outpost_inner_diamond_points.append(center + Vector2(-inner_size, 0.0))
+	draw_colored_polygon(_outpost_inner_diamond_points, marker_color)
 	draw_line(center + Vector2(-inner_size * 0.55, 0.0), center + Vector2(inner_size * 0.55, 0.0), Color(0.12, 0.10, 0.08), maxf(1.0, 1.3 * _map_zoom), true)
 	draw_line(center + Vector2(0.0, -inner_size * 0.55), center + Vector2(0.0, inner_size * 0.55), Color(0.12, 0.10, 0.08), maxf(1.0, 1.3 * _map_zoom), true)
-	if _map_zoom >= 0.42 and is_instance_valid(standard):
+	var show_outpost_flag := _map_zoom >= (LiveWorldMapVisualCatalogScript.ZOOM_SHOW_OUTPOST_FLAGS if AppSession.live_world_mode else 0.42)
+	if show_outpost_flag and is_instance_valid(standard):
 		var flag_scale := clampf(_map_zoom * 0.52, 0.28, 0.64)
 		var flag_size := Vector2(16.0, 32.0) * flag_scale
 		var flag_position := center + Vector2(5.5, -17.0) * _map_zoom
@@ -491,50 +3193,85 @@ func _draw_outpost_marker(center: Vector2, marker_color: Color, standard: Textur
 		draw_texture_rect(standard, Rect2(flag_position, flag_size), false, Color.WHITE)
 
 
+func _draw_campaign_city_defense_markers(center: Vector2, city_data: Dictionary, budget: Dictionary) -> void:
+	if _map_zoom < CitySiegeCatalogScript.SIEGE_MARKER_MIN_ZOOM:
+		return
+	var wall_level := CitySiegeCatalogScript.get_wall_level(city_data)
+	var wall_count := int(budget.get("walls", 0))
+	if wall_level > 0 and wall_count < CitySiegeCatalogScript.MAX_VISIBLE_SIEGE_MARKERS:
+		var wall_radius := maxf(CitySiegeCatalogScript.WALL_MARKER_MIN_RADIUS, CitySiegeCatalogScript.SIEGE_MARKER_RING_RADIUS * _map_zoom)
+		var wall_color := Color("#c5aa78").lerp(Color("#e1d5b6"), float(wall_level - 1) / float(CitySiegeCatalogScript.MAX_WALL_LEVEL - 1))
+		draw_arc(center, wall_radius, 0.0, TAU, CitySiegeCatalogScript.SIEGE_MARKER_ARC_SEGMENTS, wall_color, maxf(CitySiegeCatalogScript.WALL_MARKER_MIN_WIDTH, CitySiegeCatalogScript.SIEGE_MARKER_RING_WIDTH * _map_zoom), true)
+		budget["walls"] = wall_count + 1
+	var siege_value: Variant = city_data.get("siege_state", {})
+	if not siege_value is Dictionary or siege_value.is_empty():
+		return
+	var siege_count := int(budget.get("sieges", 0))
+	if siege_count >= CitySiegeCatalogScript.MAX_VISIBLE_SIEGE_MARKERS:
+		return
+	var siege_progress := clampf(float(siege_value.get("progress", 0.0)), 0.0, 100.0)
+	var siege_radius := maxf(CitySiegeCatalogScript.SIEGE_MARKER_MIN_RADIUS, (CitySiegeCatalogScript.SIEGE_MARKER_RING_RADIUS + CitySiegeCatalogScript.SIEGE_MARKER_RADIUS_OFFSET) * _map_zoom)
+	draw_arc(center, siege_radius, 0.0, TAU, CitySiegeCatalogScript.SIEGE_MARKER_ARC_SEGMENTS, Color("#311d1c", CitySiegeCatalogScript.SIEGE_MARKER_BACKGROUND_ALPHA), maxf(CitySiegeCatalogScript.SIEGE_MARKER_MIN_BACKGROUND_WIDTH, CitySiegeCatalogScript.SIEGE_MARKER_RING_WIDTH * _map_zoom), true)
+	if siege_progress > 0.0:
+		var progress_end := -PI * 0.5 + TAU * siege_progress / CitySiegeCatalogScript.SIEGE_PERCENT_SCALE
+		draw_arc(center, siege_radius, -PI * 0.5, progress_end, CitySiegeCatalogScript.SIEGE_MARKER_ARC_SEGMENTS, Color("#e05a48"), maxf(CitySiegeCatalogScript.SIEGE_MARKER_MIN_PROGRESS_WIDTH, CitySiegeCatalogScript.SIEGE_MARKER_PROGRESS_WIDTH * _map_zoom), true)
+	budget["sieges"] = siege_count + 1
+
+
 func _draw_city_marker(
 		center: Vector2,
 		banner_color: Color = Palette.MAP_CITY_FLAG,
 		is_capital: bool = false,
 		is_player_city: bool = false,
 		faction_index: int = -1,
-		faction_people_id: String = "stoneborn"
+		faction_people_id: String = "stoneborn",
+		development_level: int = 1,
+		flash_strength: float = 0.0
 ) -> void:
-	if _map_zoom < 0.28:
-		var dot_radius := maxf(3.0, (9.0 if is_capital else 7.0) * _map_zoom)
-		draw_circle(center, dot_radius + 1.0, Palette.MAP_OBJECT_SHADOW)
-		draw_circle(center, dot_radius, banner_color)
-		if is_capital:
-			draw_circle(center, maxf(1.2, dot_radius * 0.34), Palette.GOLD_LIGHT)
+	var city_level := clampi(development_level, 1, 3)
+	var detailed_marker := StrategicMapDetailsScript.should_show_settlement_detail(_map_zoom, AppSession.live_world_mode)
+	if AppSession.live_world_mode and _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_CITY_DETAILS:
+		detailed_marker = false
+	if not detailed_marker:
+		_draw_settlement_level_symbol(center, banner_color, city_level, is_capital)
+		if flash_strength > 0.0:
+			var pulse_color := Color(1.0, 0.86, 0.52, 0.55 * flash_strength)
+			draw_arc(center, 16.0, 0.0, TAU, 28, pulse_color, 2.0, false)
 		return
 
 	var people_id := faction_people_id
-	if people_id not in ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]:
-		var legacy_people: Array[String] = ["riverfolk", "stoneborn", "steppe_clans", "woodland_kin"]
-		people_id = legacy_people[posmod(maxi(0, faction_index), legacy_people.size())]
+	if people_id not in LIVE_WORLD_DETAIL_PEOPLE_IDS:
+		people_id = LIVE_WORLD_DETAIL_PEOPLE_IDS[posmod(maxi(0, faction_index), LIVE_WORLD_DETAIL_PEOPLE_IDS.size())]
 
-	var marker_scale := _map_zoom * (1.0 if is_capital else 0.84)
-	var settlement_texture := GameIconCatalogScript.faction_settlement_icon(people_id, is_capital)
+	var level_scale := 1.0 if city_level == 1 else (1.16 if city_level == 2 else 1.32)
+	var marker_scale := _map_zoom * (1.0 if is_capital else 0.84) * level_scale
+	var settlement_texture := _get_cached_faction_settlement_texture(people_id, is_capital)
 	if not is_instance_valid(settlement_texture):
 		settlement_texture = GameIconCatalogScript.medieval_prop_icon("castle_tower" if is_capital else "cottage")
 	if not is_instance_valid(settlement_texture):
 		return
 
-	# Fit every faction building by its longest side; never stretch different
-	# building silhouettes into identical squares.
 	var source_size := Vector2(settlement_texture.get_width(), settlement_texture.get_height())
-	var target_long_side := 90.0 if is_capital else 76.0
+	var base_long_side := 70.0 if city_level == 1 else (84.0 if city_level == 2 else 98.0)
+	var target_long_side := base_long_side * (1.12 if is_capital else 1.0)
 	var pixel_scale := target_long_side / maxf(source_size.x, source_size.y)
 	var sprite_size := source_size * pixel_scale * marker_scale
 	var sprite_position := center - Vector2(sprite_size.x * 0.5, sprite_size.y * 0.76)
 	var shadow_radius := maxf(12.0, sprite_size.x * 0.34)
+	if city_level >= 2:
+		_draw_settlement_level_walls(center, marker_scale, banner_color, city_level)
+		var level_ring_color := Color("#d0b17a") if city_level == 2 else Color("#9fc9d3")
+		draw_arc(center + Vector2(0.0, 7.0) * marker_scale, maxf(24.0, 47.0 * marker_scale), 0.0, TAU, 28, level_ring_color, maxf(1.0, 1.5 * marker_scale), false)
+	if city_level >= 3:
+		draw_arc(center + Vector2(0.0, 7.0) * marker_scale, maxf(29.0, 56.0 * marker_scale), 0.0, TAU, 28, Color("#d7e5df"), maxf(0.9, 1.1 * marker_scale), false)
 	draw_circle(center + Vector2(0.0, 7.0) * marker_scale, shadow_radius, Palette.MAP_OBJECT_SHADOW)
 	draw_texture_rect(settlement_texture, Rect2(sprite_position, sprite_size), false, Color.WHITE)
+	_draw_settlement_level_buildings(center, marker_scale, banner_color, city_level)
 
-	# Player houses use their people's crest; every AI kingdom owns a unique standard.
 	var faction_banner: Texture2D = (
-		GameIconCatalogScript.faction_standard_icon(people_id)
+		_get_cached_faction_standard_texture(people_id)
 		if is_player_city
-		else GameIconCatalogScript.kingdom_standard_icon(maxi(0, faction_index - 2))
+		else _get_cached_kingdom_standard_texture(maxi(0, faction_index - 2))
 	)
 	if is_instance_valid(faction_banner):
 		var flag_scale := marker_scale * (1.0 if is_capital else 0.92)
@@ -543,42 +3280,117 @@ func _draw_city_marker(
 		var pole_x := flag_position.x - 1.2 * flag_scale
 		var pole_top := flag_position.y - 3.0 * flag_scale
 		var pole_bottom := flag_position.y + flag_size.y * 0.96
-		draw_line(Vector2(pole_x, pole_bottom), Vector2(pole_x, pole_top), Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.35 * flag_scale))
+		draw_line(Vector2(pole_x, pole_bottom), Vector2(pole_x, pole_top), Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.35 * flag_scale), false)
 		draw_texture_rect(faction_banner, Rect2(flag_position, flag_size), false, Color.WHITE)
 	else:
 		var flag_pole := center + Vector2(22.0, -26.0) * marker_scale
 		var flag_tip := flag_pole + Vector2(0.0, -19.0) * marker_scale
-		draw_line(flag_pole, flag_tip, Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.4 * marker_scale))
-		draw_colored_polygon(PackedVector2Array([
-			flag_tip,
-			flag_tip + Vector2(12.0, 3.0) * marker_scale,
-			flag_tip + Vector2(0.0, 7.0) * marker_scale,
-		]), banner_color)
+		draw_line(flag_pole, flag_tip, Palette.MAP_CITY_FLAG_POLE, maxf(1.0, 1.4 * marker_scale), false)
+		draw_line(flag_tip, flag_tip + Vector2(12.0, 3.0) * marker_scale, banner_color, maxf(2.0, 5.0 * marker_scale), false)
 
 	if is_capital:
-		draw_circle(center + Vector2(0.0, 17.0) * marker_scale, maxf(1.0, 2.0 * marker_scale), Palette.GOLD_LIGHT)
+		draw_rect(Rect2(center + Vector2(-2.0, 16.0) * marker_scale, Vector2(4.0, 4.0) * marker_scale), Palette.GOLD_LIGHT, true)
 	if is_player_city:
 		draw_line(
 			center + Vector2(-13.0, 14.0) * marker_scale,
 			center + Vector2(13.0, 14.0) * marker_scale,
 			Palette.GOLD_LIGHT,
-			maxf(0.8, 1.1 * marker_scale)
+			maxf(0.8, 1.1 * marker_scale),
+			false
 		)
+	if flash_strength > 0.0:
+		var pulse_strength := clampf(flash_strength, 0.0, 1.0)
+		draw_circle(center, maxf(22.0, 48.0 * marker_scale), Color(1.0, 0.80, 0.40, 0.14 * pulse_strength))
+		draw_arc(center, maxf(28.0, 60.0 * marker_scale), 0.0, TAU, 28, Color(1.0, 0.88, 0.58, 0.75 * pulse_strength), maxf(1.4, 2.4 * marker_scale), false)
+
+
+func _draw_settlement_level_symbol(center: Vector2, faction_color: Color, city_level: int, is_capital: bool) -> void:
+	# Campaign keeps its existing map sizing; Live World details scale with world zoom.
+	var unit := _map_zoom if AppSession.live_world_mode else 1.0
+	draw_rect(Rect2(center + Vector2(-15.0, -12.0) * unit, Vector2(30.0, 25.0) * unit), Palette.MAP_OBJECT_SHADOW, true)
+	if city_level == 1:
+		draw_rect(Rect2(center + Vector2(-6.0, -3.0) * unit, Vector2(12.0, 9.0) * unit), Color("#d5c49e"), true)
+		draw_line(center + Vector2(-8.0, -3.0) * unit, center + Vector2(0.0, -10.0) * unit, faction_color, 2.0, false)
+		draw_line(center + Vector2(0.0, -10.0) * unit, center + Vector2(8.0, -3.0) * unit, faction_color, 2.0, false)
+		draw_rect(Rect2(center + Vector2(-1.0, 1.0) * unit, Vector2(3.0, 5.0) * unit), Color("#594536"), true)
+	elif city_level == 2:
+		draw_rect(Rect2(center + Vector2(-9.0, -7.0) * unit, Vector2(18.0, 14.0) * unit), Color("#9a947e"), false, 1.5)
+		draw_rect(Rect2(center + Vector2(-5.0, -5.0) * unit, Vector2(10.0, 11.0) * unit), Color("#d7c49c"), true)
+		draw_rect(Rect2(center + Vector2(-10.0, -9.0) * unit, Vector2(5.0, 4.0) * unit), faction_color, true)
+		draw_rect(Rect2(center + Vector2(5.0, -9.0) * unit, Vector2(5.0, 4.0) * unit), faction_color, true)
+	else:
+		draw_rect(Rect2(center + Vector2(-10.0, -7.0) * unit, Vector2(20.0, 14.0) * unit), Color("#9a947e"), false, 1.5)
+		draw_rect(Rect2(center + Vector2(-8.0, -11.0) * unit, Vector2(5.0, 15.0) * unit), Color("#d7c49c"), true)
+		draw_rect(Rect2(center + Vector2(-2.0, -15.0) * unit, Vector2(5.0, 19.0) * unit), Color("#e1d3b2"), true)
+		draw_rect(Rect2(center + Vector2(4.0, -11.0) * unit, Vector2(5.0, 15.0) * unit), Color("#d7c49c"), true)
+		draw_rect(Rect2(center + Vector2(-9.0, -13.0) * unit, Vector2(6.0, 3.0) * unit), faction_color, true)
+		draw_rect(Rect2(center + Vector2(-1.0, -17.0) * unit, Vector2(7.0, 3.0) * unit), faction_color.lightened(0.20), true)
+		draw_rect(Rect2(center + Vector2(5.0, -13.0) * unit, Vector2(6.0, 3.0) * unit), faction_color, true)
+	if is_capital:
+		draw_rect(Rect2(center + Vector2(-2.0, 8.0) * unit, Vector2(4.0, 3.0) * unit), Palette.GOLD_LIGHT, true)
+
+
+func _draw_settlement_level_walls(center: Vector2, marker_scale: float, faction_color: Color, city_level: int) -> void:
+	var draw_scale := maxf(0.70, marker_scale)
+	var wall_rect := Rect2(center + Vector2(-43.0, -18.0) * draw_scale, Vector2(86.0, 45.0) * draw_scale)
+	draw_rect(wall_rect, Color("#252b2b"), false, maxf(1.2, 2.4 * draw_scale))
+	draw_rect(Rect2(wall_rect.position + Vector2(4.0, 4.0) * draw_scale, wall_rect.size - Vector2(8.0, 8.0) * draw_scale), Color("#8b8068"), false, maxf(0.8, 1.2 * draw_scale))
+	draw_rect(Rect2(wall_rect.position + Vector2(8.0, -2.0) * draw_scale, Vector2(10.0, 5.0) * draw_scale), Color("#b4a584"), true)
+	draw_rect(Rect2(wall_rect.position + Vector2(wall_rect.size.x - 18.0, -2.0) * draw_scale, Vector2(10.0, 5.0) * draw_scale), Color("#b4a584"), true)
+	if city_level >= 3:
+		draw_rect(Rect2(wall_rect.position + Vector2(-3.0, 13.0) * draw_scale, Vector2(10.0, 22.0) * draw_scale), Color("#c2b18c"), true)
+		draw_rect(Rect2(wall_rect.position + Vector2(wall_rect.size.x - 7.0, 13.0) * draw_scale, Vector2(10.0, 22.0) * draw_scale), Color("#c2b18c"), true)
+		draw_rect(Rect2(wall_rect.position + Vector2(-4.0, 10.0) * draw_scale, Vector2(12.0, 5.0) * draw_scale), faction_color, true)
+		draw_rect(Rect2(wall_rect.position + Vector2(wall_rect.size.x - 8.0, 10.0) * draw_scale, Vector2(12.0, 5.0) * draw_scale), faction_color, true)
+
+
+func _draw_settlement_level_buildings(center: Vector2, marker_scale: float, faction_color: Color, city_level: int) -> void:
+	var draw_scale := maxf(0.70, marker_scale)
+	if city_level == 1:
+		_draw_pixel_settlement_building(center + Vector2(-32.0, 13.0) * draw_scale, draw_scale, 16.0, 12.0, faction_color)
+		return
+	_draw_pixel_settlement_building(center + Vector2(-34.0, 16.0) * draw_scale, draw_scale, 19.0, 14.0, faction_color)
+	_draw_pixel_settlement_building(center + Vector2(33.0, 15.0) * draw_scale, draw_scale, 18.0, 13.0, faction_color.lightened(0.12))
+	if city_level >= 3:
+		_draw_pixel_settlement_building(center + Vector2(-5.0, 30.0) * draw_scale, draw_scale, 22.0, 15.0, faction_color.lightened(0.24))
+		_draw_pixel_settlement_tower(center + Vector2(-44.0, -7.0) * draw_scale, draw_scale, faction_color)
+		_draw_pixel_settlement_tower(center + Vector2(44.0, -7.0) * draw_scale, draw_scale, faction_color)
+
+
+func _draw_pixel_settlement_building(center: Vector2, draw_scale: float, width: float, height: float, faction_color: Color) -> void:
+	var half_width := width * 0.5 * draw_scale
+	var half_height := height * 0.5 * draw_scale
+	var body := Rect2(center + Vector2(-half_width, -half_height), Vector2(width * draw_scale, height * draw_scale))
+	draw_rect(body, Color("#c9b991"), true)
+	draw_rect(body, Color("#413a31"), false, maxf(0.8, draw_scale))
+	draw_line(center + Vector2(-half_width - 1.0 * draw_scale, -half_height), center + Vector2(0.0, -half_height - 6.0 * draw_scale), faction_color.darkened(0.22), maxf(1.5, 2.0 * draw_scale), false)
+	draw_line(center + Vector2(0.0, -half_height - 6.0 * draw_scale), center + Vector2(half_width + 1.0 * draw_scale, -half_height), faction_color.darkened(0.22), maxf(1.5, 2.0 * draw_scale), false)
+	draw_rect(Rect2(center + Vector2(-1.6, 1.0) * draw_scale, Vector2(3.2, height * 0.42) * draw_scale), Color("#574333"), true)
+	draw_rect(Rect2(center + Vector2(-half_width + 2.0 * draw_scale, -1.0 * draw_scale), Vector2(2.5, 2.5) * draw_scale), Color("#8fc5c6"), true)
+
+
+func _draw_pixel_settlement_tower(center: Vector2, draw_scale: float, faction_color: Color) -> void:
+	draw_rect(Rect2(center + Vector2(-5.0, -10.0) * draw_scale, Vector2(10.0, 20.0) * draw_scale), Color("#c7b58e"), true)
+	draw_rect(Rect2(center + Vector2(-6.0, -12.0) * draw_scale, Vector2(12.0, 4.0) * draw_scale), Color("#49443a"), true)
+	draw_rect(Rect2(center + Vector2(-3.0, -8.0) * draw_scale, Vector2(2.0, 3.0) * draw_scale), Color("#91c7c9"), true)
+	draw_rect(Rect2(center + Vector2(1.0, -8.0) * draw_scale, Vector2(2.0, 3.0) * draw_scale), Color("#91c7c9"), true)
+	draw_line(center + Vector2(0.0, -12.0) * draw_scale, center + Vector2(0.0, -22.0) * draw_scale, Color("#292620"), maxf(1.0, draw_scale), false)
+	draw_rect(Rect2(center + Vector2(0.0, -22.0) * draw_scale, Vector2(8.0, 4.0) * draw_scale), faction_color, true)
 
 
 func _draw_hex_grid() -> void:
 	if _cells.is_empty() or _map_zoom < 1.15:
 		return
-	var grid_segments := PackedVector2Array()
+	_hex_grid_segments_buffer.clear()
 	for cell in _cells:
-		var corners := _hex_points(_hex_center(cell))
+		_fill_hex_points(_hex_center(cell), _hex_grid_cell_points_buffer)
 		# Draw three edges per cell; the opposite three belong to neighbors.
 		for direction_index in range(3):
 			var edge_index := posmod(-direction_index, 6)
-			grid_segments.append(corners[edge_index])
-			grid_segments.append(corners[(edge_index + 1) % 6])
-	if not grid_segments.is_empty():
-		draw_multiline(grid_segments, Palette.MAP_HEX_GRID, maxf(0.16, 0.16 * _map_zoom), true)
+			_hex_grid_segments_buffer.append(_hex_grid_cell_points_buffer[edge_index])
+			_hex_grid_segments_buffer.append(_hex_grid_cell_points_buffer[(edge_index + 1) % 6])
+	if not _hex_grid_segments_buffer.is_empty():
+		draw_multiline(_hex_grid_segments_buffer, Palette.MAP_HEX_GRID, maxf(0.16, 0.16 * _map_zoom), true)
 
 
 func _draw_coastlines() -> void:
@@ -591,7 +3403,7 @@ func _draw_coastlines() -> void:
 		var corners := _hex_points(_hex_center(cell))
 		for direction_index in range(3):
 			var neighbor := cell + NEIGHBOR_OFFSETS[direction_index]
-			if not CampaignState.is_cell_explored(neighbor) or CampaignState.get_world_terrain(neighbor) == "water":
+			if not _is_map_cell_explored(neighbor) or CampaignState.get_world_terrain(neighbor) == "water":
 				continue
 			var edge_index := posmod(-direction_index, 6)
 			shoreline.append(corners[edge_index])
@@ -604,11 +3416,11 @@ func _draw_roads() -> void:
 	if _map_zoom < 0.28:
 		return
 	var road_segments := PackedVector2Array()
-	road_segments = _append_city_road_segments(CampaignState.cities, -2, road_segments)
+	road_segments = _append_city_road_segments(CampaignState.cities, -2, road_segments, true)
 	for kingdom_index in range(CampaignState.kingdoms.size()):
 		var kingdom: Dictionary = CampaignState.kingdoms[kingdom_index]
 		var cities: Array = kingdom.get("cities", [])
-		road_segments = _append_city_road_segments(cities, kingdom_index, road_segments)
+		road_segments = _append_city_road_segments(cities, kingdom_index, road_segments, false)
 	if road_segments.is_empty():
 		return
 	draw_multiline(road_segments, Palette.MAP_ROAD_SHADOW, maxf(1.1, 4.2 * _map_zoom), true)
@@ -625,7 +3437,7 @@ func _draw_trade_route_roads() -> void:
 		for index in range(route_cells_value.size() - 1):
 			var start_cell := WorldGeneratorScript.array_to_cell(route_cells_value[index], Vector2i(9999, 9999))
 			var finish_cell := WorldGeneratorScript.array_to_cell(route_cells_value[index + 1], Vector2i(9999, 9999))
-			if not CampaignState.is_cell_explored(start_cell) or not CampaignState.is_cell_explored(finish_cell):
+			if not _is_map_cell_explored(start_cell) or not _is_map_cell_explored(finish_cell):
 				continue
 			var start_point := _hex_center(start_cell)
 			var finish_point := _hex_center(finish_cell)
@@ -644,20 +3456,27 @@ func _draw_trade_route_roads() -> void:
 func _append_city_road_segments(
 		cities: Array,
 		owner_id: int,
-		road_segments: PackedVector2Array
+		road_segments: PackedVector2Array,
+		player_owned: bool = false
 ) -> PackedVector2Array:
 	if cities.size() < 2:
 		return road_segments
-	var capital_data: Dictionary = cities[0]
-	var capital_cell := WorldGeneratorScript.array_to_cell(capital_data.get("cell", []))
-	for city_index in range(1, cities.size()):
-		var city_data: Dictionary = cities[city_index]
-		var destination := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+	var capital_cell := _get_city_capital_anchor_cell(cities, player_owned)
+	if not WorldGeneratorScript.is_inside_world(capital_cell):
+		return road_segments
+	for city_index in range(cities.size()):
+		var city_value: Variant = cities[city_index]
+		if not city_value is Dictionary:
+			continue
+		var city_data: Dictionary = city_value
+		var destination := WorldGeneratorScript.array_to_cell(city_data.get("cell", []), Vector2i(9999, 9999))
+		if destination == capital_cell or not WorldGeneratorScript.is_inside_world(destination):
+			continue
 		var route: Array[Vector2i] = StrategicMapDetailsScript.axial_line(capital_cell, destination)
 		for step in range(route.size() - 1):
 			var start_cell := route[step]
 			var finish_cell := route[step + 1]
-			if not CampaignState.is_cell_explored(start_cell) or not CampaignState.is_cell_explored(finish_cell):
+			if not _is_map_cell_explored(start_cell) or not _is_map_cell_explored(finish_cell):
 				continue
 			if CampaignState.get_world_terrain(start_cell) == "water" or CampaignState.get_world_terrain(finish_cell) == "water":
 				continue
@@ -690,7 +3509,7 @@ func _draw_territory_borders() -> void:
 		var cell_owner := int(_owner_lookup.get(cell, -1))
 		for direction_index in range(3):
 			var neighbor := cell + NEIGHBOR_OFFSETS[direction_index]
-			if not CampaignState.is_cell_explored(neighbor):
+			if not _is_map_cell_explored(neighbor):
 				continue
 			var neighbor_owner := int(_owner_lookup.get(neighbor, -1))
 			if cell_owner == neighbor_owner or (cell_owner == -1 and neighbor_owner == -1):
@@ -716,123 +3535,908 @@ func _draw_territory_borders() -> void:
 
 
 func _draw_province_improvements() -> void:
-	var cities_to_draw: Array[Dictionary] = CampaignState.cities.duplicate()
-	for kingdom in CampaignState.kingdoms:
-		var kingdom_cities_value: Variant = kingdom.get("cities", [])
-		if kingdom_cities_value is Array:
-			for city_value in kingdom_cities_value:
-				if city_value is Dictionary:
-					cities_to_draw.append(city_value)
-	for city_data in cities_to_draw:
-		for improvement in city_data.get("province_improvements", []):
-			var cell := WorldGeneratorScript.array_to_cell(improvement.get("cell", []))
-			if not CampaignState.is_cell_explored(cell):
+	var drawn_markers := 0
+	_province_improvement_line_points.clear()
+	_province_improvement_line_colors.clear()
+
+	if AppSession.live_world_mode:
+		for record_index in _live_world_visible_improvement_indices:
+			var record: Dictionary = _live_world_improvement_draw_records[record_index]
+			var cached_cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+			if _draw_province_improvement_marker(
+					cached_cell,
+					record.get("color", Color("#d9b65d")),
+					record.get("icon") as Texture2D,
+					int(record.get("visual_stage", 1))
+				):
+				drawn_markers += 1
+	else:
+		for city_data in CampaignState.cities:
+			var parent_level := CityDevelopmentCatalogScript.get_city_level(int(city_data.get("population", 1)))
+			var improvements_value: Variant = city_data.get("province_improvements", [])
+			if not improvements_value is Array:
 				continue
-			var screen_point := _hex_center(cell)
-			if not _point_is_visible(screen_point, 16.0 * _map_zoom):
+			for improvement in improvements_value:
+				if not improvement is Dictionary:
+					continue
+				var improvement_id := str(improvement.get("id", ""))
+				var cell := WorldGeneratorScript.array_to_cell(improvement.get("cell", []))
+				if _draw_province_improvement_marker(cell, _province_improvement_color(improvement_id), GameIconCatalogScript.province_improvement_icon(improvement_id), parent_level):
+					drawn_markers += 1
+		for kingdom in CampaignState.kingdoms:
+			var kingdom_cities_value: Variant = kingdom.get("cities", [])
+			if not kingdom_cities_value is Array:
 				continue
-			var improvement_id := str(improvement.get("id", ""))
-			var improvement_icon := GameIconCatalogScript.province_improvement_icon(improvement_id)
-			if _map_zoom < 0.30:
-				var small_color := Color("#d9b65d")
-				if improvement_id == "farm_plot":
-					small_color = Color("#8fb66b")
-				elif improvement_id == "trade_post":
-					small_color = Color("#e0c16c")
-				elif improvement_id == "woodland_camp":
-					small_color = Color("#79a879")
-				elif improvement_id == "stone_quarry":
-					small_color = Color("#a6aab0")
-				elif improvement_id == "watchtower":
-					small_color = Color("#e5a14a")
-				elif improvement_id == "arcane_conduit":
-					small_color = Color("#82d7e8")
-				draw_circle(screen_point, maxf(2.2, 3.0 * _map_zoom), small_color)
-				continue
-			if is_instance_valid(improvement_icon):
-				var source_size := Vector2(improvement_icon.get_width(), improvement_icon.get_height())
-				var target_long_side := maxf(14.0, 26.0 * _map_zoom)
-				var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
-				draw_circle(screen_point + Vector2(0.0, 2.0 * _map_zoom), maxf(icon_size.x, icon_size.y) * 0.49, Palette.MAP_OBJECT_SHADOW)
-				draw_texture_rect(improvement_icon, Rect2(screen_point - icon_size * 0.5, icon_size), false, Color.WHITE)
-			else:
-				draw_circle(screen_point, maxf(3.0, 4.0 * _map_zoom), Palette.MAP_OBJECT_SHADOW)
+			for city_data in kingdom_cities_value:
+				if not city_data is Dictionary:
+					continue
+				var parent_level := CityDevelopmentCatalogScript.get_city_level(int(city_data.get("population", 1)))
+				var improvements_value: Variant = city_data.get("province_improvements", [])
+				if not improvements_value is Array:
+					continue
+				for improvement in improvements_value:
+					if not improvement is Dictionary:
+						continue
+					var improvement_id := str(improvement.get("id", ""))
+					var cell := WorldGeneratorScript.array_to_cell(improvement.get("cell", []))
+					if _draw_province_improvement_marker(cell, _province_improvement_color(improvement_id), GameIconCatalogScript.province_improvement_icon(improvement_id), parent_level):
+						drawn_markers += 1
+
+	if not _province_improvement_line_points.is_empty():
+		draw_multiline_colors(_province_improvement_line_points, _province_improvement_line_colors, maxf(1.0, 2.0 * _map_zoom), true)
+	_live_world_last_province_improvement_count = drawn_markers
+
+
+func _province_improvement_color(improvement_id: String) -> Color:
+	match improvement_id:
+		"farm_plot":
+			return Color("#8fb66b")
+		"trade_post":
+			return Color("#e0c16c")
+		"woodland_camp":
+			return Color("#79a879")
+		"stone_quarry":
+			return Color("#a6aab0")
+		"watchtower":
+			return Color("#e5a14a")
+		"arcane_conduit":
+			return Color("#82d7e8")
+	return Color("#d9b65d")
+
+
+func _draw_province_improvement_marker(
+		cell: Vector2i,
+		small_color: Color,
+		improvement_icon: Texture2D,
+		development_stage: int = 1
+) -> bool:
+	if not _is_map_cell_explored(cell):
+		return false
+	var screen_point := _hex_center(cell)
+	if not _point_is_visible(screen_point, 56.0 * _map_zoom):
+		return false
+	var stage := StrategicMapDetailsScript.get_improvement_visual_stage(development_stage)
+	if _map_zoom < 0.34:
+		_draw_improvement_level_symbol(screen_point, small_color, stage)
+		return true
+	if is_instance_valid(improvement_icon):
+		var source_size := Vector2(improvement_icon.get_width(), improvement_icon.get_height())
+		var stage_scale := 1.0 if stage == 1 else (1.16 if stage == 2 else 1.32)
+		var target_long_side := maxf(14.0, 26.0 * _map_zoom * stage_scale)
+		var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
+		draw_circle(screen_point + Vector2(0.0, 2.0 * _map_zoom), maxf(icon_size.x, icon_size.y) * 0.49, Palette.MAP_OBJECT_SHADOW)
+		draw_texture_rect(improvement_icon, Rect2(screen_point - icon_size * 0.5, icon_size), false, Color.WHITE)
+	else:
+		draw_circle(screen_point, maxf(3.0, 4.0 * _map_zoom), Palette.MAP_OBJECT_SHADOW)
+	_draw_improvement_stage_architecture(screen_point, small_color, stage)
+	return true
+
+
+func _draw_improvement_level_symbol(center: Vector2, accent: Color, stage: int) -> void:
+	# Improvement centers are screen-space too; fixed pixel dimensions avoid
+	# huge symbols at the world overview zoom.
+	var unit := 1.0
+	draw_rect(Rect2(center + Vector2(-9.0, -7.0) * unit, Vector2(18.0, 14.0) * unit), Color("#252b2a"), true)
+	draw_rect(Rect2(center + Vector2(-7.0, -5.0) * unit, Vector2(14.0, 10.0) * unit), accent.darkened(0.12), true)
+	draw_rect(Rect2(center + Vector2(-4.0, -3.0) * unit, Vector2(3.0, 5.0) * unit), Color("#ead9aa"), true)
+	if stage >= 2:
+		draw_rect(Rect2(center + Vector2(2.0, -7.0) * unit, Vector2(5.0, 10.0) * unit), Color("#b9aa89"), true)
+		draw_rect(Rect2(center + Vector2(1.0, -8.0) * unit, Vector2(7.0, 2.0) * unit), accent, true)
+	if stage >= 3:
+		draw_rect(Rect2(center + Vector2(-1.0, -12.0) * unit, Vector2(4.0, 6.0) * unit), Color("#d9d4c6"), true)
+		draw_rect(Rect2(center + Vector2(3.0, -12.0) * unit, Vector2(5.0, 2.0) * unit), accent.lightened(0.25), true)
+
+
+func _draw_improvement_stage_architecture(center: Vector2, accent: Color, stage: int) -> void:
+	var stage_scale := 1.0 if stage == 1 else (1.12 if stage == 2 else 1.24)
+	var draw_scale := clampf(_map_zoom, 0.62, 1.35) * stage_scale
+	draw_rect(Rect2(center + Vector2(-17.0, 10.0) * draw_scale, Vector2(34.0, 4.0) * draw_scale), Color("#302a25"), true)
+	if stage >= 2:
+		draw_rect(Rect2(center + Vector2(-17.0, -12.0) * draw_scale, Vector2(7.0, 12.0) * draw_scale), Color("#b7a681"), true)
+		draw_rect(Rect2(center + Vector2(-18.0, -14.0) * draw_scale, Vector2(9.0, 3.0) * draw_scale), accent.darkened(0.08), true)
+		draw_rect(Rect2(center + Vector2(10.0, -9.0) * draw_scale, Vector2(7.0, 9.0) * draw_scale), Color("#a99a78"), true)
+	if stage >= 3:
+		draw_rect(Rect2(center + Vector2(11.0, -22.0) * draw_scale, Vector2(5.0, 13.0) * draw_scale), Color("#d2c49f"), true)
+		draw_rect(Rect2(center + Vector2(9.0, -24.0) * draw_scale, Vector2(9.0, 3.0) * draw_scale), accent.lightened(0.24), true)
+		draw_line(center + Vector2(15.0, -21.0) * draw_scale, center + Vector2(15.0, -29.0) * draw_scale, Color("#272522"), maxf(1.0, draw_scale), false)
+		draw_rect(Rect2(center + Vector2(15.0, -29.0) * draw_scale, Vector2(7.0, 4.0) * draw_scale), accent, true)
 
 
 func _draw_neutral_locations() -> void:
-	for location in CampaignState.neutral_locations:
-		var cell := WorldGeneratorScript.array_to_cell(location.get("cell", []))
-		if not CampaignState.is_cell_explored(cell):
+	var drawn_markers := 0
+	_neutral_location_line_points.clear()
+	_neutral_location_line_colors.clear()
+
+	if AppSession.live_world_mode:
+		for record_index in _live_world_visible_neutral_indices:
+			var record: Dictionary = _live_world_neutral_draw_records[record_index]
+			var cached_cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+			if _draw_neutral_location_marker(
+					cached_cell,
+					str(record.get("type_id", "ancient_ruins")),
+					record.get("color", Color("#d9b66c")),
+					bool(record.get("cleared", false)),
+					int(record.get("owner_id", -2)),
+					bool(record.get("is_nexus", false)),
+					record.get("poi_icon") as Texture2D,
+					record.get("guard_icon") as Texture2D,
+					str(record.get("marker", "?")),
+					int(record.get("garrison_count", 0)),
+					record.get("owner_color", Color("#8b8b8b"))
+				):
+				drawn_markers += 1
+	else:
+		for location in CampaignState.neutral_locations:
+			if not location is Dictionary:
+				continue
+			var type_id := str(location.get("type", "ancient_ruins"))
+			var is_cleared := bool(location.get("cleared", false))
+			var owner_id := int(location.get("cleared_by", -2))
+			var is_nexus := type_id == "leyline_nexus"
+			var owner_color := PLAYER_TEAM_COLOR if owner_id == -1 else (_kingdom_color(owner_id) if owner_id >= 0 and owner_id < CampaignState.kingdoms.size() else Color("#8b8b8b"))
+			var garrison_count := 0
+			if is_cleared and is_nexus and _map_zoom >= 0.52:
+				garrison_count = ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", [])).size()
+			if _draw_neutral_location_marker(
+					WorldGeneratorScript.array_to_cell(location.get("cell", [])),
+					type_id,
+					WorldLocationCatalogScript.get_color(type_id),
+					is_cleared,
+					owner_id,
+					is_nexus,
+					GameIconCatalogScript.world_location_icon(type_id),
+					GameIconCatalogScript.neutral_guard_icon(type_id),
+					WorldLocationCatalogScript.get_marker(type_id),
+					garrison_count,
+					owner_color
+				):
+				drawn_markers += 1
+
+	if not _neutral_location_line_points.is_empty():
+		draw_multiline_colors(_neutral_location_line_points, _neutral_location_line_colors, maxf(1.0, 2.0 * _map_zoom), true)
+	_live_world_last_neutral_location_count = drawn_markers
+
+
+@warning_ignore("unused_parameter")
+func _draw_neutral_location_marker(
+		cell: Vector2i,
+		type_id: String,
+		base_color: Color,
+		is_cleared: bool,
+		owner_id: int,
+		is_nexus: bool,
+		poi_icon: Texture2D,
+		guard_icon: Texture2D,
+		marker: String,
+		garrison_count: int,
+		owner_color: Color
+) -> bool:
+	if not _is_map_cell_explored(cell):
+		return false
+	var center := _hex_center(cell)
+	if not _point_is_visible(center, 20.0 * _map_zoom):
+		return false
+	var marker_color := base_color
+	var currently_visible := _is_map_cell_visible(cell)
+	if is_cleared:
+		marker_color = marker_color.darkened(0.58)
+	elif not currently_visible:
+		marker_color = marker_color.darkened(0.30)
+	var radius := maxf(8.0, 16.0 * _map_zoom)
+	if _map_zoom < 0.30:
+		radius = maxf(2.3, 3.2 * _map_zoom)
+		var previous := center + Vector2(radius, 0.0)
+		for segment in range(1, 9):
+			var angle := TAU * float(segment) / 8.0
+			var next := center + Vector2(cos(angle), sin(angle)) * radius
+			_neutral_location_line_points.append(previous)
+			_neutral_location_line_points.append(next)
+			# draw_multiline_colors expects one color for each point pair/segment.
+			_neutral_location_line_colors.append(marker_color)
+			previous = next
+		return true
+
+	_neutral_diamond_points.clear()
+	_neutral_diamond_points.append(center + Vector2(0.0, -radius))
+	_neutral_diamond_points.append(center + Vector2(radius * 0.82, 0.0))
+	_neutral_diamond_points.append(center + Vector2(0.0, radius))
+	_neutral_diamond_points.append(center + Vector2(-radius * 0.82, 0.0))
+	draw_colored_polygon(_neutral_diamond_points, Color("#171b20"))
+	draw_polyline(_closed_polygon(_neutral_diamond_points), marker_color, maxf(1.0, 1.4 * _map_zoom), true)
+	if is_cleared and is_nexus:
+		draw_arc(center, radius + maxf(3.0, 4.0 * _map_zoom), 0.0, TAU, 28, owner_color, maxf(1.4, 2.0 * _map_zoom), true)
+		if _map_zoom >= 0.52:
+			draw_string(ThemeDB.fallback_font, center + Vector2(radius * 0.70, radius * 1.18), "%d/%d" % [garrison_count, ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY], HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(9.0 * _map_zoom)), owner_color)
+	if is_instance_valid(poi_icon):
+		var source_size := Vector2(poi_icon.get_width(), poi_icon.get_height())
+		var target_long_side := 32.0 * _map_zoom
+		var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
+		var icon_tint := Color.WHITE if currently_visible and not is_cleared else Color(0.62, 0.62, 0.62, 0.92)
+		draw_texture_rect(poi_icon, Rect2(center - icon_size * 0.5, icon_size), false, icon_tint)
+	else:
+		draw_circle(center, maxf(1.6, 2.2 * _map_zoom), marker_color)
+		if _map_zoom >= 0.56:
+			draw_string(ThemeDB.fallback_font, center + Vector2(-3.5, 4.0) * _map_zoom, marker, HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(10.0 * _map_zoom)), Palette.UI_TEXT_PURE)
+	if not is_cleared and _map_zoom >= 0.48 and is_instance_valid(guard_icon):
+		var badge_size := Vector2.ONE * maxf(16.0, 21.0 * _map_zoom)
+		var badge_center := center + Vector2(radius * 0.88, radius * 0.78)
+		draw_circle(badge_center, badge_size.x * 0.62, Color("#1b1715"))
+		draw_arc(badge_center, badge_size.x * 0.62, 0.0, TAU, 18, Color("#b84e40"), maxf(1.0, 1.25 * _map_zoom), true)
+		draw_texture_rect(guard_icon, Rect2(badge_center - badge_size * 0.5, badge_size), false, Color.WHITE)
+	return true
+
+
+func _begin_live_world_detail_draw_cache_build() -> void:
+	if not _live_world_detail_draw_cache_dirty:
+		return
+	if _live_world_detail_draw_cache_building and _live_world_detail_cache_active_generation == _live_world_detail_draw_cache_generation:
+		return
+	if not _live_world_settlement_level_snapshot_initialized:
+		_track_live_world_settlement_level_changes()
+	_live_world_detail_draw_cache_building = true
+	_live_world_detail_cache_active_generation = _live_world_detail_draw_cache_generation
+	_live_world_detail_cache_build_source_revision = _live_world_detail_sources_revision
+	_live_world_detail_cache_last_started_msec = Time.get_ticks_msec()
+	_live_world_detail_cache_phase = 0
+	_live_world_detail_cache_player_city_index = 0
+	_live_world_detail_cache_player_improvement_index = 0
+	_live_world_detail_cache_player_outpost_index = 0
+	_live_world_detail_cache_kingdom_index = 0
+	_live_world_detail_cache_kingdom_city_index = 0
+	_live_world_detail_cache_kingdom_improvement_index = 0
+	_live_world_detail_cache_kingdom_outpost_index = 0
+	_live_world_detail_cache_neutral_index = 0
+	# These fields may point at authoritative CampaignState dictionaries/arrays.
+	# Rebind the scratch references instead of clearing their backing containers.
+	_live_world_detail_cache_current_city = {}
+	_live_world_detail_cache_current_improvements = []
+	_live_world_detail_cache_current_kingdom = {}
+	_live_world_detail_cache_current_kingdom_cities = []
+	_live_world_detail_cache_current_kingdom_outposts = []
+	_live_world_detail_cache_next_improvements.clear()
+	_live_world_detail_cache_next_neutral.clear()
+	_live_world_detail_cache_next_cities.clear()
+	_live_world_detail_cache_next_outposts.clear()
+	_live_world_detail_cache_next_city_record_indices.clear()
+	_live_world_detail_cache_player_people_id = _player_faction_people_id_cache
+
+
+func _append_live_world_city_improvement_record(
+		target_records: Array[Dictionary],
+		improvement_value: Dictionary,
+		development_level: int
+) -> void:
+	var improvement_id := str(improvement_value.get("id", ""))
+	if improvement_id.is_empty():
+		return
+	var improvement_cell := WorldGeneratorScript.array_to_cell(improvement_value.get("cell", []), Vector2i(9999, 9999))
+	if improvement_cell == Vector2i(9999, 9999):
+		return
+	target_records.append({
+		"cell": improvement_cell,
+		"color": _province_improvement_color(improvement_id),
+		"icon": GameIconCatalogScript.province_improvement_icon(improvement_id),
+		"visual_stage": StrategicMapDetailsScript.get_improvement_visual_stage(development_level),
+	})
+
+
+func _process_live_world_detail_draw_cache_slice(deadline_usec: int) -> void:
+	if not _live_world_detail_draw_cache_dirty and not _live_world_detail_draw_cache_building:
+		return
+	_begin_live_world_detail_draw_cache_build()
+	while _live_world_detail_draw_cache_building and Time.get_ticks_usec() < deadline_usec:
+		if _live_world_detail_cache_active_generation != _live_world_detail_draw_cache_generation:
+			_live_world_detail_draw_cache_building = false
+			return
+		match _live_world_detail_cache_phase:
+			0: # Player cities.
+				if _live_world_detail_cache_player_city_index >= CampaignState.cities.size():
+					_live_world_detail_cache_phase = 2
+					continue
+				var city_value: Variant = CampaignState.cities[_live_world_detail_cache_player_city_index]
+				if not city_value is Dictionary:
+					_live_world_detail_cache_player_city_index += 1
+					continue
+				var city_data: Dictionary = city_value
+				var player_event_badge := _get_live_world_city_event_badge(city_data.get("active_random_events", []))
+				var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+				var development_level := CityDevelopmentCatalogScript.get_city_level(int(city_data.get("population", 1)))
+				var player_city_visual_key := _settlement_visual_key(-1, cell)
+				var player_city_record := {
+					"cell": cell,
+					"name": str(city_data.get("name", "Поселение")),
+					"city_index": _live_world_detail_cache_player_city_index,
+					"visual_key": player_city_visual_key,
+					"is_capital": LiveWorldMapVisualCatalogScript.is_capital_city(city_data, _live_world_detail_cache_player_city_index, true, CampaignState.player_capital_cell),
+					"is_player": true,
+					"faction_index": 1,
+					"people_id": _live_world_detail_cache_player_people_id,
+					"population": int(city_data.get("population", 1)),
+					"development_level": development_level,
+					"active_random_events": city_data.get("active_random_events", []),
+					"event_badge_code": str(player_event_badge.get("code", "")),
+					"event_badge_turns": int(player_event_badge.get("turns", 0)),
+					"event_badge_color": player_event_badge.get("color", Color("#8d7770")),
+					"wall_level": CitySiegeCatalogScript.get_wall_level(city_data),
+					"siege_active": _has_live_world_siege(city_data),
+					"siege_progress": _get_live_world_siege_progress(city_data),
+					"color": PLAYER_TEAM_COLOR,
+				}
+				_live_world_detail_cache_next_cities.append(player_city_record)
+				_live_world_detail_cache_next_city_record_indices[player_city_visual_key] = _live_world_detail_cache_next_cities.size() - 1
+				_live_world_detail_cache_current_city = city_data
+				var improvements_value: Variant = city_data.get("province_improvements", [])
+				_live_world_detail_cache_current_improvements = improvements_value if improvements_value is Array else []
+				_live_world_detail_cache_player_improvement_index = 0
+				_live_world_detail_cache_phase = 1
+			1: # Player city improvements, one record per work unit.
+				if _live_world_detail_cache_player_improvement_index >= _live_world_detail_cache_current_improvements.size():
+					_live_world_detail_cache_player_city_index += 1
+					_live_world_detail_cache_phase = 0
+					continue
+				var improvement_value: Variant = _live_world_detail_cache_current_improvements[_live_world_detail_cache_player_improvement_index]
+				if improvement_value is Dictionary:
+					var development_level := CityDevelopmentCatalogScript.get_city_level(int(_live_world_detail_cache_current_city.get("population", 1)))
+					_append_live_world_city_improvement_record(_live_world_detail_cache_next_improvements, improvement_value, development_level)
+				_live_world_detail_cache_player_improvement_index += 1
+			2: # Player outposts.
+				if _live_world_detail_cache_player_outpost_index >= CampaignState.outposts.size():
+					_live_world_detail_cache_phase = 3
+					continue
+				var outpost_value: Variant = CampaignState.outposts[_live_world_detail_cache_player_outpost_index]
+				_live_world_detail_cache_player_outpost_index += 1
+				if not outpost_value is Dictionary:
+					continue
+				var outpost_data: Dictionary = outpost_value
+				_live_world_detail_cache_next_outposts.append({
+					"cell": WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999)),
+					"name": str(outpost_data.get("name", "Застава")),
+					"is_player": true,
+					"people_id": _live_world_detail_cache_player_people_id,
+					"color": PLAYER_TEAM_COLOR,
+					"standard": _get_cached_faction_standard_texture(_live_world_detail_cache_player_people_id),
+				})
+			3: # Select the next kingdom.
+				if _live_world_detail_cache_kingdom_index >= CampaignState.kingdoms.size():
+					_live_world_detail_cache_phase = 7
+					continue
+				var kingdom_value: Variant = CampaignState.kingdoms[_live_world_detail_cache_kingdom_index]
+				_live_world_detail_cache_kingdom_index += 1
+				if not kingdom_value is Dictionary:
+					continue
+				_live_world_detail_cache_current_kingdom = kingdom_value
+				var faction_value: Variant = _live_world_detail_cache_current_kingdom.get("faction", {})
+				var faction_record: Dictionary = faction_value if faction_value is Dictionary else {}
+				_live_world_detail_cache_current_people_id = str(faction_record.get("people_id", "stoneborn"))
+				var cities_value: Variant = _live_world_detail_cache_current_kingdom.get("cities", [])
+				var outposts_value: Variant = _live_world_detail_cache_current_kingdom.get("outposts", [])
+				_live_world_detail_cache_current_kingdom_cities = cities_value if cities_value is Array else []
+				_live_world_detail_cache_current_kingdom_outposts = outposts_value if outposts_value is Array else []
+				_live_world_detail_cache_kingdom_city_index = 0
+				_live_world_detail_cache_kingdom_outpost_index = 0
+				_live_world_detail_cache_phase = 4
+			4: # Kingdom cities.
+				if _live_world_detail_cache_kingdom_city_index >= _live_world_detail_cache_current_kingdom_cities.size():
+					_live_world_detail_cache_phase = 6
+					continue
+				var city_value: Variant = _live_world_detail_cache_current_kingdom_cities[_live_world_detail_cache_kingdom_city_index]
+				if not city_value is Dictionary:
+					_live_world_detail_cache_kingdom_city_index += 1
+					continue
+				var city_data: Dictionary = city_value
+				var kingdom_event_badge := _get_live_world_city_event_badge(city_data.get("active_random_events", []))
+				var cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
+				var development_level := CityDevelopmentCatalogScript.get_city_level(int(city_data.get("population", 1)))
+				var kingdom_id := _live_world_detail_cache_kingdom_index - 1
+				var kingdom_city_visual_key := _settlement_visual_key(kingdom_id, cell)
+				var kingdom_city_record := {
+					"cell": cell,
+					"name": str(city_data.get("name", "Поселение")),
+					"city_index": _live_world_detail_cache_kingdom_city_index,
+					"visual_key": kingdom_city_visual_key,
+					"is_capital": LiveWorldMapVisualCatalogScript.is_capital_city(city_data, _live_world_detail_cache_kingdom_city_index),
+					"is_player": false,
+					"faction_index": kingdom_id + 2,
+					"people_id": _live_world_detail_cache_current_people_id,
+					"population": int(city_data.get("population", 1)),
+					"development_level": development_level,
+					"active_random_events": city_data.get("active_random_events", []),
+					"event_badge_code": str(kingdom_event_badge.get("code", "")),
+					"event_badge_turns": int(kingdom_event_badge.get("turns", 0)),
+					"event_badge_color": kingdom_event_badge.get("color", Color("#8d7770")),
+					"wall_level": CitySiegeCatalogScript.get_wall_level(city_data),
+					"siege_active": _has_live_world_siege(city_data),
+					"siege_progress": _get_live_world_siege_progress(city_data),
+					"color": _kingdom_color(kingdom_id),
+				}
+				_live_world_detail_cache_next_cities.append(kingdom_city_record)
+				_live_world_detail_cache_next_city_record_indices[kingdom_city_visual_key] = _live_world_detail_cache_next_cities.size() - 1
+				_live_world_detail_cache_current_city = city_data
+				var improvements_value: Variant = city_data.get("province_improvements", [])
+				_live_world_detail_cache_current_improvements = improvements_value if improvements_value is Array else []
+				_live_world_detail_cache_kingdom_improvement_index = 0
+				_live_world_detail_cache_phase = 5
+			5: # Kingdom city improvements.
+				if _live_world_detail_cache_kingdom_improvement_index >= _live_world_detail_cache_current_improvements.size():
+					_live_world_detail_cache_kingdom_city_index += 1
+					_live_world_detail_cache_phase = 4
+					continue
+				var improvement_value: Variant = _live_world_detail_cache_current_improvements[_live_world_detail_cache_kingdom_improvement_index]
+				if improvement_value is Dictionary:
+					var development_level := CityDevelopmentCatalogScript.get_city_level(int(_live_world_detail_cache_current_city.get("population", 1)))
+					_append_live_world_city_improvement_record(_live_world_detail_cache_next_improvements, improvement_value, development_level)
+				_live_world_detail_cache_kingdom_improvement_index += 1
+			6: # Kingdom outposts.
+				if _live_world_detail_cache_kingdom_outpost_index >= _live_world_detail_cache_current_kingdom_outposts.size():
+					_live_world_detail_cache_phase = 3
+					continue
+				var outpost_value: Variant = _live_world_detail_cache_current_kingdom_outposts[_live_world_detail_cache_kingdom_outpost_index]
+				_live_world_detail_cache_kingdom_outpost_index += 1
+				if not outpost_value is Dictionary:
+					continue
+				var outpost_data: Dictionary = outpost_value
+				var kingdom_id := _live_world_detail_cache_kingdom_index - 1
+				_live_world_detail_cache_next_outposts.append({
+					"cell": WorldGeneratorScript.array_to_cell(outpost_data.get("cell", []), Vector2i(9999, 9999)),
+					"name": str(outpost_data.get("name", "Застава")),
+					"is_player": false,
+					"people_id": _live_world_detail_cache_current_people_id,
+					"color": _kingdom_color(kingdom_id),
+					"standard": _get_cached_kingdom_standard_texture(kingdom_id),
+				})
+			7: # Neutral locations.
+				if _live_world_detail_cache_neutral_index >= CampaignState.neutral_locations.size():
+					_live_world_detail_cache_phase = 8
+					continue
+				var location_value: Variant = CampaignState.neutral_locations[_live_world_detail_cache_neutral_index]
+				_live_world_detail_cache_neutral_index += 1
+				if not location_value is Dictionary:
+					continue
+				var location: Dictionary = location_value
+				var type_id := str(location.get("type", "ancient_ruins"))
+				var is_cleared := bool(location.get("cleared", false))
+				var owner_id := int(location.get("cleared_by", -2))
+				var is_nexus := type_id == "leyline_nexus"
+				var owner_color := PLAYER_TEAM_COLOR if owner_id == -1 else (_kingdom_color(owner_id) if owner_id >= 0 and owner_id < CampaignState.kingdoms.size() else Color("#8b8b8b"))
+				var garrison_count := 0
+				if is_cleared and is_nexus:
+					garrison_count = ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", [])).size()
+				_live_world_detail_cache_next_neutral.append({
+					"cell": WorldGeneratorScript.array_to_cell(location.get("cell", [])),
+					"type_id": type_id,
+					"color": WorldLocationCatalogScript.get_color(type_id),
+					"cleared": is_cleared,
+					"owner_id": owner_id,
+					"is_nexus": is_nexus,
+					"poi_icon": GameIconCatalogScript.world_location_icon(type_id),
+					"guard_icon": GameIconCatalogScript.neutral_guard_icon(type_id),
+					"marker": WorldLocationCatalogScript.get_marker(type_id),
+					"garrison_count": garrison_count,
+					"owner_color": owner_color,
+				})
+			8: # Commit atomically after all source records are prepared.
+				if _live_world_detail_cache_active_generation != _live_world_detail_draw_cache_generation:
+					_live_world_detail_draw_cache_building = false
+					return
+				var previous_improvements := _live_world_improvement_draw_records
+				_live_world_improvement_draw_records = _live_world_detail_cache_next_improvements
+				_live_world_detail_cache_next_improvements = previous_improvements
+				_live_world_detail_cache_next_improvements.clear()
+				var previous_neutral_records := _live_world_neutral_draw_records
+				_live_world_neutral_draw_records = _live_world_detail_cache_next_neutral
+				_live_world_detail_cache_next_neutral = previous_neutral_records
+				_live_world_detail_cache_next_neutral.clear()
+				var previous_city_records := _live_world_city_draw_records
+				_live_world_city_draw_records = _live_world_detail_cache_next_cities
+				_live_world_detail_cache_next_cities = previous_city_records
+				_live_world_detail_cache_next_cities.clear()
+				var previous_outpost_records := _live_world_outpost_draw_records
+				_live_world_outpost_draw_records = _live_world_detail_cache_next_outposts
+				_live_world_detail_cache_next_outposts = previous_outpost_records
+				_live_world_detail_cache_next_outposts.clear()
+				var previous_city_record_indices := _live_world_city_draw_record_indices
+				_live_world_city_draw_record_indices = _live_world_detail_cache_next_city_record_indices
+				_live_world_detail_cache_next_city_record_indices = previous_city_record_indices
+				_live_world_detail_cache_next_city_record_indices.clear()
+				_live_world_settlement_flash_draw_records_dirty = true
+				_live_world_detail_draw_cache_dirty = _live_world_detail_cache_build_source_revision != _live_world_detail_sources_revision
+				_live_world_detail_draw_cache_building = false
+				_live_world_detail_cache_revision = _live_world_detail_cache_build_source_revision
+				if _live_world_detail_draw_cache_dirty:
+					var minimum_interval_msec := 1500 if _live_world_simulation_speed_multiplier >= 2.0 else 300
+					_live_world_detail_cache_not_before_msec = maxi(
+						Time.get_ticks_msec() + 250,
+						_live_world_detail_cache_last_started_msec + minimum_interval_msec
+					)
+				if _live_world_detail_visibility_source_revision != CampaignState.live_world_revision_detail_geometry:
+					_live_world_detail_visibility_dirty = true
+					if _live_world_detail_visibility_building:
+						_live_world_detail_visibility_pending_revision = true
+					else:
+						_live_world_detail_visibility_generation += 1
+				queue_redraw()
+				return
+		if Time.get_ticks_usec() >= deadline_usec:
+			break
+
+
+func _begin_live_world_detail_visibility_cache_build() -> void:
+	if not AppSession.live_world_mode or not _live_world_detail_visibility_dirty:
+		return
+	var viewport_size := get_viewport_rect().size
+	var camera_bucket := Vector2i(
+		floori(_camera_center_world.x / (HEX_SIZE * 4.0)),
+		floori(_camera_center_world.y / (HEX_SIZE * 4.0))
+	)
+	var zoom_bucket := floori(log(maxf(_map_zoom, 0.001)) / log(2.0) * 4.0)
+	_live_world_detail_visibility_signature_building = "%d:%d:%d:%d:%d:%d:%d:%d:%d" % [
+		camera_bucket.x, camera_bucket.y, zoom_bucket,
+		roundi(viewport_size.x), roundi(viewport_size.y),
+		_live_world_city_draw_records.size(), _live_world_outpost_draw_records.size(),
+		_live_world_improvement_draw_records.size() + _live_world_neutral_draw_records.size(),
+		CampaignState.live_world_revision_detail_geometry,
+	]
+	if _live_world_detail_visibility_signature_building == _live_world_detail_visibility_signature:
+		_live_world_detail_visibility_dirty = false
+		return
+	var conservative_zoom := pow(2.0, float(zoom_bucket) / 4.0)
+	_live_world_detail_visibility_half_extent = viewport_size * 0.5 / maxf(0.001, conservative_zoom) + Vector2.ONE * (HEX_SIZE * 7.0)
+	_live_world_detail_visibility_next_city_indices.clear()
+	_live_world_detail_visibility_next_outpost_indices.clear()
+	_live_world_detail_visibility_next_improvement_indices.clear()
+	_live_world_detail_visibility_next_neutral_indices.clear()
+	_live_world_detail_visibility_phase = 0
+	_live_world_detail_visibility_index = 0
+	_live_world_detail_visibility_active_generation = _live_world_detail_visibility_generation
+	_live_world_detail_visibility_build_source_revision = CampaignState.live_world_revision_detail_geometry
+	_live_world_detail_cache_last_started_msec = Time.get_ticks_msec()
+	_live_world_detail_visibility_building = true
+
+
+func _process_live_world_detail_visibility_cache_slice(deadline_usec: int) -> void:
+	if _live_world_detail_visibility_building and _live_world_detail_visibility_active_generation != _live_world_detail_visibility_generation:
+		_live_world_detail_visibility_building = false
+	if not _live_world_detail_visibility_building:
+		_begin_live_world_detail_visibility_cache_build()
+	while _live_world_detail_visibility_building and Time.get_ticks_usec() < deadline_usec:
+		if _live_world_detail_visibility_active_generation != _live_world_detail_visibility_generation:
+			_live_world_detail_visibility_building = false
+			return
+		var source_records: Array = []
+		match _live_world_detail_visibility_phase:
+			0:
+				source_records = _live_world_city_draw_records
+			1:
+				source_records = _live_world_outpost_draw_records
+			2:
+				source_records = _live_world_improvement_draw_records
+			3:
+				source_records = _live_world_neutral_draw_records
+			_:
+				var previous_visible_city_indices := _live_world_visible_city_indices
+				_live_world_visible_city_indices = _live_world_detail_visibility_next_city_indices
+				_live_world_detail_visibility_next_city_indices = previous_visible_city_indices
+				_live_world_detail_visibility_next_city_indices.clear()
+				var previous_visible_outpost_indices := _live_world_visible_outpost_indices
+				_live_world_visible_outpost_indices = _live_world_detail_visibility_next_outpost_indices
+				_live_world_detail_visibility_next_outpost_indices = previous_visible_outpost_indices
+				_live_world_detail_visibility_next_outpost_indices.clear()
+				var previous_visible_improvement_indices := _live_world_visible_improvement_indices
+				_live_world_visible_improvement_indices = _live_world_detail_visibility_next_improvement_indices
+				_live_world_detail_visibility_next_improvement_indices = previous_visible_improvement_indices
+				_live_world_detail_visibility_next_improvement_indices.clear()
+				var previous_visible_neutral_indices := _live_world_visible_neutral_indices
+				_live_world_visible_neutral_indices = _live_world_detail_visibility_next_neutral_indices
+				_live_world_detail_visibility_next_neutral_indices = previous_visible_neutral_indices
+				_live_world_detail_visibility_next_neutral_indices.clear()
+				_live_world_detail_visibility_signature = _live_world_detail_visibility_signature_building
+				_live_world_detail_visibility_source_revision = _live_world_detail_visibility_build_source_revision
+				_live_world_detail_visibility_dirty = _live_world_detail_visibility_pending_revision or _live_world_detail_visibility_build_source_revision != CampaignState.live_world_revision_detail_geometry
+				_live_world_detail_visibility_pending_revision = false
+				_live_world_detail_visibility_building = false
+				if _live_world_detail_visibility_dirty:
+					_live_world_detail_cache_not_before_msec = maxi(_live_world_detail_cache_not_before_msec, Time.get_ticks_msec() + 250)
+				queue_redraw()
+				return
+		if _live_world_detail_visibility_index >= source_records.size():
+			_live_world_detail_visibility_phase += 1
+			_live_world_detail_visibility_index = 0
+			continue
+		var record: Dictionary = source_records[_live_world_detail_visibility_index]
+		var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+		var world_point := _hex_world_position(cell)
+		if _is_map_cell_explored(cell) and absf(world_point.x - _camera_center_world.x) <= _live_world_detail_visibility_half_extent.x and absf(world_point.y - _camera_center_world.y) <= _live_world_detail_visibility_half_extent.y:
+			match _live_world_detail_visibility_phase:
+				0: _live_world_detail_visibility_next_city_indices.append(_live_world_detail_visibility_index)
+				1: _live_world_detail_visibility_next_outpost_indices.append(_live_world_detail_visibility_index)
+				2: _live_world_detail_visibility_next_improvement_indices.append(_live_world_detail_visibility_index)
+				3: _live_world_detail_visibility_next_neutral_indices.append(_live_world_detail_visibility_index)
+		_live_world_detail_visibility_index += 1
+
+
+func _refresh_live_world_detail_visibility_cache(force: bool = false) -> void:
+	if not AppSession.live_world_mode:
+		return
+	var viewport_size := get_viewport_rect().size
+	var camera_bucket := Vector2i(
+		floori(_camera_center_world.x / (HEX_SIZE * 4.0)),
+		floori(_camera_center_world.y / (HEX_SIZE * 4.0))
+	)
+	var zoom_bucket := floori(log(maxf(_map_zoom, 0.001)) / log(2.0) * 4.0)
+	var signature := "%d:%d:%d:%d:%d:%d:%d:%d:%d" % [
+		camera_bucket.x, camera_bucket.y, zoom_bucket,
+		roundi(viewport_size.x), roundi(viewport_size.y),
+		_live_world_city_draw_records.size(), _live_world_outpost_draw_records.size(),
+		_live_world_improvement_draw_records.size() + _live_world_neutral_draw_records.size(),
+		CampaignState.live_world_revision_detail_geometry,
+	]
+	if force or signature != _live_world_detail_visibility_signature:
+		_live_world_detail_visibility_signature_building = signature
+		_live_world_detail_visibility_dirty = true
+		if _live_world_detail_visibility_building:
+			_live_world_detail_visibility_pending_revision = true
+		else:
+			_live_world_detail_visibility_generation += 1
+		var now_msec := Time.get_ticks_msec()
+		var minimum_interval_msec := 1500 if _live_world_simulation_speed_multiplier >= 2.0 else 300
+		_live_world_detail_cache_not_before_msec = maxi(
+			_live_world_detail_cache_not_before_msec,
+			maxi(now_msec + 250, _live_world_detail_cache_last_started_msec + minimum_interval_msec)
+		)
+		_set_map_process_enabled(true)
+
+
+func _has_live_world_siege(city_data: Dictionary) -> bool:
+	var siege_value: Variant = city_data.get("siege_state", {})
+	return siege_value is Dictionary and not siege_value.is_empty()
+
+
+func _get_live_world_siege_progress(city_data: Dictionary) -> float:
+	var siege_value: Variant = city_data.get("siege_state", {})
+	if not siege_value is Dictionary or siege_value.is_empty():
+		return 0.0
+	return clampf(float(siege_value.get("progress", 0.0)), 0.0, 100.0)
+
+
+func _get_live_world_city_event_badge(raw_events: Variant) -> Dictionary:
+	if not raw_events is Array:
+		return {}
+	var selected_event: Dictionary = {}
+	var selected_data: Dictionary = {}
+	for active_event_value in raw_events:
+		if not active_event_value is Dictionary:
+			continue
+		var active_event: Dictionary = active_event_value
+		var event_data := RandomEventCatalogScript.get_event(str(active_event.get("event_id", "")))
+		if event_data.is_empty():
+			continue
+		if selected_event.is_empty() or bool(event_data.get("negative", false)):
+			selected_event = active_event
+			selected_data = event_data
+			if bool(event_data.get("negative", false)):
+				break
+	if selected_event.is_empty():
+		return {}
+	return {
+		"code": str(selected_data.get("map_code", "СБ")),
+		"turns": clampi(int(selected_event.get("remaining_turns", 0)), 0, RandomEventCatalogScript.MAX_EVENT_DURATION),
+		"color": Color(str(selected_data.get("map_color", "#8d7770"))),
+	}
+
+
+func _draw_live_world_cached_city_outpost_markers() -> void:
+	var event_badges_drawn := 0
+	var siege_markers_drawn := 0
+	var wall_markers_drawn := 0
+	for record_index in _live_world_visible_city_indices:
+		var record: Dictionary = _live_world_city_draw_records[record_index]
+		var city_index := int(record.get("city_index", 0))
+		var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+		var center := _hex_center(cell)
+		if not _is_map_cell_explored(cell) or not _point_is_visible(center, 156.0 * _map_zoom):
+			continue
+		_live_world_last_city_marker_count += 1
+		var marker_color: Color = record.get("color", PLAYER_TEAM_COLOR)
+		if not bool(record.get("is_player", false)) and not _is_map_cell_visible(cell):
+			marker_color = marker_color.darkened(0.34)
+		_draw_city_marker(
+			center,
+			marker_color,
+			bool(record.get("is_capital", false)),
+			bool(record.get("is_player", false)),
+			int(record.get("faction_index", -1)),
+			String(record.get("people_id", "stoneborn")),
+			int(record.get("development_level", 1)),
+			0.0
+		)
+		var wall_level := clampi(int(record.get("wall_level", 0)), 0, CitySiegeCatalogScript.MAX_WALL_LEVEL)
+		if _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_CITY_DETAILS and wall_level > 0 and wall_markers_drawn < CitySiegeCatalogScript.MAX_VISIBLE_SIEGE_MARKERS and _map_zoom >= CitySiegeCatalogScript.SIEGE_MARKER_MIN_ZOOM:
+			var wall_radius := maxf(CitySiegeCatalogScript.WALL_MARKER_MIN_RADIUS, CitySiegeCatalogScript.SIEGE_MARKER_RING_RADIUS * _map_zoom)
+			var wall_color := Color("#c5aa78").lerp(Color("#e1d5b6"), float(wall_level - 1) / float(CitySiegeCatalogScript.MAX_WALL_LEVEL - 1))
+			draw_arc(center, wall_radius, 0.0, TAU, CitySiegeCatalogScript.SIEGE_MARKER_ARC_SEGMENTS, wall_color, maxf(CitySiegeCatalogScript.WALL_MARKER_MIN_WIDTH, CitySiegeCatalogScript.SIEGE_MARKER_RING_WIDTH * _map_zoom), true)
+			wall_markers_drawn += 1
+		var siege_progress := clampf(float(record.get("siege_progress", 0.0)), 0.0, 100.0)
+		if _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_CITY_DETAILS and bool(record.get("siege_active", false)) and siege_markers_drawn < CitySiegeCatalogScript.MAX_VISIBLE_SIEGE_MARKERS and _map_zoom >= CitySiegeCatalogScript.SIEGE_MARKER_MIN_ZOOM:
+			var siege_radius := maxf(CitySiegeCatalogScript.SIEGE_MARKER_MIN_RADIUS, (CitySiegeCatalogScript.SIEGE_MARKER_RING_RADIUS + CitySiegeCatalogScript.SIEGE_MARKER_RADIUS_OFFSET) * _map_zoom)
+			draw_arc(center, siege_radius, 0.0, TAU, CitySiegeCatalogScript.SIEGE_MARKER_ARC_SEGMENTS, Color("#311d1c", CitySiegeCatalogScript.SIEGE_MARKER_BACKGROUND_ALPHA), maxf(CitySiegeCatalogScript.SIEGE_MARKER_MIN_BACKGROUND_WIDTH, CitySiegeCatalogScript.SIEGE_MARKER_RING_WIDTH * _map_zoom), true)
+			if siege_progress > 0.0:
+				var progress_end := -PI * 0.5 + TAU * siege_progress / CitySiegeCatalogScript.SIEGE_PERCENT_SCALE
+				draw_arc(center, siege_radius, -PI * 0.5, progress_end, CitySiegeCatalogScript.SIEGE_MARKER_ARC_SEGMENTS, Color("#e05a48"), maxf(CitySiegeCatalogScript.SIEGE_MARKER_MIN_PROGRESS_WIDTH, CitySiegeCatalogScript.SIEGE_MARKER_PROGRESS_WIDTH * _map_zoom), true)
+			siege_markers_drawn += 1
+		if event_badges_drawn < MAX_VISIBLE_EVENT_BADGES and _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_EVENT_BADGES:
+			var badge_code := str(record.get("event_badge_code", ""))
+			var badge_turns := int(record.get("event_badge_turns", 0))
+			if not badge_code.is_empty() and badge_turns > 0:
+				var badge_text := "%s%d" % [badge_code, clampi(badge_turns, 1, 10)]
+				var badge_size := Vector2(maxf(16.0, 40.0 * _map_zoom), maxf(11.0, 22.0 * _map_zoom))
+				var badge_origin := center + Vector2(18.0, -31.0) * _map_zoom
+				var badge_rect := Rect2(badge_origin, badge_size)
+				var badge_color: Color = record.get("event_badge_color", Color("#8d7770"))
+				draw_rect(badge_rect, badge_color, true)
+				draw_string(
+					ThemeDB.fallback_font,
+					badge_origin + Vector2(2.0, badge_size.y - 2.0),
+					badge_text,
+					HORIZONTAL_ALIGNMENT_LEFT,
+					-1.0,
+					clampi(roundi(13.0 * _map_zoom), 8, 11),
+					Color("#fff4e8")
+				)
+				event_badges_drawn += 1
+	if not _map_motion_active:
+		_draw_live_world_city_labels()
+
+	if _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_OUTPOSTS:
+		for record_index in _live_world_visible_outpost_indices:
+			var record: Dictionary = _live_world_outpost_draw_records[record_index]
+			var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+			var center := _hex_center(cell)
+			if not _is_map_cell_explored(cell) or not _point_is_visible(center, 30.0 * _map_zoom):
+				continue
+			_live_world_last_outpost_marker_count += 1
+			var marker_color: Color = record.get("color", PLAYER_TEAM_COLOR)
+			if not bool(record.get("is_player", false)) and not _is_map_cell_visible(cell):
+				marker_color = marker_color.darkened(0.34)
+			_draw_outpost_marker(center, marker_color, record.get("standard") as Texture2D)
+			if _map_zoom >= 0.55:
+				var label_color := Color(0.95, 0.78, 0.36) if bool(record.get("is_player", false)) else marker_color.lightened(0.25)
+				_draw_city_label(center, String(record.get("name", "Застава")), label_color)
+
+
+func _get_map_safe_viewport_rect() -> Rect2:
+	if not is_instance_valid(_safe_area_container_cache):
+		var safe_node := get_tree().get_first_node_in_group("ember_safe_area_container")
+		if safe_node is Control:
+			_safe_area_container_cache = safe_node as Control
+	if is_instance_valid(_safe_area_container_cache) and _safe_area_container_cache.has_method("get_safe_viewport_rect"):
+		var safe_rect: Rect2 = _safe_area_container_cache.call("get_safe_viewport_rect")
+		if safe_rect.size.x > 0.0 and safe_rect.size.y > 0.0:
+			return safe_rect
+	return Rect2(Vector2.ZERO, get_viewport_rect().size)
+
+
+func _get_city_label_screen_rect(center: Vector2, city_name: String) -> Rect2:
+	var font := ThemeDB.fallback_font
+	var font_size := clampi(roundi(16.5 * _map_zoom), 14, 18)
+	var measured := font.get_string_size(city_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
+	var label_size := Vector2(measured.x + 16.0, float(font_size + 11))
+	return Rect2(center + Vector2(-label_size.x * 0.5, 55.0 * _map_zoom), label_size)
+
+
+func _rebuild_live_world_city_label_visibility_cache() -> void:
+	_live_world_city_label_visibility_cache.clear()
+	_live_world_city_label_render_cache.clear()
+	var safe_rect := _get_map_safe_viewport_rect()
+	var candidates: Array[Dictionary] = []
+	for record_index in _live_world_visible_city_indices:
+		if record_index < 0 or record_index >= _live_world_city_draw_records.size():
+			continue
+		var record: Dictionary = _live_world_city_draw_records[record_index]
+		var city_index := int(record.get("city_index", 0))
+		if not _should_show_city_labels(city_index, bool(record.get("is_capital", false))):
+			continue
+		var cell: Vector2i = record.get("cell", Vector2i(9999, 9999))
+		if not _is_map_cell_explored(cell):
+			continue
+		var city_name := String(record.get("name", "Поселение"))
+		if city_name.is_empty():
 			continue
 		var center := _hex_center(cell)
-		if not _point_is_visible(center, 20.0 * _map_zoom):
+		var label_rect := _get_city_label_screen_rect(center, city_name)
+		if label_rect.position.x < safe_rect.position.x or label_rect.position.y < safe_rect.position.y or label_rect.end.x > safe_rect.end.x or label_rect.end.y > safe_rect.end.y:
 			continue
-		var type_id := str(location.get("type", "ancient_ruins"))
-		var marker_color := WorldLocationCatalogScript.get_color(type_id)
-		var is_cleared := bool(location.get("cleared", false))
-		var currently_visible := CampaignState.is_cell_visible(cell)
-		var owner_id := int(location.get("cleared_by", -2))
-		var is_nexus := type_id == "leyline_nexus"
-		if is_cleared:
-			marker_color = marker_color.darkened(0.58)
-		elif not currently_visible:
-			marker_color = marker_color.darkened(0.30)
-		var radius := maxf(8.0, 16.0 * _map_zoom)
-		if _map_zoom < 0.30:
-			radius = maxf(2.3, 3.2 * _map_zoom)
-			draw_circle(center, radius, marker_color)
+		candidates.append({
+			"key": str(record.get("visual_key", "")),
+			"rect": label_rect,
+			"cell": cell,
+			"name": city_name,
+			"color": record.get("color", PLAYER_TEAM_COLOR),
+			"is_player": bool(record.get("is_player", false)),
+			"is_capital": bool(record.get("is_capital", false)),
+			"development_level": int(record.get("development_level", 1)),
+			"source_order": record_index,
+		})
+	_live_world_city_label_visibility_cache = LiveWorldMapVisualCatalogScript.resolve_city_label_visibility(candidates)
+	for candidate in candidates:
+		var visual_key := str(candidate.get("key", ""))
+		if not _live_world_city_label_visibility_cache.has(visual_key):
 			continue
+		var cell: Vector2i = candidate.get("cell", Vector2i(9999, 9999))
+		var marker_color: Color = candidate.get("color", PLAYER_TEAM_COLOR)
+		if not bool(candidate.get("is_player", false)) and not _is_map_cell_visible(cell):
+			marker_color = marker_color.darkened(0.34)
+		_live_world_city_label_render_cache.append({
+			"rect": candidate.get("rect", Rect2()),
+			"name": str(candidate.get("name", "Поселение")),
+			"color": marker_color,
+		})
+	_live_world_city_label_last_zoom = _map_zoom
+	_live_world_city_label_last_safe_rect = safe_rect
+	_live_world_city_label_layout_dirty = false
 
-		var diamond := PackedVector2Array([
-			center + Vector2(0.0, -radius),
-			center + Vector2(radius * 0.82, 0.0),
-			center + Vector2(0.0, radius),
-			center + Vector2(-radius * 0.82, 0.0),
-		])
-		draw_colored_polygon(diamond, Color("#171b20"))
-		draw_polyline(_closed_polygon(diamond), marker_color, maxf(1.0, 1.4 * _map_zoom), true)
-		if is_cleared and is_nexus:
-			var owner_color := PLAYER_TEAM_COLOR if owner_id == -1 else (_kingdom_color(owner_id) if owner_id >= 0 and owner_id < CampaignState.kingdoms.size() else Color("#8b8b8b"))
-			draw_arc(center, radius + maxf(3.0, 4.0 * _map_zoom), 0.0, TAU, 28, owner_color, maxf(1.4, 2.0 * _map_zoom), true)
-			if _map_zoom >= 0.52:
-				var stored_units := ConquestCatalogScript.normalize_leyline_garrison(location.get("garrison", []))
-				draw_string(ThemeDB.fallback_font, center + Vector2(radius * 0.70, radius * 1.18), "%d/%d" % [stored_units.size(), ConquestCatalogScript.LEYLINE_GARRISON_CAPACITY], HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(9.0 * _map_zoom)), owner_color)
-		var poi_icon := GameIconCatalogScript.world_location_icon(type_id)
-		if is_instance_valid(poi_icon):
-			var source_size := Vector2(poi_icon.get_width(), poi_icon.get_height())
-			var target_long_side := 32.0 * _map_zoom
-			var icon_size := source_size * (target_long_side / maxf(source_size.x, source_size.y))
-			var icon_tint := Color.WHITE if currently_visible and not is_cleared else Color(0.62, 0.62, 0.62, 0.92)
-			draw_texture_rect(poi_icon, Rect2(center - icon_size * 0.5, icon_size), false, icon_tint)
-		else:
-			draw_circle(center, maxf(1.6, 2.2 * _map_zoom), marker_color)
-			if _map_zoom >= 0.56:
-				var marker := WorldLocationCatalogScript.get_marker(type_id)
-				draw_string(ThemeDB.fallback_font, center + Vector2(-3.5, 4.0) * _map_zoom, marker, HORIZONTAL_ALIGNMENT_LEFT, -1.0, maxi(8, roundi(10.0 * _map_zoom)), Palette.UI_TEXT_PURE)
 
-		# An uncleared neutral site displays its guardian silhouette, not only a
-		# generic dot. The badge remains separate from the POI icon.
-		if not is_cleared and _map_zoom >= 0.48:
-			var guard_icon := GameIconCatalogScript.neutral_guard_icon(type_id)
-			if is_instance_valid(guard_icon):
-				var badge_size := Vector2.ONE * maxf(16.0, 21.0 * _map_zoom)
-				var badge_center := center + Vector2(radius * 0.88, radius * 0.78)
-				draw_circle(badge_center, badge_size.x * 0.62, Color("#1b1715"))
-				draw_arc(badge_center, badge_size.x * 0.62, 0.0, TAU, 18, Color("#b84e40"), maxf(1.0, 1.25 * _map_zoom), true)
-				draw_texture_rect(guard_icon, Rect2(badge_center - badge_size * 0.5, badge_size), false, Color.WHITE)
+func _draw_live_world_city_labels() -> void:
+	if _map_motion_active:
+		return
+	var safe_rect := _get_map_safe_viewport_rect()
+	var zoom_changed := _live_world_city_label_last_zoom < 0.0 or absf(_map_zoom - _live_world_city_label_last_zoom) >= LiveWorldMapVisualCatalogScript.CITY_LABEL_ZOOM_REBUILD_EPSILON
+	var safe_changed := safe_rect.position.distance_to(_live_world_city_label_last_safe_rect.position) > 1.0 or safe_rect.size.distance_to(_live_world_city_label_last_safe_rect.size) > 1.0
+	if zoom_changed or safe_changed:
+		_live_world_city_label_layout_dirty = true
+	if _live_world_city_label_layout_dirty:
+		_rebuild_live_world_city_label_visibility_cache()
+	var font := ThemeDB.fallback_font
+	var font_size := clampi(roundi(16.5 * _map_zoom), 14, 18)
+	for label_record in _live_world_city_label_render_cache:
+		var label_rect: Rect2 = label_record.get("rect", Rect2())
+		if label_rect.size.x <= 0.0 or label_rect.size.y <= 0.0:
+			continue
+		var city_name := str(label_record.get("name", ""))
+		var marker_color: Color = label_record.get("color", PLAYER_TEAM_COLOR)
+		draw_rect(label_rect, Palette.MAP_LABEL_BACKGROUND, true)
+		draw_rect(label_rect, marker_color.darkened(0.20), false, maxf(0.65, 0.9 * _map_zoom))
+		draw_string(font, label_rect.position + Vector2(8.0, float(font_size) + 2.0), city_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, Palette.MAP_LABEL_TEXT)
 
+
+func _should_show_city_labels(city_index: int, is_capital: bool = false) -> bool:
+	if AppSession.live_world_mode:
+		return _map_zoom >= LiveWorldMapVisualCatalogScript.ZOOM_SHOW_CITY_LABELS
+	if CampaignState.live_world_observer_mode:
+		# The original observer capital remains named at continent scale even after city arrays are reindexed.
+		return is_capital and _map_zoom >= 0.18
+	return StrategicMapDetailsScript.should_show_city_labels(_map_zoom)
 
 func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) -> void:
 	if city_name.is_empty():
 		return
 	var font := ThemeDB.fallback_font
 	var font_size := clampi(roundi(16.5 * _map_zoom), 14, 18)
-	var measured := font.get_string_size(city_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
-	var label_size := Vector2(measured.x + 16.0, float(font_size + 11))
-	var label_origin := center + Vector2(-label_size.x * 0.5, 55.0 * _map_zoom)
-	var label_rect := Rect2(label_origin, label_size)
-	if not _point_is_visible(label_rect.position + label_rect.size * 0.5, label_size.x * 0.5):
+	var label_rect := _get_city_label_screen_rect(center, city_name)
+	var safe_rect := _get_map_safe_viewport_rect()
+	if label_rect.position.x < safe_rect.position.x or label_rect.position.y < safe_rect.position.y or label_rect.end.x > safe_rect.end.x or label_rect.end.y > safe_rect.end.y:
 		return
+	var label_origin := label_rect.position
+	var label_size := label_rect.size
 	draw_rect(label_rect, Palette.MAP_LABEL_BACKGROUND, true)
 	draw_rect(label_rect, faction_color.darkened(0.20), false, maxf(0.65, 0.9 * _map_zoom))
 	draw_string(
@@ -845,18 +4449,21 @@ func _draw_city_label(center: Vector2, city_name: String, faction_color: Color) 
 		Palette.MAP_LABEL_TEXT
 	)
 
-
-
-
 func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, standard: Texture2D = null) -> void:
-	var center := _hex_center(cell)
-	if _map_zoom < 0.22:
+	_draw_army_marker_at(_hex_center(cell), marker_color, letter, standard)
+
+
+func _draw_army_marker_at(center: Vector2, marker_color: Color, letter: String, standard: Texture2D = null) -> void:
+	if AppSession.live_world_mode and _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS:
+		draw_circle(center, maxf(0.8, 8.0 * _map_zoom), marker_color)
+		return
+	if not AppSession.live_world_mode and _map_zoom < 0.22:
 		draw_circle(center, maxf(3.0, 10.0 * _map_zoom), marker_color)
 		draw_string(ThemeDB.fallback_font, center + Vector2(-3.0, 3.0) * _map_zoom, letter, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Palette.MAP_ARMY_TEXT)
 		return
 	draw_circle(center + Vector2(0.0, 4.0 * _map_zoom), 19.0 * _map_zoom, Palette.MAP_ARMY_SHADOW)
 	draw_circle(center, 16.0 * _map_zoom, marker_color.darkened(0.28))
-	var army_icon := GameIconCatalogScript.map_marker_icon("crossed_swords")
+	var army_icon := _get_cached_army_marker_icon()
 	if army_icon != null:
 		var icon_size := Vector2.ONE * 30.0 * _map_zoom
 		draw_texture_rect(army_icon, Rect2(center - icon_size * 0.5, icon_size), false, Color.WHITE)
@@ -877,7 +4484,6 @@ func _draw_army_marker(cell: Vector2i, marker_color: Color, letter: String, stan
 		Palette.MAP_ARMY_TEXT
 	)
 
-
 func _draw_settler_marker(center: Vector2) -> void:
 	draw_circle(center + Vector2(0.0, 4.0 * _map_zoom), 14.0 * _map_zoom, Palette.MAP_SETTLER_SHADOW)
 	draw_circle(center, 11.0 * _map_zoom, Palette.MAP_SETTLER_BODY)
@@ -887,14 +4493,10 @@ func _draw_settler_marker(center: Vector2) -> void:
 		draw_texture_rect(worker_icon, Rect2(center - icon_size * 0.5, icon_size), false, Color.WHITE)
 	draw_circle(center + Vector2(10.0, -10.0) * _map_zoom, 3.0 * _map_zoom, Palette.MAP_SETTLER_ACCENT)
 
-
 func _build_map() -> void:
 	_cells.clear()
 	_camera_center_world = _hex_world_position(CampaignState.player_cell)
 	_map_zoom = 1.08
-
-
-
 
 func _terrain_color(kind: String) -> Color:
 	match kind:
@@ -911,7 +4513,6 @@ func _terrain_color(kind: String) -> Color:
 		_:
 			return Palette.MAP_TERRAIN_GRASS
 
-
 func _terrain_symbol(kind: String) -> String:
 	match kind:
 		"forest":
@@ -927,63 +4528,366 @@ func _terrain_symbol(kind: String) -> String:
 		_:
 			return ""
 
-
 func _hex_center(cell: Vector2i) -> Vector2:
 	var viewport_center := get_viewport_rect().size * 0.5
 	return viewport_center + (_hex_world_position(cell) - _camera_center_world) * _map_zoom
-
 
 func _hex_world_position(cell: Vector2i) -> Vector2:
 	var x := sqrt(3.0) * HEX_SIZE * (float(cell.x) + float(cell.y) * 0.5)
 	var y := 1.5 * HEX_SIZE * float(cell.y)
 	return Vector2(x, y)
 
-
 func _screen_to_world(screen_position: Vector2) -> Vector2:
 	return _camera_center_world + (screen_position - get_viewport_rect().size * 0.5) / _map_zoom
 
-
 func _center_map_on_cell(cell: Vector2i) -> void:
+	_live_world_camera_flight_active = false
 	_camera_center_world = _hex_world_position(cell)
+	_clamp_live_world_camera()
+	if AppSession.live_world_mode:
+		_live_world_force_camera_apply = true
+		_mark_map_motion()
+		return
 	queue_redraw()
-
 
 func _pan_map(delta_screen: Vector2) -> void:
 	if CampaignState.is_campaign_finished():
 		return
-	_camera_center_world -= delta_screen / _map_zoom
+	_live_world_camera_flight_active = false
+	# Gesture callbacks only accumulate input. Camera state and retained layer
+	# transforms are applied once from _process, at most once per rendered frame.
+	_live_world_pending_pan += delta_screen
 	_mark_map_motion()
-	queue_redraw()
-
 
 func _zoom_map(factor: float, screen_anchor: Vector2) -> void:
 	if CampaignState.is_campaign_finished():
 		return
-	var before := _screen_to_world(screen_anchor)
-	_map_zoom = clampf(_map_zoom * factor, MAP_ZOOM_MIN, MAP_ZOOM_MAX)
-	var after := _screen_to_world(screen_anchor)
-	_camera_center_world += before - after
+	_live_world_camera_flight_active = false
+	_live_world_pending_zoom_factor *= maxf(0.01, factor)
+	_live_world_pending_zoom_anchor = screen_anchor
+	_live_world_has_pending_zoom = true
 	_mark_map_motion()
-	queue_redraw()
-
 
 func _mark_map_motion() -> void:
+	var was_moving := _map_motion_active
 	_map_motion_active = true
+	_live_world_city_label_layout_dirty = true
+	_live_world_realm_label_layout_dirty = true
 	_map_motion_last_input_msec = Time.get_ticks_msec()
-	if not is_processing():
-		set_process(true)
+	_set_map_process_enabled(true)
+	if not was_moving and is_instance_valid(_live_world_army_motion_layer):
+		_live_world_army_motion_layer.call("refresh_motion")
+
+func _apply_pending_live_world_camera_input() -> bool:
+	var changed := false
+	if _live_world_pending_pan.length_squared() > 0.0001:
+		_camera_center_world -= _live_world_pending_pan / _map_zoom
+		_live_world_pending_pan = Vector2.ZERO
+		changed = true
+	if _live_world_has_pending_zoom:
+		var anchor := _live_world_pending_zoom_anchor
+		var before := _screen_to_world(anchor)
+		var minimum_zoom := LIVE_WORLD_ZOOM_MIN if AppSession.live_world_mode else MAP_ZOOM_MIN
+		var maximum_zoom := LIVE_WORLD_ZOOM_MAX if AppSession.live_world_mode else MAP_ZOOM_MAX
+		_map_zoom = clampf(_map_zoom * _live_world_pending_zoom_factor, minimum_zoom, maximum_zoom)
+		var after := _screen_to_world(anchor)
+		_camera_center_world += before - after
+		_live_world_pending_zoom_factor = 1.0
+		_live_world_has_pending_zoom = false
+		changed = true
+	if _live_world_pending_double_tap:
+		if AppSession.live_world_mode:
+			_camera_center_world = _screen_to_world(_live_world_pending_double_tap_position)
+			_map_zoom = clampf(_map_zoom * 1.22, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		else:
+			_live_world_pending_zoom_factor *= 1.2
+			_live_world_has_pending_zoom = true
+		_live_world_pending_double_tap = false
+		changed = true
+	_clamp_live_world_camera()
+	return changed
 
 
 func _process(_delta: float) -> void:
-	if not _map_motion_active:
-		set_process(false)
+	var process_started_usec: int = Time.get_ticks_usec()
+	var frame_deadline_usec: int = process_started_usec + 4000
+	var army_motion_active: bool = _update_live_world_army_motion()
+	var settlement_flash_active: bool = _update_live_world_settlement_flashes()
+	var camera_flight_changed: bool = _process_live_world_camera_flight(_delta)
+	if camera_flight_changed:
+		_live_world_motion_frame_apply_count += 1
+	var camera_changed: bool = false
+	if not _live_world_camera_flight_active:
+		camera_changed = _apply_pending_live_world_camera_input()
+	if _live_world_force_camera_apply:
+		camera_changed = true
+		_live_world_force_camera_apply = false
+	if camera_changed:
+		_live_world_motion_frame_apply_count += 1
+		# While the gesture is active, only move/scale retained layers. TileMap LOD,
+		# cache-window checks and detail visibility scans are coalesced until settle.
+		_update_live_world_camera_layers_internal(not _map_motion_active)
+		if _map_motion_active:
+			# Do not restart the visible-detail scan on every pan frame. Invalidate
+			# an in-flight scan once and rebuild after the camera settles.
+			if _live_world_detail_visibility_building:
+				_live_world_detail_visibility_generation += 1
+				_live_world_detail_visibility_building = false
+			_live_world_detail_visibility_dirty = true
+		queue_redraw()
+	if (army_motion_active or settlement_flash_active) and is_instance_valid(_live_world_army_motion_layer):
+		_live_world_army_motion_layer.call("refresh_motion")
+	if _map_motion_active and Time.get_ticks_msec() - _map_motion_last_input_msec < MAP_MOTION_DETAIL_COOLDOWN_MS:
+		_record_performance_sample("Карта · _process", process_started_usec)
 		return
-	if Time.get_ticks_msec() - _map_motion_last_input_msec < MAP_MOTION_DETAIL_COOLDOWN_MS:
+	if _map_motion_active:
+		_map_motion_active = false
+		_live_world_city_label_layout_dirty = true
+		_live_world_realm_label_layout_dirty = true
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+		# One complete cache/detail refresh after the camera has been quiet for
+		# the 250 ms motion cooldown. It coalesces every pan/zoom step.
+		_update_live_world_camera_layers()
+		queue_redraw()
+	if not _map_motion_active and not _live_world_turn_commit_active:
+		var now_msec := Time.get_ticks_msec()
+		if _live_world_static_cache_request_pending and now_msec >= _live_world_static_cache_not_before_msec:
+			_refresh_live_world_static_layers_if_needed()
+	if _live_world_war_front_cache_dirty:
+		_refresh_live_world_war_front_edges()
+		if is_instance_valid(_live_world_army_motion_layer):
+			_live_world_army_motion_layer.call("refresh_motion")
+	if not _map_motion_active and not _live_world_turn_commit_active:
+		var now_msec := Time.get_ticks_msec()
+		var minimum_detail_interval_msec := 1500 if _live_world_simulation_speed_multiplier >= 2.0 else 300
+		var detail_start_ready := (
+			_live_world_detail_draw_cache_dirty
+			and not _live_world_detail_draw_cache_building
+			and not _live_world_cache_build_running
+			and not _live_world_detail_visibility_building
+			and now_msec >= _live_world_detail_cache_not_before_msec
+			and now_msec - _live_world_heavy_cache_last_started_msec >= minimum_detail_interval_msec
+		)
+		if _live_world_detail_draw_cache_building or detail_start_ready:
+			if not _live_world_detail_draw_cache_building:
+				_live_world_heavy_cache_last_started_msec = now_msec
+			var detail_started_usec := Time.get_ticks_usec()
+			_process_live_world_detail_draw_cache_slice(frame_deadline_usec)
+			_record_performance_sample("Карта · кэш деталей, фрагмент", detail_started_usec)
+		var visibility_start_ready := (
+			_live_world_detail_visibility_dirty
+			and not _live_world_detail_visibility_building
+			and not _live_world_detail_draw_cache_building
+			and not _live_world_cache_build_running
+			and now_msec >= _live_world_detail_cache_not_before_msec
+			and now_msec - _live_world_heavy_cache_last_started_msec >= minimum_detail_interval_msec
+		)
+		if Time.get_ticks_usec() < frame_deadline_usec and (_live_world_detail_visibility_building or visibility_start_ready):
+			if not _live_world_detail_visibility_building:
+				_live_world_heavy_cache_last_started_msec = now_msec
+			var visibility_started_usec := Time.get_ticks_usec()
+			_process_live_world_detail_visibility_cache_slice(frame_deadline_usec)
+			_record_performance_sample("Карта · кэш видимости, фрагмент", visibility_started_usec)
+	var needs_process: bool = (
+		army_motion_active
+		or settlement_flash_active
+		or _live_world_pending_pan.length_squared() > 0.0001
+		or _live_world_has_pending_zoom
+		or _live_world_pending_double_tap
+		or _live_world_camera_flight_active
+		or _live_world_detail_draw_cache_dirty
+		or _live_world_detail_draw_cache_building
+		or _live_world_static_cache_request_pending
+		or _live_world_war_front_cache_dirty
+		or _live_world_detail_visibility_dirty
+		or _live_world_detail_visibility_building
+	)
+	_set_map_process_enabled(needs_process)
+	_record_performance_sample("Карта · _process", process_started_usec)
+
+
+func set_live_world_zoom(value: float) -> void:
+	if not AppSession.live_world_mode:
 		return
-	_map_motion_active = false
-	set_process(false)
-	# One full-quality redraw restores ownership, roads, borders and small details.
+	var target_zoom := clampf(value, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_live_world_pending_zoom_factor = target_zoom / maxf(_map_zoom, 0.001)
+	_live_world_pending_zoom_anchor = get_viewport_rect().size * 0.5
+	_live_world_has_pending_zoom = true
+	_mark_map_motion()
+
+
+func get_live_world_zoom() -> float:
+	return _map_zoom
+
+
+func get_performance_benchmark_camera_state() -> Dictionary:
+	if not AppSession.live_world_mode:
+		return {}
+	return {
+		"center": _camera_center_world,
+		"zoom": _map_zoom,
+	}
+
+
+func prepare_performance_benchmark_camera() -> bool:
+	if not AppSession.live_world_mode:
+		return false
+	_live_world_camera_flight_active = false
+	_live_world_pending_pan = Vector2.ZERO
+	_live_world_has_pending_zoom = false
+	_live_world_pending_zoom_factor = 1.0
+	_live_world_pending_double_tap = false
+	_camera_center_world = Vector2.ZERO
+	_map_zoom = clampf(0.30, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_clamp_live_world_camera()
+	_map_motion_active = true
+	_map_motion_last_input_msec = Time.get_ticks_msec()
+	set_process(true)
+	_update_live_world_camera_layers_for_flight()
 	queue_redraw()
+	return true
+
+
+func apply_performance_benchmark_camera(stage_id: String, progress: float) -> void:
+	if not AppSession.live_world_mode:
+		return
+	var normalized_progress := clampf(progress, 0.0, 1.0)
+	var midpoint_zoom := clampf(0.30, LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	var world_radius := float(WorldGeneratorScript.get_active_world_radius())
+	var world_half_size := Vector2(
+		sqrt(3.0) * HEX_SIZE * world_radius + HEX_SIZE,
+		1.5 * HEX_SIZE * world_radius + HEX_SIZE
+	)
+	var viewport_half_size := get_viewport_rect().size * 0.5 / midpoint_zoom
+	var available_center := Vector2(
+		maxf(0.0, world_half_size.x - viewport_half_size.x),
+		maxf(0.0, world_half_size.y - viewport_half_size.y)
+	)
+	var previous_center := _camera_center_world
+	var previous_zoom := _map_zoom
+	var next_center := Vector2.ZERO
+	var next_zoom := midpoint_zoom
+	if stage_id == "pan_slow" or stage_id == "pan_fast":
+		var cycles := 0.5 if stage_id == "pan_slow" else 3.0
+		var phase := normalized_progress * TAU * cycles
+		next_center = Vector2(
+			cos(phase) * available_center.x * 0.68,
+			sin(phase * 0.75) * available_center.y * 0.58
+		)
+	elif stage_id == "zoom_sweep":
+		var zoom_progress := 0.5 - 0.5 * cos(normalized_progress * TAU)
+		next_zoom = lerpf(LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX, zoom_progress)
+	elif stage_id == "real_game":
+		# 4.7 s of slow camera travel followed by a 1.3 s quiet window. The
+		# quiet window lets cache work start after the 250 ms camera cooldown.
+		var elapsed_sec := normalized_progress * 60.0
+		var cycle_sec := fmod(elapsed_sec, 6.0)
+		var travel_progress := clampf(cycle_sec / 4.7, 0.0, 1.0)
+		var cycle_index := floori(elapsed_sec / 6.0)
+		var phase := float(cycle_index) * 0.72 + travel_progress * 0.72
+		var target_center := Vector2(
+			cos(phase) * available_center.x * 0.46,
+			sin(phase * 0.83) * available_center.y * 0.38
+		)
+		var start_phase := float(cycle_index) * 0.72
+		var start_center := Vector2(
+			cos(start_phase) * available_center.x * 0.46,
+			sin(start_phase * 0.83) * available_center.y * 0.38
+		)
+		next_center = start_center.lerp(target_center, travel_progress)
+		var zoom_start := clampf(0.29 + 0.025 * sin(start_phase), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		var zoom_target := clampf(0.29 + 0.025 * sin(start_phase + 0.72), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+		next_zoom = lerpf(zoom_start, zoom_target, travel_progress)
+	_camera_center_world = next_center
+	_map_zoom = next_zoom
+	_clamp_live_world_camera()
+	_live_world_camera_flight_active = false
+	_live_world_pending_pan = Vector2.ZERO
+	_live_world_has_pending_zoom = false
+	var camera_changed := previous_center.distance_squared_to(_camera_center_world) > 0.01 or absf(previous_zoom - _map_zoom) > 0.0001
+	if camera_changed:
+		_map_motion_active = true
+		_map_motion_last_input_msec = Time.get_ticks_msec()
+		set_process(true)
+		_update_live_world_camera_layers_for_flight()
+		queue_redraw()
+
+
+func restore_performance_benchmark_camera(state: Dictionary) -> void:
+	if not AppSession.live_world_mode or state.is_empty():
+		return
+	var center_value: Variant = state.get("center", Vector2.ZERO)
+	_camera_center_world = center_value if center_value is Vector2 else Vector2.ZERO
+	_map_zoom = clampf(float(state.get("zoom", 0.30)), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_live_world_camera_flight_active = false
+	_live_world_pending_pan = Vector2.ZERO
+	_live_world_has_pending_zoom = false
+	_live_world_pending_zoom_factor = 1.0
+	_live_world_pending_double_tap = false
+	_clamp_live_world_camera()
+	_map_motion_active = false
+	_update_live_world_camera_layers()
+	_refresh_live_world_detail_visibility_cache(true)
+	set_process(true)
+	queue_redraw()
+
+
+func set_touch_ui_root(control: Control) -> void:
+	if is_instance_valid(_gesture_router):
+		_gesture_router.add_ui_root(control)
+
+
+func _get_city_capital_anchor_cell(cities: Array, player_owned: bool = false) -> Vector2i:
+	for city_index in range(cities.size()):
+		var city_value: Variant = cities[city_index]
+		if not city_value is Dictionary:
+			continue
+		var city: Dictionary = city_value
+		if not LiveWorldMapVisualCatalogScript.is_capital_city(city, city_index, player_owned, CampaignState.player_capital_cell):
+			continue
+		var capital_cell := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+		if WorldGeneratorScript.is_inside_world(capital_cell):
+			return capital_cell
+	for city_value in cities:
+		if not city_value is Dictionary:
+			continue
+		var city: Dictionary = city_value
+		var fallback_cell := WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999))
+		if WorldGeneratorScript.is_inside_world(fallback_cell):
+			return fallback_cell
+	return Vector2i(9999, 9999)
+
+
+func _clamp_live_world_camera() -> void:
+	if not AppSession.live_world_mode:
+		return
+	var radius := float(WorldGeneratorScript.get_active_world_radius())
+	var world_half_size := Vector2(
+		sqrt(3.0) * HEX_SIZE * radius + HEX_SIZE,
+		1.5 * HEX_SIZE * radius + HEX_SIZE
+	)
+	var viewport_half_size := get_viewport_rect().size * 0.5 / maxf(0.001, _map_zoom)
+	var max_center := world_half_size - viewport_half_size
+	_camera_center_world.x = 0.0 if max_center.x <= 0.0 else clampf(_camera_center_world.x, -max_center.x, max_center.x)
+	_camera_center_world.y = 0.0 if max_center.y <= 0.0 else clampf(_camera_center_world.y, -max_center.y, max_center.y)
+
+
+func set_live_world_overview() -> void:
+	if not AppSession.live_world_mode:
+		return
+	_live_world_camera_flight_active = false
+	_camera_center_world = Vector2.ZERO
+	var viewport_size := get_viewport_rect().size
+	var active_radius := WorldGeneratorScript.get_active_world_radius()
+	var world_span_x := 2.0 * sqrt(3.0) * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+	var world_span_y := 3.0 * HEX_SIZE * float(active_radius) + HEX_SIZE * 2.0
+	var fit_x := viewport_size.x * 0.94 / maxf(1.0, world_span_x)
+	var fit_y := viewport_size.y * 0.94 / maxf(1.0, world_span_y)
+	_map_zoom = clampf(minf(fit_x, fit_y), LIVE_WORLD_ZOOM_MIN, LIVE_WORLD_ZOOM_MAX)
+	_clamp_live_world_camera()
+	_live_world_force_camera_apply = true
+	_mark_map_motion()
 
 
 func _on_mobile_map_drag(_position: Vector2, delta: Vector2) -> void:
@@ -1007,26 +4911,76 @@ func _on_mobile_map_two_finger_pan(delta: Vector2) -> void:
 func _on_mobile_map_double_tap(tap_position: Vector2) -> void:
 	if CampaignState.is_campaign_finished():
 		return
-	_zoom_map(1.2, tap_position)
+	_live_world_camera_flight_active = false
+	if not AppSession.live_world_mode:
+		_zoom_map(1.2, tap_position)
+		return
+	_live_world_pending_double_tap = true
+	_live_world_pending_double_tap_position = tap_position
+	_mark_map_motion()
 
 
+
+
+func _fill_hex_points(center: Vector2, points: PackedVector2Array) -> void:
+	points.clear()
+	for index in range(6):
+		var angle := deg_to_rad(-30.0 + 60.0 * float(index))
+		points.append(center + Vector2(cos(angle), sin(angle)) * HEX_SIZE * _map_zoom)
 
 
 func _hex_points(center: Vector2) -> PackedVector2Array:
+	return _hex_points_scaled(center, 1)
+
+
+func _hex_points_scaled(center: Vector2, cell_step: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
+	var radius_scale := float(maxi(1, cell_step))
 	for index in range(6):
 		var angle := deg_to_rad(-30.0 + 60.0 * float(index))
-		points.append(center + Vector2(cos(angle), sin(angle)) * HEX_SIZE * 1.0 * _map_zoom)
+		points.append(center + Vector2(cos(angle), sin(angle)) * HEX_SIZE * _map_zoom * radius_scale)
 	return points
 
 
 
 
 func _closed_polygon(points: PackedVector2Array) -> PackedVector2Array:
-	var closed := points.duplicate()
-	if not closed.is_empty():
-		closed.append(closed[0])
-	return closed
+	_closed_polygon_buffer.clear()
+	if not points.is_empty():
+		_closed_polygon_buffer.append_array(points)
+		_closed_polygon_buffer.append(points[0])
+	return _closed_polygon_buffer
+
+
+func _create_touch_gesture_router(parent: Node, control_root: Control) -> void:
+	if is_instance_valid(_gesture_router):
+		return
+	_gesture_router = TouchGestureRouterScript.new()
+	_gesture_router.name = "TouchGestureRouter"
+	if _performance_tracker != null:
+		_gesture_router.call("set_performance_tracker", _performance_tracker)
+	if is_instance_valid(control_root):
+		_gesture_router.set_ui_root(control_root)
+	if OS.has_feature("mobile") or AppSession.live_world_mode:
+		_gesture_router.consume_mouse_events = OS.has_feature("mobile")
+		# Live World is read-only: taps must not trigger ordinary campaign orders.
+		if not AppSession.live_world_mode:
+			var tap_callback := Callable(self, "_handle_map_tap")
+			if not _gesture_router.tap.is_connected(tap_callback):
+				_gesture_router.tap.connect(tap_callback)
+		var double_tap_callback := Callable(self, "_on_mobile_map_double_tap")
+		if not _gesture_router.double_tap.is_connected(double_tap_callback):
+			_gesture_router.double_tap.connect(double_tap_callback)
+		var drag_callback := Callable(self, "_on_mobile_map_drag")
+		if not _gesture_router.drag.is_connected(drag_callback):
+			_gesture_router.drag.connect(drag_callback)
+		var pinch_callback := Callable(self, "_on_mobile_map_pinch")
+		if not _gesture_router.pinch.is_connected(pinch_callback):
+			_gesture_router.pinch.connect(pinch_callback)
+		var pan_callback := Callable(self, "_on_mobile_map_two_finger_pan")
+		if not _gesture_router.two_finger_pan.is_connected(pan_callback):
+			_gesture_router.two_finger_pan.connect(pan_callback)
+	parent.add_child(_gesture_router)
 
 
 func _create_ui() -> void:
@@ -1038,17 +4992,7 @@ func _create_ui() -> void:
 	layer.add_child(_safe_area)
 	var root := _safe_area.get_content_root()
 	root.theme = UiThemeScript.create_theme(GameSettings.ui_scale)
-	_gesture_router = TouchGestureRouterScript.new()
-	_gesture_router.name = "TouchGestureRouter"
-	_gesture_router.set_ui_root(root)
-	if OS.has_feature("mobile"):
-		_gesture_router.consume_mouse_events = true
-		_gesture_router.tap.connect(_handle_map_tap)
-		_gesture_router.double_tap.connect(_on_mobile_map_double_tap)
-		_gesture_router.drag.connect(_on_mobile_map_drag)
-		_gesture_router.pinch.connect(_on_mobile_map_pinch)
-		_gesture_router.two_finger_pan.connect(_on_mobile_map_two_finger_pan)
-	root.add_child(_gesture_router)
+	_create_touch_gesture_router(root, root)
 	_toast_manager = ToastManagerScript.new()
 	_toast_manager.name = "ToastManager"
 	root.add_child(_toast_manager)
@@ -1074,6 +5018,7 @@ func _create_ui() -> void:
 	_status_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
 	_status_label.clip_text = true
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top_box.add_child(_status_label)
 
 	var hud_resources := HBoxContainer.new()
@@ -1086,6 +5031,7 @@ func _create_ui() -> void:
 	_message_label = Label.new()
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_message_label.clip_text = true
+	_message_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_message_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(10))
 	_message_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
 	top_box.add_child(_message_label)
@@ -1350,6 +5296,7 @@ func _create_world_event_panel(root: Control) -> void:
 	for index in range(2):
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(52.0))
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
@@ -1679,6 +5626,7 @@ func _confirm_faction_setup() -> void:
 		if is_instance_valid(_toast_manager):
 			_toast_manager.show_toast("Проверь народ, культуру и две разные черты.", 2.8, "!")
 		return
+	_refresh_player_faction_draw_cache()
 	_faction_setup_panel.visible = false
 	if is_instance_valid(_bottom_panel):
 		_bottom_panel.visible = true
@@ -1723,6 +5671,44 @@ func _create_kingdoms_panel(root: Control) -> void:
 	header.add_child(title)
 	var close_button := _add_button(header, "ЗАКРЫТЬ", _close_kingdoms_panel)
 	close_button.custom_minimum_size = Vector2(UiMetrics.dp(108.0), UiThemeScript.touch_target(48.0))
+
+	var arcane_card := PanelContainer.new()
+	arcane_card.name = "ArcaneVictoryRaceCard"
+	content.add_child(arcane_card)
+	var arcane_box := VBoxContainer.new()
+	arcane_box.add_theme_constant_override("separation", int(UiMetrics.dp(3.0)))
+	arcane_card.add_child(arcane_box)
+
+	var arcane_title := Label.new()
+	arcane_title.text = "МАГИЧЕСКАЯ ГОНКА"
+	arcane_title.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	arcane_title.add_theme_color_override("font_color", Palette.UI_TEXT_HERO)
+	arcane_box.add_child(arcane_title)
+
+	_arcane_race_leader_label = Label.new()
+	_arcane_race_leader_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arcane_race_leader_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
+	_arcane_race_leader_label.add_theme_color_override("font_color", Palette.UI_TEXT_PURE)
+	arcane_box.add_child(_arcane_race_leader_label)
+
+	_arcane_race_progress_bar = ProgressBar.new()
+	_arcane_race_progress_bar.name = "ArcaneRaceLeaderProgress"
+	_arcane_race_progress_bar.min_value = 0.0
+	_arcane_race_progress_bar.max_value = 120.0
+	_arcane_race_progress_bar.show_percentage = false
+	_arcane_race_progress_bar.custom_minimum_size = Vector2(0.0, UiMetrics.dp(10.0))
+	arcane_box.add_child(_arcane_race_progress_bar)
+
+	_arcane_race_player_label = Label.new()
+	_arcane_race_player_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_arcane_race_player_label.add_theme_color_override("font_color", Palette.UI_TEXT_BODY)
+	arcane_box.add_child(_arcane_race_player_label)
+
+	_arcane_race_hint_label = Label.new()
+	_arcane_race_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arcane_race_hint_label.add_theme_font_size_override("font_size", UiThemeScript.font_size(11))
+	_arcane_race_hint_label.add_theme_color_override("font_color", Palette.UI_TEXT_HELP)
+	arcane_box.add_child(_arcane_race_hint_label)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1773,9 +5759,29 @@ func _create_kingdoms_panel(root: Control) -> void:
 	diplomacy_scroll.add_child(_diplomacy_actions_list)
 
 
+func _refresh_arcane_victory_race_card() -> void:
+	if not is_instance_valid(_arcane_race_leader_label) 		or not is_instance_valid(_arcane_race_progress_bar) 		or not is_instance_valid(_arcane_race_player_label) 		or not is_instance_valid(_arcane_race_hint_label):
+		return
+	var race_status: Dictionary = CampaignState.get_arcane_victory_race_status()
+	var leader_name := str(race_status.get("leader_name", "Твоя держава"))
+	var leader_progress := int(race_status.get("leader_progress", 0))
+	var player_progress := int(race_status.get("player_progress", 0))
+	var victory_threshold := maxi(1, int(race_status.get("victory_threshold", 120)))
+	_arcane_race_leader_label.text = "Лидер: %s · %d/%d" % [
+		leader_name,
+		leader_progress,
+		victory_threshold,
+	]
+	_arcane_race_progress_bar.max_value = float(victory_threshold)
+	_arcane_race_progress_bar.value = clampf(float(leader_progress), 0.0, float(victory_threshold))
+	_arcane_race_player_label.text = "Твоя держава: %d/%d" % [player_progress, victory_threshold]
+	_arcane_race_hint_label.text = str(race_status.get("containment_hint", ""))
+
+
 func _refresh_kingdoms_panel() -> void:
 	if not is_instance_valid(_kingdoms_list):
 		return
+	_refresh_arcane_victory_race_card()
 	for child in _kingdoms_list.get_children():
 		child.queue_free()
 	if not CampaignState.pending_diplomacy_offers.is_empty():
@@ -1829,12 +5835,12 @@ func _refresh_kingdoms_panel() -> void:
 		var known_city_count := 0
 		for city_data in cities:
 			var city_cell := WorldGeneratorScript.array_to_cell(city_data.get("cell", []))
-			if CampaignState.is_cell_explored(city_cell):
+			if _is_map_cell_explored(city_cell):
 				known_city_count += 1
 		var capital_cell := WorldGeneratorScript.array_to_cell(kingdom.get("capital_cell", []))
-		var capital_known := CampaignState.is_cell_explored(capital_cell)
+		var capital_known := _is_map_cell_explored(capital_cell)
 		var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []))
-		var army_visible := not army.is_empty() and CampaignState.is_cell_visible(army_cell)
+		var army_visible := not army.is_empty() and _is_map_cell_visible(army_cell)
 		var has_intel := capital_known or known_city_count > 0 or army_visible
 		var label := Label.new()
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1852,7 +5858,7 @@ func _refresh_kingdoms_panel() -> void:
 			]
 		else:
 			var army_status := str(army.size()) if army_visible else "Не наблюдается"
-			var latest_intel := str(kingdom.get("last_action", "Развивается")) if capital_known and CampaignState.is_cell_visible(capital_cell) else "Последние сведения устарели"
+			var latest_intel := str(kingdom.get("last_action", "Развивается")) if capital_known and _is_map_cell_visible(capital_cell) else "Последние сведения устарели"
 			var faction_line := "Народ и культура неизвестны"
 			if capital_known:
 				var faction_data: Dictionary = kingdom.get("faction", {})
@@ -2099,6 +6105,14 @@ func _perform_diplomacy_action(action_id: String, kingdom_id: int) -> void:
 	queue_redraw()
 	if bool(result.get("ok", false)):
 		Haptics.confirm(12)
+		var audio_manager := get_node_or_null("/root/AudioManager")
+		if is_instance_valid(audio_manager):
+			if action_id == "declare_war":
+				audio_manager.call("play", "war_horn", 0.85)
+				audio_manager.call("play", "war_unsheathe", 0.75)
+				audio_manager.call("notify_music_battle_event", false, true, true)
+			elif action_id == "offer_peace" and bool(result.get("accepted", false)):
+				audio_manager.call("play", "peace")
 		if is_instance_valid(_toast_manager):
 			_toast_manager.show_toast(_message_text, 3.0, "⚖")
 	else:
@@ -2397,7 +6411,7 @@ func _create_city_panel(root: Control) -> void:
 	building_grid.add_theme_constant_override("h_separation", 8)
 	building_grid.add_theme_constant_override("v_separation", 6)
 	details.add_child(building_grid)
-	for building_id in ["farm", "market", "workshop", "barracks", "archery_range", "stable"]:
+	for building_id in ["farm", "market", "workshop", "barracks", "archery_range", "stable", "walls"]:
 		var data: Dictionary = CampaignState.get_city_building_data(building_id)
 		var button_text := "%s\n%d зол. · %d пр.\n%s" % [str(data.get("name", "Здание")), int(data.get("gold_cost", 0)), int(data.get("production_cost", 0)), str(data.get("description", ""))]
 		var building_button := _add_button(building_grid, button_text, _queue_building.bind(building_id))
@@ -2453,7 +6467,7 @@ func _create_city_panel(root: Control) -> void:
 	building_upgrade_grid.add_theme_constant_override("h_separation", 8)
 	building_upgrade_grid.add_theme_constant_override("v_separation", 6)
 	details.add_child(building_upgrade_grid)
-	for building_id in ["farm", "market", "workshop", "barracks", "archery_range", "stable"]:
+	for building_id in ["farm", "market", "workshop", "barracks", "archery_range", "stable", "walls"]:
 		var building_data: Dictionary = CampaignState.get_city_building_data(building_id)
 		var building_upgrade_button := _add_button(building_upgrade_grid, str(building_data.get("name", "Здание")) + "\nУЛУЧШИТЬ", _upgrade_city_building.bind(building_id))
 		building_upgrade_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(64.0))
@@ -2929,8 +6943,6 @@ func _refresh_equipment_panel() -> void:
 	var equipment_value: Variant = CampaignState.player_hero.get("equipment", {})
 	var equipment: Dictionary = equipment_value if equipment_value is Dictionary else {}
 	var equipped_item_id := str(equipment.get(_equipment_selected_slot, ""))
-	var equipped_item := ItemCatalogScript.get_item(equipped_item_id)
-	var equipped_name := str(equipped_item.get("name", "Пусто")) if not equipped_item.is_empty() else "Пусто"
 	var inventory := CampaignState.get_hero_inventory_item_ids(CampaignState.active_hero_id)
 	_equipment_summary_label.text = "Командир: %s\nОружие: %s\nБроня: %s\nРеликвия: %s\nПредметов в запасе: %d/%d" % [
 		str(CampaignState.player_hero.get("name", "Командир")),
@@ -3103,6 +7115,7 @@ func _refresh_city_selector() -> void:
 		city_button.text = "%s%s\nНаселение: %d · %d зол." % ["✓ " if city_index == CampaignState.active_city_id else "", city_name, population, gold]
 		city_button.tooltip_text = "Активный город" if city_index == CampaignState.active_city_id else "Переключиться · гекс %d:%d" % [city_cell.x, city_cell.y]
 		city_button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(58.0))
+		city_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		city_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		city_button.add_theme_font_size_override("font_size", UiThemeScript.font_size(13))
 		city_button.pressed.connect(_select_city_from_list.bind(city_index))
@@ -3179,7 +7192,12 @@ func _build_trade_route() -> void:
 	var target_city_id := _trade_route_target_selector.get_selected_id()
 	if CampaignState.create_trade_route(target_city_id):
 		_message_text = "Дорога построена. Торговый маршрут приносит обоим городам +%d золота за ход." % CampaignState.TRADE_ROUTE_GOLD_PER_CITY
+		notify_live_world_state_changed()
 		Haptics.confirm(35)
+		var audio_manager := get_node_or_null("/root/AudioManager")
+		if is_instance_valid(audio_manager):
+			audio_manager.call("play", "economy_coin")
+			audio_manager.call("play", "trade_coins", 0.75)
 	else:
 		var quote := CampaignState.get_trade_route_quote(CampaignState.active_city_id, target_city_id)
 		_message_text = str(quote.get("reason", "Не удалось построить дорогу."))
@@ -3320,7 +7338,13 @@ func _refresh_city_panel() -> void:
 		var spec_name := "Не выбрана"
 		if CityDevelopmentCatalogScript.SPECIALIZATIONS.has(CampaignState.city_specialization):
 			spec_name = str(CityDevelopmentCatalogScript.SPECIALIZATIONS[CampaignState.city_specialization].get("name", "Не выбрана"))
-		_city_development_label.text = "Специализация: %s\nПровинциальных участков: %d/%d · улучшения зданий доступны с уровня города 2/3." % [spec_name, CampaignState.city_province_improvements.size(), CampaignState.get_city_province_slots()]
+		var active_city_record: Dictionary = CampaignState.cities[CampaignState.active_city_id] if CampaignState.active_city_id >= 0 and CampaignState.active_city_id < CampaignState.cities.size() and CampaignState.cities[CampaignState.active_city_id] is Dictionary else {}
+		var wall_level := CitySiegeCatalogScript.get_wall_level(active_city_record)
+		var siege_value: Variant = active_city_record.get("siege_state", {})
+		var siege_summary := "Город не осаждён."
+		if siege_value is Dictionary and not siege_value.is_empty():
+			siege_summary = "ОСАДА: %d%% · ходов: %d. Доход и рост снижены." % [roundi(float(siege_value.get("progress", 0.0))), int(siege_value.get("ticks", 0))]
+		_city_development_label.text = "Специализация: %s\nСтены: %d/3 · %s\n%s\nПровинциальных участков: %d/%d · улучшения зданий доступны с уровня города 2/3." % [spec_name, wall_level, CitySiegeCatalogScript.get_wall_description(wall_level), siege_summary, CampaignState.city_province_improvements.size(), CampaignState.get_city_province_slots()]
 	for specialization_id in _city_specialization_buttons:
 		var button: Button = _city_specialization_buttons[specialization_id]
 		var spec_data: Dictionary = CityDevelopmentCatalogScript.SPECIALIZATIONS[specialization_id]
@@ -3523,7 +7547,7 @@ func _add_icon_value(parent: Container, icon_texture: Texture2D, font_size: int 
 	stat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon_rect := TextureRect.new()
 	icon_rect.texture = icon_texture
-	icon_rect.custom_minimum_size = Vector2(UiMetrics.dp(20.0), UiMetrics.dp(20.0))
+	icon_rect.custom_minimum_size = Vector2(UiMetrics.dp(24.0), UiMetrics.dp(24.0))
 	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -3554,6 +7578,7 @@ func _add_button(parent: Container, text_value: String, callback: Callable, allo
 	button.text = text_value
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.custom_minimum_size = Vector2(0.0, UiThemeScript.touch_target(48.0))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3583,10 +7608,25 @@ func _open_settings() -> void:
 		_settings_panel.open_panel()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_handle_system_back()
-	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if not CampaignState.battle_in_progress:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_map_mouse_pan = false
+		if is_instance_valid(_gesture_router):
+			_gesture_router.reset_gesture_state()
+		if not _application_backgrounded:
+			_application_backgrounded = true
+			if not AppSession.live_world_mode and not CampaignState.battle_in_progress:
+				var saved_on_background := CampaignState.save_campaign()
+				if saved_on_background:
+					EmberDiagnostics.record_info("Приложение свернуто. Кампания сохранена.", "StrategyMap.lifecycle")
+				else:
+					EmberDiagnostics.record_error_once("campaign-background-save", "Не удалось завершить сохранение кампании при сворачивании. Последняя исправная копия сохранения защищена.", "StrategyMap.lifecycle", true)
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_application_backgrounded = false
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if not AppSession.live_world_mode:
+			_handle_system_back()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if not AppSession.live_world_mode and not CampaignState.battle_in_progress:
 			CampaignState.save_campaign()
 
 
@@ -3623,6 +7663,15 @@ func _handle_system_back() -> void:
 	if is_instance_valid(_settings_panel) and _settings_panel.visible:
 		_settings_panel.close_panel()
 		return
+	if is_instance_valid(_diplomacy_panel) and _diplomacy_panel.visible:
+		_close_diplomacy_panel()
+		return
+	if is_instance_valid(_leyline_garrison_panel) and _leyline_garrison_panel.visible:
+		_close_leyline_garrison()
+		return
+	if is_instance_valid(_outpost_panel) and _outpost_panel.visible:
+		_close_outpost()
+		return
 	if is_instance_valid(_city_panel) and _city_panel.visible:
 		_close_city()
 		return
@@ -3637,7 +7686,20 @@ func _handle_system_back() -> void:
 	_open_settings()
 
 func _unhandled_input(event: InputEvent) -> void:
+	var input_started_usec := Time.get_ticks_usec()
+	if AppSession.live_world_mode:
+		if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress or OS.has_feature("mobile"):
+			_record_performance_sample("Ввод · карта _unhandled_input", input_started_usec)
+			return
+		if event is InputEventMouseButton and event.pressed:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_zoom_map(1.12, event.position)
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_zoom_map(0.89, event.position)
+		_record_performance_sample("Ввод · карта _unhandled_input", input_started_usec)
+		return
 	if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress or OS.has_feature("mobile"):
+		_record_performance_sample("Ввод · карта _unhandled_input", input_started_usec)
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -3664,6 +7726,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoom_map(1.12, get_viewport_rect().size * 0.5)
 			KEY_MINUS, KEY_KP_SUBTRACT:
 				_zoom_map(0.89, get_viewport_rect().size * 0.5)
+	_record_performance_sample("Ввод · карта _unhandled_input", input_started_usec)
 
 
 func _handle_map_tap(screen_position: Vector2) -> void:
@@ -3672,7 +7735,7 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 	var cell := _screen_to_cell(screen_position)
 	if cell == Vector2i(9999, 9999):
 		return
-	if not CampaignState.is_cell_explored(cell):
+	if not _is_map_cell_explored(cell):
 		_message_text = "Эта область скрыта туманом войны. Сначала подведи туда армию или поселенца."
 		_refresh_ui()
 		return
@@ -3785,7 +7848,17 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 			if CampaignState.battle_in_progress:
 				get_tree().change_scene_to_file("res://scenes/combat_test.tscn")
 				return
-			_message_text = "Город «%s» захвачен. Теперь он принадлежит твоей державе." % enemy_city_name
+			var siege_message := "Город «%s» захвачен. Теперь он принадлежит твоей державе." % enemy_city_name
+			if enemy_kingdom_id < CampaignState.kingdoms.size():
+				var refreshed_kingdom: Dictionary = CampaignState.kingdoms[enemy_kingdom_id]
+				var refreshed_cities: Variant = refreshed_kingdom.get("cities", [])
+				if refreshed_cities is Array and enemy_city_index >= 0 and enemy_city_index < refreshed_cities.size():
+					var siege_value: Variant = refreshed_cities[enemy_city_index].get("siege_state", {})
+					if siege_value is Dictionary and not siege_value.is_empty():
+						var siege_progress := roundi(float(siege_value.get("progress", 0.0)))
+						var siege_ticks := int(siege_value.get("ticks", 0))
+						siege_message = "Осада города «%s» началась. Прогресс: %d%% · ходов осады: %d. Продолжай удерживать подступы и завершай ход." % [enemy_city_name, siege_progress, siege_ticks]
+			_message_text = siege_message
 			_refresh_ui()
 			if CampaignState.is_campaign_finished():
 				_show_campaign_end_screen()
@@ -3805,7 +7878,7 @@ func _handle_map_tap(screen_position: Vector2) -> void:
 		queue_redraw()
 		return
 
-	var target_kingdom_id := CampaignState.get_kingdom_index_at_army(cell) if CampaignState.is_cell_visible(cell) else -1
+	var target_kingdom_id := CampaignState.get_kingdom_index_at_army(cell) if _is_map_cell_visible(cell) else -1
 	if target_kingdom_id >= 0:
 		_selected_kingdom_id = target_kingdom_id
 		var target_kingdom: Dictionary = CampaignState.kingdoms[target_kingdom_id]
@@ -3925,8 +7998,11 @@ func _attack_kingdom(kingdom_id: int) -> void:
 func _advance_turn() -> void:
 	if CampaignState.is_campaign_finished() or CampaignState.battle_in_progress:
 		return
+	# Audio observes the finished turn only; it does not participate in simulation.
+	var audio_snapshot := _capture_campaign_audio_snapshot()
 	# A turn can be ended early; any unused movement point is simply forfeited.
 	CampaignState.advance_campaign_turn()
+	_play_campaign_turn_audio_changes(audio_snapshot)
 	CampaignState.save_campaign()
 	Haptics.confirm(15)
 	if CampaignState.battle_in_progress:
@@ -3963,7 +8039,8 @@ func _advance_turn() -> void:
 	if not CampaignState.last_kingdom_events.is_empty():
 		_message_text += " " + CampaignState.last_kingdom_events[0]
 		for kingdom_event in CampaignState.last_kingdom_events:
-			if str(kingdom_event).contains("захватил город игрока") or str(kingdom_event).contains("Королевство уничтожено"):
+			var kingdom_event_text := str(kingdom_event).to_lower()
+			if kingdom_event_text.contains("захватил город игрока") or kingdom_event_text.contains("захватил незащищённый город") or kingdom_event_text.contains("захватил незащищенный город") or str(kingdom_event).contains("Королевство уничтожено"):
 				if not _message_text.contains(str(kingdom_event)):
 					_message_text += " " + str(kingdom_event)
 		if CampaignState.is_campaign_finished():
@@ -3982,6 +8059,73 @@ func _advance_turn() -> void:
 		_message_text = "Событие мира: " + str(CampaignState.pending_world_event.get("title", "Новые вести"))
 	_refresh_ui()
 	queue_redraw()
+
+
+func _capture_campaign_audio_snapshot() -> Dictionary:
+	var city_levels: Dictionary = {}
+	var city_buildings: Dictionary = {}
+	for index in range(CampaignState.cities.size()):
+		var city_value: Variant = CampaignState.cities[index]
+		if not city_value is Dictionary:
+			continue
+		var city: Dictionary = city_value
+		var city_id := str(city.get("id", index))
+		var population := clampi(int(city.get("population", 1)), 1, 20)
+		city_levels[city_id] = CityDevelopmentCatalogScript.get_city_level(population)
+		var building_ids: Array[String] = []
+		var buildings_value: Variant = city.get("buildings", [])
+		if buildings_value is Array:
+			for building_value in buildings_value:
+				var building_id := str(building_value)
+				if not building_id.is_empty() and not building_ids.has(building_id):
+					building_ids.append(building_id)
+		city_buildings[city_id] = building_ids
+	return {
+		"city_levels": city_levels,
+		"city_buildings": city_buildings,
+		"hero_level": int(CampaignState.player_hero.get("level", 1)),
+	}
+
+
+func _play_campaign_turn_audio_changes(previous: Dictionary) -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if not is_instance_valid(audio_manager):
+		return
+	var old_levels: Dictionary = previous.get("city_levels", {})
+	var old_buildings: Dictionary = previous.get("city_buildings", {})
+	var city_grew := false
+	var building_completed := false
+	for index in range(CampaignState.cities.size()):
+		var city_value: Variant = CampaignState.cities[index]
+		if not city_value is Dictionary:
+			continue
+		var city: Dictionary = city_value
+		var city_id := str(city.get("id", index))
+		if old_levels.has(city_id):
+			var current_level := CityDevelopmentCatalogScript.get_city_level(clampi(int(city.get("population", 1)), 1, 20))
+			if current_level > int(old_levels.get(city_id, current_level)):
+				city_grew = true
+		if old_buildings.has(city_id):
+			var old_list_value: Variant = old_buildings.get(city_id, [])
+			var old_list: Array = old_list_value if old_list_value is Array else []
+			var current_list_value: Variant = city.get("buildings", [])
+			if current_list_value is Array:
+				for building_value in current_list_value:
+					if not old_list.has(building_value):
+						building_completed = true
+						break
+		if city_grew and building_completed:
+			break
+	if city_grew:
+		audio_manager.call("play", "city_growth")
+		audio_manager.call("play", "book_flip")
+	if building_completed:
+		audio_manager.call("play", "new_building", 0.55)
+	var old_hero_level := int(previous.get("hero_level", 1))
+	var current_hero_level := int(CampaignState.player_hero.get("level", 1))
+	if current_hero_level > old_hero_level:
+		audio_manager.call("play", "hero_level")
+		audio_manager.call("play", "ui_pluck", 0.8)
 
 
 func _restart_campaign() -> void:
@@ -4005,6 +8149,20 @@ func _show_last_battle_report() -> void:
 	var hero_xp_gained := int(result.get("hero_xp_gained", 0))
 	var hero_level := int(result.get("hero_level", CampaignState.player_hero.get("level", 1)))
 	var target_type := str(result.get("target_type", "kingdom"))
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if bool(result.get("city_captured", false)) and is_instance_valid(audio_manager):
+		audio_manager.call("play", "city_capture_door", 0.95)
+		audio_manager.call("play", "city_capture_impact", 1.0)
+		audio_manager.call("play", "weapon_clang", 0.9)
+		audio_manager.call("play_city_capture_crowd", 1.0)
+		if bool(result.get("captured_city_is_important", false)):
+			audio_manager.call("play_music_jingle", "victory_theme")
+	if _last_known_player_hero_level < 0:
+		_last_known_player_hero_level = hero_level
+	elif hero_level > _last_known_player_hero_level and is_instance_valid(audio_manager):
+		audio_manager.call("play", "hero_level")
+		audio_manager.call("play", "ui_pluck", 0.8)
+	_last_known_player_hero_level = hero_level
 	if target_type == "player_city_defense":
 		if bool(result.get("city_defended", false)):
 			_message_text = "Осада отбита. Город удержан. Выживших защитников: %d. Полевая армия не затронута." % survivors
@@ -4104,7 +8262,7 @@ func _get_visible_enemy_unit_count() -> int:
 	for kingdom in CampaignState.kingdoms:
 		var army: Array = kingdom.get("army", [])
 		var army_cell := WorldGeneratorScript.array_to_cell(kingdom.get("army_cell", []))
-		if not army.is_empty() and CampaignState.is_cell_visible(army_cell):
+		if not army.is_empty() and _is_map_cell_visible(army_cell):
 			total += army.size()
 	return total
 
@@ -4346,6 +8504,11 @@ func _create_start_menu_panel(root: Control) -> void:
 	new_button.custom_minimum_size.y = UiThemeScript.touch_target(54.0)
 	_start_continue_button = _add_button(layout, "ПРОДОЛЖИТЬ", _continue_campaign_from_menu, true)
 	_start_continue_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	var live_world_button := _add_button(layout, "ЖИВОЙ МИР", _start_live_world, true)
+	live_world_button.custom_minimum_size.y = UiThemeScript.touch_target(50.0)
+	if FileAccess.file_exists("user://live_world_save.json"):
+		var resume_live_button := _add_button(layout, "ПРОДОЛЖИТЬ СИМУЛЯЦИЮ", _resume_live_world, true)
+		resume_live_button.custom_minimum_size.y = UiThemeScript.touch_target(48.0)
 	var exit_button := _add_button(layout, "ВЫЙТИ", _open_exit_confirmation, true)
 	exit_button.custom_minimum_size.y = UiThemeScript.touch_target(46.0)
 
@@ -4448,6 +8611,7 @@ func _on_start_difficulty_changed(index: int) -> void:
 
 
 func _show_start_menu(force_new_campaign: bool = false) -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
 	if not is_instance_valid(_start_menu_overlay):
 		return
 	_start_menu_force_new = force_new_campaign
@@ -4464,6 +8628,8 @@ func _show_start_menu(force_new_campaign: bool = false) -> void:
 	_start_continue_button.disabled = not can_continue
 	_start_continue_button.visible = can_continue
 	_start_menu_overlay.visible = true
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "menu")
 	if is_instance_valid(_main_menu_overlay):
 		_main_menu_overlay.visible = false
 	if is_instance_valid(_defeat_overlay):
@@ -4507,6 +8673,10 @@ func _begin_new_campaign_from_menu() -> void:
 		CampaignSetupCatalogScript.DEFAULT_DIFFICULTY_ID
 	)
 	CampaignState.prepare_new_campaign(false, selected_world_size, selected_difficulty)
+	_campaign_end_audio_played = false
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "map_world")
 	_start_menu_overlay.visible = false
 	_start_menu_force_new = false
 	if is_instance_valid(_main_menu_overlay):
@@ -4529,6 +8699,9 @@ func _begin_new_campaign_from_menu() -> void:
 func _continue_campaign_from_menu() -> void:
 	if CampaignState.faction_setup_pending or CampaignState.is_campaign_finished():
 		return
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "map_world")
 	_start_menu_overlay.visible = false
 	_start_menu_force_new = false
 	if not CampaignState.tutorial_completed:
@@ -4539,6 +8712,16 @@ func _continue_campaign_from_menu() -> void:
 	_refresh_ui()
 	queue_redraw()
 	call_deferred("_resume_pending_city_defense_if_needed")
+
+
+func _start_live_world() -> void:
+	AppSession.live_world_resume_requested = false
+	get_tree().change_scene_to_file("res://scenes/live_world.tscn")
+
+
+func _resume_live_world() -> void:
+	AppSession.live_world_resume_requested = true
+	get_tree().change_scene_to_file("res://scenes/live_world.tscn")
 
 
 func _open_first_campaign_tutorial() -> void:
@@ -4590,6 +8773,12 @@ func _is_player_campaign_victory() -> bool:
 func _show_campaign_end_screen() -> void:
 	if not CampaignState.is_campaign_finished() or not is_instance_valid(_defeat_overlay):
 		return
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "menu")
+		if not _campaign_end_audio_played and CampaignState.player_capital_lost and not _is_player_campaign_victory():
+			audio_manager.call("play_music_jingle", "defeat_theme")
+			_campaign_end_audio_played = true
 	if is_instance_valid(_city_panel):
 		_city_panel.visible = false
 	if is_instance_valid(_outpost_panel):
@@ -4641,9 +8830,15 @@ func _show_campaign_menu() -> void:
 	if is_instance_valid(_defeat_overlay):
 		_defeat_overlay.visible = false
 	_main_menu_overlay.visible = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "menu")
 
 
 func _return_to_campaign_results() -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_instance_valid(audio_manager):
+		audio_manager.call("set_music_state", "map_world")
 	if is_instance_valid(_main_menu_overlay):
 		_main_menu_overlay.visible = false
 	_show_campaign_end_screen()

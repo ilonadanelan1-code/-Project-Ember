@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test finds adjacent land for a repeat city assault
+PASS: target AI realm has a city to attack
+PASS: peace offer is accepted through CampaignState
+PASS: peace treaty replaces the previous war
+PASS: accepted peace creates a future truce
+PASS: old siege retry key is cleared by peace
+PASS: old siege retry timer is cleared by peace
+PASS: AI siege marker is removed from player city
+PASS: city assault is blocked while truce remains active
+PASS: blocked assault during truce does not restart war
+PASS: blocked assault during truce does not create siege progress
+PASS: attack from outside city assault range is rejected
+PASS: rejected distant attack does not declare a new war
+PASS: restored player army position is a valid adjacent assault cell
+PASS: player cannot replace an existing foreign siege
+PASS: foreign siege rejection does not declare a new war
+PASS: valid repeat city assault starts after truce has expired
+PASS: valid repeat assault starts a new war
+PASS: new war does not inherit the previous siege cooldown
+PASS: new owner city is marked with the fresh player siege
+PASS: ownership transfer fixture finds a second city cell
+PASS: captured settlement is transferred to its new owner
+PASS: transferred city retains its map cell
+PASS: retry cooldown for former owner is removed when city changes owner
+PASS: removed owner's cooldown turn is cleared
+PASS: former owner remains alive with its other city
+PASS: former owner's surviving city remains unchanged
+PASS: third-party attacker recognizes war with the new city owner
+PASS: third-party attacker targets the new owner, not the former owner
+PASS: captured settlement is a valid target under its new owner
+PASS: new-owner target resolves to the transferred city's original cell
+CAMPAIGN_REPEATED_CITY_ATTACK_AFTER_PEACE_SUMMARY checks=31 failures=0
+SMOKE TEST: 31 checks passed

@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: combined Hex Terrain TileSet loads
+PASS: six biome atlas sources are available
+PASS: all 448 authored hex tiles are present
+PASS: renderer uses the authored 64px tile size
+PASS: TileSet uses pointy-top hexagons
+PASS: TileSet uses horizontal offset rows
+PASS: one shared TerrainConnect set spans all six atlases
+PASS: every explored world cell is rendered once
+PASS: deterministic biome features are placed on safe interior cells
+PASS: feature layer does not replace the ground layer
+PASS: TileMap rebuild time is recorded
+PASS: performance overlay receives a non-zero map count
+All Hex TileSet renderer tests passed.

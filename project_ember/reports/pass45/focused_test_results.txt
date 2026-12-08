@@ -1,0 +1,26 @@
+Project Ember v0.52.63 — Corrective QA Pass45
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Process results:
+- campaign_location_battle_bounds_smoke_test: 52 PASS / 0 FAIL
+- world_location_smoke_test: 63 PASS / 0 FAIL
+- leyline_nexus_retake_smoke_test: 38 PASS / 0 FAIL
+- campaign_capture_war_order_remap_smoke_test: 21 PASS / 0 FAIL
+- player_army_smoke_test: 58 PASS / 0 FAIL
+- campaign_city_assault_world_bounds_smoke_test: 15 PASS / 0 FAIL
+- campaign_battle_entry_guards_smoke_test: 33 PASS / 0 FAIL
+- campaign_repeated_city_attack_after_peace_smoke_test: 31 PASS / 0 FAIL
+- android_release_readiness_smoke_test: 31 PASS / 0 FAIL
+
+Runtime assertions total: 342 PASS / 0 FAIL across 9 processes.
+Dependency-free static validation: 525/525 checks passed.
+
+Known baseline shutdown warning:
+leyline_nexus_retake_smoke_test passes all 38 assertions but emits 4 ObjectDB leak and 2 resource-in-use warnings at shutdown. The same warning is reproduced by running the same test from a clean, unmodified v0.52.62 archive; this pass did not introduce it.
+
+Not performed:
+- Full project-context GDScript parser suite.
+- Full project smoke-test suite.
+- Long-duration autonomous Live World simulation.
+- Android APK export.
+- Physical Android device testing.

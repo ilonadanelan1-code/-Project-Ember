@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test fixture finds a legal first movement step
+PASS: test fixture finds a legal target adjacent to cached route endpoint
+PASS: test fixture finds a distant legal destination for the moved enemy army
+PASS: cached route is retained while its enemy army target has not moved
+PASS: cached route is discarded when the actual enemy army target moved
+PASS: pathfinding remains enabled after stale route cache is discarded
+PASS: strategic war target is refreshed from the enemy army current cell
+All AI army route target revalidation tests passed: 7 checks.

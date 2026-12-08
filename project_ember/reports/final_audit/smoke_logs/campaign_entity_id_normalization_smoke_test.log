@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: hero roster keeps all valid records while repairing duplicate IDs
+PASS: hero roster IDs remain unique even when legacy fallback ID is already occupied
+PASS: first hero keeps its original ID and identity
+PASS: second hero is retained after duplicate-ID repair
+PASS: army loader retains all valid army records
+PASS: army IDs remain unique even when fallback ID is already occupied
+PASS: first army keeps its original record
+PASS: second army is retained after duplicate-ID repair
+PASS: stable primary army ID remains unchanged
+All 9 campaign entity ID normalization checks passed.

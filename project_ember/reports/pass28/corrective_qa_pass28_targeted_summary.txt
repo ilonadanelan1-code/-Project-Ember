@@ -1,0 +1,132 @@
+=== campaign_ai_kingdom_reference_normalization_smoke_test ===
+EXIT=0
+PASS: a player siege remains active when the player army is adjacent and war is active
+PASS: a player siege is cleared when the player army is no longer adjacent
+PASS: AI kingdom-reference normalization keeps campaign save version one
+PASS: AI reference integration fixture writes a valid campaign save
+PASS: corrupt AI city and valid old-index war-target fixture is written
+PASS: CampaignState loads and normalizes AI city references through the real save loader
+PASS: CampaignState filters the water city and retains the surviving city
+PASS: CampaignState remaps the cross-kingdom war target to the same surviving city after load
+PASS: discarded AI city reference fixture is written
+PASS: CampaignState safely loads a dangling AI target reference
+PASS: CampaignState clears a target to a discarded city instead of redirecting it to the surviving city
+All AI kingdom-reference normalization checks passed: 30 checks.
+=== live_world_ai_conquest_smoke_test ===
+EXIT=0
+PASS: the land route starts with a distinct traversable step toward the enemy city
+PASS: the AI attacker marches across the map and receives the enemy capital through the normal turn processor
+PASS: capturing an enemy capital does not transfer its capital flag to the attacker or create a second capital
+PASS: the army advances from its distant starting hex toward the target city
+PASS: the movement record exposes the exact city target used by AI navigation and the map overlay
+PASS: the defeated realm loses its last city
+PASS: the cityless defender is eliminated
+PASS: the attacker records a readable city-capture action
+PASS: eliminating the defender clears the obsolete war treaty
+PASS: the captured city is included in the world event stream
+PASS: the captured settlement retains its original world-map coordinates
+PASS: the victorious siege emits a structured battle report with casualties for the Live World tactical viewer
+=== strategic_ai_smoke_test ===
+EXIT=0
+PASS: legacy kingdoms preserve the explicit no-war-target sentinel instead of treating it as the player
+PASS: kingdom normalization preserves the player as a strategic target
+PASS: kingdom normalization preserves the player as a war target
+PASS: invalid strategic kingdom references are cleared instead of redirected to another realm
+PASS: campaign war targets reject the exclusive upper kingdom-count boundary
+PASS: campaign kingdom target references reject string and fractional IDs without coercion
+PASS: campaign AI clears self-referential strategic and war targets
+PASS: the strategic planner keeps legacy campaign save schema version one
+PASS: AI kingdoms found additional cities within 180 peaceful turns
+PASS: AI expansion is distributed across several kingdoms, not just one
+PASS: AI uses outposts or additional cities to extend its frontier
+All 51 strategic AI checks passed.
+=== player_army_smoke_test ===
+EXIT=0
+PASS: player siege retains the exact army that began it
+PASS: lost besieging army cancels only its own siege
+PASS: legacy player siege binds to the adjacent army exactly once
+PASS: final player assault activates the army that owns the siege
+PASS: a living AI city exists for peace-and-siege regression
+PASS: a valid land hex exists for the peace-and-siege regression
+PASS: primary army remains available for peace-and-siege regression
+PASS: a player siege advances while the player and defender remain at war
+PASS: player siege is cancelled immediately when peace is signed
+PASS: a player siege cannot progress after an external peace-state change
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+=== hero_progression_smoke_test ===
+EXIT=0
+PASS: hero skill ranks survive save and load
+PASS: a wounded commander recovers after the campaign advances a turn
+PASS: inactive lords recover health between campaign turns
+PASS: legacy campaigns can receive a default hero record
+PASS: legacy saves migrate the single player_hero record into a stable one-entry roster
+PASS: commander combat stats scale with level and might
+PASS: commander aura increases nearby allied damage
+PASS: commander aura increases nearby allied movement
+PASS: commander can activate the battle cry
+PASS: battle cry heals nearby allies
+PASS: battle cry grants a temporary combat buff
+PASS: battle cry respects its cooldown
+=== hero_ability_save_compatibility_smoke_test ===
+EXIT=0
+PASS: old hero record has no ability fields
+PASS: old-format hero can be saved
+PASS: old-format hero can be loaded
+PASS: hero identity survives save and load
+PASS: existing skill ranks survive save and load
+PASS: loaded record still requires no new ability fields
+PASS: save schema version remains 1
+PASS: battle resource is transient and recreated from constants
+PASS: battle resource never mutates the saved hero
+=== commander_live_ability_integration_smoke_test ===
+EXIT=0
+PASS: live ability scene spawns both commanders
+PASS: feature-off battle starts without either live ability system
+PASS: enabling abilities during battle initializes an independent enemy resource/cooldown system
+PASS: enabling abilities during battle also creates the player system and ability dock
+PASS: enemy AI spends a real Rally activation through HeroAbilitySystem
+PASS: enemy AI pays the same shared resource cost as the player
+PASS: feature-enabled enemy no longer double-fires the legacy auto-Rally path
+PASS: source-only runtime may omit derived art; enemy live ability logic still executes
+All 8 live commander integration checks passed.
+=== kingdom_field_battle_turn_lock_smoke_test ===
+EXIT=0
+PASS: legacy kingdom without a field-battle marker is not locked
+PASS: legacy defender without a field-battle marker is not locked
+PASS: attacker receives the current-turn battle marker
+PASS: defender receives the same current-turn battle marker
+PASS: attacker cannot start a second field battle in the same turn
+PASS: defender cannot counter-resolve the same field battle in the same turn
+PASS: attacker becomes eligible for a new battle on the next turn
+PASS: defender becomes eligible for a new battle on the next turn
+PASS: save normalization preserves a valid battle-turn marker
+PASS: legacy saves receive an unlocked default
+PASS: invalid battle-turn marker is discarded safely
+All kingdom field battle turn-lock smoke tests passed: 11 checks.
+=== ai_commander_city_reference_smoke_test ===
+EXIT=0
+PASS: commander city reference is remapped after an earlier city is filtered
+PASS: commander location name follows the remapped city
+PASS: city remap table exposes the source-to-normalized index
+PASS: missing commander city falls back to the field army when one exists
+PASS: field-army fallback uses the canonical location ID
+PASS: commander falls back to the first surviving city when no army exists
+PASS: commander receives the no-garrison sentinel when no city or army remains
+PASS: prisoner state is not rewritten as an active city assignment
+PASS: repeated movement route cells are rejected instead of replaying a movement loop
+PASS: cached movement route must end adjacent to its declared strategic target
+PASS: cached route target cell must match the saved war target cell
+All AI commander city reference tests passed: 12 checks.
+=== ai_army_route_target_revalidation_smoke_test ===
+EXIT=0
+PASS: test fixture finds a legal first movement step
+PASS: test fixture finds a legal target adjacent to cached route endpoint
+PASS: test fixture finds a distant legal destination for the moved enemy army
+PASS: cached route is retained while its enemy army target has not moved
+PASS: cached route is discarded when the actual enemy army target moved
+PASS: pathfinding remains enabled after stale route cache is discarded
+PASS: strategic war target is refreshed from the enemy army current cell
+All AI army route target revalidation tests passed: 7 checks.
+
+PROCESS GROUPS CLEAN=9 UNCLEAN=1

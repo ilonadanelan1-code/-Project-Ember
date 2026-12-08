@@ -14,6 +14,15 @@ const PLAYER_START_CITY := Vector2i(-3, 1)
 const LEYLINE_CLEARANCE_CANDIDATES: Array[float] = [0.15, 0.20, 0.25]
 const LEYLINE_CAPITAL_CLEARANCE_COEFFICIENT := 0.20
 
+# Runtime-only deterministic generation cache. It is not serialized and is keyed
+# by every input that can affect the generated points of interest.
+static var _generated_cache_mutex: Mutex = Mutex.new()
+static var _generated_cache_seed: int = -1
+static var _generated_cache_generation: int = -1
+static var _generated_cache_radius: int = -1
+static var _generated_cache_clearance: float = -999.0
+static var _generated_cache_locations: Array[Dictionary] = []
+
 const LOCATION_TYPES := {
 	"ancient_ruins": {
 		"name": "Древние руины",
@@ -70,6 +79,54 @@ static func generate_locations(
 		world_seed: int,
 		generation_version: int,
 		clearance_coefficient: float = -1.0
+) -> Array[Dictionary]:
+	var active_radius := World.get_active_world_radius()
+	_generated_cache_mutex.lock()
+	if (
+		_generated_cache_seed == world_seed
+		and _generated_cache_generation == generation_version
+		and _generated_cache_radius == active_radius
+		and is_equal_approx(_generated_cache_clearance, clearance_coefficient)
+		and not _generated_cache_locations.is_empty()
+	):
+		var cached_locations := _generated_cache_locations.duplicate(true)
+		_generated_cache_mutex.unlock()
+		return cached_locations
+	_generated_cache_mutex.unlock()
+
+	var generated := _generate_locations_uncached(world_seed, generation_version, clearance_coefficient)
+	_generated_cache_mutex.lock()
+	_generated_cache_seed = world_seed
+	_generated_cache_generation = generation_version
+	_generated_cache_radius = active_radius
+	_generated_cache_clearance = clearance_coefficient
+	_generated_cache_locations = generated.duplicate(true)
+	_generated_cache_mutex.unlock()
+	return generated
+
+
+static func prime_generated_cache(
+		world_seed: int,
+		generation_version: int,
+		active_radius: int,
+		locations: Array[Dictionary],
+		clearance_coefficient: float = -1.0
+) -> void:
+	if locations.is_empty():
+		return
+	_generated_cache_mutex.lock()
+	_generated_cache_seed = world_seed
+	_generated_cache_generation = generation_version
+	_generated_cache_radius = active_radius
+	_generated_cache_clearance = clearance_coefficient
+	_generated_cache_locations = locations.duplicate(true)
+	_generated_cache_mutex.unlock()
+
+
+static func _generate_locations_uncached(
+		world_seed: int,
+		generation_version: int,
+		clearance_coefficient: float
 ) -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
 	var local_candidates: Array[Dictionary] = []

@@ -1,0 +1,15 @@
+ЗАМЕТКИ О ПРОИСХОЖДЕНИИ И ЛИЦЕНЗИЯХ АУДИО
+
+ПОДТВЕРЖДЁННЫЕ ИСТОЧНИКИ
+- Kenney Vleugels: Kenney UI Audio, Interface Sounds и RPG Audio. CC0 1.0. Оригинальные License.txt сохранены рядом.
+- StarNinjas: 20 Sword Sound Effects (sword.1–10) и Crowd Shouting/Speaking Ambience (crowd_shouting.ogg и подготовленные фрагменты). OpenGameArt, соответствующие страницы указаны в CREDITS.txt. CC0.
+- artisticdude: RPG Sound Pack (swing, sword-unsheathe, metal-ringing, coin, door). OpenGameArt, https://opengameart.org/content/rpg-sound-pack. CC0 по предоставленному описанию пакета/странице источника.
+- Eldritch Grim: War Horns (war_horns.wav и пять подготовленных сигналов). OpenGameArt, https://opengameart.org/node/153572. CC0.
+- Tim Rockk: Orc voice / Orc Commander voice overs. OpenGameArt, https://opengameart.org/node/153625. CC0. Автор указан на странице источника; в игру попали только невербальные звуки, не диалоги.
+- Ben Jaszczak и Brian Nelson: Medieval sound effects — Weapon impacts. OpenGameArt, https://opengameart.org/content/medieval-sound-effects-weapon-impacts. CC0. В архиве .7z отдельного License.txt не было, атрибуция проверена по странице источника.
+
+НЕПОДТВЕРЖДЁННЫЕ ДАННЫЕ
+Для любого отдельного аудиофайла, если его исходный пакет/автор/лицензия не подтверждены, ставить пометку «не подтверждено». Не приписывать файл пакету только по сходству названия или звучания. Для текущего набора звуков происхождение сведено в CREDITS.txt.
+
+РАСПАКОВКА WEAPON IMPACTS
+py7zr не удалось установить из-за недоступного DNS у package index; команды 7z/p7zip в среде отсутствовали. Архив успешно прочитан через системную библиотеку libarchive с поддержкой формата 7z. Внутри найдены 29 WAV-файлов; выбрано 14 коротких weapon-on-weapon вариантов. Отдельных файлов shield impact в этой части архива не обнаружено.

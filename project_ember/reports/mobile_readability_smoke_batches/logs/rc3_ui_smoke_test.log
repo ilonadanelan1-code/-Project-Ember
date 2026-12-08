@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: city panel has a dedicated conditional food-growth hint
+PASS: low-food hint explains the 12-food growth threshold
+PASS: food-growth hint is shown or hidden by the city panel state
+PASS: food hint handles zero food income without inventing growth
+PASS: battle result summary is built by a dedicated formatter
+PASS: battle summary labels player and enemy casualties unambiguously
+PASS: battle result summary retains survivors and duration
+PASS: full battle statistics can be expanded and collapsed
+ERROR: TEST FAILED: battle results return with the requested map button label
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/rc3_ui_smoke_test.gd:19)
+       [1] _run (res://tests/rc3_ui_smoke_test.gd:43)
+PASS: city panel identifies the selected army commander, not a city ruler
+PASS: city panel identifies which field army the commander leads
+PASS: commander panel does not display a potentially unrelated ruler title
+PASS: commander roster lists names and levels without city-ruler titles
+PASS: camera fit stays within its lower zoom bound in landscape
+PASS: camera fit reserves enough vertical space for the narrow 9:20 portrait viewport
+PASS: 20:9 landscape uses its wider viewport instead of portrait sizing
+PASS: manual zoom factor is applied after landscape auto-fit
+PASS: manual zoom factor survives portrait auto-fit after rotation
+PASS: camera refits when the phone orientation changes
+PASS: orientation refit preserves the user's manual zoom multiplier
+PASS: tactical camera automatically fits both deployed armies
+PASS: camera fit uses projected army bounds rather than a fixed zoom
+ERROR: rc3 UI smoke test failed: 1/22
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/rc3_ui_smoke_test.gd:69)

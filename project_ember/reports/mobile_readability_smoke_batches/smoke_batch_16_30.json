@@ -1,0 +1,35 @@
+{
+  "start": 15,
+  "end": 30,
+  "timeout_seconds": 110,
+  "total": 15,
+  "passed": [
+    "campaign_smoke_test",
+    "capital_garrison_trace_smoke_test",
+    "city_siege_smoke_test",
+    "combat_effects_smoke_test",
+    "combat_sprite_library_smoke_test",
+    "combat_timing_smoke_test",
+    "commander_gameplay_smoke_test",
+    "commander_live_ability_integration_smoke_test",
+    "commander_sprite_library_smoke_test",
+    "conquest_catalog_smoke_test",
+    "conquest_stage_1a_smoke_test",
+    "conquest_stage_1c_smoke_test",
+    "diplomacy_smoke_test"
+  ],
+  "failed": [
+    {
+      "name": "city_development_smoke_test",
+      "exit": 1,
+      "tail": " four gold per turn\nPASS: campaign turn records full army upkeep payment\nPASS: city income is collected before army upkeep is charged\nPASS: legacy city records default to no specialization\nPASS: legacy city records default building levels and province improvements\nPASS: city development does not change the campaign save schema\nPASS: building upgrades survive queue normalization\nPASS: province improvements survive queue normalization\nPASS: legacy AI cities default to an unselected specialization\nPASS: legacy AI buildings default to level one\nPASS: legacy AI cities receive an empty province list\nPASS: all nine AI kingdoms process a turn with the new city economy\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: AI city records retain all city development fields\nPASS: all stable unit role IDs define upkeep\nPASS: army upkeep remains non-negative\nPASS: city development and upkeep fields save in the existing campaign format\nPASS: campaign with city development fields reloads\nPASS: city specialization survives save and load\nPASS: building upgrade rank survives save and load\nPASS: province improvements survive save and load\nPASS: last upkeep calculation survives save and load\nERROR: 1 of 65 checks failed.\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _run (res://tests/city_development_smoke_test.gd:149)\n"
+    },
+    {
+      "name": "conquest_stage_1b_smoke_test",
+      "exit": 1,
+      "tail": "tility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _check (res://tests/conquest_stage_1b_smoke_test.gd:24)\n       [1] _run (res://tests/conquest_stage_1b_smoke_test.gd:106)\nPASS: blocked-route fixture finds a free land starting hex\nPASS: a fully occupied movement ring records a blocked navigation status\nPASS: a blocked route increments diagnostics and stores a readable reason\nPASS: the first blocked movement emits one readable event to the Live World log\nPASS: manual defense opens the existing tactical battle scene for a besieged city\nPASS: manual city defense spawns the city's garrison rather than the field army\nPASS: starting a city defense battle leaves the field army untouched\nPASS: an unfinished manual siege remains saved while its tactical battle is active\nPASS: successful manual defense preserves the city and surviving garrison\nPASS: winning a manual defense battle does not replace the field army with garrison survivors\nPASS: manual defense result is recorded in the battle report\nPASS: completed manual defense removes its pending siege marker\nPASS: a player city with defenders can begin a manual siege battle\nPASS: losing the capital removes the city and records capital loss for the next stage\nPASS: victorious AI attackers receive the captured city and its surviving garrison\nPASS: losing a city defense does not destroy or overwrite the separate field army\nPASS: losing the original capital ends the campaign even when field forces survive\nPASS: an AI kingdom is eliminated after losing its final city\nPASS: captured AI city transfers to the conquering kingdom\nPASS: elimination clears formal wars and diplomatic ties\nPASS: legacy or malformed cityless realms are eliminated safely during turn processing\nConquest Stage 1b smoke tests failed: 4/33\n"
+    }
+  ],
+  "timed_out": [],
+  "partitioned": []
+}

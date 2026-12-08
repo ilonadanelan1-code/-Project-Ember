@@ -1,0 +1,11 @@
+campaign_city_cell_normalization_smoke_test.gd: CITY CELL NORMALIZATION: 13 passed / 0 failed
+campaign_city_load_remap_smoke_test.gd: CITY LOAD REMAP: 16 passed / 0 failed
+campaign_legacy_city_migration_smoke_test.gd: All 16 legacy city migration checks passed.
+campaign_smoke_test.gd: All campaign smoke tests passed.
+campaign_settlement_links_smoke_test.gd: SETTLEMENT LINKS: 12 passed / 0 failed
+trade_routes_smoke_test.gd: All 27 trade route checks passed.
+settlement_economy_smoke_test.gd: All 35 settlement economy checks passed.
+strategic_ai_smoke_test.gd: All 51 strategic AI checks passed.
+balance_ai_settlement_cap_smoke_test.gd: All 5 AI settlement cap checks passed.
+
+TOTAL: 194 PASS assertions / 0 FAIL across 9 focused test processes.

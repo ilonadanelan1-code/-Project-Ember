@@ -1,0 +1,11 @@
+pass58_territory_capital                                   PASS=4    FAIL=0   EXIT=0 Pass58 territorial capital flag smoke test passed: 4 checks. 
+territory_control                                          PASS=21   FAIL=0   EXIT=0 All 21 territorial control checks passed. 
+live_world_ai_conquest                                     PASS=25   FAIL=0   EXIT=0 All Live World AI conquest smoke tests passed. Checks: 25. 
+ai_multi_city_loss_recovery                                PASS=23   FAIL=0   EXIT=0 
+simultaneous_settlement_capture                            PASS=20   FAIL=0   EXIT=0 AI simultaneous settlement capture / army split passed: 20 checks. 
+city_state_transfer                                        PASS=10   FAIL=0   EXIT=0 Campaign city capture state transfer passed: 10 checks. 
+capture_war_order_remap                                    PASS=21   FAIL=0   EXIT=0 All Campaign city capture war-order remap checks passed: 21 checks. 
+pass56_manual_defense                                      PASS=13   FAIL=0   EXIT=0 Pass56 manual-defense city capture passed: 13 checks. 
+pass57_orphan_siege                                        PASS=7    FAIL=0   EXIT=0 
+ai_last_city_rear_threat                                   PASS=29   FAIL=0   EXIT=0 
+android_release_readiness                                  PASS=31   FAIL=0   EXIT=0 ANDROID RELEASE READINESS: 31 passed / 0 failed SMOKE TEST: 31 checks passed 

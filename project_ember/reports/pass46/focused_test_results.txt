@@ -1,0 +1,23 @@
+Project Ember v0.52.64 — Corrective QA Pass 46
+Godot 4.7.2.stable.official.ed1daf0bf
+
+Focused runtime processes:
+- live_world_save_coordinate_validation_smoke_test.gd: 23 PASS / 0 FAIL
+- save_load_validation_smoke_test.gd: 77 PASS / 0 FAIL
+- live_world_simulation_smoke_test.tscn: 46 PASS / 0 FAIL
+- android_release_readiness_smoke_test.tscn: 31 PASS / 0 FAIL
+- campaign_startup_lifecycle_smoke_test.gd: 9 PASS / 0 FAIL
+Combined: 186 PASS / 0 FAIL across 5 processes.
+
+Additional static validation:
+- tools/qa/static_validate.py: 529/529 checks passed.
+- Android input/lifecycle validator: 65/65 checks passed.
+
+Known shutdown warnings:
+- save_load_validation_smoke_test: 4 ObjectDB instances and 2 resources still in use at process exit.
+- live_world_simulation_smoke_test: 6 ObjectDB instances and 2 resources still in use at process exit.
+- Both processes exit with code 0 and all assertions pass. The former Invalid Task ID shutdown error is no longer present.
+
+Not counted:
+- world_location_smoke_test.gd direct attempt exceeded its execution limit without usable assertions.
+- A one-off forced early-shutdown probe was informational only and not included in totals.

@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: AI may found a city while total settlements remain below ten
+PASS: AI cannot found a city when three cities plus seven outposts already reach ten
+PASS: AI cannot exceed the four-city limit
+PASS: actual AI city-foundation path refuses a foundation at ten total settlements
+PASS: blocked foundation leaves all existing settlements unchanged
+All 5 AI settlement cap checks passed.

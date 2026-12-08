@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: lifecycle flush closes the deferred commit before saving
+PASS: lifecycle flush drains every deferred result item
+PASS: deferred event text is committed to persistent event history
+PASS: message, random-event and battle metadata are all committed
+PASS: deferred random-event identity and metadata are committed before saving
+PASS: deferred random-event text reaches persistent event history
+PASS: battle report reaches the save-backed battle queue before the lifecycle save
+PASS: lifecycle flush finalizes the completed turn exactly once
+PASS: repeated lifecycle flush does not duplicate event history
+PASS: repeated lifecycle flush does not duplicate battle reports
+PASS: repeated lifecycle flush does not complete the same turn twice
+PASS: application-background lifecycle boundary flushes deferred results before saving
+PASS: scene teardown flushes deferred results before saving
+Live World lifecycle result flush tests passed: 13 checks.

@@ -1,0 +1,121 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: performance test uses the production Live World map
+PASS: production map owns the native terrain TileMap renderer
+PASS: Live World presents an initial coarse terrain preview before baking requested detail
+PASS: initial terrain preview uses the lowest-cost existing 4x TileMap LOD
+PASS: time to first terrain preview is measured from renderer startup
+PASS: requested zoom LOD replaces the coarse startup preview without a blank map
+PASS: time to requested terrain LOD is tracked separately from first preview
+PASS: world-space static cache completes in bounded per-frame slices
+PASS: city, outpost and location detail cache completes in bounded per-frame slices
+PASS: Live World installs its performance overlay
+PASS: Live World profiler starts collapsed so it does not cover the event feed
+PASS: expanded profiler uses a scroll container for long diagnostics
+PASS: Live World profiler has a restore control
+PASS: profiler exposes panel and restore control to touch routing
+PASS: touch router registers both profiler UI roots
+PASS: profiler panel blocks map gesture routing
+PASS: FPS restore button is configured to receive touch input
+PASS: copy report button receives touch input
+PASS: hide button receives touch input
+PASS: copy report touch is classified as UI, not map input
+ERROR: TEST FAILED: profiler can be collapsed without disabling sampling
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_camera_performance_smoke_test.gd:21)
+       [1] _run (res://tests/live_world_camera_performance_smoke_test.gd:120)
+       [2] _wait_for_cache (res://tests/live_world_camera_performance_smoke_test.gd:33)
+PASS: FPS restore button remains excluded from map gestures
+ERROR: TEST FAILED: profiler can be restored
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_camera_performance_smoke_test.gd:21)
+       [1] _run (res://tests/live_world_camera_performance_smoke_test.gd:124)
+       [2] _wait_for_cache (res://tests/live_world_camera_performance_smoke_test.gd:33)
+ERROR: TEST FAILED: hidden FPS restore control is ignored while the full panel is visible
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_camera_performance_smoke_test.gd:21)
+       [1] _run (res://tests/live_world_camera_performance_smoke_test.gd:126)
+       [2] _wait_for_cache (res://tests/live_world_camera_performance_smoke_test.gd:33)
+PASS: LiveWorldPoliticalFillCache retained layer exists
+PASS: LiveWorldCoastlineCache retained layer exists
+PASS: LiveWorldRoadCache retained layer exists
+PASS: LiveWorldDiplomacyCache retained layer exists
+PASS: LiveWorldTerritoryBorderCache retained layer exists
+PASS: full-world visual ownership cache is populated
+PASS: ownership cache covers every active-world cell (24031 / 24031)
+PASS: political ownership no longer emits per-cell polygons
+PASS: political texture records painted land cells
+PASS: political fill is rendered by one Sprite2D draw call
+PASS: political fill texture has an initial cache revision
+PASS: retained lines are cached in world coordinates, not only inside the viewport
+PASS: political fill is stored in one GPU-ready ImageTexture
+PASS: ownership texture uses one axial texel per possible hex
+PASS: water cells remain transparent in the ownership texture
+PASS: observer capital keeps its owner after cache optimization
+PASS: nearest-capital ownership remains correct for at least six AI capitals
+PASS: far overview switches to 4x coarse terrain without clearing the previous layer first
+PASS: 4x LOD reduces far-view ground cells by more than ten times
+PASS: 4x terrain window fully covers the overview viewport
+PASS: far overview has no decorative feature tiles
+PASS: far LOD keeps exactly one ground TileMap visible
+PASS: far LOD hides every stale cached terrain layer
+PASS: overview visible-cell sampling remains bounded (397 cells)
+PASS: medium zoom switches to 2x coarse terrain
+PASS: 2x LOD reduces medium-view ground cells by at least three times
+PASS: 2x terrain bake samples a camera window, not the full generated world
+PASS: 2x terrain window covers the current medium-zoom viewport
+PASS: medium zoom suppresses decorative feature tiles
+PASS: medium LOD keeps exactly one ground TileMap visible
+PASS: medium LOD hides stale cached terrain backdrops
+PASS: pan callback does not mutate camera state synchronously
+PASS: pending pan is applied during _process
+PASS: camera movement is recorded without rebuilding static map geometry
+PASS: city, outpost and location detail records remain present during camera motion
+PASS: fast _draw performs zero political cell polygon draws
+PASS: camera motion does not rebuild static map caches
+PASS: camera motion reuses the same ownership texture without re-upload
+PASS: camera input is coalesced into per-frame transform updates
+PASS: settling the camera never rebuilds the full-world ownership texture
+PASS: settled line caches continue to cover the full world independent of camera coverage
+PASS: repeating the settled line-cache refresh performs no redundant rebuild
+PASS: close zoom restores full-resolution terrain
+PASS: 1x LOD draws full-resolution terrain for every source cell in its camera window
+PASS: 1x terrain bake remains bounded to the close-zoom camera window
+PASS: 1x terrain window fully covers the maximum-zoom viewport
+PASS: close zoom restores deterministic decorative features
+PASS: camera-window terrain layers use 256-cell render batches
+PASS: close LOD keeps exactly one ground TileMap visible
+PASS: close LOD exposes only its matching feature layer
+PASS: close LOD renders one ground and one feature layer, never stale LODs
+PASS: small pan inside the pre-baked 1x window does not start another terrain bake
+PASS: returning to a previously built 2x viewport restores its cached layer
+PASS: switching between zoom tiers reuses the already baked terrain windows
+PASS: cached 2x activation hides all previous ground and feature layers
+PASS: returning to maximum zoom does not bake the same 1x terrain window again
+PASS: cached 1x activation exposes only its matching ground and feature layers
+PASS: maximum-zoom fast draw also visits zero political cells
+PASS: maximum-zoom pan does not rebuild or re-upload the ownership texture
+PASS: profiler reports visible cells at maximum zoom
+PASS: maximum-zoom camera motion uses the same fast path
+PASS: screen-to-cell remains valid after camera movement
+PASS: cell selection updates after camera movement
+PASS: entity hit-testing matches the moved camera transform
+PASS: army animation begins at its previous authoritative hex
+PASS: army marker moves smoothly between hexes during the turn interval
+PASS: army marker settles exactly on the committed destination hex
+PASS: completed army animations release their per-frame redraw work
+ERROR: TEST FAILED: test enters a pending camera gesture before submitting a turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_camera_performance_smoke_test.gd:21)
+       [1] _run (res://tests/live_world_camera_performance_smoke_test.gd:322)
+PASS: WorkerThreadPool accepts a simulation turn while the camera is moving
+PASS: WorkerThreadPool completes and commits a Live World turn without waiting for camera input
+PASS: Live World records completed simulation-turn samples
+PASS: Live World reports measured turn-processing milliseconds
+PASS: five-second turn maximum includes the most recent turn
+PASS: a committed turn invalidates the dynamic map immediately without requiring a camera gesture
+Live World camera performance tests failed: 4 / 99

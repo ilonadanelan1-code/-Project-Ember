@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: old hero record has no ability fields
+PASS: old-format hero can be saved
+PASS: old-format hero can be loaded
+PASS: hero identity survives save and load
+PASS: existing skill ranks survive save and load
+PASS: loaded record still requires no new ability fields
+PASS: save schema version remains 1
+PASS: battle resource is transient and recreated from constants
+PASS: battle resource never mutates the saved hero
+All hero ability save compatibility tests passed.

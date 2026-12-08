@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/faction_map_atlas.webp-66825755edc91c5e.ctex"
+uid="uid://b3b0dkw3ufdcf"
+path="res://.godot/imported/faction_map_atlas.webp-3f1ae5498fa6fc7dd87f112ca09f3aa1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/faction_biomes/faction_map_atlas.webp"
-dest_files=["res://.godot/imported/faction_map_atlas.webp-66825755edc91c5e.ctex"]
+dest_files=["res://.godot/imported/faction_map_atlas.webp-3f1ae5498fa6fc7dd87f112ca09f3aa1.ctex"]
 
 [params]
 

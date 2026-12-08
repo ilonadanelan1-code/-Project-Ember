@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds a free land starting hex with a valid route to the defender capital
+PASS: the land route starts with a distinct traversable step toward the enemy city
+PASS: the AI attacker marches across the map and receives the enemy capital through the normal turn processor
+PASS: the army advances from its distant starting hex toward the target city
+PASS: the movement record exposes the exact city target used by AI navigation and the map overlay
+PASS: the defeated realm loses its last city
+PASS: the cityless defender is eliminated
+ERROR: TEST FAILED: the attacker records a readable city-capture action
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_ai_conquest_smoke_test.gd:24)
+       [1] _run (res://tests/live_world_ai_conquest_smoke_test.gd:137)
+PASS: eliminating the defender clears the obsolete war treaty
+ERROR: TEST FAILED: the captured city is included in the world event stream
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/live_world_ai_conquest_smoke_test.gd:24)
+       [1] _run (res://tests/live_world_ai_conquest_smoke_test.gd:144)
+PASS: the captured settlement retains its original world-map coordinates
+PASS: the victorious siege emits a structured battle report with casualties for the Live World tactical viewer
+Live World AI conquest tests failed: 2 / 12

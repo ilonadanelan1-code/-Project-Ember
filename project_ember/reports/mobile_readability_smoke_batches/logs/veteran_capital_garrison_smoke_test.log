@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Story preserves the original two-unit capital garrison
+PASS: Standard preserves the original two-unit capital garrison
+PASS: Veteran starts each AI capital with swordsman, spearman and archer
+PASS: Story profile remains at two defenders
+PASS: Standard profile remains at two defenders
+PASS: Veteran profile has exactly three defenders
+PASS: all nine Veteran capitals receive three full-health defenders
+PASS: ordinary AI turn processing does not transfer capital defenders into the field army
+PASS: Veteran field army remains a separate force
+PASS: capital garrison profiles do not change the campaign save version
+All 10 Veteran capital garrison checks passed.

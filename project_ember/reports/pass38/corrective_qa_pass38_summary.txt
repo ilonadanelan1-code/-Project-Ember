@@ -1,0 +1,42 @@
+Project Ember v0.52.56 — Corrective QA Pass 38
+Engine: Godot 4.7.2.stable.official.ed1daf0bf
+
+Focused regression groups:
+- AI/player siege relief excludes eliminated allied kingdoms with stale army data: 10 PASS
+- City siege mechanics: 28 PASS
+- Last-city defensive recall and siege recovery cycle: 29 PASS
+- Simultaneous settlement captures and army/garrison split: 20 PASS
+- Player army and player-led siege lifecycle: 58 PASS
+- Strategic AI: 51 PASS
+- Live World AI Conquest: 25 PASS
+- Android Release Readiness: 31 PASS
+
+Total: 252 PASS / 0 FAIL across 8 focused smoke-test processes. Every process exited with code 0.
+Project-context GDScript parser: 237 checked / 0 failed. Parser process exited with code 0.
+
+Log audit: no SCRIPT ERROR, Parse Error, TEST FAILED, ObjectDB leak, or resources-still-in-use markers were found in final logs.
+
+Pass 38 production change:
+- Both _get_siege_relief_strength() and _get_player_siege_relief_strength() now ignore allied kingdoms whose alive flag is false.
+- Legacy records without an alive flag preserve the previous default-alive behavior.
+- Android Release Readiness oracle, project version, export versionName/versionCode, and configured APK output path were synchronized to v0.52.56 / 52056.
+
+Versioning:
+- Application version: 0.52.56
+- Android versionName: 0.52.56
+- Android versionCode: 52056 (must still be checked against the publisher's Play Console history before publication)
+- Configured APK path: build/Project-Ember-v0.52.56-arm64.apk
+- Campaign SAVE_VERSION: 1
+- Live World SAVE_VERSION: 1
+
+Not performed:
+- Full project smoke suite (deferred until user requests it)
+- Long-duration autonomous world simulation
+- Android APK export
+- Physical-device installation or validation
+
+Production code count (scripts/*.gd recursively):
+- 90 GDScript files
+- 44,085 non-empty lines excluding full-line comments
+- 49,604 physical lines including blank lines and comments
+- Excludes tests, QA utilities, documentation, configuration, and third-party libraries.

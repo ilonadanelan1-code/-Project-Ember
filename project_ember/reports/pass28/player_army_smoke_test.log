@@ -1,0 +1,65 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: new campaign creates one persistent primary army
+PASS: primary army uses a stable ID
+PASS: ruler is assigned to the primary army
+PASS: army unit total matches the legacy compatibility view
+PASS: a recruitable lord can join the roster
+PASS: army can be split when a free hero and adjacent tile exist
+PASS: splitting creates a second independent army
+PASS: second army is stored in the campaign roster
+PASS: newly created army becomes selected
+PASS: splitting preserves the total number of troops
+PASS: source army retains a portion of its troops
+PASS: primary army remains at its original strategic position
+PASS: new army receives a distinct available hero
+PASS: one hero cannot command two armies
+PASS: recruitment order can be issued for the selected army
+PASS: recruitment order stores the selected army ID
+PASS: primary army can be selected while another army has a recruit order
+PASS: recruit completion does not add troops to the wrong selected army
+PASS: army with pending recruitment can be selected again
+PASS: recruit completion adds the unit to its originally assigned army
+PASS: primary army can be selected independently
+PASS: selecting the primary army restores its own map position
+PASS: second army can be selected independently
+PASS: selecting the second army restores its own map position
+PASS: selected army moves independently to a free neighboring hex
+PASS: moving the second army leaves the primary army position unchanged
+PASS: movement allowance is stored per army
+PASS: campaign provides a target for battle handoff testing
+PASS: selected player army can enter a tactical battle
+PASS: battle handoff uses the selected army's map position
+PASS: battle handoff uses the selected army's assigned hero
+PASS: battle completion returns control to the campaign
+PASS: defeated army returns to its own battle origin
+PASS: battle result is written back to the selected army record
+PASS: legacy single-army saves migrate to one army record
+PASS: legacy migration preserves the primary army identity
+PASS: legacy migration preserves army upgrades
+PASS: multi-army campaign saves successfully
+PASS: multi-army campaign loads successfully
+PASS: save/load restores the independent army roster
+PASS: save/load restores the selected army
+PASS: save/load restores the selected army's strategic position
+PASS: campaign has a city for multi-army siege ownership testing
+PASS: a land hex exists beside the test city
+PASS: a separate land position exists for the selected non-besieging army
+PASS: both player army records remain available for siege testing
+PASS: non-selected besieging army continues player siege
+PASS: advancing siege does not switch the user's selected army
+PASS: player siege retains the exact army that began it
+PASS: lost besieging army cancels only its own siege
+PASS: legacy player siege binds to the adjacent army exactly once
+PASS: final player assault activates the army that owns the siege
+PASS: a living AI city exists for peace-and-siege regression
+PASS: a valid land hex exists for the peace-and-siege regression
+PASS: primary army remains available for peace-and-siege regression
+PASS: a player siege advances while the player and defender remain at war
+PASS: player siege is cancelled immediately when peace is signed
+PASS: a player siege cannot progress after an external peace-state change
+All player army smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: test world contains a leyline nexus
+PASS: new garrison data exists only on leyline nexus records
+PASS: leyline garrison has a hard capacity of four units
+PASS: leyline garrison upkeep multiplier is exactly 1.0
+PASS: transfer removes selected units from the source and fills four garrison slots
+PASS: transfer preserves all six unit records exactly once without duplication
+PASS: transfer preserves unit identity and veterancy data
+PASS: over-capacity transfer fails atomically without mutating either side
+PASS: invalid transfer selection fails atomically
+PASS: defensive strength decreases with current unit health
+PASS: defensive strength includes veterancy multipliers
+PASS: node garrison upkeep charges the full unit upkeep at coefficient 1.0
+PASS: legacy save without a garrison loads the nexus with an empty garrison
+PASS: legacy normalization preserves the existing AI owner id
+PASS: neutral, player and AI owner ids retain the established cleared_by encoding
+PASS: neutral or uncleared nexus cannot retain stored garrison units
+PASS: arcane victory counts only player-owned cleared nexuses
+PASS: arcane victory counts only the selected AI kingdom's cleared nexuses
+PASS: arcane victory excludes neutral and differently owned nexuses
+PASS: AI capture moves up to four survivors into the nexus garrison and keeps the remainder in its field army
+PASS: AI capture preserves every surviving unit exactly once
+PASS: AI garrison remains attached to the same kingdom-owned node
+PASS: AI target-defense estimate includes stored nexus garrison strength
+PASS: campaign state exposes a generated nexus for transfer and persistence tests
+PASS: node garrison cannot be managed from more than one hex away
+PASS: owned adjacent nexus allows its garrison to be managed
+PASS: player transfer moves one real squad from field army to an owned adjacent nexus
+PASS: moving a squad into a node does not reduce its upkeep or bypass maintenance
+PASS: player can fill a node garrison while retaining one field squad
+PASS: player cannot transfer the final field squad into a nexus
+PASS: player can return a stored squad to the field army without duplication
+PASS: player cannot manage an AI-owned nexus garrison
+PASS: player cannot withdraw troops from an AI-owned nexus
+PASS: campaign charges player nexus garrison with faction modifiers and coefficient 1.0
+PASS: campaign saves a populated leyline garrison
+PASS: save/load round trip preserves the leyline garrison
+PASS: save/load round trip preserves player ownership
+PASS: leyline garrisons remain backward-compatible without changing SAVE_VERSION from 1
+PASS: legacy fixture removes the new garrison field from a saved campaign
+PASS: loading an old-format save supplies an empty leyline garrison
+PASS: old-format loading preserves the node's player owner
+All 41 leyline nexus garrison checks passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

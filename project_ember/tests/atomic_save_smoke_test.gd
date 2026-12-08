@@ -43,8 +43,10 @@ func _remove_file(path: String) -> void:
 func _run() -> void:
 	var had_main := FileAccess.file_exists(SAVE_PATH)
 	var had_backup := FileAccess.file_exists(BACKUP_PATH)
+	var had_temp := FileAccess.file_exists(TEMP_PATH)
 	var original_main := _read_bytes(SAVE_PATH)
 	var original_backup := _read_bytes(BACKUP_PATH)
+	var original_temp := _read_bytes(TEMP_PATH)
 	var corrupt_archive_path := SAVE_PATH + ".corrupt"
 	var corrupt_suffix := 1
 	while FileAccess.file_exists(corrupt_archive_path):
@@ -97,6 +99,8 @@ func _run() -> void:
 		_check(_write_bytes(SAVE_PATH, original_main), "pre-test main save is restored")
 	if had_backup:
 		_check(_write_bytes(BACKUP_PATH, original_backup), "pre-test backup save is restored")
+	if had_temp:
+		_check(_write_bytes(TEMP_PATH, original_temp), "pre-test temporary save is restored")
 	if _failures > 0:
 		printerr("Atomic save smoke tests failed: %d" % _failures)
 		quit(1)

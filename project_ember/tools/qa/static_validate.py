@@ -34,7 +34,12 @@ tileset_text = tileset_path.read_text(encoding="utf-8") if tileset_path.is_file(
 tile_names = re.findall(r'custom_data_0 = "([^"]+)"', tileset_text)
 check(len(tile_names) == 448 and len(set(tile_names)) == 448, "TileSet contains 448 uniquely named authored hex tiles")
 atlas_paths = re.findall(r'\[ext_resource type="Texture2D" path="([^"]+)"', tileset_text)
-check(len(atlas_paths) == 6 and all(path.startswith("res://assets/hex_terrain/") and (ROOT / path[6:]).is_file() for path in atlas_paths), "all six TileSet atlas source paths resolve")
+check(len(atlas_paths) == 2
+    and set(atlas_paths) == {
+        "res://assets/hex_terrain/hex_terrain_combined_a_64.png",
+        "res://assets/hex_terrain/hex_terrain_combined_b_64.png",
+    }
+    and all((ROOT / path[6:]).is_file() for path in atlas_paths), "all six TileSet sources share two resolved mobile-safe combined atlas pages")
 check("tile_size = Vector2i(64, 64)" in tileset_text and "tile_shape = 3" in tileset_text and "tile_offset_axis = 0" in tileset_text, "TileSet uses 64px pointy-top horizontal-offset hex cells")
 renderer_path = ROOT / "scripts/hex_terrain_tilemap_renderer.gd"
 renderer_text = renderer_path.read_text(encoding="utf-8") if renderer_path.is_file() else ""
@@ -43,6 +48,26 @@ feature_block = renderer_text.split("const FEATURE_RULES :=", 1)[1].split("\n}",
 feature_tiles = re.findall(r'"([a-z0-9_]+)"', re.sub(r'"(?:plain|forest|hills|water|marsh|tiles|chance)"', "", feature_block))
 check(bool(feature_tiles) and all(any(name.endswith("/" + tile) for name in tile_names) for tile in feature_tiles), "all deterministic feature placements reference authored TileSet tiles")
 check((ROOT / "VERSION.txt").is_file(), "version metadata exists")
+project_config_text = (ROOT / "project.godot").read_text(encoding="utf-8") if (ROOT / "project.godot").is_file() else ""
+version_text = (ROOT / "VERSION.txt").read_text(encoding="utf-8") if (ROOT / "VERSION.txt").is_file() else ""
+export_preset_text = (ROOT / "export_presets.cfg").read_text(encoding="utf-8") if (ROOT / "export_presets.cfg").is_file() else ""
+release_readiness_test_text = (ROOT / "tests/android_release_readiness_smoke_test.gd").read_text(encoding="utf-8") if (ROOT / "tests/android_release_readiness_smoke_test.gd").is_file() else ""
+project_version_match = re.search(r'^config/version="([^"]+)"', project_config_text, re.MULTILINE)
+project_version = project_version_match.group(1) if project_version_match else ""
+export_version_match = re.search(r'^version/name="([^"]+)"', export_preset_text, re.MULTILINE)
+export_code_match = re.search(r'^version/code=(\d+)$', export_preset_text, re.MULTILINE)
+export_version = export_version_match.group(1) if export_version_match else ""
+export_code = export_code_match.group(1) if export_code_match else ""
+check(bool(project_version)
+    and project_version in version_text.splitlines()[0]
+    and export_version == project_version
+    and bool(export_code)
+    and f'== "{project_version}"' in release_readiness_test_text
+    and f'== {export_code}' in release_readiness_test_text,
+    "project version, VERSION.txt, Android export preset and release smoke test stay synchronized")
+build_info_text = (ROOT / "BUILD_INFO.txt").read_text(encoding="utf-8") if (ROOT / "BUILD_INFO.txt").is_file() else ""
+check(bool(project_version) and project_version in build_info_text and ("versionCode " + export_code) in build_info_text,
+    "BUILD_INFO release version and Android versionCode match project metadata")
 
 # Pixel battlefield and mounted cavalry asset integrity checks.
 cavalry_root = ROOT / "assets/combat/cavalry"
@@ -95,7 +120,7 @@ sprite_packager_path = ROOT / "tools/assets/package_playable_release.sh"
 sprite_packager_text = sprite_packager_path.read_text(encoding="utf-8") if sprite_packager_path.is_file() else ""
 sprite_gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8") if (ROOT / ".gitignore").is_file() else ""
 check(all(token in combat_sprite_library_text for token in ["combat_units_atlas.png", "CELL_SIZE := 96", "ROWS_PER_TEAM := 12", "get_frames"]), "Tiny Swords pixel sprite library retains its required atlas layout")
-check(all(token in battle_unit_text for token in ["AnimatedSprite3D.new()", "TEXTURE_FILTER_NEAREST", "CombatSpriteLibraryScript.get_frames(team, role)"]) and "BattleUnitVisualsScript.build(" not in battle_unit_text, "active battle units use nearest-filtered pixel sprites and never fall back to polygon 3D models")
+check(all(token in battle_unit_text for token in ["AnimatedSprite3D.new()", "TEXTURE_FILTER_NEAREST", "BILLBOARD_ENABLED", "ALPHA_CUT_DISABLED", "CombatSpriteLibraryScript.get_frames(team, role)"]) and "BILLBOARD_FIXED_Y" not in battle_unit_text and "ALPHA_CUT_DISCARD" not in battle_unit_text and "BattleUnitVisualsScript.build(" not in battle_unit_text, "active battle units use mobile-safe full-camera pixel billboards with ordinary alpha and never fall back to polygon 3D models")
 check('_visual_root.name = "VisualRoot"' in battle_unit_text and "VisualRoot_MissingPixelArtAtlas" not in battle_unit_text and "No low-poly substitute" in combat_sprite_library_text, "source-only checkouts report missing pixel art without silently substituting low-poly soldiers")
 check(all(token in sprite_policy_text for token in ["Non-negotiable visual rule", "pixel art", "package_playable_release.sh"]), "combat sprite policy documents the permanent pixel-art requirement")
 check(all(token in sprite_integration_text for token in ["required in every playable release", "combat_units_atlas.png", "package_playable_release.sh"]), "Tiny Swords guide requires the atlas in every playable release")
@@ -110,14 +135,34 @@ check(all(token in battle_unit_text for token in ["get_terrain_effects()", "appl
 check("player_flank_attacks" in combat_test_text and "enemy_flank_attacks" in combat_test_text, "battle report and campaign results include flank statistics")
 check(all((ROOT / "tests" / name).is_file() for name in ["battlefield_rules_smoke_test.gd", "battle_flanking_smoke_test.gd", "battle_ai_tactics_smoke_test.gd"]), "terrain, flank and AI smoke-test sources are present")
 campaign_state_text = (ROOT / "scripts/campaign_state.gd").read_text(encoding="utf-8")
-check(all(token in campaign_state_text for token in [
-    'const ROLE_MELEE := "melee"',
-    'const ROLE_RANGED := "ranged"',
-    'const ROLE_SPEAR := "spear"',
-    'const ROLE_CAVALRY := "cavalry"',
-]), "all existing campaign unit role IDs remain unchanged")
+unit_catalog_text = (ROOT / "scripts/unit_catalog.gd").read_text(encoding="utf-8")
+role_ids_preserved = all(
+    f'const {role_name} := UNIT_CATALOG_SCRIPT.{role_name}' in campaign_state_text
+    and f'const {role_name} := "{role_value}"' in unit_catalog_text
+    for role_name, role_value in (
+        ("ROLE_MELEE", "melee"),
+        ("ROLE_RANGED", "ranged"),
+        ("ROLE_SPEAR", "spear"),
+        ("ROLE_CAVALRY", "cavalry"),
+    )
+)
+check(role_ids_preserved, "all existing campaign unit role IDs remain unchanged via UnitCatalog aliases")
 check("const ARMY_CAPACITY := 24" in campaign_state_text, "existing 24-unit army capacity remains unchanged")
 check("const SAVE_VERSION := 1" in campaign_state_text, "campaign save schema remains version 1")
+campaign_startup_join_text = campaign_state_text
+campaign_join_start = campaign_startup_join_text.find("func _join_startup_worker_tasks() -> void:")
+campaign_join_end = campaign_startup_join_text.find("\n\nfunc ", campaign_join_start + 1)
+campaign_join_body = campaign_startup_join_text[campaign_join_start:campaign_join_end] if campaign_join_start >= 0 and campaign_join_end > campaign_join_start else ""
+check(all(token in campaign_join_body for token in [
+    "var campaign_read_task_id := _startup_campaign_read_task_id",
+    "_startup_campaign_read_task_id = -1",
+    "wait_for_task_completion(campaign_read_task_id)",
+    "var world_prewarm_task_id := _startup_world_prewarm_task_id",
+    "_startup_world_prewarm_task_id = -1",
+    "wait_for_task_completion(world_prewarm_task_id)",
+]) and campaign_join_body.index("_startup_campaign_read_task_id = -1") < campaign_join_body.index("wait_for_task_completion(campaign_read_task_id)")
+    and campaign_join_body.index("_startup_world_prewarm_task_id = -1") < campaign_join_body.index("wait_for_task_completion(world_prewarm_task_id)"),
+    "CampaignState claims and clears both startup task IDs before waiting so interrupted startup cannot join the same task twice")
 
 # Stage IV: persistent player hero roster and recruitable lords.
 lord_catalog_path = ROOT / "scripts/lord_catalog.gd"
@@ -136,7 +181,7 @@ check(hero_roster_test_path.is_file(), "hero roster smoke-test source exists")
 check(all(token in hero_roster_test_text for token in ["lord_ragnar", "lord_mirena", "lord_torvald", "cannot be purchased twice", "inactive lord experience survives save and load", "one-entry roster"]), "hero smoke tests cover lord recruitment, identity, persistence and legacy-save migration")
 
 load_campaign_block = campaign_state_text.split("func load_campaign() -> bool:", 1)[1].split("\nfunc _read_city_queue", 1)[0] if "func load_campaign() -> bool:" in campaign_state_text and "\nfunc _read_city_queue" in campaign_state_text else ""
-check(load_campaign_block.count("var loaded_buildings") == 1 and "var city_buildings_data" in load_campaign_block, "city loading uses unique local variable names and avoids the duplicate loaded_buildings parser error")
+check(load_campaign_block.count("var loaded_buildings") == 1 and "loaded_buildings is Array" in load_campaign_block, "city loading uses one validated loaded_buildings local and avoids the duplicate-variable parser error")
 make_city_record_block = campaign_state_text.split("func _make_city_record(", 1)[1].split("\nfunc _save_active_city", 1)[0] if "func _make_city_record(" in campaign_state_text and "\nfunc _save_active_city" in campaign_state_text else ""
 check("city_display_name: String" in make_city_record_block and '"name": city_display_name' in make_city_record_block and not re.search(r"(?<![A-Za-z0-9_])name\s*:\s*String", make_city_record_block), "city record parameter no longer shadows Node.name")
 world_owner_block = campaign_state_text.split("func get_world_owner_at(", 1)[1].split("\nfunc _sync_primary_kingdom", 1)[0] if "func get_world_owner_at(" in campaign_state_text and "\nfunc _sync_primary_kingdom" in campaign_state_text else ""
@@ -170,11 +215,38 @@ trade_route_test_path = ROOT / "tests/trade_routes_smoke_test.gd"
 trade_route_test_text = trade_route_test_path.read_text(encoding="utf-8") if trade_route_test_path.is_file() else ""
 trade_route_state_text = campaign_state_text
 trade_route_ui_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
-check("var trade_routes: Array[Dictionary]" in trade_route_state_text and '"trade_routes": trade_routes' in trade_route_state_text and '_read_trade_routes(data.get("trade_routes", []))' in trade_route_state_text, "trade routes persist as additive campaign data and old saves default to an empty route list")
+check("var trade_routes: Array[Dictionary]" in trade_route_state_text and '"trade_routes": trade_routes' in trade_route_state_text and '_read_trade_routes(_remap_saved_trade_route_city_indices(data.get("trade_routes", []), saved_city_index_map))' in trade_route_state_text, "trade routes persist as additive campaign data, remap legacy city IDs, and default old saves to an empty route list")
 check(all(token in trade_route_state_text for token in ["func get_trade_route_quote(", "func create_trade_route(", "func is_trade_route_operational(", "func get_city_trade_income(", "MAX_TRADE_ROUTES_PER_CITY"]), "campaign state validates, builds and suspends roads while limiting per-city route connections")
 check(all(token in trade_route_ui_text for token in ["ДОРОГИ И ТОРГОВЫЕ МАРШРУТЫ", "_refresh_trade_route_controls()", "_build_trade_route()", "_draw_trade_route_roads()"]), "mobile city panel can build trade routes and strategic map renders their physical road paths")
 check(trade_route_test_path.is_file() and all(token in trade_route_test_text for token in ["route quote accepts", "build a road and activate a trade route", "both connected cities gain one gold", "trade route record survives save and load", "enemy-controlled corridor suspends"]), "trade route regression tests cover path legality, costs, income, persistence and hostile interruption")
 check("const SAVE_VERSION := 1" in trade_route_state_text, "trade route data leaves the existing save version unchanged")
+
+# Pass45: every range-based player interaction must reject malformed map positions.
+location_battle_block = campaign_state_text.split("func begin_location_battle(location_id: String) -> bool:", 1)[1].split("\nfunc ", 1)[0] if "func begin_location_battle(location_id: String) -> bool:" in campaign_state_text else ""
+location_bounds_test_text = (ROOT / "tests/campaign_location_battle_bounds_smoke_test.gd").read_text(encoding="utf-8") if (ROOT / "tests/campaign_location_battle_bounds_smoke_test.gd").is_file() else ""
+check("Vector2i(9999, 9999)" in location_battle_block
+    and "is_inside_world(player_cell)" in location_battle_block
+    and "is_inside_world(location_cell)" in location_battle_block
+    and "neutral battle rejects a location record with a missing cell coordinate" in location_bounds_test_text,
+    "neutral-location battle validates both world positions and rejects missing saved coordinates")
+leyline_assault_guard_block = campaign_state_text.split("func get_leyline_nexus_assault_block_reason(location_id: String) -> String:", 1)[1].split("\nfunc ", 1)[0] if "func get_leyline_nexus_assault_block_reason(location_id: String) -> String:" in campaign_state_text else ""
+check("is_inside_world(player_cell)" in leyline_assault_guard_block
+    and "is_inside_world(location_cell)" in leyline_assault_guard_block
+    and "does not consume its casus belli" in location_bounds_test_text
+    and "does not declare war" in location_bounds_test_text,
+    "leyline assault rejects invalid coordinates before consuming a claim or declaring war")
+check("is_inside_world(player_cell)" in campaign_state_text.split("func capture_kingdom_city(", 1)[1].split("\nfunc ", 1)[0]
+    and "is_inside_world(player_cell)" in campaign_state_text.split("func can_manage_active_city_garrison() -> bool:", 1)[1].split("\nfunc ", 1)[0]
+    and "is_inside_world(node_cell)" in campaign_state_text.split("func can_manage_leyline_garrison(location_id: String) -> bool:", 1)[1].split("\nfunc ", 1)[0]
+    and "army movement rejects an out-of-world origin" in location_bounds_test_text,
+    "city capture, army movement and garrison permissions reject out-of-world positions")
+simulator_capital_text = (ROOT / "scripts/live_world_simulator.gd").read_text(encoding="utf-8")
+simulator_capital_test_text = (ROOT / "tests/live_world_simulation_smoke_test.gd").read_text(encoding="utf-8")
+check('if not WorldGeneratorScript.is_inside_world(capital_cell):' in simulator_capital_text
+    and 'WorldGeneratorScript.array_to_cell(city.get("cell", []), Vector2i(9999, 9999)) == capital_cell' in simulator_capital_text
+    and 'foreign capital flag cannot prevent the observer from recording loss' in simulator_capital_test_text
+    and 'observer capital ownership is resolved by its stable coordinate' in simulator_capital_test_text,
+    "observer capital-loss detection is owner-specific and uses the persistent coordinate rather than foreign flags")
 
 # Army veterancy, role-specific upgrades and legacy-save compatibility.
 unit_catalog_text = (ROOT / "scripts/unit_catalog.gd").read_text(encoding="utf-8")
@@ -272,6 +344,15 @@ icon_catalog_text = icon_catalog_path.read_text(encoding="utf-8") if icon_catalo
 check(icon_catalog_path.is_file(), "central GameIconCatalog script exists")
 check(all(token in icon_catalog_text for token in ["_RESOURCE_GOLD", "_RESOURCE_FOOD", "_UNIT_INFANTRY", "_UNIT_ARCHER", "_UNIT_CAVALRY", "_MAP_CASTLE_BLUE", "_MAP_CASTLE_RED", "_MAP_CROSSED_SWORDS"]), "icon catalog covers current resource, unit and strategic marker roles")
 strategy_map_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
+terrain_renderer_path = ROOT / "scripts" / "hex_terrain_tilemap_renderer.gd"
+terrain_renderer_text = terrain_renderer_path.read_text(encoding="utf-8") if terrain_renderer_path.is_file() else ""
+cached_map_layer_path = ROOT / "scripts" / "live_world_cached_map_layer.gd"
+cached_map_layer_text = cached_map_layer_path.read_text(encoding="utf-8") if cached_map_layer_path.is_file() else ""
+perf_overlay_path = ROOT / "scripts" / "perf_overlay.gd"
+perf_overlay_text = perf_overlay_path.read_text(encoding="utf-8") if perf_overlay_path.is_file() else ""
+benchmark_path = ROOT / "scripts" / "performance_benchmark.gd"
+benchmark_text = benchmark_path.read_text(encoding="utf-8") if benchmark_path.is_file() else ""
+diplomacy_text = (ROOT / "scripts" / "diplomacy_catalog.gd").read_text(encoding="utf-8")
 check(("GameIconCatalogScript.medieval_prop_icon(\"castle_tower\")" in strategy_map_text or "GameIconCatalogScript.settlement_icon(sprite_id, true)" in strategy_map_text) and "GameIconCatalogScript.map_marker_icon(\"crossed_swords\")" in strategy_map_text, "strategic city and army markers use the supplied map icon pack")
 check("_add_icon_value(hud_resources" in strategy_map_text and "_add_icon_value(city_resources" in strategy_map_text, "HUD and city panel use iconized live resource values")
 check("button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST" in strategy_map_text, "pixel UI button icons explicitly use nearest-neighbour filtering")
@@ -357,6 +438,38 @@ check((ROOT / "tools/qa/parse_all_scripts.tscn").is_file(), "project-context par
 check((ROOT / ".github/workflows/ember-qa.yml").is_file(), "GitHub Actions QA workflow exists")
 check(not (ROOT / ".godot").exists(), "editor cache is not packaged in the source tree")
 
+# Live World autosave cadence while detached snapshots are written asynchronously.
+autosave_test_path = ROOT / "tests/live_world_autosave_cadence_smoke_test.gd"
+autosave_test_text = autosave_test_path.read_text(encoding="utf-8") if autosave_test_path.is_file() else ""
+autosave_live_text = (ROOT / "scripts/live_world.gd").read_text(encoding="utf-8") if (ROOT / "scripts/live_world.gd").is_file() else ""
+autosave_success_body = autosave_live_text.split("func _complete_live_world_save_task() -> void:", 1)[1].split("\nfunc ", 1)[0] if "func _complete_live_world_save_task() -> void:" in autosave_live_text else ""
+autosave_helper_body = autosave_live_text.split("static func _get_turns_since_saved_snapshot(", 1)[1].split("\n\n", 1)[0] if "static func _get_turns_since_saved_snapshot(" in autosave_live_text else ""
+check("_save_snapshot_turn_number: int = -1" in autosave_live_text and "_save_snapshot_turn_number = CampaignState.turn_number" in autosave_live_text,
+    "Live World records the campaign turn represented by each detached save snapshot")
+check("mini(current_turn - snapshot_turn, AUTOSAVE_TURN_INTERVAL)" in autosave_helper_body and "snapshot_turn < 1 or current_turn < snapshot_turn" in autosave_helper_body
+    and "_turns_since_save = _get_turns_since_saved_snapshot(" in autosave_success_body,
+    "successful asynchronous saves preserve turns advanced after the captured snapshot")
+check(autosave_test_path.is_file() and all(token in autosave_test_text for token in [
+    "(19, 10) == 9", "(20, 10) == 10", "(26, 10) == 10", "restored lower campaign turn",
+]), "Live World autosave cadence regression covers pending turns and interval boundary")
+lifecycle_flush_path = ROOT / "tests/live_world_lifecycle_result_flush_smoke_test.gd"
+lifecycle_flush_text = lifecycle_flush_path.read_text(encoding="utf-8") if lifecycle_flush_path.is_file() else ""
+lifecycle_boundary_body = autosave_live_text.split("func _save_live_world_at_lifecycle_boundary() -> void:", 1)[1].split("\n\nfunc ", 1)[0] if "func _save_live_world_at_lifecycle_boundary() -> void:" in autosave_live_text else ""
+lifecycle_exit_body = autosave_live_text.split("func _exit_tree() -> void:", 1)[1].split("\n\nfunc ", 1)[0] if "func _exit_tree() -> void:" in autosave_live_text else ""
+lifecycle_flush_body = autosave_live_text.split("func _flush_pending_turn_result_commit_for_lifecycle() -> void:", 1)[1].split("\n\nfunc ", 1)[0] if "func _flush_pending_turn_result_commit_for_lifecycle() -> void:" in autosave_live_text else ""
+check("_flush_pending_turn_result_commit_for_lifecycle()" in lifecycle_boundary_body
+    and lifecycle_boundary_body.find("_flush_pending_turn_result_commit_for_lifecycle()") < lifecycle_boundary_body.find("_save_live_world()")
+    and "_flush_pending_turn_result_commit_for_lifecycle()" in lifecycle_exit_body
+    and lifecycle_exit_body.find("_flush_pending_turn_result_commit_for_lifecycle()") < lifecycle_exit_body.find("_save_live_world()"),
+    "application background and scene teardown drain deferred Live World result commits before capturing the save")
+check(all(token in lifecycle_flush_body for token in [
+    "while not _pending_turn_result_items.is_empty()", "_process_turn_result_item(",
+    "_finish_turn_result_side_effects()", "_finalize_pending_turn_result_commit(",
+]), "lifecycle result flush drains queued messages and battle reports and finalizes the completed turn exactly once")
+check(lifecycle_flush_path.is_file() and all(token in lifecycle_flush_text for token in [
+    "_flush_pending_turn_result_commit_for_lifecycle", "event history", "random-event", "battle report", "repeated lifecycle flush",
+]), "Live World lifecycle regression verifies event and battle persistence and idempotent repeated flush")
+
 # Strategic world exploration: neutral sites and lightweight campaign events.
 world_location_path = ROOT / "scripts/world_location_catalog.gd"
 world_location_text = world_location_path.read_text(encoding="utf-8") if world_location_path.is_file() else ""
@@ -389,7 +502,23 @@ check(all(token in arcane_catalog_text for token in ["VICTORY_THRESHOLD := 120",
 check(all(token in campaign_state_text for token in ["arcane_victory_progress", "campaign_winner_id", "_advance_arcane_victory_race", "_apply_arcane_containment_pressure", '"campaign_winner_id": campaign_winner_id']), "campaign state advances and persists magical progress, winner and containment claims")
 check(all(token in kingdom_ai_text for token in ["arcane_victory_progress", "_get_ai_arcane_conduit_order", "ArcaneVictory.count_arcane_conduits"]), "AI kingdoms pursue magical progress and can construct arcane conduits")
 check(all(token in strategy_map_text for token in ['CampaignState.get_arcane_victory_summary()', "МАГИЧЕСКАЯ ПОБЕДА", 'top_panel.offset_bottom = UiMetrics.dp(78.0)']), "compact strategic HUD displays magical progress, leader and victory state without expanding the mobile top bar")
-check(arcane_test_path.is_file() and all(token in arcane_test_text for token in ["magical leader", "player can complete the magical ascension race", "AI kingdoms can win the magical race", "at least two magical nexus objectives"]), "arcane victory tests cover site generation, containment, player victory, AI victory and migration")
+check("func get_arcane_victory_race_status() -> Dictionary:" in campaign_state_text
+    and all(token in campaign_state_text for token in [
+        '"leader_progress"', '"player_progress"', '"containment_active"',
+        '"player_containment_claim_active"', '"containment_hint"',
+        "CONTAINMENT_LEAD_MARGIN",
+    ]), "arcane race status exposes leader, both progress values and accurate containment state without changing saved fields")
+check(all(token in strategy_map_text for token in [
+    "ArcaneVictoryRaceCard", "ProgressBar.new()", "_refresh_arcane_victory_race_card",
+    "CampaignState.get_arcane_victory_race_status()", "_arcane_race_hint_label.text",
+]), "kingdoms overview shows arcane leader, progress to victory and a contextual containment hint in a separate mobile card")
+check(arcane_test_path.is_file() and all(token in arcane_test_text for token in [
+    "magical leader", "player can complete the magical ascension race",
+    "AI kingdoms can win the magical race", "at least two magical nexus objectives",
+    "player is shown as the magical leader", "active containment threshold and lead margin",
+    "active containment claim", "final victory threshold",
+]), "arcane victory tests cover site generation, player/AI leadership, progress display, containment claim and victory")
+
 
 check(all(token in strategy_map_text for token in ["_draw_neutral_locations", "get_neutral_location_index_at", "begin_location_battle", "is_cell_explored", "cleared_by", "принадлежит королевству", "под контролем твоей державы", "_open_leyline_garrison"]), "strategic map identifies owned sites and opens garrison controls only for player-owned nodes while battles remain limited to neutral sites")
 check(all(token in strategy_map_text for token in ["_create_world_event_panel", "_refresh_world_event_panel", "_resolve_world_event_choice", "touch_target(52.0)"]), "mobile map includes two large event choice buttons")
@@ -457,6 +586,7 @@ check(all(token in diplomacy_catalog_text for token in ["player_sources: Array[V
 check(all(token in diplomacy_catalog_text for token in ["CASUS_BELLI_LIFETIME := 8", "CASUS_BELLI_CAUSES", "create_casus_belli", "get_active_casus_belli", "consume_casus_belli", "_normalize_casus_belli"]), "casus belli claims are bounded, typed, expiring and normalized for legacy saves")
 check(all(token in diplomacy_catalog_text for token in ["WAR_CALL_RESPONSE_TURNS := 3", "WAR_CALL_REFUSAL_PENALTY := 12", "_maybe_create_player_war_call", "_apply_war_call_refusal", '"call_to_war"']), "allied war calls have a three-turn deadline and explicit refusal consequences")
 check(all(token in diplomacy_catalog_text for token in ['"war_initiator_id"', '"war_target_id"', '"war_join_reason"', '"casus_belli"', '"last_war_call_turn"']), "pair diplomacy records persist the war cause, participants, claims and allied entry reason")
+check(all(token in diplomacy_catalog_text for token in ["_normalize_kingdom_reference_id", "SaveDataValidatorScript.is_integer_number", "normalized_overlord_id not in [int(pair_parts[0]), int(pair_parts[1])]", 'var war_initiator_id := _normalize_kingdom_reference_id', 'var war_target_id := _normalize_kingdom_reference_id', 'record["war_initiator_id"] = war_initiator_id', 'record["war_target_id"] = war_target_id', 'var claimant_id := _normalize_kingdom_reference_id', 'var coalition_target := _normalize_kingdom_reference_id']) and all(token in diplomacy_test_text for token in ["out-of-range war participant IDs are cleared instead of redirected", "invalid or unrelated overlord IDs are cleared instead of redirecting tribute", "non-integer diplomatic references are rejected without coercion", "preserves the player sentinel", "casus belli rejects string and non-integer kingdom references", "containment coalition rejects a string kingdom target", "filters non-integer allies", "diplomacy normalization clears a war whose attacker and target are the same realm", "eliminating a third-party war initiator clears stale references without cancelling the surviving bilateral war"]), "diplomacy normalization preserves valid sentinels and clears malformed treaty, war, claim and coalition references")
 check(all(token in campaign_state_text for token in ["get_active_casus_belli", "consume_casus_belli", "WAR_CALL_REFUSAL_PENALTY", 'action_id == "call_to_war"', '"enemy_kingdom_id"']), "campaign actions use war claims and resolve allied war calls")
 check(all(token in campaign_state_text for token in ['"call_to_war"].has(offer_action)', "SAVE_VERSION := 1"]), "pending war calls migrate through existing save data without a schema version bump")
 check('offer_action == "call_to_war"' in strategy_map_text, "diplomacy UI renders allied calls to war as a separate response request")
@@ -495,6 +625,108 @@ check(all(token in planner_text for token in [
     '"target_kind": best_target_kind', '"city_index": best_city_index',
     "var player_city_index := -1", "ConquestCatalog.GARRISON_UPKEEP_MULTIPLIER",
 ]), "war planner selects concrete city targets and budgets garrison upkeep")
+check(all(token in planner_text for token in [
+    "FIELD_ARMY_TARGET_MIN_STRENGTH_RATIO := 0.72",
+    "FIELD_ARMY_DEFENSIVE_MIN_STRENGTH_RATIO := 0.45",
+    "resolve_existing_war_target(",
+    "var may_engage_field_army := enemy_has_army and power_ratio >= minimum_army_ratio",
+    "var city_score := 80.0 - float(nearest_city_distance) * 1.7",
+]), "war planner avoids sacrificial field-army attacks while retaining independent city objectives")
+check(all(token in kingdom_ai_text for token in [
+    '"war_target_kingdom_id"', '"war_target_kind"',
+    '"war_target_lock_until_turn"', '"war_movement_status"',
+    '"war_movement_reason"', '"Не найден свободный сухопутный маршрут к цели',
+]), "AI army navigation persists the real target, locks valid marches and reports blocked land routes")
+pathfinding_smoke_text = (ROOT / "tests" / "kingdom_pathfinding_smoke_test.gd").read_text(encoding="utf-8")
+check(all(token in kingdom_ai_text for token in [
+    'static func _select_next_land_movement_step(',
+    'bool(kingdom.get("army_route_detour_active", false))',
+    'kingdom["army_route_detour_active"] = bool(movement_step.get("pathfinding_active", false))',
+    'kingdom["army_route_target_key"] = target_key',
+    '"pathfinding_active": true',
+    'kingdom["army_route_path"] = remaining_route_path',
+    '"used_cached_route": true',
+    'static func _find_land_path_cell_ids(',
+]) and all(token in pathfinding_smoke_text for token in [
+    "an army that entered detour mode keeps pathfinding active on later turns",
+    "detour mode follows the BFS route instead of reverting to the greedy neighbour choice",
+    "a valid saved route step is reused without running BFS again",
+    "a moving target invalidates the cached route and triggers a new path search",
+    "cached route cells and target survive save normalization",
+]), "AI detours reuse cached BFS routes and only replan when the next step or target changes")
+check(all(token in kingdom_ai_text for token in [
+    'var army_value: Variant = kingdom.get("army", [])',
+    'if army_value is Array and not army_value.is_empty():',
+]) and all(token in pathfinding_smoke_text for token in [
+    "a defeated empty army no longer blocks a movement cell",
+    "expansion occupancy lookup excludes an empty army marker",
+    "a deployed non-empty army still blocks its actual cell",
+]), "movement and expansion occupancy ignore empty army markers while retaining deployed armies")
+army_motion_layer_text = (ROOT / "scripts" / "live_world_army_motion_layer.gd").read_text(encoding="utf-8") if (ROOT / "scripts" / "live_world_army_motion_layer.gd").is_file() else ""
+legacy_military_overlay_contract = all(token in strategy_map_text for token in [
+    'var target_kind := str(kingdom.get("war_target_kind", ""))',
+    'target_kingdom.get("army_cell", [])',
+    'target_cities[target_city_index].get("cell", [])',
+    'var route_color := Color("#e34843") if movement_status != "blocked" else Color("#e39a42")',
+])
+detached_military_overlay_contract = all(token in strategy_map_text for token in [
+    'func _refresh_live_world_military_visual_cache() -> void:',
+    'var target_kind := str(kingdom.get("war_target_kind", ""))',
+    'target_kingdom.get("army_cell", [])',
+    'target_cities[target_city_index].get("cell", [])',
+    '"faction_color": _get_live_world_faction_color(kingdom_index)',
+    'func _get_live_world_military_route_records() -> Array[Dictionary]:',
+]) and all(token in army_motion_layer_text for token in [
+    'func _draw_war_routes(zoom: float) -> void:',
+    'var movement_status := str(record.get("movement_status", "marching"))',
+    'if movement_status == "blocked":',
+    'var arrow_tip := arrow_center + direction * arrow_length',
+    'func _draw_battle_markers(_zoom: float) -> void:',
+])
+check(legacy_military_overlay_contract or detached_military_overlay_contract, "military overlay resolves field-army/city targets and draws faction-colored routes with blocked marches")
+live_world_navigation_text = (ROOT / "scripts" / "live_world.gd").read_text(encoding="utf-8")
+check(all(token in live_world_navigation_text for token in [
+    'Марш: %s', 'Причина: %s', 'Цель: не найдена', 'полевая армия', 'target_id >= -1',
+]), "army inspection panel displays the actual objective and route status, including player targets")
+observer_simulator_text = (ROOT / "scripts" / "live_world_simulator.gd").read_text(encoding="utf-8")
+check(all(token in observer_simulator_text for token in [
+    '"war_target_kingdom_id": -99', '"war_target_kind": ""',
+    '"war_movement_status": "idle"', '"war_stall_count": 0',
+]), "Live World observer record initializes the additive navigation diagnostics safely")
+strategic_navigation_test_text = (ROOT / "tests" / "strategic_ai_smoke_test.gd").read_text(encoding="utf-8")
+check(all(token in strategic_navigation_test_text for token in [
+    "one-unit AI avoids an outmatched seven-unit field army",
+    "numerically superior AI still selects an enemy field army",
+    "a retained field-army target follows that army's current position",
+    "route diagnostics survive kingdom normalization",
+    "kingdom normalization preserves the explicit no-target sentinel",
+    "kingdom normalization preserves the player as a strategic target",
+    "kingdom normalization preserves the player as a war target",
+    "invalid strategic kingdom references are cleared instead of redirected to another realm",
+]), "strategic AI smoke test covers target sentinels, strength-aware targets, target retention and save normalization")
+kingdom_ai_normalization_text = (ROOT / "scripts" / "kingdom_ai.gd").read_text(encoding="utf-8")
+check(all(token in kingdom_ai_normalization_text for token in [
+    'target_kingdom_id != -99',
+    'target_kingdom_id != DiplomacyCatalog.PLAYER_ID',
+    'target_kingdom_id = -99',
+]), "kingdom normalization preserves no-target/player sentinels and clears dangling strategic references")
+check(all(token in kingdom_ai_normalization_text for token in [
+    "SaveDataValidatorScript.is_integer_number(target_kingdom_value)",
+    "SaveDataValidatorScript.is_integer_number(war_target_value)",
+    "candidate_war_target_id < World.KINGDOM_COUNT",
+]) and all(token in strategic_navigation_test_text for token in [
+    "campaign war targets reject the exclusive upper kingdom-count boundary",
+    "campaign kingdom target references reject string and fractional IDs without coercion",
+]), "campaign AI target normalization rejects malformed and off-by-one IDs")
+check("campaign AI normalization clears self-targets", "target_kingdom_id == index" in kingdom_ai_normalization_text and "candidate_war_target_id != index" in kingdom_ai_normalization_text and "campaign AI clears self-referential strategic and war targets" in strategic_navigation_test_text)
+diplomacy_self_target_text = (ROOT / "tests" / "diplomacy_smoke_test.gd").read_text(encoding="utf-8")
+diplomacy_elimination_text = (ROOT / "scripts" / "diplomacy_catalog.gd").read_text(encoding="utf-8")
+check("diplomacy normalizer rejects self-wars and elimination clears references to third-party war participants", "war_initiator_id == war_target_id" in diplomacy_elimination_text and 'war_initiator_id == kingdom_id or war_target_id == kingdom_id' in diplomacy_elimination_text and all(token in diplomacy_self_target_text for token in ("diplomacy normalization clears a war whose attacker and target are the same realm", "eliminating a third-party war initiator clears stale references without cancelling the surviving bilateral war")))
+check(all(token in conquest_stage_1b_test_text for token in [
+    "blocked-route fixture finds a free land starting hex",
+    "records a blocked navigation status",
+    "increments diagnostics and stores a readable reason",
+]), "conquest regression test verifies blocked-route diagnostics and event reporting")
 check(all(token in campaign_state_text for token in [
     "func set_city_defense_mode(", "func begin_player_city_defense_battle(",
     "func get_battle_player_units(", "func has_surviving_player_garrisons(",
@@ -517,6 +749,41 @@ check(all(token in conquest_stage_1b_test_text for token in [
     "AI kingdom is eliminated after losing its final city", "elimination clears formal wars",
     "city defense mode survives a campaign save and load",
 ]), "Stage 1b smoke tests cover auto/manual sieges, capture, elimination, persistence and capital-loss tracking")
+notification_catalog_text_for_capture = (ROOT / "scripts/live_world_notification_catalog.gd").read_text(encoding="utf-8")
+explicit_target_for_capture = notification_catalog_text_for_capture.split("var explicit_player_target := (", 1)[1].split("\n\t)", 1)[0] if "var explicit_player_target := (" in notification_catalog_text_for_capture else ""
+check('if _is_city_capture_action(movement)' in kingdom_ai_text
+    and 'return normalized.contains("захват") and normalized.contains("город")' in kingdom_ai_text
+    and 'action_parts.push_front(movement)' in kingdom_ai_text
+    and '_is_city_capture_action("захватил незащищённый город' in (ROOT / "tests/live_world_ai_conquest_smoke_test.gd").read_text(encoding="utf-8")
+    and 'text_value.contains("незащищённый город")' in explicit_target_for_capture
+    and 'text_value.contains("незащищенный город")' in explicit_target_for_capture
+    and 'kingdom_event_text.contains("захватил незащищённый город")' in (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
+    and 'захватил незащищённый город' in (ROOT / "tests/live_world_notification_smoke_test.gd").read_text(encoding="utf-8")
+    and 'захватил незащищенный город' in (ROOT / "tests/live_world_notification_smoke_test.gd").read_text(encoding="utf-8")
+    and 'KingdomAI._is_city_capture_action(auto_move)' in (ROOT / "tests/conquest_stage_1b_smoke_test.gd").read_text(encoding="utf-8")
+    and 'KingdomAIScript._is_city_capture_action(str(attacker_after.get("last_action", "")))' in (ROOT / "tests/live_world_ai_conquest_smoke_test.gd").read_text(encoding="utf-8")
+    and 'KingdomAIScript._is_city_capture_action(str(event))' in (ROOT / "tests/live_world_ai_conquest_smoke_test.gd").read_text(encoding="utf-8")
+    and '_is_city_capture_event(event_value)' in (ROOT / "tests/live_world_autonomous_conflict_integration_smoke_test.gd").read_text(encoding="utf-8")
+    and 'event_text.contains("захватил") and event_text.contains("город")' in (ROOT / "tests/live_world_autonomous_conflict_integration_smoke_test.gd").read_text(encoding="utf-8")
+    and 'return "Захватил город «%s» после %d ходов осады и штурма"' in kingdom_ai_text
+    and 'return "Захватил город «%s»: капитуляция после %d ходов осады"' in kingdom_ai_text,
+    "AI city-capture messages remain prioritized, retained in events and marked critical for the player in both spellings")
+check('captured_city_is_capital = defended_cell == player_capital_cell' in campaign_state_text
+    and 'conquered_city["is_capital"] = WorldGeneratorScript.is_inside_world(attacker_capital_cell) and defended_cell == attacker_capital_cell' in campaign_state_text
+    and 'captured_city_level = CityDevelopmentCatalogScript.get_city_level' in campaign_state_text
+    and "does not inherit the player's capital flag" in (ROOT / "tests/conquest_stage_1b_smoke_test.gd").read_text(encoding="utf-8"),
+    "player-city defense reports retain player capital status while AI captors receive only their own coordinate-based capital flag")
+check('CitySiegeCatalog.SIEGE_MAX_TICKS' in conquest_stage_1b_test_text
+    and 'manual_city_record["gold"] = 0' in conquest_stage_1b_test_text
+    and 'auto_city["gold"] = 0' in conquest_stage_1b_test_text
+    and 'ожидается ручной штурм' in conquest_stage_1b_test_text,
+    "Stage 1b siege fixtures advance multiple turns and exclude tribute when testing manual/automatic assault")
+smoke_runner_text = (ROOT / "tools/qa/run_smoke_tests.sh").read_text(encoding="utf-8")
+check('status -eq 0' in smoke_runner_text
+    and '--editor --path "$PROJECT_ROOT" --quit' in smoke_runner_text
+    and 'SCRIPT ERROR:|Parse Error:|TEST FAILED:' in smoke_runner_text
+    and 'ERROR: Invalid Task ID' in smoke_runner_text,
+    "smoke runner imports clean source archives before parsing and rejects explicit parser, assertion and lifecycle errors")
 
 strategic_ai_test_path = ROOT / "tests/strategic_ai_smoke_test.gd"
 strategic_ai_test_text = strategic_ai_test_path.read_text(encoding="utf-8") if strategic_ai_test_path.is_file() else ""
@@ -578,7 +845,12 @@ check(all(token in player_army_test_text for token in [
     "battle handoff uses the selected army's assigned hero",
     "legacy single-army saves migrate to one army record",
     "save/load restores the independent army roster",
-]), "player army smoke tests cover splitting, assignments, recruitment, battle handoff and save migration")
+    "non-selected besieging army continues player siege",
+    "lost besieging army cancels only its own siege",
+    "legacy player siege binds to the adjacent army exactly once",
+    "final player assault activates the army that owns the siege",
+    "player siege is cancelled immediately when peace is signed",
+]), "player army smoke tests cover splitting, assignments, recruitment, battle handoff, save migration and siege ownership")
 
 
 # Stage VI: persistent hero equipment, deterministic loot and shared combat stat calculation.
@@ -637,12 +909,12 @@ check(all(token in (ROOT / "tests" / "settlement_economy_smoke_test.gd").read_te
 check(all(token in (ROOT / "tests" / "settlement_economy_smoke_test.gd").read_text(encoding="utf-8") for token in ["state.save_campaign()", "restored_state.load_campaign()", "v1 save round-trip"]), "settlement smoke test verifies outpost persistence across a save/load round-trip")
 check(all(token in (ROOT / "tests" / "settlement_economy_smoke_test.gd").read_text(encoding="utf-8") for token in ["KingdomAI._try_annex_ai_outpost", "KingdomAI._try_found_ai_outpost", "break its gold reserve"]), "settlement smoke test covers AI annexation and reserve protection")
 
-check("MAP_MOTION_DETAIL_COOLDOWN_MS := 160" in strategy_map_perf_text, "map motion detail cooldown is explicitly bounded")
+check("MAP_MOTION_DETAIL_COOLDOWN_MS := 250" in strategy_map_perf_text, "map motion detail cooldown is explicitly bounded")
 check(all(token in strategy_map_perf_text for token in [
     "func _mark_map_motion()",
     "func _process(_delta: float)",
     "if not _map_motion_active:",
-    "if not CampaignState.is_cell_visible(cell):",
+    "if not _is_map_cell_visible(cell):",
     "_mark_map_motion()",
 ]), "map drag uses a temporary low-cost render mode while preserving fog-of-war visibility")
 
@@ -691,11 +963,132 @@ check(all(token in strategy_map_text for token in [
 ]), "mobile city panel exposes garrison transfers and city assault entry points")
 check("if cities.is_empty():" in kingdom_ai_text and 'kingdom["alive"] = false' in kingdom_ai_text and "DiplomacyCatalog.eliminate_kingdom" in kingdom_ai_text,
     "cityless AI realms are eliminated and diplomatic state is cleaned after losing their final city")
+pass52_elimination_test_path = ROOT / "tests" / "pass52_eliminated_kingdom_own_orders_smoke_test.gd"
+pass52_elimination_test_text = pass52_elimination_test_path.read_text(encoding="utf-8") if pass52_elimination_test_path.is_file() else ""
+check(
+    "static func clear_eliminated_kingdom_orders(" in kingdom_ai_text
+    and kingdom_ai_text.count("clear_eliminated_kingdom_orders(") >= 4
+    and "KingdomAIScript.clear_eliminated_kingdom_orders(kingdom)" in campaign_state_text
+    and all(token in pass52_elimination_test_text for token in [
+        '_check_orders_cleared(kingdoms[1], "AI capture path")',
+        '_check_orders_cleared(state.kingdoms[1], "CampaignState capture path")',
+        '_check_orders_cleared(cityless_kingdoms[1], "cityless turn cleanup path")',
+        '_check_orders_cleared(saved_dead_kingdoms[1], "legacy dead-save normalization path")',
+        'prefix + ": independent strategic target cleared"',
+        'prefix + ": neutral target cleared"',
+        'prefix + ": cached route cleared"',
+        'prefix + ": last army move turn cleared"',
+        'prefix + ": pending player siege cleared"',
+    ]),
+    "eliminated realms drop outgoing war, strategic, neutral and cached-route references across all death/load paths",
+)
+pass53_diplomacy_test_path = ROOT / "tests" / "pass53_dead_kingdom_diplomacy_load_cleanup_smoke_test.gd"
+pass53_diplomacy_test_text = pass53_diplomacy_test_path.read_text(encoding="utf-8") if pass53_diplomacy_test_path.is_file() else ""
+pass53_dead_kingdom_branch = kingdom_ai_text.split("static func normalize_loaded_kingdom_references(", 1)[1].split("static func _normalize_loaded_city_siege_state(", 1)[0] if "static func normalize_loaded_kingdom_references(" in kingdom_ai_text else ""
+check("DiplomacyCatalog.eliminate_kingdom(" in pass53_dead_kingdom_branch
+    and "source_index, kingdoms.size(), maxi(1, turn_number)" in pass53_dead_kingdom_branch
+    and "_cleanup_pending_offers_for_eliminated_kingdoms()" in campaign_state_text
+    and all(token in pass53_diplomacy_test_text for token in [
+        "loaded dead realm no longer retains an active war",
+        "loaded dead realm is removed from casus belli",
+        "loaded dead realm is removed from surviving coalition ally list",
+        "offers from or targeting eliminated realms are removed on load",
+        "unrelated pending diplomacy offer remains available",
+    ]), "Pass53 removes dead-realm diplomatic ties, coalition references and pending offers during load normalization")
+pass54_owned_entities_test_path = ROOT / "tests" / "pass54_eliminated_kingdom_owned_entities_load_cleanup_smoke_test.gd"
+pass54_owned_entities_test_text = pass54_owned_entities_test_path.read_text(encoding="utf-8") if pass54_owned_entities_test_path.is_file() else ""
+pass54_dead_kingdom_branch = kingdom_ai_text.split("static func normalize_loaded_kingdom_references(", 1)[1].split("static func _normalize_loaded_city_siege_state(", 1)[0] if "static func normalize_loaded_kingdom_references(" in kingdom_ai_text else ""
+check(all(token in pass54_dead_kingdom_branch for token in [
+    'kingdom["cities"] = []',
+    'kingdom["army"] = []',
+    'kingdom["outposts"] = []',
+    'kingdom["arcane_victory_progress"] = 0',
+    'clear_eliminated_kingdom_orders(kingdom)',
+    'DiplomacyCatalog.eliminate_kingdom(',
+]) and all(token in pass54_owned_entities_test_text for token in [
+    "eliminated realm cannot retain stale owned cities",
+    "eliminated realm cannot retain stale field armies",
+    "eliminated realm cannot retain stale outposts",
+    "living realm cities remain unchanged",
+    "living realm army remains unchanged",
+]), "Pass54 strips stale cities, armies, outposts and victory progress from eliminated realms during load")
+pass55_city_transfer_test_path = ROOT / "tests" / "campaign_capture_city_state_transfer_smoke_test.gd"
+pass55_city_transfer_test_text = pass55_city_transfer_test_path.read_text(encoding="utf-8") if pass55_city_transfer_test_path.is_file() else ""
+pass55_city_transfer_block = campaign_state_text.split("func capture_kingdom_city(", 1)[1].split("\nfunc ", 1)[0] if "func capture_kingdom_city(" in campaign_state_text else ""
+check(all(token in pass55_city_transfer_block for token in [
+    'conquered["loyalty"] = clampi(',
+    'conquered["event_growth_progress"] = clampf(',
+    'conquered["event_loyalty_progress"] = clampf(',
+    'conquered["active_random_events"] = active_random_events_value.duplicate(true)',
+    'conquered["siege_state"] = {}',
+]) and all(token in pass55_city_transfer_test_text for token in [
+    "captured city preserves its loyalty value",
+    "captured city preserves pending random-event growth progress",
+    "captured city preserves pending random-event loyalty progress",
+    "captured city preserves active random events and their remaining state",
+    "captured city does not inherit the former owner's siege state",
+    "captured city does not restore a defeated garrison",
+]), "Pass55 preserves settlement loyalty and active random-event state while clearing defeated defense state on player capture")
+pass56_manual_defense_test_path = ROOT / "tests" / "pass56_manual_defense_capture_smoke_test.gd"
+pass56_manual_defense_test_text = pass56_manual_defense_test_path.read_text(encoding="utf-8") if pass56_manual_defense_test_path.is_file() else ""
+pass56_manual_defense_block = campaign_state_text.split('elif battle_target_type == "player_city_defense"', 1)[1].split("\n\telif ", 1)[0] if 'elif battle_target_type == "player_city_defense"' in campaign_state_text else ""
+check('conquered_city["siege_state"] = {}' in pass56_manual_defense_block and all(token in pass56_manual_defense_test_text for token in [
+    "transferred city clears the obsolete siege state",
+    "manual-defense capture preserves settlement loyalty",
+    "manual-defense capture preserves active settlement events",
+    "manual-defense survivors fill only the normal capped occupation garrison",
+    "manual-defense survivors beyond the garrison cap remain in the field army",
+ ]), "Pass56 clears former-owner siege state when manual city defense transfers ownership while preserving settlement data and army split")
+pass57_orphan_siege_test_path = ROOT / "tests" / "pass57_orphan_siege_manual_defense_return_smoke_test.gd"
+pass57_orphan_siege_test_text = pass57_orphan_siege_test_path.read_text(encoding="utf-8") if pass57_orphan_siege_test_path.is_file() else ""
+pass57_pending_marker = 'var pending_siege_value: Variant = kingdom.get("pending_player_siege", {})'
+pass57_pending_index = kingdom_ai_text.find(pass57_pending_marker)
+pass57_early_return_index = kingdom_ai_text.find("return events", pass57_pending_index) if pass57_pending_index >= 0 else -1
+pass57_cleanup_index = kingdom_ai_text.find("_cleanup_orphaned_sieges(kingdoms, player_cities, player_cell)", pass57_pending_index) if pass57_pending_index >= 0 else -1
+check(pass57_cleanup_index >= 0 and pass57_early_return_index > pass57_cleanup_index and all(token in pass57_orphan_siege_test_text for token in [
+    "orphan siege owned by an eliminated attacker is cleared before the manual-defense early return",
+    "valid siege from a living adjacent army remains intact",
+    "early return preserves the pending player-defense request",
+]), "Pass57 clears orphaned AI sieges before pausing for manual player defense without cancelling valid active sieges")
+
+pass58_territory_capital_test_path = ROOT / "tests" / "pass58_territory_capital_flag_smoke_test.gd"
+pass58_territory_capital_test_text = pass58_territory_capital_test_path.read_text(encoding="utf-8") if pass58_territory_capital_test_path.is_file() else ""
+check('var is_capital := bool(city.get("is_capital", city_index == 0))' in territory_text and "var influence_city_index := 0 if is_capital else 1" in territory_text and '"is_capital": cell == player_capital_cell' in campaign_state_text and all(token in pass58_territory_capital_test_text for token in [
+    "CampaignState marks a reindexed non-capital by its saved historical capital coordinate",
+    "surviving non-capital at array index zero does not inherit",
+    "explicitly flagged capital keeps its extra influence radius",
+    "AI realm's surviving non-capital at array index zero",
+ ]), "Pass58 territorial influence follows the persistent capital flag after city-array reindexing for player and AI settlements")
+pass59_hero_assignment_test_path = ROOT / "tests" / "pass59_hero_city_assignment_capture_smoke_test.gd"
+pass59_hero_assignment_test_text = pass59_hero_assignment_test_path.read_text(encoding="utf-8") if pass59_hero_assignment_test_path.is_file() else ""
+pass59_remap_start = kingdom_ai_text.find("static func remap_hero_city_assignment_after_city_removal(")
+pass59_remap_end = kingdom_ai_text.find("\n\nstatic func ", pass59_remap_start + 1) if pass59_remap_start >= 0 else -1
+pass59_remap_body = kingdom_ai_text[pass59_remap_start:pass59_remap_end] if pass59_remap_end > pass59_remap_start else ""
+check(pass59_remap_start >= 0 and "remap_hero_city_assignment_after_city_removal(defender, removed_city_index)" in kingdom_ai_text and all(token in pass59_hero_assignment_test_text for token in [
+    "AI capture decrements the assigned city index when an earlier city is removed",
+    "hero assigned to the captured city moves to the surviving field army",
+    "an eliminated realm's active hero no longer points to a nonexistent city",
+    "player capture remaps the AI hero's surviving city index",
+]) and all(token in pass59_remap_body for token in [
+    'progression["location_id"] = str(remapped_city_index)',
+    'progression["location_type"] = "army"',
+    'progression["location_id"] = "-1"',
+ ]), "Pass59 remaps Live World AI hero city assignments after city-array compaction for AI and player conquest paths")
+
+hero_progression_test_path = ROOT / "tests" / "live_world_hero_progression_smoke_test.gd"
+hero_progression_test_text = hero_progression_test_path.read_text(encoding="utf-8") if hero_progression_test_path.is_file() else ""
+check(hero_progression_test_text.count('"hero": prisoner.duplicate(true)') >= 4
+    and "ransom scenario uses an isolated captive hero fixture" in hero_progression_test_text
+    and 'str(prisoner.get("live_world_progression", {}).get("status", "")) == "captured"' in hero_progression_test_text,
+    "Live World hero progression ransom/escape tests use independent prisoner fixtures and preserve the source fixture")
+
 check(all(token in conquest_stage_test_text for token in [
-    "does not reduce total military upkeep", "last field squad cannot be stranded",
-    "city cannot be assaulted while its kingdom still has a field army", "city defense uses the existing tactical battle state",
-    "conquered city is removed from the former kingdom", "empty city garrisons do not start",
-    "final city is not silently recreated", "cityless defeated realm is eliminated safely during turn processing",
+    "moving a squad into a garrison does not reduce total military upkeep",
+    "the last field squad cannot be stranded inside a city",
+    "a city cannot be assaulted while its kingdom still has a field army",
+    "the player can manage the active city garrison while adjacent to its city",
+    "a conquered final city is not silently recreated by legacy normalization",
+    "a cityless defeated realm is eliminated safely during turn processing",
 ]), "Stage 1a smoke tests cover garrison management, upkeep and player city capture")
 check("func get_kingdom_field_army_units(" in campaign_state_text and "get_kingdom_field_army_units(enemy_kingdom_id)" in strategy_map_text,
     "strategic-map assaults require the defending field army to be defeated first")
@@ -900,10 +1293,10 @@ check(hero_settings_test_path.is_file() and all(token in hero_settings_test_text
     'saved_enabled.get_value("gameplay", "hero_abilities_enabled_v2", false)',
 ]), "hero ability settings smoke test covers the checkbox and both saved states")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_create_ability_dock(root)" in hero_combat_text
-    and "if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
-    and "_enemy_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
+    and "if not player_ability_hero.is_empty():\n\t\t\t_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
+    and "if not enemy_ability_hero.is_empty():\n\t\t\t_enemy_hero_ability_system = HeroAbilitySystemScript.new()" in hero_combat_text
     and "HeroAbilityBattlePolicyScript.choose_live_activation(" in hero_combat_text,
-    "B1 player HUD remains feature-gated and B3 initializes a separate live enemy commander ability system")
+    "B1 player HUD remains feature-gated and B3 initializes separate commander ability systems from battle participants")
 check("if HeroAbilityCatalogScript.is_feature_enabled():\n\t\t_activate_hero_ability(HeroAbilityCatalogScript.ABILITY_RALLY)" in hero_combat_text
     and "unit.activate_rally()" in hero_combat_text and "rally_cooldown_timer" in hero_battle_unit_text,
     "feature-off mode retains the v0.42-rc3 legacy commander Rally path and its existing combat timers")
@@ -1088,10 +1481,10 @@ check("CommanderSpriteLibraryScript.get_frames(team)" in battle_unit_text and "r
 check("func play_commander_ability_animation(" in battle_unit_text and "commander.play_commander_ability_animation(ability_id)" in hero_combat_text, "hero ability activation is wired to commander animation states")
 commander_test_path = ROOT / "tests/commander_sprite_library_smoke_test.gd"
 commander_test_text = commander_test_path.read_text(encoding="utf-8") if commander_test_path.is_file() else ""
-check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "source-only"]), "commander integration smoke test covers both playable art and source-only mode")
+check(commander_test_path.is_file() and all(token in commander_test_text for token in ["super_attack", "magic_cast", "AnimatedSprite3D", "same-faction warrior fallback"]), "commander integration smoke test covers dedicated art, warrior fallback and source-only mode")
 check("assets/combat/commanders/*.png" in sprite_gitignore and (commander_root / "ASSET_CREDITS.txt").is_file(), "derived commander binaries are kept out of the public source repository with attribution")
-check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast"]), "playable release packager requires all commander sprite strips")
-check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast"]), "combat art policy documents the dedicated commander runtime")
+check(all(token in sprite_packager_text for token in ["commander_anim_manifest.json", "COMMANDER_ROOT", "super_attack", "magic_cast", "same-faction warrior fallback", "incomplete"]), "playable release packager validates optional commander strips and the faction-warrior fallback")
+check(all(token in sprite_policy_text for token in ["assets/combat/commanders/", "super_attack", "magic_cast", "same-faction Tiny Swords warrior frames"]), "combat art policy documents dedicated commander art and the same-faction fallback")
 check(all(token in sprite_integration_text for token in ["commander_sprite_library.gd", "hero_breakthrough", "hero_fear"]), "commander integration guide documents the ability animation mapping")
 check(all((ROOT / name).is_file() for name in [
     "COMMANDER_ANDROID_ACCEPTANCE.md", "COMMANDER_INTEGRATION_REPORT.txt",
@@ -1271,22 +1664,1079 @@ check(leyline_retake_test_path.is_file()
     "v0.46 B smoke test covers assault gates, claim consumption, battle loss/win, reward suppression and save compatibility")
 
 
-# CI must remain source-only: never fetch, restore or recover excluded runtime atlases.
-workflow_root = ROOT.parent / ".github" / "workflows"
+# Standard CI stays source-only. A separate owner-authorized workflow restores
+# manifest-matched art into an ephemeral runner solely to build an integrated test ZIP.
+workflow_root = ROOT / ".github" / "workflows"
+if not workflow_root.is_dir():
+    workflow_root = ROOT.parent / ".github" / "workflows"
 package_workflow_path = workflow_root / "package.yml"
 godot_qa_workflow_path = workflow_root / "ember-qa.yml"
+playable_workflow_path = workflow_root / "playable-artifact.yml"
 package_workflow_text = package_workflow_path.read_text(encoding="utf-8") if package_workflow_path.is_file() else ""
 godot_qa_workflow_text = godot_qa_workflow_path.read_text(encoding="utf-8") if godot_qa_workflow_path.is_file() else ""
-check(package_workflow_path.is_file()
-    and "branches: [main, 'release/**']" in package_workflow_text
-    and "gh release download v0.38.2" not in package_workflow_text
-    and "Restore licensed Tiny Swords atlas" not in package_workflow_text
-    and "Recover the original Tiny Swords atlas" not in package_workflow_text,
-    "package workflow runs on main/release only and never restores or recovers excluded runtime art")
+playable_workflow_text = playable_workflow_path.read_text(encoding="utf-8") if playable_workflow_path.is_file() else ""
+if package_workflow_path.is_file():
+    check("branches: [main, 'release/**']" in package_workflow_text
+        and "gh release download v0.38.2" not in package_workflow_text
+        and "Restore licensed Tiny Swords atlas" not in package_workflow_text
+        and "Recover the original Tiny Swords atlas" not in package_workflow_text,
+        "standard package workflow remains source-only and does not restore excluded runtime art")
+else:
+    check(godot_qa_workflow_path.is_file() and not playable_workflow_path.exists(),
+        "packaged source contains the standard QA workflow only and no private playable-artifact workflow")
 check(godot_qa_workflow_path.is_file()
     and "gh release download v0.38.2" not in godot_qa_workflow_text
     and "Restore licensed Tiny Swords atlas" not in godot_qa_workflow_text,
-    "Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+    "standard Godot QA validates the checked-out source without downloading the v0.38.2 atlas")
+if playable_workflow_path.is_file():
+    check("gh release download v0.38.2" in playable_workflow_text
+        and "ee07ed04f8856859af89590f3412b5865959d9ac19bd2f669268778eed45cf00" in playable_workflow_text
+        and "ff3b8b74ccf36c4c1cbc3d800acae42a9bbf047c774689fbec39073e81e95c2b" in playable_workflow_text
+        and "$RUNNER_TEMP/ember-tiny-swords" in playable_workflow_text
+        and "package_playable_release.sh" in playable_workflow_text
+        and "Project-Ember-v0.46-PR36-playable" in playable_workflow_text,
+        "separate playable-artifact workflow restores verified art only in ephemeral CI and uploads the integrated Godot ZIP")
+else:
+    check(not playable_workflow_path.exists(),
+        "packaged source does not bundle a separate playable-artifact publishing workflow")
+
+# v0.47 Stage 1: autonomous Live World observer mode.
+live_world_script_path = ROOT / "scripts" / "live_world.gd"
+live_world_simulator_path = ROOT / "scripts" / "live_world_simulator.gd"
+live_world_scene_path = ROOT / "scenes" / "live_world.tscn"
+live_world_test_path = ROOT / "tests" / "live_world_simulation_smoke_test.gd"
+live_world_test_scene_path = ROOT / "tests" / "live_world_simulation_smoke_test.tscn"
+live_world_text = live_world_script_path.read_text(encoding="utf-8") if live_world_script_path.is_file() else ""
+live_world_simulator_text = live_world_simulator_path.read_text(encoding="utf-8") if live_world_simulator_path.is_file() else ""
+live_world_test_text = live_world_test_path.read_text(encoding="utf-8") if live_world_test_path.is_file() else ""
+check(live_world_scene_path.is_file()
+    and "StrategyMapScene.instantiate()" in live_world_text
+    and "live_world_observer_mode" in live_world_simulator_text
+    and 'SAVE_PATH := "user://live_world_save.json"' in live_world_text,
+    "Live World provides a separate observer scene, map renderer and isolated save path")
+check("OBSERVER_KINGDOM_ID := WorldGeneratorScript.KINGDOM_COUNT" in live_world_simulator_text
+    and "KingdomAIScript.process_turns(" in live_world_simulator_text
+    and "DiplomacyCatalogScript.process_turn(" in live_world_simulator_text
+    and "create_initial_relations(" in live_world_simulator_text,
+    "Live World runs ten autonomous realms through the existing AI and diplomacy pipeline")
+battle_panel_test_path = ROOT / "tests" / "live_world_battle_panel_smoke_test.gd"
+battle_panel_test_text = battle_panel_test_path.read_text(encoding="utf-8") if battle_panel_test_path.is_file() else ""
+check("battle_reports: Array[Dictionary]" in live_world_simulator_text
+    and '"battles": battle_reports' in live_world_simulator_text
+    and "_append_ai_battle_report(" in (ROOT / "scripts" / "kingdom_ai.gd").read_text(encoding="utf-8")
+    and "LiveWorldBattleOverlay" in live_world_text
+    and "_show_next_battle()" in live_world_text
+    and "pending_battles" in live_world_text
+    and "set_live_world_overview" in live_world_text
+    and "_is_map_cell_visible" in (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+    and "set_live_world_overview" in (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+    and "LIVE_WORLD_ZOOM_MAX := 0.56" in (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+    and "func _should_show_city_labels(city_index: int, is_capital: bool = false)" in (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+    and "observer capitals gain readable labels at detail zoom" in battle_panel_test_text
+    and battle_panel_test_path.is_file()
+    and "a detected battle opens a battle summary notification" in battle_panel_test_text
+    and "a battle notification does not pause autonomous world simulation" in battle_panel_test_text,
+    "Live World captures autonomous AI battles, displays non-blocking reports and regression-tests its queue")
+check('func _get_simulation_turn_interval() -> float:' in live_world_text
+    and '_last_turn_duration_ms * 0.0034' not in live_world_text
+    and ('if _simulation_running and _simulation_task_id < 0:' in live_world_text[live_world_text.find('func _process(delta: float) -> void:'):live_world_text.find('func _get_simulation_turn_interval()', live_world_text.find('func _process(delta: float) -> void:'))] or 'if _simulation_running and _simulation_task_id < 0 and _save_snapshot_task_id < 0:' in live_world_text[live_world_text.find('func _process(delta: float) -> void:'):live_world_text.find('func _get_simulation_turn_interval()', live_world_text.find('func _process(delta: float) -> void:'))])
+    and '_turn_accumulator = 0.0' in live_world_text[live_world_text.find('func _process(delta: float) -> void:'):live_world_text.find('func _get_simulation_turn_interval()', live_world_text.find('func _process(delta: float) -> void:'))]
+    and 'WorkerThreadPool.is_task_completed(_simulation_task_id)' in live_world_text
+    and 'the default simulation interval is fixed by the selected game speed, not worker processing time' in live_world_test_text,
+    "Live World applies a fresh x1/x2/x4 cooldown after worker turns instead of accumulating an AI backlog")
+check(all(token in live_world_test_text for token in [
+    'for _startup_frame in range(7200):',
+    'CampaignStartupLoadingOverlay',
+    'CampaignState finishes its asynchronous startup before the Live World fixture replaces campaign state',
+    'for _frame_index in range(7200):',
+    'live_scene.get_node_or_null("StrategyMap") is Node2D',
+    'live_scene.get_node_or_null("LiveWorldOverlay") is CanvasLayer',
+    'live_scene.set("_adaptive_turn_interval_seconds", 0.0)',
+    'live_scene.set("_turn_interval", 1.15)',
+]), "Live World scene regression waits for asynchronous map bootstrap and isolates x1/x2/x4 arithmetic from adaptive turn floors")
+legacy_settlement_growth_contract = all(token in live_world_simulator_text for token in [
+        "CityDevelopmentCatalogScript",
+        "_capture_city_development_levels(combined)",
+        "_collect_city_development_events(combined, previous_city_levels)",
+        "Поселение «%s» державы «%s» выросло до уровня «%s»."
+    ]) and "settlement development emits a city milestone" in live_world_test_text
+live_world_settlement_growth_contract = all(token in live_world_text for token in [
+        'func _capture_live_world_settlement_levels() -> Dictionary:',
+        'CityDevelopmentCatalogScriptForLiveWorld.get_city_level(population)',
+        'func _append_city_level_events(previous_levels: Dictionary) -> void:',
+        '_append_city_level_events(previous_city_levels)',
+        'func _record_kingdom_history_point() -> void:',
+        'level_name := "Город" if new_level == 2 else "Метрополия"'
+    ])
+settlement_visual_tier_contract = all(token in strategy_map_text for token in [
+        '"development_level": development_level',
+        'development_level: int = 1',
+        'if city_level >= 2:',
+        'if city_level >= 3:'
+    ])
+check((legacy_settlement_growth_contract or live_world_settlement_growth_contract) and settlement_visual_tier_contract,
+    "Live World reports settlement growth and visualizes city and metropolis development tiers")
+check(all(token in live_world_simulator_text for token in [
+        '"phase_usec"',
+        '"diplomacy": diplomacy_usec',
+        '"kingdom_ai": kingdom_ai_usec',
+        '"finalization": finalization_usec'
+    ]) and all(token in live_world_text for token in [
+        'Симуляция · дипломатия',
+        'Симуляция · ИИ держав',
+        'Симуляция · магия и синхронизация'
+    ]), "Live World reports simulation subphase costs to isolate rare AI processing spikes")
+event_kingdom_save_worker_text = (ROOT / "scripts" / "live_world_save_worker.gd").read_text(encoding="utf-8") if (ROOT / "scripts" / "live_world_save_worker.gd").is_file() else ""
+history_chart_text = (ROOT / "scripts" / "live_world_history_chart.gd").read_text(encoding="utf-8") if (ROOT / "scripts" / "live_world_history_chart.gd").is_file() else ""
+check(all(token in live_world_text for token in [
+    'func _set_event_filter(category: String) -> void:',
+    'func _refresh_event_feed_ui() -> void:',
+    'func _open_kingdoms_overview() -> void:',
+    'func _show_kingdom_detail(kingdom_id: int) -> void:',
+    'AUTOSAVE_TURN_INTERVAL := 10',
+    'MAX_KINGDOM_HISTORY_POINTS := 100',
+    'NOTIFICATION_APPLICATION_PAUSED',
+    'NOTIFICATION_WM_CLOSE_REQUEST',
+]) and all(token in event_kingdom_save_worker_text for token in [
+    'func capture_save_snapshot(source_payload: Dictionary) -> void:',
+    'func write_save_snapshot(',
+    'func read_save_snapshot(',
+    'DirAccess.rename_absolute(temp_path, destination_path)',
+]) and all(token in history_chart_text for token in [
+    'func set_history(records: Array, kingdom_id: int) -> void:',
+    'while _population_values.size() > 100:',
+]), "v0.52.7 event filters, kingdom overview, 100-turn chart and background save/recovery helpers are integrated")
+battle_apply_start = live_world_text.find("if not _battle_queue.is_empty() and is_instance_valid(_battle_overlay)")
+battle_apply_end = live_world_text.find("if is_instance_valid(_map):", battle_apply_start) if battle_apply_start >= 0 else -1
+battle_apply_block = live_world_text[battle_apply_start:battle_apply_end] if battle_apply_start >= 0 and battle_apply_end > battle_apply_start else ""
+check('_simulation_running = true' in live_world_text[live_world_text.find('func _load_live_world()'):live_world_text.find('func _advance_one_turn()', live_world_text.find('func _load_live_world()'))]
+    and 'battle notification does not pause autonomous world simulation' in battle_panel_test_text
+    and '_simulation_running = false' not in battle_apply_block,
+    "loading a saved observer world and reporting AI battles never silently pause the simulation")
+check('Control.MOUSE_FILTER_IGNORE' in live_world_text[live_world_text.find('func _create_battle_overlay('):live_world_text.find('func _show_next_battle(', live_world_text.find('func _create_battle_overlay('))]
+    and '_map.call("set_touch_ui_root", _live_world_ui_root)' in live_world_text
+    and 'Live World registers its separate CanvasLayer HUD as a touch UI root' in battle_panel_test_text
+    and 'battle-card touches are classified as UI, not map gestures' in battle_panel_test_text
+    and 'map touch input remains available outside the battle card' in battle_panel_test_text,
+    "Live World registers its separate HUD for touch routing while leaving map input active outside battle cards")
+kingdom_ai_battle_text = (ROOT / "scripts" / "kingdom_ai.gd").read_text(encoding="utf-8")
+combat_test_battle_text = (ROOT / "scripts" / "combat_test.gd").read_text(encoding="utf-8")
+app_session_battle_text = (ROOT / "scripts" / "app_session.gd").read_text(encoding="utf-8")
+check("attacker_force.duplicate(true)" in kingdom_ai_battle_text
+    and "defender_force.duplicate(true)" in kingdom_ai_battle_text
+    and "attacker_leader.duplicate(true)" in kingdom_ai_battle_text
+    and "defender_upgrades.duplicate(true)" in kingdom_ai_battle_text,
+    "Live World battle reports preserve exact pre-battle rosters, leaders and upgrade snapshots")
+check("CombatTestScene.instantiate()" in live_world_text
+    and "_watch_active_battle()" in live_world_text
+    and "ПОСМОТРЕТЬ БОЙ" in live_world_text
+    and "_battle_visual_scene" in live_world_text
+    and "live_world_battle_preview" in app_session_battle_text,
+    "Live World launches a real production tactical scene using temporary observer-only battle data")
+check("_live_world_preview_mode" in combat_test_battle_text
+    and "_spawn_army_from_records(PLAYER_TEAM" in combat_test_battle_text
+    and "_spawn_army_from_records(ENEMY_TEAM" in combat_test_battle_text
+    and '"В МИР"' in combat_test_battle_text
+    and '"aborted": true' in combat_test_battle_text
+    and "не изменены" in live_world_text,
+    "Tactical viewer runs autonomous combat, supports safe early return and does not commit campaign battle results")
+check("production 3D tactical battle scene" in battle_panel_test_text
+    and "live tactical AI" in battle_panel_test_text
+    and "autonomous world simulation continues while the separate tactical replay is open" in battle_panel_test_text
+    and "persists exact attacker and defender rosters" in battle_panel_test_text,
+    "Live World tactical-viewer regression covers launch, autonomous movement, persistence and save isolation")
+check("func _capture_campaign_state()" in live_world_text
+    and live_world_text.count("func _capture_campaign_state()") == 1
+    and "func _restore_campaign_state()" in live_world_text
+    and live_world_text.count("func _restore_campaign_state()") == 1
+    and "_save_live_world()" in live_world_text
+    and "_restore_campaign_state()" in live_world_text,
+    "Live World snapshots and restores campaign state and maintains its separate autosave")
+check(live_world_test_path.is_file()
+    and live_world_test_scene_path.is_file()
+    and "advances a complete turn" in live_world_test_text
+    and "normal campaign save protected" in live_world_test_text,
+    "Live World regression test covers ten-kingdom setup, turn progression and save protection")
+
+
+# v0.50 Stage B: Live World touch navigation and map camera bounds.
+touch_router_path = ROOT / "scripts" / "touch_gesture_router.gd"
+touch_router_text = touch_router_path.read_text(encoding="utf-8") if touch_router_path.is_file() else ""
+strategy_map_text = (ROOT / "scripts" / "strategy_map.gd").read_text(encoding="utf-8")
+map_gesture_test_path = ROOT / "tests" / "live_world_map_gestures_smoke_test.gd"
+map_gesture_test_scene_path = ROOT / "tests" / "live_world_map_gestures_smoke_test.tscn"
+map_gesture_test_text = map_gesture_test_path.read_text(encoding="utf-8") if map_gesture_test_path.is_file() else ""
+check("_create_touch_gesture_router(self, null)" in strategy_map_text
+    and 'if OS.has_feature("mobile") or AppSession.live_world_mode:' in strategy_map_text
+    and 'var drag_callback := Callable(self, "_on_mobile_map_drag")' in strategy_map_text
+    and "if not _gesture_router.drag.is_connected(drag_callback):" in strategy_map_text
+    and "_gesture_router.drag.connect(drag_callback)" in strategy_map_text
+    and 'var pinch_callback := Callable(self, "_on_mobile_map_pinch")' in strategy_map_text
+    and "if not _gesture_router.pinch.is_connected(pinch_callback):" in strategy_map_text
+    and "_gesture_router.pinch.connect(pinch_callback)" in strategy_map_text,
+    "Live World creates and connects the touch router through guarded Callable signals without the regular campaign HUD")
+check("func add_ui_root(control: Control) -> void:" in touch_router_text
+    and "additional_ui_roots" in touch_router_text
+    and "_control_tree_hits(control, position)" in touch_router_text
+    and "set_touch_ui_root" in live_world_text
+    and "_gesture_router.add_ui_root(overlay_control)" in strategy_map_text,
+    "Live World status, event, transport and profiler overlays are excluded from map gestures")
+check("func _clamp_live_world_camera() -> void:" in strategy_map_text
+    and "get_active_world_radius()" in strategy_map_text
+    and "_clamp_live_world_camera()" in strategy_map_text,
+    "Live World camera movement is clamped to the active generated world bounds")
+check("_camera_center_world = _screen_to_world(_live_world_pending_double_tap_position)" in strategy_map_text
+    and "_map_zoom = clampf(_map_zoom * 1.22" in strategy_map_text
+    and "_live_world_pending_double_tap = true" in strategy_map_text,
+    "Live World double tap zooms toward and centers the touched map position")
+check(map_gesture_test_path.is_file()
+    and map_gesture_test_scene_path.is_file()
+    and "one-finger drag moves the Live World camera" in map_gesture_test_text
+    and "two-finger pinch zooms toward the pinch center" in map_gesture_test_text
+    and "dragging a transport control never pans the map" in map_gesture_test_text
+    and "camera is clamped to the active world bounds" in map_gesture_test_text,
+    "Stage B includes scene-based regressions for touch pan, pinch zoom, HUD exclusion and camera bounds")
+
+# v0.51 Stage C: Live World information directory, entity inspection and strategic map layers.
+info_test_path = ROOT / "tests" / "live_world_information_panels_smoke_test.gd"
+info_test_scene_path = ROOT / "tests" / "live_world_information_panels_smoke_test.tscn"
+info_test_text = info_test_path.read_text(encoding="utf-8") if info_test_path.is_file() else ""
+check(info_test_path.is_file() and info_test_scene_path.is_file()
+    and 'LiveWorldKingdomsButton' in live_world_text
+    and 'LiveWorldLayersButton' in live_world_text
+    and 'LiveWorldInfoOverlay' in live_world_text
+    and 'func _open_kingdoms_overview()' in live_world_text
+    and 'func _show_kingdom_detail(kingdom_id: int)' in live_world_text,
+    "Live World exposes a ten-realm directory and detailed kingdom information panel")
+check(all(token in live_world_text for token in [
+    'func _show_settlement_detail(',
+    'func _show_army_detail(',
+    'func _show_territory_detail(',
+    'func _on_live_world_map_tap(',
+    'func _center_selected_info_entity()',
+    'selected_city["is_capital"] = LiveWorldMapVisualCatalogScript.is_capital_city(',
+    'city["is_capital"] = LiveWorldMapVisualCatalogScript.is_capital_city(',
+]), "map taps open owner-aware settlement, army and territory cards and can center the camera")
+capital_visual_catalog_path = ROOT / "scripts" / "live_world_map_visual_catalog.gd"
+capital_visual_catalog_text = capital_visual_catalog_path.read_text(encoding="utf-8") if capital_visual_catalog_path.is_file() else ""
+check('func is_capital_city(' in capital_visual_catalog_text
+    and 'return bool(city_record.get("is_capital", city_index == 0))' in capital_visual_catalog_text
+    and 'player_capital_cell' in capital_visual_catalog_text
+    and 'LiveWorldMapVisualCatalogScript.is_capital_city(city_data, city_index, true, CampaignState.player_capital_cell)' in strategy_map_text
+    and 'LiveWorldMapVisualCatalogScript.is_capital_city(city_data, city_index)' in strategy_map_text
+    and 'func _get_live_world_kingdom_owned_capital_cell(' in live_world_text
+    and 'func _get_live_world_kingdom_map_anchor_cell(' in live_world_text
+    and '_get_live_world_kingdom_map_anchor_cell(kingdom_id, kingdom)' in live_world_text
+    and 'столица утрачена:' in live_world_text,
+    "capital markers, settlement cards and camera centering use currently owned capital identity and survive capital loss")
+kingdom_capital_transfer_text = (ROOT / "scripts" / "kingdom_ai.gd").read_text(encoding="utf-8")
+kingdom_capital_test_text = (ROOT / "tests" / "live_world_ai_conquest_smoke_test.gd").read_text(encoding="utf-8")
+check('static func _normalize_world_cell(value: Variant, fallback_cell: Vector2i) -> Vector2i:' in kingdom_capital_transfer_text
+    and '_normalize_world_cell(raw.get("capital_cell", result.get("capital_cell", [])), fallback_capital)' in kingdom_capital_transfer_text
+    and '_normalize_world_cell(raw.get("army_cell", result.get("army_cell", [])), fallback_army_cell)' in kingdom_capital_transfer_text
+    and 'valid_q := raw_q is int' in kingdom_capital_transfer_text
+    and 'valid_r := raw_r is int' in kingdom_capital_transfer_text
+    and 'city["is_capital"] = (cell == capital) if has_explicit_city_cell' in kingdom_capital_transfer_text
+    and 'captured_city_cell == attacker_capital_cell' in kingdom_capital_transfer_text
+    and 'captured_city["is_capital"] = World.is_inside_world(attacker_capital_cell) and captured_city_cell == attacker_capital_cell' in kingdom_capital_transfer_text
+    and 'legacy AI saves recover the capital by its persistent world coordinate after city-array reindexing' in kingdom_capital_test_text
+    and 'malformed city coordinates are rejected' in kingdom_capital_test_text
+    and 'malformed AI capital coordinates fall back to the validated template capital' in kingdom_capital_test_text
+    and 'malformed AI army coordinates fall back to the validated template army position' in kingdom_capital_test_text
+    and "recapturing the owning realm's original capital restores its capital flag" in kingdom_capital_test_text
+    and 'does not transfer its capital flag' in kingdom_capital_test_text,
+    "AI legacy normalization validates city/capital/army coordinates and conquest never transfers a foreign capital flag")
+check('_get_city_capital_anchor_cell(cities, bool(settlement_data.get("player_owned", false)))' in strategy_map_text
+    and '_get_city_capital_anchor_cell(CampaignState.cities, true)' in strategy_map_text
+    and '_get_city_capital_anchor_cell(cities)' in strategy_map_text
+    and '_append_city_road_segments(CampaignState.cities, -2, road_segments, true)' in strategy_map_text
+    and 'var observer_capital := _get_city_capital_anchor_cell(CampaignState.cities, true)' in strategy_map_text
+    and 'var target_cell := _get_city_capital_anchor_cell(cities)' in strategy_map_text,
+    "map roads and diplomacy links resolve each realm's actual capital before falling back to a surviving settlement")
+check(all(token in strategy_map_text for token in [
+    'var _live_world_map_layer: String = "political"',
+    'func set_live_world_map_layer(layer_id: String) -> bool:',
+    'func get_live_world_entity_at_screen_position(screen_position: Vector2) -> Dictionary:',
+    'func get_live_world_entity_at_cell(cell: Vector2i) -> Dictionary:',
+    'func _refresh_live_world_military_visual_cache() -> void:',
+    '"diplomatic":',
+    '"economic":',
+]), "strategic map supports political, military, diplomatic and relative economic overlays")
+check('относительный индекс запасов' in live_world_text
+    and 'Линия — стратегическое направление, не точная дорога.' in live_world_text
+    and 'Оранжевая — маршрут заблокирован.' in live_world_text
+    and 'Относительная обеспеченность' in live_world_text,
+    "map-layer legends correctly explain military direction lines and relative economic colouring")
+check(info_test_path.is_file()
+    and info_test_scene_path.is_file()
+    and 'kingdom directory contains nine AI realms and the observer realm' in info_test_text
+    and 'map hit-testing resolves AI-owned settlements to their actual realm' in info_test_text
+    and 'map hit-testing resolves a live AI field army' in info_test_text
+    and 'information modal is registered as a touch-gesture exclusion' in info_test_text
+    and 'historical capital coordinate is not reported as owned' in info_test_text
+    and 'centers on a surviving owned settlement after capital loss' in info_test_text
+    and 'information panel remains inside the viewport' in info_test_text,
+    "Stage C adds regression tests for kingdom data, entity selection, map layers, modal touch filtering and mobile layout")
+# Live World layer visual overhaul: saturated realm regions, strong borders and on-map legends.
+layer_visual_test_path = ROOT / "tests" / "live_world_layer_visuals_smoke_test.gd"
+layer_visual_test_scene_path = ROOT / "tests" / "live_world_layer_visuals_smoke_test.tscn"
+layer_visual_test_text = layer_visual_test_path.read_text(encoding="utf-8") if layer_visual_test_path.is_file() else ""
+check(all(token in strategy_map_text for token in [
+    'LIVE_WORLD_POLITICAL_ALPHA := 0.30',
+    'LIVE_WORLD_DIPLOMATIC_ALPHA := 0.64',
+    'LIVE_WORLD_ECONOMIC_ALPHA := 0.76',
+    'Оранжевый — напряжение',
+    'Другие цвета — ближайшие столицы',
+    'func _build_live_world_visual_territories(cells: Array[Vector2i]) -> Dictionary',
+    'func _draw_live_world_territory_borders() -> void:',
+    'func _draw_live_world_layer_legend() -> void:',
+    'func _should_show_live_world_diplomatic_link(relation: Dictionary) -> bool:',
+    'ranked_realms.sort_custom',
+]), "Live World strategic layers use saturated fills, nearest-capital regions, bright borders and a visible legend")
+check(
+    'func set_live_world_camera(' in terrain_renderer_text
+    and 'func _rebuild_live_world_observer_sliced() -> void:' in terrain_renderer_text
+    and 'LIVE_WORLD_OCEAN_PADDING := 4' in terrain_renderer_text
+    and 'LIVE_WORLD_POLITICAL_ALPHA := 0.30' in strategy_map_text
+    and 'func _build_live_world_realm_label_records(' in strategy_map_text
+    and 'func _draw_live_world_realm_labels() -> void:' in strategy_map_text
+    and '_event_panel.anchor_right = 0.40' in live_world_text,
+    "Live World reference style uses sliced pixel terrain, coast sand, nation nameplates, translucent borders and a compact event panel")
+lod_smoke_test_path = ROOT / "tests" / "live_world_camera_performance_smoke_test.gd"
+lod_smoke_test_text = lod_smoke_test_path.read_text(encoding="utf-8") if lod_smoke_test_path.is_file() else ""
+tileset_source_text = (ROOT / "assets" / "hex_terrain" / "tileset_64.tres").read_text(encoding="utf-8")
+combined_atlas_a_path = ROOT / "assets" / "hex_terrain" / "hex_terrain_combined_a_64.png"
+combined_atlas_b_path = ROOT / "assets" / "hex_terrain" / "hex_terrain_combined_b_64.png"
+check(combined_atlas_a_path.is_file() and combined_atlas_b_path.is_file()
+    and tileset_source_text.count('texture = ExtResource("7_sheet_a")') == 3 and tileset_source_text.count('texture = ExtResource("8_sheet_b")') == 3
+    and tileset_source_text.count("use_texture_padding = false") == 6
+    and tileset_source_text.count("margins = Vector2i(0,") == 6
+    and 'hex_terrain_combined_a_64.png' in tileset_source_text
+    and 'hex_terrain_combined_b_64.png' in tileset_source_text
+    and 'two mobile-safe runtime atlas pages' in lod_smoke_test_text,
+    "six TileSet pages are losslessly packed into two mobile-safe shared runtime atlases without changing tile coordinates")
+check(all(token in terrain_renderer_text for token in [
+    "LIVE_WORLD_LOD_2X_MIN_ZOOM := 0.32",
+    "LIVE_WORLD_LOD_1X_MIN_ZOOM := 0.38",
+    "LIVE_WORLD_FEATURE_MIN_ZOOM := 0.42",
+    "LIVE_WORLD_TERRAIN_CACHE_EDGE_MARGIN_HEXES := 6",
+    "LIVE_WORLD_GROUND_QUADRANT_SIZE := 256",
+    "LIVE_WORLD_TERRAIN_CACHE_VIEWPORT_FACTOR := 1.10",
+    "LIVE_WORLD_TILE_BATCH_CELLS := 8",
+    "func _terrain_source_bounds(center_world: Vector2, cache_half_extent: Vector2, radius: int) -> Rect2i:",
+    "func _activate_cached_lod_window(",
+    "var _terrain_lod_window_cache: Dictionary = {}",
+    "func _prune_inactive_lod_windows(keep_lod_step: int) -> void:",
+    "_prune_inactive_lod_windows(target_lod_step)",
+    "func _sync_active_lod_visibility() -> void:",
+    "var use_world_overview := overview_valid and not local_view_covered",
+    "func _world_overview_is_valid() -> bool:",
+    "func _world_overview_source_bounds(radius: int) -> Rect2i:",
+    "_world_overview_ground_layer.visible = true",
+    "_sync_active_lod_visibility()",
+    "func _count_visible_terrain_layers() -> Dictionary:",
+    "func get_live_world_terrain_cache_stats() -> Dictionary:",
+    "func _record_performance_sample(scope_name: String, started_usec: int) -> void:",
+    "func _get_live_world_lod_step(zoom: float) -> int:",
+    "func _coarse_lod_center_offset_world(lod_step: int) -> Vector2:",
+    "func get_lod_chunk_size() -> int:",
+    "func is_live_world_rebuild_running() -> bool:",
+    "target_layer.set_cells_terrain_connect",
+    "previous_ground_layer.visible = false",
+]) and "var ground_scale := tile_scale * float(maxi(1, lod_step))" in terrain_renderer_text,
+    "Live World renderer has 1x/2x/4x camera-window LOD, six-cell prefetch margin, sliced bakes and measured TileMap apply/update")
+check(all(token in lod_smoke_test_text for token in [
+    "func _wait_for_tile_lod(renderer: Node, expected_step: int",
+    "4x LOD reduces far-view ground cells by more than ten times",
+    "2x LOD reduces medium-view ground cells by at least three times",
+    "close zoom restores deterministic decorative features",
+    "1x terrain bake remains bounded to the close-zoom camera window",
+    "far LOD hides every stale cached terrain layer",
+    "medium LOD hides stale cached terrain backdrops",
+    "close LOD renders one ground and one feature layer, never stale LODs",
+]), "Live World LOD smoke test covers far, medium and close appearance and visibility")
+check(all(token in lod_smoke_test_text for token in [
+    "2x local cache remains allocated alongside the persistent world overview",
+    "close zoom rebuilds its LOD after the previous tier was released",
+    "1x local cache remains allocated alongside the persistent world overview",
+]) and "cached_lod_windows" in terrain_renderer_text,
+    "Live World LOD smoke test verifies inactive TileMap windows are released and re-created only after a tier switch")
+tileset_text = (ROOT / "assets" / "hex_terrain" / "tileset_64.tres").read_text(encoding="utf-8")
+check((ROOT / "assets" / "hex_terrain" / "hex_terrain_combined_a_64.png").is_file()
+    and (ROOT / "assets" / "hex_terrain" / "hex_terrain_combined_b_64.png").is_file()
+    and tileset_text.count('path="res://assets/hex_terrain/hex_terrain_combined_a_64.png"') == 1
+    and tileset_text.count('path="res://assets/hex_terrain/hex_terrain_combined_b_64.png"') == 1
+    and tileset_text.count('texture = ExtResource("7_sheet_a")') == 3
+    and tileset_text.count('texture = ExtResource("8_sheet_b")') == 3
+    and tileset_text.count("use_texture_padding = false") == 6
+    and all(f"margins = Vector2i(0, {offset})" in tileset_text for offset in [0, 384, 960, 0, 512, 1216]),
+    "six terrain atlas sources use two lossless shared runtime texture pages with original 64px grid offsets")
+check(all(token in terrain_renderer_text for token in [
+    '"tilemap_window_prepare_slice"', '"tilemap_window_apply_batch"',
+    '"tilemap_update_internals_ms"', '"tilemap_set_cells_terrain_connect_total_ms"',
+    '"tilemap_ground_set_cell_total_ms"', '"window_static_memory_delta_kb"',
+    '"window_object_delta"',
+]) and ".update_internals(" not in terrain_renderer_text and all(token in cached_map_layer_text for token in [
+    '"ownership_image_texture_update"', '"ownership_pattern_texture_update"',
+]), "camera cache, TileMap internals, batch writes, ImageTexture updates and allocation proxies have dedicated performance samples")
+check(all(token in perf_overlay_text for token in [
+    '"PerfOverlay._process"', 'if _benchmark_active:', '_process_benchmark_frame(delta)',
+    'if is_instance_valid(_benchmark_status_label) and _benchmark_status_label.text != markup',
+    'call_deferred("_advance_benchmark_stage")', 'call_deferred("_finalize_benchmark_deferred")',
+]) and all(token in benchmark_text for token in ['"turn_samples_skipped_battle"', 'func advance_pending_stage()', 'func finalize_pending()']),
+    "60-second benchmark hides the expensive panel, avoids unchanged RichText updates, measures overlay process cost and does not abort on battle samples")
+check(all(token in strategy_map_text for token in [
+    'elif _map_zoom < LiveWorldMapVisualCatalogScript.ZOOM_SHOW_ARMY_DETAILS:',
+    '_draw_live_world_overview_city_markers()', 'func _draw_live_world_overview_city_markers() -> void:',
+    'draw_circle(center, marker_radius, marker_color)',
+]) and all(token in lod_smoke_test_text for token in [
+    'far overview keeps settlement dots and suppresses detailed outpost markers',
+]), "far Live World overview replaces per-settlement atlas sprites with a single batched primitive pass while close zoom retains detailed markers")
+check(all(token in kingdom_ai_text for token in [
+    'StrategicAI.build_expansion_scoring_context(', 'StrategicAI.score_expansion_cell_with_context(',
+]) and all(token in strategic_ai_text for token in [
+    'static func build_expansion_scoring_context(', 'static func score_expansion_cell_with_context(',
+]) and all(token in diplomacy_text for token in [
+    'var pair_profiles: Array[Dictionary] = []', 'var pair_personalities: Array[Dictionary] = []',
+    'var pair_city_cells: Array[Array] = []', '_nearest_city_distance_from_cells(',
+]), "AI city/outpost scoring and diplomacy reuse per-turn spatial and personality snapshots without changing decision formulas")
+check('var _live_world_visual_owner_lookup: Dictionary = {}' in strategy_map_text
+    and 'var _live_world_visual_owner_distance: PackedInt32Array' in strategy_map_text
+    and 'func _refresh_live_world_visual_cache_if_needed() -> void:' in strategy_map_text
+    and 'func _run_live_world_static_cache_builder(generation: int, options: Dictionary) -> void:' in strategy_map_text
+    and 'func get_live_world_entity_at_cell(cell: Vector2i) -> Dictionary:' in strategy_map_text
+    and 'func notify_live_world_ownership_changed() -> void:' in strategy_map_text,
+    "visual influence regions remain separate from gameplay ownership and use an incremental full-world cache")
+check(layer_visual_test_path.is_file() and layer_visual_test_scene_path.is_file()
+    and 'visual territory map displays several distinct realms' in layer_visual_test_text
+    and 'visual territory partition never mutates the real gameplay ownership lookup' in layer_visual_test_text
+    and 'all ten realms receive distinct saturated political colors' in layer_visual_test_text
+    and 'complete on-map legend' in layer_visual_test_text,
+    "new layer-visual regression covers region coverage, gameplay isolation, color contrast and legends")
+check('SAVE_VERSION = 1' in (ROOT / 'VERSION.txt').read_text(encoding="utf-8")
+    and 'const SAVE_VERSION := LiveWorldSimulatorScript.SAVE_VERSION' in live_world_text
+    and 'const SAVE_VERSION := 1' in (ROOT / 'scripts/live_world_simulator.gd').read_text(encoding='utf-8'),
+    "Stage C keeps the independent Live World observer save schema at version 1")
+
+camera_perf_test_path = ROOT / "tests" / "live_world_camera_performance_smoke_test.gd"
+camera_perf_test_scene_path = ROOT / "tests" / "live_world_camera_performance_smoke_test.tscn"
+camera_perf_test_text = camera_perf_test_path.read_text(encoding="utf-8") if camera_perf_test_path.is_file() else ""
+check(camera_perf_test_path.is_file() and camera_perf_test_scene_path.is_file()
+    and 'camera motion does not rebuild static map caches' in camera_perf_test_text
+    and 'political fill texture has an initial cache revision' in camera_perf_test_text
+    and 'pan callback does not mutate camera state synchronously' in camera_perf_test_text
+    and 'ownership cache covers every active-world cell' in camera_perf_test_text
+    and 'func _apply_pending_live_world_camera_input() -> bool:' in strategy_map_text
+    and 'func _update_live_world_camera_layers() -> void:' in strategy_map_text
+    and 'LIVE_WORLD_CACHE_SLICE_USEC := 2200' in strategy_map_text
+    and 'await get_tree().process_frame' in strategy_map_text
+    and '_live_world_cached_city_outpost_markers()' in strategy_map_text
+    and 'LiveWorldCachedMapLayerScript.new()' in strategy_map_text
+    and 'get_circle_marker_count' in (ROOT / 'scripts' / 'live_world_cached_map_layer.gd').read_text(encoding='utf-8'),
+    "Live World camera performance regression covers frame-coalesced input, sliced cache builds and retained layers")
+
+cached_layer_source = (ROOT / 'scripts' / 'live_world_cached_map_layer.gd').read_text(encoding='utf-8')
+perf_overlay_source = (ROOT / 'scripts' / 'perf_overlay.gd').read_text(encoding='utf-8')
+live_world_controller_source = live_world_text
+check('func get_touch_ui_controls() -> Array[Control]:' in perf_overlay_source
+    and 'Control.MOUSE_FILTER_STOP' in perf_overlay_source
+    and 'get_touch_ui_controls' in strategy_map_text
+    and '_gesture_router.add_ui_root(overlay_control)' in strategy_map_text
+    and 'copy report touch is classified as UI, not map input' in camera_perf_test_text,
+    "Live World profiler touch controls are registered as UI and excluded from map gestures")
+check('shader_type canvas_item;' in cached_layer_source
+    and 'uniform float world_radius' in cached_layer_source
+    and 'texture(TEXTURE, texture_uv)' in cached_layer_source
+    and 'func set_fill_texture(' in cached_layer_source
+    and 'func get_fill_draw_call_count() -> int:' in cached_layer_source
+    and 'func _build_live_world_fill_image() -> Dictionary:' in strategy_map_text
+    and 'Image.FORMAT_RGBA8' in strategy_map_text
+    and 'set_fill_texture' in strategy_map_text
+    and 'political fill is stored in one GPU-ready ImageTexture' in camera_perf_test_text,
+    "political ownership renders from one axial ownership ImageTexture instead of per-cell polygon commands")
+check('func _run_live_world_static_cache_builder(generation: int, options: Dictionary) -> void:' in strategy_map_text
+    and 'var world_signature :=' in strategy_map_text
+    and 'var request_signature :=' in strategy_map_text
+    and 'visible_region_signature' not in strategy_map_text
+    and '_get_live_world_cache_cells' not in strategy_map_text
+    and 'full-world overlay cache cells' in (ROOT / 'scripts' / 'performance_report.gd').read_text(encoding='utf-8'),
+    "territory borders, roads and coastline use world-coordinate caches independent of camera coverage")
+live_world_process_start = live_world_text.find("func _process(delta: float) -> void:")
+live_world_process_end = live_world_text.find("\nfunc ", live_world_process_start + 1) if live_world_process_start >= 0 else -1
+live_world_process_body = live_world_text[live_world_process_start:live_world_process_end] if live_world_process_start >= 0 and live_world_process_end > live_world_process_start else ""
+advance_turn_start = live_world_text.find("func _advance_one_turn() -> void:")
+advance_turn_end = live_world_text.find("\nfunc ", advance_turn_start + 1) if advance_turn_start >= 0 else -1
+advance_turn_body = live_world_text[advance_turn_start:advance_turn_end] if advance_turn_start >= 0 and advance_turn_end > advance_turn_start else ""
+check('func get_live_world_performance_snapshot() -> Dictionary:' in live_world_controller_source
+    and 'turn_max_5s_ms' in live_world_controller_source
+    and '_advance_one_turn_impl()' in live_world_controller_source
+    and 'TIME_PROCESS:' in perf_overlay_source
+    and '_is_live_world_map_in_motion()' in live_world_controller_source
+    and 'capture_turn_result_state' in (ROOT / 'scripts' / 'live_world_simulator.gd').read_text(encoding='utf-8')
+    and '_request_deferred_world_save' in live_world_controller_source
+    and 'WorkerThreadPool.is_task_completed(_simulation_task_id)' in live_world_text
+    and 'and not map_in_motion' not in live_world_process_body
+    and 'if map_in_motion:' not in live_world_process_body
+    and ('_is_live_world_map_in_motion()' in live_world_text[live_world_text.find('func _process_deferred_world_save'):live_world_text.find('\nfunc ', live_world_text.find('func _process_deferred_world_save') + 1)] or ('WorkerThreadPool.add_task(' in live_world_text[live_world_text.find('func _save_live_world()'):live_world_text.find('func _process_live_world_save_task()', live_world_text.find('func _save_live_world()'))] and 'WorkerThreadPool.add_task(' in live_world_text[live_world_text.find('func _start_live_world_save_io('):live_world_text.find('func _complete_live_world_save_task()', live_world_text.find('func _start_live_world_save_io('))]))
+    and '_is_live_world_map_in_motion()' not in advance_turn_body
+    and 'Engine TIME_PROCESS frame monitor ms current / avg / max' in (ROOT / 'scripts' / 'performance_report.gd').read_text(encoding='utf-8')
+    and 'turn processing ms last / max (5s)' in (ROOT / 'scripts' / 'performance_report.gd').read_text(encoding='utf-8'),
+    "Live World advances and commits worker turns independently of camera gestures while saves remain deferred")
+
+draw_start = strategy_map_text.find("func _draw() -> void:")
+draw_end = strategy_map_text.find("\nfunc ", draw_start + 1) if draw_start >= 0 else -1
+draw_body = strategy_map_text[draw_start:draw_end] if draw_start >= 0 and draw_end > draw_start else ""
+notify_start = strategy_map_text.find("func notify_live_world_state_changed() -> void:")
+notify_end = strategy_map_text.find("\nfunc ", notify_start + 1) if notify_start >= 0 else -1
+notify_body = strategy_map_text[notify_start:notify_end] if notify_start >= 0 and notify_end > notify_start else ""
+legacy_notify_start = strategy_map_text.find("func notify_live_world_ownership_changed() -> void:")
+legacy_notify_end = strategy_map_text.find("\nfunc ", legacy_notify_start + 1) if legacy_notify_start >= 0 else -1
+legacy_notify_body = strategy_map_text[legacy_notify_start:legacy_notify_end] if legacy_notify_start >= 0 and legacy_notify_end > legacy_notify_start else ""
+check(('func _yield_live_world_detail_cache_slice(generation: int, slice_started_usec: int) -> bool:' in strategy_map_text and 'var next_improvements: Array[Dictionary] = []' in strategy_map_text and 'var next_neutral: Array[Dictionary] = []' in strategy_map_text) or ('func _begin_live_world_detail_draw_cache_build() -> void:' in strategy_map_text and 'func _process_live_world_detail_draw_cache_slice(deadline_usec: int) -> void:' in strategy_map_text and '_live_world_detail_cache_next_improvements' in strategy_map_text and '_live_world_detail_cache_next_neutral' in strategy_map_text and 'Time.get_ticks_usec() >= deadline_usec' in strategy_map_text),
+    "Live World detail records are rebuilt in deadline-bounded temporary caches while previous records remain visible")
+check('func _refresh_live_world_detail_visibility_cache(force: bool = false) -> void:' in strategy_map_text
+    and 'HEX_SIZE * 4.0' in strategy_map_text
+    and 'log(maxf(_map_zoom, 0.001)) / log(2.0) * 4.0' in strategy_map_text
+    and '_live_world_visible_improvement_indices' in strategy_map_text
+    and '_live_world_visible_neutral_indices' in strategy_map_text
+    and '_live_world_visible_city_indices' in strategy_map_text
+    and '_live_world_visible_outpost_indices' in strategy_map_text,
+    "Live World marker rendering uses coarse camera buckets and visible-only record indices")
+check('dynamic_revision_before_turn' in camera_perf_test_text
+    and 'a turn must' in camera_perf_test_text
+    and 'WorkerThreadPool accepts a simulation turn while the camera is moving' in camera_perf_test_text
+    and 'dynamic_revision_after_turn > dynamic_revision_before_turn' in camera_perf_test_text
+    and 'dynamic_revision_before + 1' in layer_visual_test_text,
+    "Live World regressions prove autonomous turn commits and map redraws without touch input")
+check(draw_body and '_refresh_live_world_static_layers_if_needed' not in draw_body
+    and '_ensure_live_world_detail_draw_cache' not in draw_body
+    and 'if _map_motion_active' in draw_body,
+    "Live World _draw performs no cache rebuild and continues drawing retained details during gestures")
+check(notify_body and 'queue_redraw()' in notify_body
+    and '_live_world_dynamic_state_revision += 1' in notify_body
+    and '_live_world_detail_visibility_dirty = true' in notify_body
+    and ('if detail_signature != _live_world_detail_cache_signature:' in notify_body or ('_live_world_detail_draw_cache_generation += 1' in notify_body and '_refresh_live_world_military_visual_cache()' in notify_body))
+    and 'notify_live_world_state_changed()' in legacy_notify_body
+    and 'dynamic_state_revision' in strategy_map_text
+    and 'notify_live_world_state_changed' in live_world_controller_source
+    and 'live_world_dynamic_state_revision' in perf_overlay_source
+    and 'Live World dynamic state redraw revision' in (ROOT / 'scripts' / 'performance_report.gd').read_text(encoding='utf-8'),
+    "every committed turn redraws dynamic armies and orders, keeps the legacy alias and exposes a copyable revision counter")
+world_generator_source = (ROOT / 'scripts' / 'world_generator.gd').read_text(encoding='utf-8')
+check('static var _terrain_cache: PackedByteArray' in world_generator_source
+    and 'static var _terrain_cache_mutex: Mutex' in world_generator_source
+    and 'static func _terrain_at_uncached(' in world_generator_source
+    and 'kingdom_capital_cells()' in world_generator_source,
+    "procedural terrain samples use a seed/radius-keyed byte cache and reuse the capital-cell list")
+check('var border_signature := owner_signature' in strategy_map_text
+    and 'var diplomacy_cache_signature := diplomacy_signature + "|O:" + owner_signature if _live_world_map_layer == "diplomatic" else ""' in strategy_map_text,
+    "static border cache ignores map layer changes and diplomacy geometry rebuilds only when that overlay is active")
+check('func _append_live_world_joined_segment(' in strategy_map_text
+    and 'func _append_live_world_joined_line(' in strategy_map_text
+    and 'func _live_world_boundary_color(owner_a: int, owner_b: int) -> Color:' in strategy_map_text
+    and 'Color("#a8d8ff", 0.98)' in strategy_map_text
+    and 'Color("#efad54", 0.98)' in strategy_map_text,
+    "national borders use joined segment overlaps and distinct player/disputed palettes")
+cached_map_layer_text = (ROOT / 'scripts' / 'live_world_cached_map_layer.gd').read_text(encoding='utf-8')
+check('"antialiased": bool(group.get("antialiased", false))' in cached_map_layer_text
+    and 'draw_multiline_colors(points, colors, width, antialiased)' in cached_map_layer_text
+    and 'get_antialiased_line_group_count()' in cached_map_layer_text
+    and 'live_world_border_antialiased_groups' in (ROOT / 'scripts' / 'performance_report.gd').read_text(encoding='utf-8')
+    and 'Live World borders: vertices 720 | batches 2 | antialiased 2 | circle markers 0' in (ROOT / 'tests' / 'performance_report_smoke_test.gd').read_text(encoding='utf-8'),
+    "retained political borders use antialiased batched lines and expose their renderer metrics")
+check('var building := bool(map.get("_live_world_detail_draw_cache_building"))' in camera_perf_test_text
+    and 'not dirty and not building' in camera_perf_test_text
+    and 'live_world_visible_detail_records' in (ROOT / 'scripts' / 'perf_overlay.gd').read_text(encoding='utf-8'),
+    "detail cache build state is exposed in the profiler and awaited by camera regression tests")
+
+terrain_renderer_hotfix_text = (ROOT / "scripts" / "hex_terrain_tilemap_renderer.gd").read_text(encoding="utf-8")
+camera_perf_hotfix_text = (ROOT / "tests" / "live_world_camera_performance_smoke_test.gd").read_text(encoding="utf-8")
+campaign_map_request_queue = all(token in terrain_renderer_hotfix_text for token in [
+    "var _pending_map_tiles_request: bool = false",
+    "_pending_map_tiles_cells.append_array(visible_cells)",
+    "elif _pending_map_tiles_request:",
+    "set_map_tiles(pending_cells, pending_zoom, pending_center, pending_viewport)",
+])
+check(campaign_map_request_queue, "ordinary campaign terrain requests survive asynchronous TileSet loading and replay after TileMapLayer creation")
+ordinary_map_visibility_guard = (
+    "if not _live_world_map_active:" in terrain_renderer_hotfix_text
+    and "_ground_layer.visible = true" in terrain_renderer_hotfix_text.split("func _sync_active_lod_visibility()", 1)[1].split("func _count_visible_terrain_layers()", 1)[0]
+    and "ordinary campaign ground remains visible after async TileSet loading" in (ROOT / "tests" / "hex_tileset_renderer_smoke_test.gd").read_text(encoding="utf-8")
+)
+check(ordinary_map_visibility_guard, "ordinary campaign terrain remains visible and is covered by the TileSet regression test")
+loading_gate_text = (ROOT / "scripts/live_world.gd").read_text(encoding="utf-8")
+check(all(token in loading_gate_text for token in [
+    "func _wait_for_initial_terrain_preview() -> bool:",
+    'bool(cache_stats.get("world_overview_ready", false))',
+    'int(cache_stats.get("visible_ground_layers", 0)) == 1',
+    'ПОВТОРИТЬ СБОРКУ КАРТЫ',
+]), "Live World never dismisses its loading gate before one visible world-wide terrain layer exists")
+
+check("var needs_world_overview := not _world_overview_is_valid()" in terrain_renderer_hotfix_text
+    and "var initial_coarse_preview := needs_world_overview" in terrain_renderer_hotfix_text
+    and "var target_lod_step := 4 if needs_world_overview else requested_lod_step" in terrain_renderer_hotfix_text
+    and "sample_points: Array[Vector2i]" in terrain_renderer_hotfix_text
+    and "_world_overview_source_bounds(radius)" in terrain_renderer_hotfix_text
+    and "_terrain_source_bounds(build_camera_center, build_coverage_half_extent" in terrain_renderer_hotfix_text
+    and "_terrain_view_is_covered" in terrain_renderer_hotfix_text
+    and "_terrain_lod_window_cache[target_lod_step]" in terrain_renderer_hotfix_text
+    and "(not initial_coarse_preview and _get_live_world_lod_step(_last_zoom) != target_lod_step)" in terrain_renderer_hotfix_text
+    and "get_initial_terrain_preview_ms()" in terrain_renderer_hotfix_text
+    and "get_initial_requested_lod_ready_ms()" in terrain_renderer_hotfix_text
+    and "initial terrain preview uses the lowest-cost existing 4x TileMap LOD" in camera_perf_hotfix_text
+    and "requested zoom LOD replaces the coarse startup preview without a blank map" in camera_perf_hotfix_text
+    and "hard camera pan immediately switches to the persistent world overview" in camera_perf_hotfix_text
+    and "request_initial_terrain_preview_retry" in terrain_renderer_hotfix_text
+    and "_world_overview_is_valid()" in terrain_renderer_hotfix_text.split("func _wait_for_initial_terrain_preview()", 1)[0],
+    "Live World builds a persistent full-world 4x startup fallback, waits for it, and can never silently mark an empty preview ready")
+check(terrain_renderer_hotfix_text.count("_sync_active_lod_visibility()") >= 5
+    and "if use_world_overview:" in terrain_renderer_hotfix_text
+    and "func set_live_world_camera(" in terrain_renderer_hotfix_text
+    and "# Switch to the retained global overview in the same frame" in terrain_renderer_hotfix_text
+    and "_sync_active_lod_visibility()" in terrain_renderer_hotfix_text.split("func _activate_cached_lod_window(", 1)[1].split("func invalidate_world", 1)[0]
+    and '"visible_tilemap_layers": int(visible_layer_stats.get("visible_tilemap_layers", 0))' in terrain_renderer_hotfix_text
+    and "_prune_inactive_lod_windows(keep_lod_step: int)" in terrain_renderer_hotfix_text
+    and "2x local cache remains allocated alongside the persistent world overview" in camera_perf_hotfix_text
+    and "1x local cache remains allocated alongside the persistent world overview" in camera_perf_hotfix_text
+    and "direct camera refresh also switches to the persistent overview before a local rebuild" in camera_perf_hotfix_text,
+    "Terrain LOD keeps a persistent global fallback alongside one local tier and tests immediate fallback on both camera update paths")
+check("func set_live_world_army_motion_transitions(previous_positions: Dictionary, next_positions: Dictionary, duration_seconds: float) -> void:" in strategy_map_text
+    and "func _get_live_world_army_world_position(key: String, fallback_cell: Vector2i) -> Vector2:" in strategy_map_text
+    and "progress * progress * (3.0 - 2.0 * progress)" in strategy_map_text
+    and (('_get_live_world_army_display_center("kingdom:%d" % kingdom_index, army_cell)' in strategy_map_text and '_get_live_world_army_display_center("player:%s" % army_id, army_cell)' in strategy_map_text) or ('func _get_live_world_army_display_center(key: String, logical_cell: Vector2i) -> Vector2:' in strategy_map_text and 'func _draw_moving_armies(zoom: float) -> void:' in army_motion_layer_text and '_map.call("_get_live_world_army_display_center", key, cell)' in army_motion_layer_text))
+    and "_update_live_world_army_motion()" in strategy_map_text
+    and '"army_motion_active": _live_world_army_motion.size()' in strategy_map_text,
+    "Live World interpolates AI and player army markers between authoritative hex positions")
+check("_capture_live_world_army_positions()" in live_world_text
+    and '_map.call("set_live_world_army_motion_transitions", previous_army_positions, next_army_positions' in live_world_text
+    and "Live World moving army visuals: active transitions %d" in (ROOT / "scripts" / "performance_report.gd").read_text(encoding="utf-8")
+    and "army marker moves smoothly between hexes during the turn interval" in camera_perf_hotfix_text,
+    "Live World starts visual army transitions on worker-result commits and reports active transitions")
+check("terrain_visible_ground_layers" in (ROOT / "tests" / "performance_report_smoke_test.gd").read_text(encoding="utf-8")
+    and "Live World terrain layers: visible ground 1 | visible features 1 | total visible 2 | active/requested LOD 1x/1x" in (ROOT / "tests" / "performance_report_smoke_test.gd").read_text(encoding="utf-8"),
+    "performance-report smoke fixture covers visible terrain-layer counts and active/requested LOD")
+check('"terrain_initial_preview_ms"' in (ROOT / "scripts" / "perf_overlay.gd").read_text(encoding="utf-8")
+    and '"terrain_initial_requested_lod_ms"' in (ROOT / "scripts" / "perf_overlay.gd").read_text(encoding="utf-8")
+    and '"terrain_cache_covers_view": terrain_cache_covers_view' in (ROOT / "scripts" / "perf_overlay.gd").read_text(encoding="utf-8")
+    and '"terrain_cached_lod_windows": terrain_cached_lod_windows' in (ROOT / "scripts" / "perf_overlay.gd").read_text(encoding="utf-8")
+    and '"terrain_visible_tilemap_layers": terrain_visible_tilemap_layers' in (ROOT / "scripts" / "perf_overlay.gd").read_text(encoding="utf-8")
+    and "Live World terrain layers: visible ground" in (ROOT / "scripts" / "performance_report.gd").read_text(encoding="utf-8")
+    and "Live World terrain startup: first preview" in (ROOT / "scripts" / "performance_report.gd").read_text(encoding="utf-8")
+    and "Live World terrain cache:" in (ROOT / "scripts" / "performance_report.gd").read_text(encoding="utf-8"),
+    "Live World performance report separates startup timing and verifies cached terrain coverage")
+check('"world_state_bootstrap_ms": _world_state_bootstrap_ms' in live_world_text
+    and '"live_world_world_state_bootstrap_ms"' in (ROOT / "scripts" / "perf_overlay.gd").read_text(encoding="utf-8")
+    and "Live World state bootstrap: %.0f ms" in (ROOT / "scripts" / "performance_report.gd").read_text(encoding="utf-8")
+    and "Live World records campaign-state bootstrap time before terrain rendering begins" in live_world_test_text,
+    "Live World diagnostics separate campaign-state bootstrap from terrain preview and LOD baking")
+
+
+# Live World deterministic random-event system (v0.52.8).
+random_catalog_path = ROOT / "scripts/world_random_event_catalog.gd"
+random_director_path = ROOT / "scripts/world_random_event_director.gd"
+random_test_path = ROOT / "tests/world_random_event_smoke_test.gd"
+random_catalog_text = random_catalog_path.read_text(encoding="utf-8") if random_catalog_path.is_file() else ""
+random_director_text = random_director_path.read_text(encoding="utf-8") if random_director_path.is_file() else ""
+random_test_text = random_test_path.read_text(encoding="utf-8") if random_test_path.is_file() else ""
+random_event_ids = [
+    "drought", "poor_harvest", "plague", "festival", "uprising", "fire",
+    "good_trade", "discovery", "beast_raid", "garrison_mutiny", "merchant_visit", "border_epidemic",
+]
+random_event_order = random_catalog_text.split("const EVENT_ORDER", 1)[1].split("= [", 1)[1].split("]", 1)[0] if "const EVENT_ORDER" in random_catalog_text and "= [" in random_catalog_text.split("const EVENT_ORDER", 1)[1] else ""
+check(random_catalog_path.is_file() and all(f'"{event_id}"' in random_event_order for event_id in random_event_ids), "random-event catalog contains all twelve requested event IDs")
+check(all(token in random_catalog_text for token in [
+    "BASE_WORLD_EVENT_CHANCE", "CHANCE_PER_EVENTLESS_TURN", "MAX_WORLD_EVENT_CHANCE",
+    "MAX_NEW_EVENTS_PER_TURN", "MAX_ACTIVE_EVENTS_PER_CITY", "TRADE_LINK_MAX_DISTANCE",
+    "BORDER_LINK_MAX_DISTANCE", "SPREAD_DISTANCE_DECAY", "EXTRA_GROWTH_FOOD_COST",
+    "MAX_ABS_FOOD_DELTA_PER_TURN", "MAX_ABS_GOLD_DELTA_PER_TURN",
+    "MAX_ABS_LOYALTY_DELTA_PER_TURN", "MAX_ABS_ARMY_SPEED_MODIFIER",
+    "EVENT_LOYALTY_PROGRESS_LIMIT", "PLAGUE_TRADE_LINK_STRENGTH_MULTIPLIER",
+    "BORDER_EPIDEMIC_LINK_STRENGTH_MULTIPLIER", "MAX_EVENT_SPREAD_CHANCE", "MIN_SPREAD_DURATION_SCALE",
+]), "random-event probability, link, duration and effect limits are centralized in one catalog")
+check(all(token in random_catalog_text for token in [
+    '"min_city_level"', '"max_city_level"', '"biomes"', '"min_population"',
+    '"relation_min"', '"relation_max"', '"weight"', '"duration_min"',
+    '"duration_max"', '"food_per_turn"', '"gold_per_turn"', '"growth_modifier"',
+    '"loyalty_per_turn"', '"army_speed_modifier"', '"feed_text"',
+]), "event definitions include city, biome, population, relation, weight, duration, effect and feed data")
+check("static func _deterministic_unit" in random_director_text
+    and "to_utf8_buffer()" in random_director_text
+    and "randi(" not in random_director_text
+    and "randf(" not in random_director_text
+    and "RandomNumberGenerator" not in random_director_text,
+    "event selection uses a local deterministic seed/turn hash and never global RNG")
+check("extends RefCounted" in random_director_text
+    and not re.search(r"\b(get_tree|get_node|find_child)\s*\(", random_director_text)
+    and "CampaignState" not in random_director_text,
+    "random-event director is a pure worker-side service without scene or autoload access")
+check(all(token in random_director_text for token in [
+    "_spread_active_diseases", '"plague"', '"border_epidemic"',
+    "_get_link_strength", "SPREAD_DISTANCE_DECAY", "MAX_NEW_EVENTS_PER_TURN",
+    "_has_active_negative_event", 'if event_id == "plague"', 'elif event_id == "border_epidemic"',
+]), "plague follows trade links while border epidemic follows political borders with distance attenuation")
+check(all(token in random_director_text for token in [
+    "_apply_growth_modifier", "food_per_turn", "gold_per_turn", "loyalty_per_turn",
+    "get_kingdom_army_speed_modifier", "_update_army_schedule_modifiers",
+    'city["event_loyalty_progress"]', "EVENT_LOYALTY_PROGRESS_LIMIT",
+]), "event effects are additive city modifiers with fractional loyalty accumulation and independent growth and army timers")
+
+simulator_random_text = (ROOT / "scripts/live_world_simulator.gd").read_text(encoding="utf-8")
+check(all(token in simulator_random_text for token in [
+    '"live_world_random_event_state"', "RandomEventDirectorScript.prepare_turn(",
+    "RandomEventDirectorScript.apply_turn_effects(combined)", '"random_events": random_event_records',
+]), "worker snapshot carries event state, runs event simulation and returns event records")
+check(simulator_random_text.index("RandomEventDirectorScript.prepare_turn(") < simulator_random_text.index("KingdomAIScript.process_turns(")
+    and simulator_random_text.index("RandomEventDirectorScript.apply_turn_effects(combined)") > simulator_random_text.index("KingdomAIScript.process_turns("),
+    "event scheduling runs in the isolated turn worker and applies modifiers after baseline AI economy/growth")
+
+check("const SAVE_VERSION := 1" in campaign_state_text and "const SAVE_VERSION := LiveWorldSimulatorScript.SAVE_VERSION" in (ROOT / "scripts/live_world.gd").read_text(encoding="utf-8") and "const SAVE_VERSION := 1" in (ROOT / "scripts/live_world_simulator.gd").read_text(encoding="utf-8"), "campaign and Live World save versions remain 1")
+live_world_coordinate_test_path = ROOT / "tests" / "live_world_save_coordinate_validation_smoke_test.gd"
+live_world_coordinate_test_text = live_world_coordinate_test_path.read_text(encoding="utf-8") if live_world_coordinate_test_path.is_file() else ""
+check(all(token in live_world_simulator_text for token in [
+    'data.get("world_size_id", CampaignSetupCatalogScript.DEFAULT_WORLD_SIZE_ID)',
+    'CampaignSetupCatalogScript.get_world_radius(saved_world_size_id)',
+    '_has_valid_kingdom_record_shape(kingdom_record, saved_world_radius)',
+    '_has_valid_kingdom_record_shape(observer_record, saved_world_radius)',
+    '_decode_saved_world_cell(int(route_cell_value), world_radius)',
+    '_is_inside_saved_world(route_target_cell, world_radius)',
+]) and all(token in live_world_simulator_text for token in [
+    '"capital_cell", "army_cell"',
+    '_is_valid_optional_saved_world_cell(kingdom, "war_target_cell", world_radius, true)',
+    'if allow_empty_sentinel and cell_value is Array and cell_value.is_empty():',
+]), "Live World save validation checks all saved coordinates against the payload world size and allows empty values only for absent war targets")
+check(live_world_coordinate_test_path.is_file() and all(token in live_world_coordinate_test_text for token in [
+    'empty required army coordinate',
+    'empty required city coordinate',
+    'empty coordinate on an existing neutral location',
+    'small-world save rejects coordinates beyond its own radius',
+    'large-world cached route remains valid when the global radius is stale and small',
+    'rejected Live World snapshot leaves no partial primary, temporary or backup file',
+]), "Live World coordinate regression covers malformed/empty/off-map cells, world-size radius isolation and save-worker atomic rejection")
+check(all(token in campaign_state_text for token in [
+    "live_world_random_event_state: Dictionary", "RandomEventCatalogScript.DEFAULT_CITY_LOYALTY",
+    'record["event_growth_progress"]', 'record["event_loyalty_progress"]', 'record["active_random_events"]',
+    'previous_city.has(event_state_key)', 'raw.get("active_random_events", [])',
+]), "old city records migrate with safe defaults and active event/fractional loyalty data survives city rewrite/load")
+live_world_random_text = (ROOT / "scripts/live_world.gd").read_text(encoding="utf-8")
+check(all(token in live_world_random_text for token in [
+    'data.get("live_world_random_event_state", {})',
+    '"live_world_random_event_state": CampaignState.live_world_random_event_state',
+    "func _append_random_event_records(value: Variant)", "added >= 4",
+    '{"id": "events", "title": "СОБЫТИЯ"}', "АКТИВНЫЕ СОБЫТИЯ",
+]), "Live World save/load, feed cap/category and city active-event card are connected")
+strategy_random_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
+city_marker_draw_block = strategy_random_text.split("func _draw_live_world_cached_city_outpost_markers() -> void:", 1)[1].split("\nfunc ", 1)[0] if "func _draw_live_world_cached_city_outpost_markers() -> void:" in strategy_random_text else ""
+check(all(token in strategy_random_text for token in [
+    "MAX_VISIBLE_EVENT_BADGES := 48", '"event_badge_code"',
+    '"event_badge_turns"', '"event_badge_color"',
+    "func _get_live_world_city_event_badge(raw_events: Variant) -> Dictionary",
+]), "city event markers are precomputed in the dirty-driven detail cache with a 48-marker cap")
+check("get_event(" not in city_marker_draw_block and "draw_rect(badge_rect, badge_color, true)" in city_marker_draw_block
+    and "draw_string(" in city_marker_draw_block and "queue_redraw" not in city_marker_draw_block,
+    "map event badges draw from cached values in the existing CanvasItem without per-frame catalog lookups")
+check(all(token in kingdom_ai_text for token in [
+    "random_event_army_speed_modifier", "RandomEventDirectorScript.get_kingdom_army_speed_modifier(kingdom)",
+    "RandomEventDirectorScript.apply_army_speed_modifier(base_move_delay, event_speed_modifier)",
+]), "AI army move interval receives event speed effects while preserving the original base delay formula")
+defender_reentry_test_path = ROOT / "tests/ai_army_defender_single_battle_per_turn_smoke_test.gd"
+defender_reentry_test_text = defender_reentry_test_path.read_text(encoding="utf-8") if defender_reentry_test_path.is_file() else ""
+check(all(token in kingdom_ai_text for token in [
+    "static func _has_resolved_field_battle_this_turn(",
+    "static func _mark_field_battle_for_turn(",
+    "_mark_field_battle_for_turn(kingdom, defender, turn_number)",
+    "if _has_resolved_field_battle_this_turn(kingdom, turn_number):",
+    "if _has_resolved_field_battle_this_turn(defender, turn_number):",
+]) and (ROOT / "tests/kingdom_field_battle_turn_lock_smoke_test.gd").is_file() and all(token in defender_reentry_test_text for token in [
+    "a second attacker cannot initiate another field battle against the same defender this turn",
+    "blocked second engagement does not apply additional defender casualties",
+    "the waiting attacker can engage that defender on the next turn",
+]), "AI field-battle losses are applied only once per army per turn, including defender-side re-engagement prevention")
+check(random_test_path.is_file() and all(token in random_test_text for token in [
+    "same simulation seed and input produce identical event records",
+    "no more than three event records", "distance",
+    "event army modifier", "legacy saves receive safe random-event defaults",
+    "plague follows sufficiently friendly cross-realm trade links",
+    "border epidemic does not spread inside the same realm",
+    "fractional loyalty modifier accumulates instead of rounding away",
+]), "random-event smoke tests cover deterministic selection, channel-specific spread, caps, effects and legacy defaults")
+
+# Live World hero progression: independent data, deterministic effects and UI wiring.
+hero_catalog_path = ROOT / "scripts/live_world_hero_progression_catalog.gd"
+hero_catalog_text = hero_catalog_path.read_text(encoding="utf-8") if hero_catalog_path.is_file() else ""
+hero_simulator_text = (ROOT / "scripts/live_world_simulator.gd").read_text(encoding="utf-8")
+hero_kingdom_ai_text = (ROOT / "scripts/kingdom_ai.gd").read_text(encoding="utf-8")
+hero_live_world_text = (ROOT / "scripts/live_world.gd").read_text(encoding="utf-8")
+hero_smoke_path = ROOT / "tests/live_world_hero_progression_smoke_test.gd"
+check(hero_catalog_path.is_file() and all(token in hero_catalog_text for token in [
+    'const MAX_HERO_LEVEL := 10', 'const MAX_HERO_FEED_EVENTS_PER_TURN := 4',
+    'const SKILL_IDS: Array[String] = ["military", "economic", "diplomatic", "intelligence"]',
+    'static func create_skill_choices(', 'static func grant_experience(',
+    'static func resolve_battle_fate(', 'static func process_ransoms(',
+]), "Live World hero progression catalog centralizes levels, choices, experience, fate and ransom")
+check("randi(" not in hero_catalog_text and "randf(" not in hero_catalog_text
+    and "CampaignState." not in hero_catalog_text and "get_tree(" not in hero_catalog_text,
+    "hero progression rules are deterministic and the worker-side catalog does not access global RNG, SceneTree or autoloads")
+check(all(token in hero_catalog_text for token in [
+    'const MILITARY_DAMAGE_BONUS_PER_RANK', 'const ECONOMIC_GOLD_BONUS_PER_RANK',
+    'const ECONOMIC_PRODUCTION_BONUS_PER_RANK', 'const DIPLOMACY_RELATION_BONUS_PER_RANK',
+    'const INTELLIGENCE_MOVE_DELAY_REDUCTION_PER_RANK', 'economic_remainders',
+    'const AI_MILITARY_BASE_SCORE', 'const AI_GOLD_PRESSURE_TARGET',
+    'const AI_NEGATIVE_RELATION_THRESHOLD', 'const AI_WAR_MILITARY_PRIORITY',
+    'static func get_military_damage_bonus(', 'static func apply_economic_income_bonus(',
+    'static func get_diplomacy_relation_bonus(', 'static func get_intelligence_move_delay_reduction(',
+]), "each hero skill branch has a separate gameplay modifier and fractional economic carry")
+check(all(token in hero_simulator_text for token in [
+    'LiveWorldHeroProgressionCatalogScript.normalize_hero_record(',
+    'LiveWorldHeroProgressionCatalogScript.update_ai_assignment(',
+    '_award_battle_experience(combined', '_award_siege_experience(combined',
+    '_award_construction_experience(combined', '_award_diplomacy_experience(combined',
+    'LiveWorldHeroProgressionCatalogScript.process_ransoms(',
+    '"hero_events": hero_feed_events',
+]), "Live World worker awards event XP, assigns heroes, resolves fate and processes prisoner returns")
+check(all(token in hero_kingdom_ai_text for token in [
+    'LiveWorldHeroProgressionCatalogScript.get_military_damage_bonus(',
+    'LiveWorldHeroProgressionCatalogScript.apply_economic_income_bonus(',
+    'LiveWorldHeroProgressionCatalogScript.get_intelligence_move_delay_reduction(',
+    'attacker_hero_damage_bonus', 'defender_hero_damage_bonus',
+]), "military, economic and intelligence modifiers are applied in the AI simulation")
+check(all(token in hero_live_world_text for token in [
+    'func _build_live_world_hero_card(', 'ПОСЛЕДНИЕ ПОДВИГИ',
+    'выкуп %d золота', 'ГЕРОЙ ДЕРЖАВЫ', 'result.get("hero_events", [])',
+]), "existing kingdom details show the hero card and prioritize hero feed notices")
+hero_smoke_text = hero_smoke_path.read_text(encoding="utf-8") if hero_smoke_path.is_file() else ""
+check(hero_smoke_path.is_file() and all(token in hero_smoke_text for token in [
+    'tactical hero level', 'deterministic', 'economic gold bonuses accumulate',
+    'can automatically pay ransom', 'never exceeds four hero notices',
+    'AI prioritizes military skill while the realm is fighting multiple wars',
+    'a hero cannot be ransomed during the same turn as capture',
+    'ransom does not credit the first city when it is not the capital',
+    'a captive hero can escape when their home kingdom has been eliminated',
+    'ransom falls back to the first surviving city after the historical capital is lost',
+    'a malformed self-captor reference releases the hero instead of trapping them',
+    "a malformed self-captor ID cannot put a hero into their own realm's prison",
+    'battle report stores stable kingdom IDs even when both heroes share a name',
+    'battle experience is credited to the actual realms, not the first matching hero name',
+]), "Live World hero progression regression smoke test covers compatibility, stable battle identity, effects, fate, capital-aware ransom and eliminated-home escape")
+def extract_call_blocks(source: str, function_name: str) -> list[str]:
+    blocks: list[str] = []
+    marker = function_name + "("
+    offset = 0
+    while True:
+        start = source.find(marker, offset)
+        if start < 0:
+            break
+        line_start = source.rfind("\n", 0, start) + 1
+        if "func " in source[line_start:start]:
+            offset = start + len(marker)
+            continue
+        depth = 0
+        quote = ""
+        escaped = False
+        end = -1
+        for index in range(start + len(function_name), len(source)):
+            char = source[index]
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = ""
+                continue
+            if char in ("\"", "'"):
+                quote = char
+            elif char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    end = index + 1
+                    break
+        if end < 0:
+            break
+        blocks.append(source[start:end])
+        offset = end
+    return blocks
+
+battle_report_calls = extract_call_blocks(hero_kingdom_ai_text, "_append_ai_battle_report")
+expected_battle_identity_tails = [
+    "index, DiplomacyCatalog.PLAYER_ID",
+    "index, war_target_id",
+    "index, DiplomacyCatalog.PLAYER_ID",
+    "index, war_target_id",
+    "attacker_id, DiplomacyCatalog.PLAYER_ID if defender_is_player else defender_id",
+]
+check(all(token in hero_kingdom_ai_text for token in [
+    'attacker_kingdom_id: int = -1', 'defender_kingdom_id: int = -1',
+    '"attacker_kingdom_id": attacker_kingdom_id', '"defender_kingdom_id": defender_kingdom_id',
+]) and all(token in hero_simulator_text for token in [
+    'battle.has("attacker_kingdom_id")', 'battle.has("defender_kingdom_id")',
+    'candidate_attacker_id < kingdoms.size()', 'candidate_defender_id < kingdoms.size()',
+]) and len(battle_report_calls) == 5
+    and all(identity_tail in call for identity_tail, call in zip(expected_battle_identity_tails, battle_report_calls)),
+    "all five battle-report paths carry validated stable kingdom IDs rather than relying on potentially duplicated hero display names")
+check('static func _find_captor_treasury_city_index(' in hero_catalog_text
+    and '_cell_key(captor.get("capital_cell", []))' in hero_catalog_text
+    and 'captor_cities[captor_treasury_city_index]' in hero_catalog_text
+    and 'not bool(home.get("alive", true)) or home_cities.is_empty()' in hero_catalog_text
+    and 'captor_id == home_id' in hero_catalog_text,
+    "ransom routing follows the captor capital coordinate and eliminated or self-capturing realms cannot strand a hero")
+check('const SAVE_VERSION := 1' in (ROOT / "scripts/campaign_state.gd").read_text(encoding="utf-8")
+    and 'const SAVE_VERSION := LiveWorldSimulatorScript.SAVE_VERSION' in hero_live_world_text,
+    "campaign and Live World SAVE_VERSION remain 1")
+base_map_layer = (ROOT / "scripts/live_world_cached_map_layer.gd").read_bytes()
+check("static func _get_strategic_unit_damage(unit: Dictionary) -> float:" in hero_kingdom_ai_text
+    and 'return float(data.get("damage", 19.0)) * float(veterancy.get("damage_multiplier", 1.0))' in hero_kingdom_ai_text
+    and "draw_" not in hero_catalog_text,
+    "existing strategic base damage remains intact and hero progression creates no map draw calls")
+
+# Live World map navigation and saved bookmarks.
+nav_catalog_path = ROOT / "scripts/live_world_navigation_catalog.gd"
+nav_catalog_text = nav_catalog_path.read_text(encoding="utf-8") if nav_catalog_path.is_file() else ""
+nav_live_world_text = (ROOT / "scripts/live_world.gd").read_text(encoding="utf-8")
+nav_strategy_map_text = (ROOT / "scripts/strategy_map.gd").read_text(encoding="utf-8")
+nav_tilemap_text = (ROOT / "scripts/hex_terrain_tilemap_renderer.gd").read_text(encoding="utf-8")
+nav_router_text = (ROOT / "scripts/touch_gesture_router.gd").read_text(encoding="utf-8")
+nav_smoke_path = ROOT / "tests/live_world_navigation_smoke_test.gd"
+check(nav_catalog_path.is_file() and all(token in nav_catalog_text for token in [
+    "const MAX_BOOKMARKS := 8", "const CAMERA_FLIGHT_SECONDS := 0.45",
+    "const BOOKMARK_NAME_MAX_CHARS := 28", "const BOOKMARK_COLORS: Array[String]",
+    "static func normalize_bookmarks(", "static func get_bookmark_color(",
+]), "Live World navigation balance and bookmark normalization are centralized in one catalog")
+check("randi(" not in nav_catalog_text and "randf(" not in nav_catalog_text
+    and "CampaignState." not in nav_catalog_text and "get_tree(" not in nav_catalog_text,
+    "navigation catalog is deterministic and independent of scene nodes and autoloads")
+check(all(token in nav_live_world_text for token in [
+    'data.get("navigation_bookmarks", [])',
+    '"navigation_bookmarks": _navigation_bookmarks.duplicate(true)',
+    'LiveWorldNavigationCatalogScript.normalize_bookmarks(',
+    'func _open_new_bookmark_editor(', 'func _save_bookmark_editor(',
+    'func _delete_bookmark_from_editor(', 'func _navigate_to_bookmark(',
+    'MAX_BOOKMARKS', 'func _on_live_world_map_long_press(',
+]), "optional Live World save data persists up to eight bookmarks and supports add, rename, color and delete")
+check('const SAVE_VERSION := LiveWorldSimulatorScript.SAVE_VERSION' in nav_live_world_text
+    and 'func _get_latest_event_cell() -> Dictionary:' in nav_live_world_text
+    and '_does_live_world_city_id_exist(int(record.get("city_id", -1)), event_kingdom_ids)' in nav_live_world_text,
+    "navigation preserves Live World SAVE_VERSION and safely rejects destroyed city targets")
+check(all(token in nav_live_world_text for token in [
+    'func _create_navigation_panel(', '"capital", "title": "СТОЛИЦА"',
+    '"front", "title": "ФРОНТ"', '"heroes", "title": "ГЕРОИ"',
+    '"events", "title": "СОБЫТИЯ"', 'func _collapse_navigation_panel(',
+    'func _restore_navigation_panel(', 'func _show_navigation_message(',
+    'LiveWorldNavigationCatalogScript.CAMERA_FLIGHT_SECONDS',
+]), "Live World provides four quick navigation actions, a collapsible touch panel and safe missing-target feedback")
+check(all(token in nav_live_world_text for token in [
+    'as TouchGestureRouter',
+    'Callable(self, "_on_live_world_map_long_press")',
+    'gesture_router.long_press.is_connected(long_press_callback)',
+    'gesture_router.long_press.connect(long_press_callback)',
+]) and 'func set_touch_ui_root(control: Control)' in nav_strategy_map_text
+    and 'func _is_ui_position(position: Vector2)' in nav_router_text,
+    "long-press bookmarking uses guarded Signal.connect through TouchGestureRouter and UI controls are excluded from map gestures")
+nav_flight_body = nav_strategy_map_text.split("func _process_live_world_camera_flight(delta: float) -> bool:", 1)[1].split("\nfunc ", 1)[0] if "func _process_live_world_camera_flight(delta: float) -> bool:" in nav_strategy_map_text else ""
+nav_transform_body = nav_tilemap_text.split("func set_live_world_camera_transform_only(", 1)[1].split("\nfunc ", 1)[0] if "func set_live_world_camera_transform_only(" in nav_tilemap_text else ""
+check(all(token in nav_strategy_map_text for token in [
+    'func animate_live_world_camera_to_cell(', 'clampf(duration_seconds, 0.30, 0.60)',
+    'func _update_live_world_camera_layers_for_flight()',
+    '_update_live_world_camera_layers_internal(false)',
+]) and 'Time.get_ticks_msec()' in nav_flight_body
+    and 'append(' not in nav_flight_body and 'Array(' not in nav_flight_body and 'Dictionary(' not in nav_flight_body
+    and '_apply_map_transform(' in nav_transform_body
+    and 'queue_redraw()' in nav_flight_body and 'refresh_motion' not in nav_flight_body
+    and '_rebuild' not in nav_transform_body and 'call_deferred' not in nav_transform_body,
+    "camera flight is delta-time based, bounded to 0.30–0.60s and moves retained layers without rebuilding caches mid-flight")
+check('"set_live_world_camera_transform_only"' in nav_strategy_map_text
+    and 'set_live_world_camera_transform_only(' in nav_tilemap_text
+    and 'maxf(_map_zoom, zoom_target)' in nav_strategy_map_text
+    and 'LIVE_WORLD_ZOOM_MIN' in nav_strategy_map_text and 'LIVE_WORLD_ZOOM_MAX' in nav_strategy_map_text,
+    "camera flight uses transform-only TileMap updates and clamps zoom to the existing Live World limits")
+check(nav_smoke_path.is_file() and all(token in nav_smoke_path.read_text(encoding="utf-8") for token in [
+    'legacy Live World saves without navigation_bookmarks',
+    'bookmark catalog enforces the hard limit of eight entries',
+    'long-press map gesture is connected to bookmark creation',
+    'bookmark can be renamed', 'bookmark can be deleted',
+    'camera flight completes by accumulated delta time',
+    'UI refuses a ninth bookmark',
+]), "Live World navigation smoke test covers migration, eight-bookmark cap, touch routing, editing and frame-rate-independent travel")
+nav_cached_layer_text = (ROOT / "scripts/live_world_cached_map_layer.gd").read_text(encoding="utf-8")
+check(any(line.startswith("    ") for line in nav_cached_layer_text.splitlines())
+    and not any(line.startswith("\t") for line in nav_cached_layer_text.splitlines()),
+    "live_world_cached_map_layer.gd retains its required four-space indentation and was not converted to tabs")
+
+
+# Pass50: multi-front siege contention and independent strategic city targets.
+pass50_planner_path = ROOT / "scripts/strategic_ai_planner.gd"
+pass50_planner_text = pass50_planner_path.read_text(encoding="utf-8") if pass50_planner_path.is_file() else ""
+pass50_kingdom_ai_text = (ROOT / "scripts/kingdom_ai.gd").read_text(encoding="utf-8")
+pass50_contention_test_path = ROOT / "tests/ai_army_multi_front_siege_contention_smoke_test.gd"
+pass50_contention_test_text = pass50_contention_test_path.read_text(encoding="utf-8") if pass50_contention_test_path.is_file() else ""
+pass50_target_selection = pass50_planner_text.split("static func select_war_target(", 1)[1].split("static func _is_city_sieged_by_other(", 1)[0] if "static func select_war_target(" in pass50_planner_text and "static func _is_city_sieged_by_other(" in pass50_planner_text else ""
+pass50_existing_target = pass50_planner_text.split("static func resolve_existing_war_target(", 1)[1].split("static func build_expansion_scoring_context(", 1)[0] if "static func resolve_existing_war_target(" in pass50_planner_text and "static func build_expansion_scoring_context(" in pass50_planner_text else ""
+pass50_siege_helper = pass50_planner_text.split("static func _is_city_sieged_by_other(", 1)[1].split("static func resolve_existing_war_target(", 1)[0] if "static func _is_city_sieged_by_other(" in pass50_planner_text and "static func resolve_existing_war_target(" in pass50_planner_text else ""
+pass50_siege_advance = pass50_kingdom_ai_text.split("static func _advance_city_siege(", 1)[1].split("static func ", 1)[0] if "static func _advance_city_siege(" in pass50_kingdom_ai_text else ""
+check('const CitySiegeCatalog = preload("res://scripts/city_siege_catalog.gd")' in pass50_planner_text
+    and 'player_cities: Array[Dictionary] = []' in pass50_planner_text,
+    "strategic war target planner references normalized siege state while retaining backward-compatible optional player-city input")
+check(all(token in pass50_siege_helper for token in [
+    'CitySiegeCatalog.normalize_siege_state', 'siege_attacker_id == current_kingdom_id',
+    'siege_owner.get("alive", true)', 'siege_army_value.is_empty()', 'estimate_force_strength(siege_army_value) <= 0.0',
+    'World.is_inside_world(siege_owner_cell)', 'World.hex_distance(siege_owner_cell, city_cell) > 1',
+    'get_record(diplomacy_relations, defender_id, siege_attacker_id)',
+]), "foreign AI siege reserves a city only while its owner is alive, has an army at the siege perimeter and remains at war with the defender")
+check('player_cities[city_index], DiplomacyCatalog.PLAYER_ID, kingdom_id' in pass50_target_selection
+    and 'continue' in pass50_target_selection,
+    "AI target selection skips player settlements already held by another active siege")
+check('_is_city_sieged_by_other(city_value, other_id, kingdom_id, kingdoms, diplomacy_relations)' in pass50_target_selection
+    and 'continue' in pass50_target_selection,
+    "AI target selection skips enemy settlements that belong to another active siege front")
+check('player_cities[city_index], DiplomacyCatalog.PLAYER_ID, kingdom_id' in pass50_existing_target
+    and '_is_city_sieged_by_other(city_value, target_id, kingdom_id, kingdoms, diplomacy_relations)' in pass50_existing_target,
+    "locked player and AI city targets are revalidated against live siege ownership before retention")
+check('StrategicAI.select_war_target(kingdom, kingdoms, diplomacy_relations, player_cell, player_city_cells, player_cities)' in pass50_kingdom_ai_text
+    and 'StrategicAI.resolve_existing_war_target(kingdom, kingdoms, diplomacy_relations, player_cell, player_city_cells, player_cities)' in pass50_kingdom_ai_text,
+    "live army movement passes current player settlements into both fresh and retained war-target planning")
+check(all(token in pass50_siege_advance for token in [
+    'StrategicAI._is_city_sieged_by_other(', 'if not existing_owner_is_active:',
+    'city["siege_state"] = {}', 'defender_cities[city_index] = city',
+]), "orphaned siege markers are cleared before a replacement front advances while active foreign siege state is preserved")
+check(pass50_contention_test_path.is_file() and all(token in pass50_contention_test_text for token in [
+    'a locked target is released', "the second attacker selects the defender's unbesieged city",
+    'the army that owns the siege retains its original city target',
+    'an abandoned siege marker does not reserve the city',
+    'an empty siege army does not keep a city reserved',
+    'a non-empty but combat-exhausted siege army does not reserve the city',
+    "AI attacking the player selects the player's unbesieged city as a separate front",
+    'an active foreign besieger still blocks takeover',
+    'a new attacker can immediately establish a siege',
+]), "Pass50 regression test covers retargeting on AI and player fronts, active ownership, abandoned/defeated siege cleanup and immediate replacement siege")
+
+# Pass51: player-led siege load normalization must follow the exact saved army ID.
+pass51_kingdom_ai_text = (ROOT / "scripts/kingdom_ai.gd").read_text(encoding="utf-8")
+pass51_campaign_state_text = (ROOT / "scripts/campaign_state.gd").read_text(encoding="utf-8")
+pass51_reference_test_path = ROOT / "tests/campaign_ai_kingdom_reference_normalization_smoke_test.gd"
+pass51_reference_test_text = pass51_reference_test_path.read_text(encoding="utf-8") if pass51_reference_test_path.is_file() else ""
+pass51_siege_normalizer = pass51_kingdom_ai_text.split("static func _normalize_loaded_city_siege_state(", 1)[1].split("static func normalize_loaded_kingdom_references(", 1)[0] if "static func _normalize_loaded_city_siege_state(" in pass51_kingdom_ai_text and "static func normalize_loaded_kingdom_references(" in pass51_kingdom_ai_text else ""
+pass51_campaign_load_block = pass51_campaign_state_text.split("player_armies = _read_player_armies(data.get(\"player_armies\", []), legacy_primary_army)", 1)[1].split("# Generated neutral points", 1)[0] if "player_armies = _read_player_armies(data.get(\"player_armies\", []), legacy_primary_army)" in pass51_campaign_state_text else ""
+check("player_armies: Array[Dictionary] = []" in pass51_kingdom_ai_text
+    and "requested_player_army_id" in pass51_siege_normalizer
+    and "str(player_army_value.get(\"id\", \"\")).strip_edges() != requested_player_army_id" in pass51_siege_normalizer
+    and "CitySiegeCatalog.get_force_strength(units_value) <= 0.0" in pass51_siege_normalizer,
+    "player siege normalization resolves the exact saved besieger ID and requires a surviving force")
+check("resolved_player_army_cell" in pass51_siege_normalizer
+    and "World.is_inside_world(resolved_player_army_cell)" in pass51_siege_normalizer
+    and "World.hex_distance(resolved_player_army_cell, player_siege_city_cell) > 1" in pass51_siege_normalizer,
+    "player siege load validation uses the recorded besieger position rather than the selected army position")
+check("player_armies" in pass51_campaign_load_block
+    and "normalize_loaded_kingdom_references(" in pass51_campaign_load_block
+    and "\n\t\tplayer_armies,\n\t\tturn_number\n\t)" in pass51_campaign_load_block,
+    "CampaignState passes the loaded multi-army roster and current turn into kingdom-reference normalization")
+check(pass51_reference_test_path.is_file() and all(token in pass51_reference_test_text for token in [
+    "a saved player siege remains bound to its adjacent army when another army is selected",
+    "a player siege is cleared when its explicitly identified army is absent from the saved roster",
+    "a player siege is cleared when its saved besieger has no surviving units",
+    "real campaign load preserves the siege army and progress when the different primary army is selected",
+    "real campaign load keeps the selected army separate from the army maintaining the siege",
+]), "Pass51 regression covers selected-army mismatch, missing/depleted besieger and real multi-army campaign loading")
 
 print(f"\nStatic QA: {checks - len(failures)}/{checks} checks passed")
 if failures:

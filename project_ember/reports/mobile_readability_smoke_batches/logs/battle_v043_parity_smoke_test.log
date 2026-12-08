@@ -1,0 +1,53 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BATTLE_V043_PARITY_START|baseline=PR23-bdbc6b1|cases=6
+PASS: small_infantry: both baseline and current forecasts are valid
+PASS: small_infantry: omitted feature parameter defaults to OFF
+PASS: small_infantry: feature-off policy schedules no activations
+PASS: small_infantry: all v0.43-rc1 forecast fields match with no numeric drift
+PASS: small_infantry: both baseline and current auto-resolutions are valid
+PASS: small_infantry: v0.43-rc1 auto-resolver outputs match
+PASS: small_infantry: every shared auto-resolution statistic matches
+BATTLE_V043_PARITY_CASE|id=small_infantry|chance=52|duration=8.79|player_survivors=0|enemy_survivors=0
+PASS: infantry_swarm: both baseline and current forecasts are valid
+PASS: infantry_swarm: omitted feature parameter defaults to OFF
+PASS: infantry_swarm: feature-off policy schedules no activations
+PASS: infantry_swarm: all v0.43-rc1 forecast fields match with no numeric drift
+PASS: infantry_swarm: both baseline and current auto-resolutions are valid
+PASS: infantry_swarm: v0.43-rc1 auto-resolver outputs match
+PASS: infantry_swarm: every shared auto-resolution statistic matches
+BATTLE_V043_PARITY_CASE|id=infantry_swarm|chance=83|duration=4.68|player_survivors=9|enemy_survivors=0
+PASS: archer_line: both baseline and current forecasts are valid
+PASS: archer_line: omitted feature parameter defaults to OFF
+PASS: archer_line: feature-off policy schedules no activations
+PASS: archer_line: all v0.43-rc1 forecast fields match with no numeric drift
+PASS: archer_line: both baseline and current auto-resolutions are valid
+PASS: archer_line: v0.43-rc1 auto-resolver outputs match
+PASS: archer_line: every shared auto-resolution statistic matches
+BATTLE_V043_PARITY_CASE|id=archer_line|chance=50|duration=8.37|player_survivors=0|enemy_survivors=0
+PASS: cavalry_vs_spear: both baseline and current forecasts are valid
+PASS: cavalry_vs_spear: omitted feature parameter defaults to OFF
+PASS: cavalry_vs_spear: feature-off policy schedules no activations
+PASS: cavalry_vs_spear: all v0.43-rc1 forecast fields match with no numeric drift
+PASS: cavalry_vs_spear: both baseline and current auto-resolutions are valid
+PASS: cavalry_vs_spear: v0.43-rc1 auto-resolver outputs match
+PASS: cavalry_vs_spear: every shared auto-resolution statistic matches
+BATTLE_V043_PARITY_CASE|id=cavalry_vs_spear|chance=43|duration=7.17|player_survivors=0|enemy_survivors=7
+PASS: all_roles: both baseline and current forecasts are valid
+PASS: all_roles: omitted feature parameter defaults to OFF
+PASS: all_roles: feature-off policy schedules no activations
+PASS: all_roles: all v0.43-rc1 forecast fields match with no numeric drift
+PASS: all_roles: both baseline and current auto-resolutions are valid
+PASS: all_roles: v0.43-rc1 auto-resolver outputs match
+PASS: all_roles: every shared auto-resolution statistic matches
+BATTLE_V043_PARITY_CASE|id=all_roles|chance=49|duration=8.56|player_survivors=0|enemy_survivors=0
+PASS: weak_vs_strong: both baseline and current forecasts are valid
+PASS: weak_vs_strong: omitted feature parameter defaults to OFF
+PASS: weak_vs_strong: feature-off policy schedules no activations
+PASS: weak_vs_strong: all v0.43-rc1 forecast fields match with no numeric drift
+PASS: weak_vs_strong: both baseline and current auto-resolutions are valid
+PASS: weak_vs_strong: v0.43-rc1 auto-resolver outputs match
+PASS: weak_vs_strong: every shared auto-resolution statistic matches
+BATTLE_V043_PARITY_CASE|id=weak_vs_strong|chance=8|duration=1.87|player_survivors=0|enemy_survivors=10
+BATTLE_V043_PARITY_COMPLETE|scenarios=6|checks=42|failures=0
+All v0.43-rc1 parity checks passed.

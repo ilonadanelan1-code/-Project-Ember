@@ -1,0 +1,2463 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Unable to open Android 'build-tools' directory.
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (216 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | EmberArcaneVictoryCatalog[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | EmberArmyUpgradeCatalog[39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | ArtPalette[39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | EmberAudioCatalog[39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | BattlefieldBiomes[39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | BattlefieldRules[39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | BattlefieldVisuals[39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | BattlefieldZoneVisuals[39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | BattleAITactics[39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | BattleAutoResolver[39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | BattleBalanceCatalog[39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | BattleEstimator[39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | BattleFlanking[39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | BattleUnit[39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | BattleUnitVisuals[39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | BottomSheet[39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | EmberCampaignSetupCatalog[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | EmberCityDevelopmentCatalog[39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | EmberCitySiegeCatalog[39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | CombatEffects[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | CombatProjectile[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | CombatSpriteLibrary[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | CombatStatusCatalog[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | CommanderSpriteLibrary[39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | EmberCommanderStats[39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | ConfirmDialog[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | EmberConquestCatalog[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | EmberDiplomacyCatalog[39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | EmberDiagnostics[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | EmberFactionCatalog[39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | GameIconCatalog[39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | HapticsService[39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | HeroAbilityBattlePolicy[39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | HeroAbilityCatalog[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | HeroAbilityLayout[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | HeroAbilitySystem[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | HexMapBatchRenderer[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | HexTerrainTileMapRenderer[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | IconButton[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | EmberItemCatalog[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | EmberKingdomAI[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | LiveWorldArmyMotionLayer[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | LiveWorldCachedMapLayer[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | LiveWorldHeroProgressionCatalog[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | LiveWorldMapVisualCatalog[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | LiveWorldSimulator[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | LiveWorldTaskResult[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | MapGeometryCatalog[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | PerformanceBenchmark[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | PerformanceCostTracker[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | PerformanceReport[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | PerfOverlay[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | SafeAreaContainer[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | SaveDataValidator[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | SettingsPanel[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | EmberSettlementCatalog[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | EmberStrategicAIPlanner[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | StrategicMapDetails[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | EmberTerritoryCatalog[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | Toast[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | ToastManager[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | TouchGestureRouter[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | UiMetricsService[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | UiTheme[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | VisualAssetCatalog[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | VisualCache[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | WorldDetailBatchRenderer[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | EmberWorldEventCatalog[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | EmberWorldEventDirector[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | EmberWorldGenerator[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | EmberWorldLocationCatalog[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | EmberWorldRandomEventCatalog[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | EmberWorldRandomEventDirector[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | EmberCampaignBalanceExperimentRunner[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  99% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (737 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | defeat_theme.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | march_of_manganda.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | menu_bards_tale.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | menu_kings_feast.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | peace_exploration.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | peace_harvest_season.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | peace_minstrel_dance.ogg[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | peace_old_tower_inn.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | the_battlefield.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | victory_theme.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | chop.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | metal_clang.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | swing.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | sword_01.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | sword_02.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_03.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_04.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_05.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_06.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_07.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_08.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_09.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | sword_10.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | sword_unsheathe.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | weapon_clang_01_axe_norse_sword.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | weapon_clang_02_axe_sabre_hilt.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | weapon_clang_03_axe_sabre_haft.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | weapon_clang_04_axe_hilt.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | weapon_clang_05_axe_spear_blades.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | weapon_clang_06_axe_spear_hafts.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_07_dagger_axe.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_08_dagger_katana.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_09_dagger_norse_sword.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_10_dagger_spear.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_11_dagger_spear_haft.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_12_mace_dagger.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | weapon_clang_13_mace_norse_sword.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | weapon_clang_14_mace_spear.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | book_close.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | book_flip_01.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | book_flip_02.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | book_flip_03.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | coin.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | creak_01.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | creak_02.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | glitch.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | handle_coins.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | handle_coins_02.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | handle_small_leather.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | handle_small_leather_02.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | metal_pot.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | war_horn_01.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | war_horn_02.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | war_horn_03.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | war_horn_04.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | war_horn_05.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | cloth.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | back.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | bong.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | click_01.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | click_02.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | click_03.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | click_04.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | close.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | confirmation.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | drop.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | error.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | maximize.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | minimize.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | open.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | pluck.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | question.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | scratch.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | scroll.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | select.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | toggle.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | crowd_shouting_01.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | crowd_shouting_02.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | crowd_shouting_03.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | crowd_shouting_04.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | orc_dies.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | orc_fight.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_fight_2.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_fight_3.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_growl.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_growl_2.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_grunt_1.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_grunt_2.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | orc_grunt_3.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | orc_grunt_4.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | orc_grunt_5.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | orc_laugh.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | wood_impact_01.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | wood_impact_02.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | wood_impact_03.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | wood_impact_04.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_05.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_06.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_07.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_08.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_09.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_10.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_11.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | wood_impact_12.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | door.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | door_close.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | door_open.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | drop_leather.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | footstep_01.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | footstep_02.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | footstep_03.ogg[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | footstep_04.ogg[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | blue_animations.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | blue_jump.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | blue_rearing.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | blue_riding.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | red_animations.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | red_jump.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | red_rearing.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | red_riding.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | crags-grass_full_1.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | crags-grass-sides_full_1.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | crags-grass-sides_full.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | crags-grass_full.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | grass-dirt_00.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | grass-dirt_01.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_02.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_03.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_04.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_05.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_06.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_07.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | grass-dirt_08.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_09.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_10.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_11.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_12.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_13.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_14.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt_15.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | grass-dirt.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | dirt.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | grass.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | dirt_1.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | dirt_2.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | dirt_3.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | dirt_4.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | grass_1.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | grass_2.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | grass_3.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | grass_4.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | bush-common_0.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | bush-common_0_shadow.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | bush-common_90.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | bush-common_90_shadow.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | bush-common_180.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | bush-common_180_shadow.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | bush-common_270.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | bush-common_270_shadow.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_0.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_0_shadow.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_90.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_90_shadow.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_180.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_180_shadow.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_270.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_270_shadow.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | rock-medium-1_0.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | rock-medium-1_0_shadow.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | rock-medium-1_90.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | rock-medium-1_90_shadow.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | rock-medium-1_180.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | rock-medium-1_180_shadow.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | rock-medium-1_270.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | rock-medium-1_270_shadow.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | bush-common.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | bush-common_shadow.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | common-tree-1.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | common-tree-1_shadow.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | flower-patch-mixed_shadow.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | pine-1.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | pine-1_shadow.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | rock-medium-1.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | rock-medium-1_shadow.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_0.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_0_shadow.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_90.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_90_shadow.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_180.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_180_shadow.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | common-tree-1_270.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | common-tree-1_270_shadow.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_0.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_0_shadow.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_90.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_90_shadow.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_180.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_180_shadow.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | pine-1_270.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | pine-1_270_shadow.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | coast-grass_001.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | coast-grass_002.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | coast-grass_004.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | coast-grass_005.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | coast-grass_008.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | coast-grass_009.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_010.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_016.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_017.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_018.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_020.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_021.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_032.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | coast-grass_033.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_034.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_036.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_037.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_040.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_041.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_042.png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | coast-grass_064.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_065.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_066.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_068.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_069.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_072.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_073.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | coast-grass_074.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_080.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_081.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_082.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_084.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_085.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_128.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_130.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | coast-grass_132.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_136.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_138.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_144.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_146.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_148.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_160.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | coast-grass_162.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | coast-grass_164.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | coast-grass_168.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | coast-grass_170.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | shallow_1.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | shallow_2.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | shallow_3.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | shallow_4.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_001.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_002.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_004.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_005.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_008.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_009.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_010.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | coast-grass_016.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_017.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_018.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_020.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_021.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_032.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_033.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | coast-grass_034.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_036.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_037.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_040.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_041.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_042.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_064.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_065.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | coast-grass_066.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_068.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_069.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_072.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_073.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_074.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_080.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | coast-grass_081.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_082.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_084.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_085.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_128.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_130.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_132.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | coast-grass_136.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_138.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_144.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_146.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_148.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_160.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_162.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_164.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | coast-grass_168.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | coast-grass_170.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | shallow_1.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | shallow_2.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | shallow_3.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | shallow_4.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | coasts-grass.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | open-shallow.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | coasts-grass.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | open-shallow.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | ground_atlas_64.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | combat_units_atlas.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | faction_map_atlas.webp[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | desert_badlands_64.webp[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | grassland_forest_64.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | hex_terrain_combined_a_64.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | hex_terrain_combined_b_64.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | mountains_hills_64.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | snow_tundra_64.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | swamp_marsh_64.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | water_coast_64.webp[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | bar_fill_health.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | bar_fill_production.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | cursor_attack.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | cursor_select.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | glyph_a.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_b.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_g.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_h.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_m.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_s.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_x.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | glyph_y.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | button_hover.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | button_normal.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | button_pressed.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | command_active.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | command_disabled.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | command_hover.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | command_normal.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | command_pressed.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | hotkey_tag.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | minimap_frame.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | panel_basic.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | panel_inset.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | bar_frame.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | queue_slot.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | portrait_frame.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | unit_card_normal.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | unit_card_selected.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | tech_line_ew.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | tech_node_available.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | tech_node_done.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | resource_pill.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | topbar.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | end_turn_normal.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | cooldown_01.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | cooldown_03.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | cooldown_05.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | cooldown_07.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | victory.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | health_pips_2.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | health_pips_5.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | move_marker_01.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | move_marker_02.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | move_marker_03.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | move_marker_04.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | ring_m_blue.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | ring_m_red.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | bar_fill_health.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | bar_fill_production.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | cursor_attack.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | cursor_select.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | glyph_a.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_b.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_g.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_h.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_m.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_s.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_x.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | glyph_y.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | button_hover.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | button_normal.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | button_pressed.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | command_active.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | command_disabled.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | command_hover.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | command_normal.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | command_pressed.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | hotkey_tag.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | minimap_frame.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | panel_basic.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | panel_inset.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | bar_frame.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | queue_slot.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | portrait_frame.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | unit_card_normal.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | unit_card_selected.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | tech_line_ew.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | tech_node_available.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | tech_node_done.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | resource_pill.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | topbar.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | end_turn_normal.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | cooldown_01.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | cooldown_03.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | cooldown_05.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | cooldown_07.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | victory.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | health_pips_2.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | health_pips_5.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | move_marker_01.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | move_marker_02.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | move_marker_03.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | move_marker_04.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | ring_m_blue.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | ring_m_red.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | bar_fill_health.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | bar_fill_production.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | cursor_attack.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | cursor_select.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | attack.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | build.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | cancel.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | gather.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | hold.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | move.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | rally.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | stop.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | food.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | gold.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | stone.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | wood.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | archer.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | cavalry.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | infantry.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | worker.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | glyph_a.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_b.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_g.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_h.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_m.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_s.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_x.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | glyph_y.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | button_hover.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | button_normal.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | button_pressed.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | command_active.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | command_disabled.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | command_hover.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | command_normal.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | command_pressed.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | hotkey_tag.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | minimap_frame.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | panel_basic.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | panel_inset.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | bar_frame.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | queue_slot.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | portrait_frame.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | unit_card_normal.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | unit_card_selected.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | tech_line_ew.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | tech_node_available.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | tech_node_done.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | resource_pill.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | topbar.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | end_turn_normal.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | cooldown_01.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | cooldown_03.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | cooldown_05.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | cooldown_07.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | victory.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | health_pips_2.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | health_pips_5.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | move_marker_01.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | move_marker_02.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | move_marker_03.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | move_marker_04.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | ring_m_blue.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | ring_m_red.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | bridge.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | campfire.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | compass_rose.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | crossed_swords.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | dragon_lair.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | flag_blue.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | flag_gold.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | flag_green.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | flag_red.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | graveyard.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | portal.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | ship.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | signpost.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | skull_danger.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | treasure_chest.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | well.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | x_marks_spot.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | camp.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | castle_blue.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | castle_dark.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | castle_red.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | city.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | farm.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | fort.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | hamlet.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | lighthouse.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | market.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | port.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | ruins.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | tavern.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | temple.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | tower.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | town.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | village.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | windmill.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | wizard_tower.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | cave.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | desert_cactus.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | dunes.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | forest_autumn.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | forest_dead.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | forest_oak.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | forest_pine.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | forest_snow.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | hills.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | island.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | jungle.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | lake.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | mine.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | mountains_brown.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | mountains_grey.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | mountains_snow.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | river.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | standing_stones.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | swamp.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | volcano.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | waterfall.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | bridge.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | campfire.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | compass_rose.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | crossed_swords.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | dragon_lair.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | flag_blue.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | flag_gold.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | flag_green.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | flag_red.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | graveyard.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | portal.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | ship.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | signpost.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | skull_danger.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | treasure_chest.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | well.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | x_marks_spot.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | camp.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | castle_blue.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | castle_dark.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | castle_red.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | city.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | farm.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | fort.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | hamlet.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | lighthouse.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | market.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | port.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | ruins.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | tavern.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | temple.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | tower.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | town.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | village.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | windmill.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | wizard_tower.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | cave.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | desert_cactus.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | dunes.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | forest_autumn.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | forest_dead.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | forest_oak.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | forest_pine.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | forest_snow.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | hills.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | island.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | jungle.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | lake.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | mine.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | mountains_brown.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | mountains_grey.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | mountains_snow.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | river.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | standing_stones.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | swamp.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | volcano.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | waterfall.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | city_marker_atlas.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | world_detail_atlas.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | world_surface_atlas.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | button_disabled.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | button_hover.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | button_normal.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | button_pressed.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | focus.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | panel.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | panel_inset.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | progress_bg.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | tooltip.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | project_ember_visual_atlas.webp[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | project_ember_app_icon.png[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | cancel.svg[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | confirm.svg[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | menu.svg[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | settings.svg[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | TERRAIN_LAYOUT_PREVIEW_NOT_ENGINE_RENDER.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (737 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | orc_fight_3.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | orc_fight_2.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | orc_fight.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | orc_dies.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | crowd_shouting_04.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | crowd_shouting_03.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | crowd_shouting_02.ogg[39m[0m
+[   0% ] [90m[1mreimport[22m | crowd_shouting_01.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | toggle.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | select.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | scroll.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | scratch.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | question.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | pluck.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | open.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | minimize.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | maximize.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | error.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | drop.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | confirmation.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | close.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | click_04.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | click_03.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | click_02.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | click_01.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | bong.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | back.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | cloth.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | footstep_04.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | footstep_03.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | footstep_02.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | footstep_01.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | drop_leather.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | door_open.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | door_close.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | door.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | wood_impact_12.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_11.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_10.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_09.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_08.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_07.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_06.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_05.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | wood_impact_04.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | wood_impact_03.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | wood_impact_02.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | wood_impact_01.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | orc_laugh.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | orc_grunt_5.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | orc_grunt_4.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | orc_grunt_3.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | orc_grunt_2.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | orc_grunt_1.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | orc_growl_2.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | orc_growl.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | weapon_clang_04_axe_hilt.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | weapon_clang_03_axe_sabre_haft.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | weapon_clang_02_axe_sabre_hilt.ogg[39m[0m
+[   7% ] [90m[1mreimport[22m | weapon_clang_01_axe_norse_sword.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_unsheathe.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_10.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_09.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_08.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_07.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_06.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | sword_05.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | sword_04.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | sword_03.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | sword_02.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | sword_01.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | swing.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | metal_clang.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | chop.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | victory_theme.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | the_battlefield.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | peace_old_tower_inn.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | peace_minstrel_dance.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | peace_harvest_season.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | peace_exploration.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | menu_kings_feast.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | menu_bards_tale.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | march_of_manganda.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | defeat_theme.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | war_horn_05.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | war_horn_04.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | war_horn_03.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | war_horn_02.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | war_horn_01.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | metal_pot.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | handle_small_leather_02.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | handle_small_leather.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | handle_coins_02.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | handle_coins.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | glitch.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | creak_02.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | creak_01.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | coin.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | weapon_clang_05_axe_spear_blades.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | weapon_clang_06_axe_spear_hafts.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | weapon_clang_07_dagger_axe.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | weapon_clang_08_dagger_katana.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | weapon_clang_09_dagger_norse_sword.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | weapon_clang_10_dagger_spear.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | weapon_clang_11_dagger_spear_haft.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | weapon_clang_12_mace_dagger.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | weapon_clang_13_mace_norse_sword.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | weapon_clang_14_mace_spear.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | book_close.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | book_flip_01.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | book_flip_02.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | book_flip_03.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | orc_fight_3.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | orc_fight_2.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | orc_fight.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | orc_dies.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | crowd_shouting_04.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | crowd_shouting_03.ogg[39m[0m
+[  15% ] [90m[1mreimport[22m | crowd_shouting_02.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | crowd_shouting_01.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | toggle.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | select.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | scroll.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | scratch.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | question.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | pluck.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | open.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | minimize.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | maximize.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | error.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | drop.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | confirmation.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | close.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | click_04.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | click_03.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | click_02.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | click_01.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | bong.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | back.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | cloth.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | footstep_04.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | footstep_03.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | footstep_02.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | footstep_01.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | drop_leather.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | door_open.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | door_close.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | door.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_12.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_11.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_10.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_09.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_08.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_07.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | wood_impact_06.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | wood_impact_05.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | wood_impact_04.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | wood_impact_03.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | wood_impact_02.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | wood_impact_01.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | orc_laugh.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | orc_grunt_5.ogg[39m[0m
+[  21% ] [90m[1mreimport[22m | orc_grunt_4.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | orc_grunt_3.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | orc_grunt_2.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | orc_grunt_1.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | orc_growl_2.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | orc_growl.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | weapon_clang_04_axe_hilt.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | weapon_clang_03_axe_sabre_haft.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | weapon_clang_02_axe_sabre_hilt.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | weapon_clang_01_axe_norse_sword.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | sword_unsheathe.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | sword_10.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | sword_09.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | sword_08.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | sword_07.ogg[39m[0m
+[  23% ] [90m[1mreimport[22m | sword_06.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | sword_05.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | sword_04.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | sword_03.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | sword_02.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | sword_01.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | swing.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | metal_clang.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | chop.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | victory_theme.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | the_battlefield.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | peace_old_tower_inn.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | peace_minstrel_dance.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | peace_harvest_season.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | peace_exploration.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | menu_kings_feast.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | menu_bards_tale.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | march_of_manganda.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | defeat_theme.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | war_horn_05.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | war_horn_04.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | war_horn_03.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | war_horn_02.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | war_horn_01.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | metal_pot.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | handle_small_leather_02.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | handle_small_leather.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | handle_coins_02.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | handle_coins.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | glitch.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | creak_02.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | creak_01.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | coin.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | weapon_clang_05_axe_spear_blades.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | weapon_clang_06_axe_spear_hafts.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | weapon_clang_07_dagger_axe.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | weapon_clang_08_dagger_katana.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | weapon_clang_09_dagger_norse_sword.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | weapon_clang_10_dagger_spear.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | weapon_clang_11_dagger_spear_haft.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | weapon_clang_12_mace_dagger.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | weapon_clang_13_mace_norse_sword.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | weapon_clang_14_mace_spear.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | book_close.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | book_flip_01.ogg[39m[0m
+[  30% ] [90m[1mreimport[22m | book_flip_02.ogg[39m[0m
+[  30% ] [90m[1mreimport[22m | book_flip_03.ogg[39m[0m
+[  30% ] [90m[1mreimport[22m | gather.png[39m[0m
+[  30% ] [90m[1mreimport[22m | hold.png[39m[0m
+[  30% ] [90m[1mreimport[22m | move.png[39m[0m
+[  30% ] [90m[1mreimport[22m | rally.png[39m[0m
+[  30% ] [90m[1mreimport[22m | stop.png[39m[0m
+[  31% ] [90m[1mreimport[22m | attack.png[39m[0m
+[  31% ] [90m[1mreimport[22m | build.png[39m[0m
+[  31% ] [90m[1mreimport[22m | cancel.png[39m[0m
+[  31% ] [90m[1mreimport[22m | gather.png[39m[0m
+[  31% ] [90m[1mreimport[22m | hold.png[39m[0m
+[  31% ] [90m[1mreimport[22m | move.png[39m[0m
+[  31% ] [90m[1mreimport[22m | rally.png[39m[0m
+[  31% ] [90m[1mreimport[22m | stop.png[39m[0m
+[  32% ] [90m[1mreimport[22m | food.png[39m[0m
+[  32% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  32% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  32% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  32% ] [90m[1mreimport[22m | food.png[39m[0m
+[  32% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  32% ] [90m[1mreimport[22m | move_marker_02.png[39m[0m
+[  33% ] [90m[1mreimport[22m | move_marker_03.png[39m[0m
+[  33% ] [90m[1mreimport[22m | move_marker_04.png[39m[0m
+[  33% ] [90m[1mreimport[22m | ring_m_blue.png[39m[0m
+[  33% ] [90m[1mreimport[22m | ring_m_red.png[39m[0m
+[  33% ] [90m[1mreimport[22m | bar_fill_health.png[39m[0m
+[  33% ] [90m[1mreimport[22m | bar_fill_production.png[39m[0m
+[  33% ] [90m[1mreimport[22m | cursor_attack.png[39m[0m
+[  34% ] [90m[1mreimport[22m | cursor_select.png[39m[0m
+[  34% ] [90m[1mreimport[22m | attack.png[39m[0m
+[  34% ] [90m[1mreimport[22m | build.png[39m[0m
+[  34% ] [90m[1mreimport[22m | cancel.png[39m[0m
+[  34% ] [90m[1mreimport[22m | gather.png[39m[0m
+[  34% ] [90m[1mreimport[22m | hold.png[39m[0m
+[  34% ] [90m[1mreimport[22m | move.png[39m[0m
+[  34% ] [90m[1mreimport[22m | rally.png[39m[0m
+[  35% ] [90m[1mreimport[22m | stop.png[39m[0m
+[  35% ] [90m[1mreimport[22m | attack.png[39m[0m
+[  35% ] [90m[1mreimport[22m | build.png[39m[0m
+[  35% ] [90m[1mreimport[22m | cancel.png[39m[0m
+[  35% ] [90m[1mreimport[22m | glyph_g.png[39m[0m
+[  35% ] [90m[1mreimport[22m | glyph_h.png[39m[0m
+[  35% ] [90m[1mreimport[22m | glyph_m.png[39m[0m
+[  36% ] [90m[1mreimport[22m | glyph_s.png[39m[0m
+[  36% ] [90m[1mreimport[22m | glyph_x.png[39m[0m
+[  36% ] [90m[1mreimport[22m | glyph_y.png[39m[0m
+[  36% ] [90m[1mreimport[22m | button_hover.png[39m[0m
+[  36% ] [90m[1mreimport[22m | button_normal.png[39m[0m
+[  36% ] [90m[1mreimport[22m | button_pressed.png[39m[0m
+[  36% ] [90m[1mreimport[22m | command_active.png[39m[0m
+[  36% ] [90m[1mreimport[22m | command_disabled.png[39m[0m
+[  37% ] [90m[1mreimport[22m | command_hover.png[39m[0m
+[  37% ] [90m[1mreimport[22m | command_normal.png[39m[0m
+[  37% ] [90m[1mreimport[22m | command_pressed.png[39m[0m
+[  37% ] [90m[1mreimport[22m | hotkey_tag.png[39m[0m
+[  37% ] [90m[1mreimport[22m | minimap_frame.png[39m[0m
+[  37% ] [90m[1mreimport[22m | panel_basic.png[39m[0m
+[  37% ] [90m[1mreimport[22m | panel_inset.png[39m[0m
+[  38% ] [90m[1mreimport[22m | bar_frame.png[39m[0m
+[  38% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  38% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  38% ] [90m[1mreimport[22m | food.png[39m[0m
+[  38% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  38% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  38% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  39% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  39% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  39% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  39% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  39% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  39% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  39% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  39% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  40% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  40% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  40% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  40% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  40% ] [90m[1mreimport[22m | glyph_a.png[39m[0m
+[  40% ] [90m[1mreimport[22m | glyph_b.png[39m[0m
+[  40% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  41% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  41% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  41% ] [90m[1mreimport[22m | food.png[39m[0m
+[  41% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  41% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  41% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  41% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  41% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  41% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  41% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  41% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  42% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  42% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  42% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  42% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  42% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  42% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  42% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  42% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  43% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  43% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  43% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  43% ] [90m[1mreimport[22m | build.png[39m[0m
+[  43% ] [90m[1mreimport[22m | cancel.png[39m[0m
+[  43% ] [90m[1mreimport[22m | gather.png[39m[0m
+[  43% ] [90m[1mreimport[22m | hold.png[39m[0m
+[  44% ] [90m[1mreimport[22m | move.png[39m[0m
+[  44% ] [90m[1mreimport[22m | rally.png[39m[0m
+[  44% ] [90m[1mreimport[22m | stop.png[39m[0m
+[  44% ] [90m[1mreimport[22m | attack.png[39m[0m
+[  44% ] [90m[1mreimport[22m | build.png[39m[0m
+[  44% ] [90m[1mreimport[22m | cancel.png[39m[0m
+[  44% ] [90m[1mreimport[22m | gather.png[39m[0m
+[  44% ] [90m[1mreimport[22m | hold.png[39m[0m
+[  45% ] [90m[1mreimport[22m | move.png[39m[0m
+[  45% ] [90m[1mreimport[22m | rally.png[39m[0m
+[  45% ] [90m[1mreimport[22m | stop.png[39m[0m
+[  45% ] [90m[1mreimport[22m | food.png[39m[0m
+[  45% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  45% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  45% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  46% ] [90m[1mreimport[22m | food.png[39m[0m
+[  46% ] [90m[1mreimport[22m | bar_frame.png[39m[0m
+[  46% ] [90m[1mreimport[22m | queue_slot.png[39m[0m
+[  46% ] [90m[1mreimport[22m | portrait_frame.png[39m[0m
+[  46% ] [90m[1mreimport[22m | unit_card_normal.png[39m[0m
+[  46% ] [90m[1mreimport[22m | unit_card_selected.png[39m[0m
+[  46% ] [90m[1mreimport[22m | tech_line_ew.png[39m[0m
+[  47% ] [90m[1mreimport[22m | tech_node_available.png[39m[0m
+[  47% ] [90m[1mreimport[22m | tech_node_done.png[39m[0m
+[  47% ] [90m[1mreimport[22m | resource_pill.png[39m[0m
+[  47% ] [90m[1mreimport[22m | topbar.png[39m[0m
+[  47% ] [90m[1mreimport[22m | end_turn_normal.png[39m[0m
+[  47% ] [90m[1mreimport[22m | cooldown_01.png[39m[0m
+[  47% ] [90m[1mreimport[22m | cooldown_03.png[39m[0m
+[  47% ] [90m[1mreimport[22m | cooldown_05.png[39m[0m
+[  48% ] [90m[1mreimport[22m | cooldown_07.png[39m[0m
+[  48% ] [90m[1mreimport[22m | victory.png[39m[0m
+[  48% ] [90m[1mreimport[22m | health_pips_2.png[39m[0m
+[  48% ] [90m[1mreimport[22m | health_pips_5.png[39m[0m
+[  48% ] [90m[1mreimport[22m | move_marker_01.png[39m[0m
+[  48% ] [90m[1mreimport[22m | glyph_a.png[39m[0m
+[  48% ] [90m[1mreimport[22m | glyph_b.png[39m[0m
+[  49% ] [90m[1mreimport[22m | glyph_g.png[39m[0m
+[  49% ] [90m[1mreimport[22m | glyph_h.png[39m[0m
+[  49% ] [90m[1mreimport[22m | glyph_m.png[39m[0m
+[  49% ] [90m[1mreimport[22m | glyph_s.png[39m[0m
+[  49% ] [90m[1mreimport[22m | glyph_x.png[39m[0m
+[  49% ] [90m[1mreimport[22m | glyph_y.png[39m[0m
+[  49% ] [90m[1mreimport[22m | button_hover.png[39m[0m
+[  50% ] [90m[1mreimport[22m | button_normal.png[39m[0m
+[  50% ] [90m[1mreimport[22m | button_pressed.png[39m[0m
+[  50% ] [90m[1mreimport[22m | command_active.png[39m[0m
+[  50% ] [90m[1mreimport[22m | command_disabled.png[39m[0m
+[  50% ] [90m[1mreimport[22m | command_hover.png[39m[0m
+[  50% ] [90m[1mreimport[22m | command_normal.png[39m[0m
+[  50% ] [90m[1mreimport[22m | command_pressed.png[39m[0m
+[  50% ] [90m[1mreimport[22m | hotkey_tag.png[39m[0m
+[  51% ] [90m[1mreimport[22m | minimap_frame.png[39m[0m
+[  51% ] [90m[1mreimport[22m | panel_basic.png[39m[0m
+[  51% ] [90m[1mreimport[22m | panel_inset.png[39m[0m
+[  51% ] [90m[1mreimport[22m | castle_blue.png[39m[0m
+[  51% ] [90m[1mreimport[22m | castle_dark.png[39m[0m
+[  51% ] [90m[1mreimport[22m | castle_red.png[39m[0m
+[  51% ] [90m[1mreimport[22m | city.png[39m[0m
+[  52% ] [90m[1mreimport[22m | farm.png[39m[0m
+[  52% ] [90m[1mreimport[22m | fort.png[39m[0m
+[  52% ] [90m[1mreimport[22m | hamlet.png[39m[0m
+[  52% ] [90m[1mreimport[22m | lighthouse.png[39m[0m
+[  52% ] [90m[1mreimport[22m | market.png[39m[0m
+[  52% ] [90m[1mreimport[22m | port.png[39m[0m
+[  52% ] [90m[1mreimport[22m | ruins.png[39m[0m
+[  52% ] [90m[1mreimport[22m | tavern.png[39m[0m
+[  53% ] [90m[1mreimport[22m | temple.png[39m[0m
+[  53% ] [90m[1mreimport[22m | tower.png[39m[0m
+[  53% ] [90m[1mreimport[22m | town.png[39m[0m
+[  53% ] [90m[1mreimport[22m | village.png[39m[0m
+[  53% ] [90m[1mreimport[22m | windmill.png[39m[0m
+[  53% ] [90m[1mreimport[22m | wizard_tower.png[39m[0m
+[  53% ] [90m[1mreimport[22m | cave.png[39m[0m
+[  54% ] [90m[1mreimport[22m | volcano.png[39m[0m
+[  54% ] [90m[1mreimport[22m | waterfall.png[39m[0m
+[  54% ] [90m[1mreimport[22m | bridge.png[39m[0m
+[  54% ] [90m[1mreimport[22m | campfire.png[39m[0m
+[  54% ] [90m[1mreimport[22m | compass_rose.png[39m[0m
+[  54% ] [90m[1mreimport[22m | crossed_swords.png[39m[0m
+[  54% ] [90m[1mreimport[22m | dragon_lair.png[39m[0m
+[  55% ] [90m[1mreimport[22m | flag_blue.png[39m[0m
+[  55% ] [90m[1mreimport[22m | flag_gold.png[39m[0m
+[  55% ] [90m[1mreimport[22m | flag_green.png[39m[0m
+[  55% ] [90m[1mreimport[22m | flag_red.png[39m[0m
+[  55% ] [90m[1mreimport[22m | graveyard.png[39m[0m
+[  55% ] [90m[1mreimport[22m | portal.png[39m[0m
+[  55% ] [90m[1mreimport[22m | ship.png[39m[0m
+[  55% ] [90m[1mreimport[22m | signpost.png[39m[0m
+[  56% ] [90m[1mreimport[22m | skull_danger.png[39m[0m
+[  56% ] [90m[1mreimport[22m | treasure_chest.png[39m[0m
+[  56% ] [90m[1mreimport[22m | well.png[39m[0m
+[  56% ] [90m[1mreimport[22m | x_marks_spot.png[39m[0m
+[  56% ] [90m[1mreimport[22m | camp.png[39m[0m
+[  56% ] [90m[1mreimport[22m | city_marker_atlas.png[39m[0m
+[  56% ] [90m[1mreimport[22m | world_detail_atlas.png[39m[0m
+[  57% ] [90m[1mreimport[22m | world_surface_atlas.png[39m[0m
+[  57% ] [90m[1mreimport[22m | button_disabled.png[39m[0m
+[  57% ] [90m[1mreimport[22m | button_hover.png[39m[0m
+[  57% ] [90m[1mreimport[22m | button_normal.png[39m[0m
+[  57% ] [90m[1mreimport[22m | button_pressed.png[39m[0m
+[  57% ] [90m[1mreimport[22m | focus.png[39m[0m
+[  57% ] [90m[1mreimport[22m | panel.png[39m[0m
+[  57% ] [90m[1mreimport[22m | panel_inset.png[39m[0m
+[  58% ] [90m[1mreimport[22m | progress_bg.png[39m[0m
+[  58% ] [90m[1mreimport[22m | tooltip.png[39m[0m
+[  58% ] [90m[1mreimport[22m | project_ember_visual_atlas.webp[39m[0m
+[  58% ] [90m[1mreimport[22m | project_ember_app_icon.png[39m[0m
+[  58% ] [90m[1mreimport[22m | cancel.svg[39m[0m
+[  58% ] [90m[1mreimport[22m | confirm.svg[39m[0m
+[  58% ] [90m[1mreimport[22m | menu.svg[39m[0m
+[  59% ] [90m[1mreimport[22m | settings.svg[39m[0m
+[  59% ] [90m[1mreimport[22m | TERRAIN_LAYOUT_PREVIEW_NOT_ENGINE_RENDER.png[39m[0m
+[  59% ] [90m[1mreimport[22m | desert_cactus.png[39m[0m
+[  59% ] [90m[1mreimport[22m | dunes.png[39m[0m
+[  59% ] [90m[1mreimport[22m | forest_autumn.png[39m[0m
+[  59% ] [90m[1mreimport[22m | forest_dead.png[39m[0m
+[  59% ] [90m[1mreimport[22m | forest_oak.png[39m[0m
+[  60% ] [90m[1mreimport[22m | forest_pine.png[39m[0m
+[  60% ] [90m[1mreimport[22m | forest_snow.png[39m[0m
+[  60% ] [90m[1mreimport[22m | hills.png[39m[0m
+[  60% ] [90m[1mreimport[22m | island.png[39m[0m
+[  60% ] [90m[1mreimport[22m | jungle.png[39m[0m
+[  60% ] [90m[1mreimport[22m | lake.png[39m[0m
+[  60% ] [90m[1mreimport[22m | mine.png[39m[0m
+[  60% ] [90m[1mreimport[22m | mountains_brown.png[39m[0m
+[  61% ] [90m[1mreimport[22m | mountains_grey.png[39m[0m
+[  61% ] [90m[1mreimport[22m | mountains_snow.png[39m[0m
+[  61% ] [90m[1mreimport[22m | river.png[39m[0m
+[  61% ] [90m[1mreimport[22m | standing_stones.png[39m[0m
+[  61% ] [90m[1mreimport[22m | swamp.png[39m[0m
+[  61% ] [90m[1mreimport[22m | volcano.png[39m[0m
+[  61% ] [90m[1mreimport[22m | waterfall.png[39m[0m
+[  62% ] [90m[1mreimport[22m | move_marker_04.png[39m[0m
+[  62% ] [90m[1mreimport[22m | ring_m_blue.png[39m[0m
+[  62% ] [90m[1mreimport[22m | ring_m_red.png[39m[0m
+[  62% ] [90m[1mreimport[22m | bridge.png[39m[0m
+[  62% ] [90m[1mreimport[22m | campfire.png[39m[0m
+[  62% ] [90m[1mreimport[22m | compass_rose.png[39m[0m
+[  62% ] [90m[1mreimport[22m | crossed_swords.png[39m[0m
+[  63% ] [90m[1mreimport[22m | dragon_lair.png[39m[0m
+[  63% ] [90m[1mreimport[22m | flag_blue.png[39m[0m
+[  63% ] [90m[1mreimport[22m | flag_gold.png[39m[0m
+[  63% ] [90m[1mreimport[22m | flag_green.png[39m[0m
+[  63% ] [90m[1mreimport[22m | flag_red.png[39m[0m
+[  63% ] [90m[1mreimport[22m | graveyard.png[39m[0m
+[  63% ] [90m[1mreimport[22m | portal.png[39m[0m
+[  63% ] [90m[1mreimport[22m | ship.png[39m[0m
+[  64% ] [90m[1mreimport[22m | signpost.png[39m[0m
+[  64% ] [90m[1mreimport[22m | skull_danger.png[39m[0m
+[  64% ] [90m[1mreimport[22m | treasure_chest.png[39m[0m
+[  64% ] [90m[1mreimport[22m | well.png[39m[0m
+[  64% ] [90m[1mreimport[22m | queue_slot.png[39m[0m
+[  64% ] [90m[1mreimport[22m | portrait_frame.png[39m[0m
+[  64% ] [90m[1mreimport[22m | unit_card_normal.png[39m[0m
+[  65% ] [90m[1mreimport[22m | unit_card_selected.png[39m[0m
+[  65% ] [90m[1mreimport[22m | tech_line_ew.png[39m[0m
+[  65% ] [90m[1mreimport[22m | tech_node_available.png[39m[0m
+[  65% ] [90m[1mreimport[22m | tech_node_done.png[39m[0m
+[  65% ] [90m[1mreimport[22m | resource_pill.png[39m[0m
+[  65% ] [90m[1mreimport[22m | topbar.png[39m[0m
+[  65% ] [90m[1mreimport[22m | end_turn_normal.png[39m[0m
+[  65% ] [90m[1mreimport[22m | cooldown_01.png[39m[0m
+[  66% ] [90m[1mreimport[22m | cooldown_03.png[39m[0m
+[  66% ] [90m[1mreimport[22m | cooldown_05.png[39m[0m
+[  66% ] [90m[1mreimport[22m | cooldown_07.png[39m[0m
+[  66% ] [90m[1mreimport[22m | victory.png[39m[0m
+[  66% ] [90m[1mreimport[22m | health_pips_2.png[39m[0m
+[  66% ] [90m[1mreimport[22m | health_pips_5.png[39m[0m
+[  66% ] [90m[1mreimport[22m | move_marker_01.png[39m[0m
+[  67% ] [90m[1mreimport[22m | move_marker_02.png[39m[0m
+[  67% ] [90m[1mreimport[22m | move_marker_03.png[39m[0m
+[  67% ] [90m[1mreimport[22m | cave.png[39m[0m
+[  67% ] [90m[1mreimport[22m | desert_cactus.png[39m[0m
+[  67% ] [90m[1mreimport[22m | dunes.png[39m[0m
+[  67% ] [90m[1mreimport[22m | forest_autumn.png[39m[0m
+[  67% ] [90m[1mreimport[22m | forest_dead.png[39m[0m
+[  68% ] [90m[1mreimport[22m | forest_oak.png[39m[0m
+[  68% ] [90m[1mreimport[22m | forest_pine.png[39m[0m
+[  68% ] [90m[1mreimport[22m | forest_snow.png[39m[0m
+[  68% ] [90m[1mreimport[22m | hills.png[39m[0m
+[  68% ] [90m[1mreimport[22m | island.png[39m[0m
+[  68% ] [90m[1mreimport[22m | jungle.png[39m[0m
+[  68% ] [90m[1mreimport[22m | lake.png[39m[0m
+[  68% ] [90m[1mreimport[22m | mine.png[39m[0m
+[  69% ] [90m[1mreimport[22m | mountains_brown.png[39m[0m
+[  69% ] [90m[1mreimport[22m | mountains_grey.png[39m[0m
+[  69% ] [90m[1mreimport[22m | mountains_snow.png[39m[0m
+[  69% ] [90m[1mreimport[22m | river.png[39m[0m
+[  69% ] [90m[1mreimport[22m | standing_stones.png[39m[0m
+[  69% ] [90m[1mreimport[22m | swamp.png[39m[0m
+[  69% ] [90m[1mreimport[22m | x_marks_spot.png[39m[0m
+[  70% ] [90m[1mreimport[22m | camp.png[39m[0m
+[  70% ] [90m[1mreimport[22m | castle_blue.png[39m[0m
+[  70% ] [90m[1mreimport[22m | castle_dark.png[39m[0m
+[  70% ] [90m[1mreimport[22m | castle_red.png[39m[0m
+[  70% ] [90m[1mreimport[22m | city.png[39m[0m
+[  70% ] [90m[1mreimport[22m | farm.png[39m[0m
+[  70% ] [90m[1mreimport[22m | fort.png[39m[0m
+[  71% ] [90m[1mreimport[22m | hamlet.png[39m[0m
+[  71% ] [90m[1mreimport[22m | lighthouse.png[39m[0m
+[  71% ] [90m[1mreimport[22m | market.png[39m[0m
+[  71% ] [90m[1mreimport[22m | port.png[39m[0m
+[  71% ] [90m[1mreimport[22m | ruins.png[39m[0m
+[  71% ] [90m[1mreimport[22m | tavern.png[39m[0m
+[  71% ] [90m[1mreimport[22m | temple.png[39m[0m
+[  71% ] [90m[1mreimport[22m | tower.png[39m[0m
+[  72% ] [90m[1mreimport[22m | town.png[39m[0m
+[  72% ] [90m[1mreimport[22m | village.png[39m[0m
+[  72% ] [90m[1mreimport[22m | windmill.png[39m[0m
+[  72% ] [90m[1mreimport[22m | wizard_tower.png[39m[0m
+[  72% ] [90m[1mreimport[22m | coast-grass_018.png[39m[0m
+[  72% ] [90m[1mreimport[22m | coast-grass_020.png[39m[0m
+[  72% ] [90m[1mreimport[22m | coast-grass_021.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_032.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_033.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_034.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_036.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_037.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_040.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_041.png[39m[0m
+[  73% ] [90m[1mreimport[22m | coast-grass_042.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_064.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_065.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_066.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_068.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_069.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_072.png[39m[0m
+[  74% ] [90m[1mreimport[22m | coast-grass_073.png[39m[0m
+[  75% ] [90m[1mreimport[22m | coast-grass_074.png[39m[0m
+[  75% ] [90m[1mreimport[22m | common-tree-1_180_shadow.png[39m[0m
+[  75% ] [90m[1mreimport[22m | common-tree-1_270.png[39m[0m
+[  75% ] [90m[1mreimport[22m | common-tree-1_270_shadow.png[39m[0m
+[  75% ] [90m[1mreimport[22m | pine-1_0.png[39m[0m
+[  75% ] [90m[1mreimport[22m | pine-1_0_shadow.png[39m[0m
+[  75% ] [90m[1mreimport[22m | pine-1_90.png[39m[0m
+[  76% ] [90m[1mreimport[22m | pine-1_90_shadow.png[39m[0m
+[  76% ] [90m[1mreimport[22m | pine-1_180.png[39m[0m
+[  76% ] [90m[1mreimport[22m | pine-1_180_shadow.png[39m[0m
+[  76% ] [90m[1mreimport[22m | pine-1_270.png[39m[0m
+[  76% ] [90m[1mreimport[22m | pine-1_270_shadow.png[39m[0m
+[  76% ] [90m[1mreimport[22m | coast-grass_001.png[39m[0m
+[  76% ] [90m[1mreimport[22m | coast-grass_002.png[39m[0m
+[  76% ] [90m[1mreimport[22m | coast-grass_004.png[39m[0m
+[  77% ] [90m[1mreimport[22m | coast-grass_005.png[39m[0m
+[  77% ] [90m[1mreimport[22m | coast-grass_008.png[39m[0m
+[  77% ] [90m[1mreimport[22m | coast-grass_009.png[39m[0m
+[  77% ] [90m[1mreimport[22m | coast-grass_010.png[39m[0m
+[  77% ] [90m[1mreimport[22m | coast-grass_016.png[39m[0m
+[  77% ] [90m[1mreimport[22m | coast-grass_017.png[39m[0m
+[  77% ] [90m[1mreimport[22m | shallow_3.png[39m[0m
+[  78% ] [90m[1mreimport[22m | shallow_4.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_001.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_002.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_004.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_005.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_008.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_009.png[39m[0m
+[  78% ] [90m[1mreimport[22m | coast-grass_010.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_016.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_017.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_018.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_020.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_021.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_032.png[39m[0m
+[  79% ] [90m[1mreimport[22m | coast-grass_033.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_034.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_036.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_037.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_080.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_081.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_082.png[39m[0m
+[  80% ] [90m[1mreimport[22m | coast-grass_084.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_085.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_128.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_130.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_132.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_136.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_138.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_144.png[39m[0m
+[  81% ] [90m[1mreimport[22m | coast-grass_146.png[39m[0m
+[  82% ] [90m[1mreimport[22m | coast-grass_148.png[39m[0m
+[  82% ] [90m[1mreimport[22m | coast-grass_160.png[39m[0m
+[  82% ] [90m[1mreimport[22m | coast-grass_162.png[39m[0m
+[  82% ] [90m[1mreimport[22m | coast-grass_164.png[39m[0m
+[  82% ] [90m[1mreimport[22m | coast-grass_168.png[39m[0m
+[  82% ] [90m[1mreimport[22m | coast-grass_170.png[39m[0m
+[  82% ] [90m[1mreimport[22m | shallow_1.png[39m[0m
+[  83% ] [90m[1mreimport[22m | shallow_2.png[39m[0m
+[  83% ] [90m[1mreimport[22m | grass-dirt_08.png[39m[0m
+[  83% ] [90m[1mreimport[22m | grass-dirt_09.png[39m[0m
+[  83% ] [90m[1mreimport[22m | grass-dirt_10.png[39m[0m
+[  83% ] [90m[1mreimport[22m | grass-dirt_11.png[39m[0m
+[  83% ] [90m[1mreimport[22m | grass-dirt_12.png[39m[0m
+[  83% ] [90m[1mreimport[22m | grass-dirt_13.png[39m[0m
+[  84% ] [90m[1mreimport[22m | grass-dirt_14.png[39m[0m
+[  84% ] [90m[1mreimport[22m | grass-dirt_15.png[39m[0m
+[  84% ] [90m[1mreimport[22m | grass-dirt.png[39m[0m
+[  84% ] [90m[1mreimport[22m | dirt.png[39m[0m
+[  84% ] [90m[1mreimport[22m | grass.png[39m[0m
+[  84% ] [90m[1mreimport[22m | dirt_1.png[39m[0m
+[  84% ] [90m[1mreimport[22m | dirt_2.png[39m[0m
+[  84% ] [90m[1mreimport[22m | dirt_3.png[39m[0m
+[  85% ] [90m[1mreimport[22m | dirt_4.png[39m[0m
+[  85% ] [90m[1mreimport[22m | grass_1.png[39m[0m
+[  85% ] [90m[1mreimport[22m | grass_2.png[39m[0m
+[  85% ] [90m[1mreimport[22m | grass_3.png[39m[0m
+[  85% ] [90m[1mreimport[22m | grass_4.png[39m[0m
+[  85% ] [90m[1mreimport[22m | blue_animations.png[39m[0m
+[  85% ] [90m[1mreimport[22m | blue_jump.png[39m[0m
+[  86% ] [90m[1mreimport[22m | blue_rearing.png[39m[0m
+[  86% ] [90m[1mreimport[22m | blue_riding.png[39m[0m
+[  86% ] [90m[1mreimport[22m | red_animations.png[39m[0m
+[  86% ] [90m[1mreimport[22m | red_jump.png[39m[0m
+[  86% ] [90m[1mreimport[22m | red_rearing.png[39m[0m
+[  86% ] [90m[1mreimport[22m | red_riding.png[39m[0m
+[  86% ] [90m[1mreimport[22m | crags-grass_full_1.png[39m[0m
+[  86% ] [90m[1mreimport[22m | crags-grass-sides_full_1.png[39m[0m
+[  87% ] [90m[1mreimport[22m | crags-grass-sides_full.png[39m[0m
+[  87% ] [90m[1mreimport[22m | crags-grass_full.png[39m[0m
+[  87% ] [90m[1mreimport[22m | grass-dirt_00.png[39m[0m
+[  87% ] [90m[1mreimport[22m | grass-dirt_01.png[39m[0m
+[  87% ] [90m[1mreimport[22m | grass-dirt_02.png[39m[0m
+[  87% ] [90m[1mreimport[22m | grass-dirt_03.png[39m[0m
+[  87% ] [90m[1mreimport[22m | grass-dirt_04.png[39m[0m
+[  88% ] [90m[1mreimport[22m | grass-dirt_05.png[39m[0m
+[  88% ] [90m[1mreimport[22m | grass-dirt_06.png[39m[0m
+[  88% ] [90m[1mreimport[22m | grass-dirt_07.png[39m[0m
+[  88% ] [90m[1mreimport[22m | rock-medium-1_180.png[39m[0m
+[  88% ] [90m[1mreimport[22m | rock-medium-1_180_shadow.png[39m[0m
+[  88% ] [90m[1mreimport[22m | rock-medium-1_270.png[39m[0m
+[  88% ] [90m[1mreimport[22m | rock-medium-1_270_shadow.png[39m[0m
+[  89% ] [90m[1mreimport[22m | bush-common.png[39m[0m
+[  89% ] [90m[1mreimport[22m | bush-common_shadow.png[39m[0m
+[  89% ] [90m[1mreimport[22m | common-tree-1.png[39m[0m
+[  89% ] [90m[1mreimport[22m | common-tree-1_shadow.png[39m[0m
+[  89% ] [90m[1mreimport[22m | flower-patch-mixed.png[39m[0m
+[  89% ] [90m[1mreimport[22m | flower-patch-mixed_shadow.png[39m[0m
+[  89% ] [90m[1mreimport[22m | pine-1.png[39m[0m
+[  89% ] [90m[1mreimport[22m | pine-1_shadow.png[39m[0m
+[  90% ] [90m[1mreimport[22m | rock-medium-1.png[39m[0m
+[  90% ] [90m[1mreimport[22m | rock-medium-1_shadow.png[39m[0m
+[  90% ] [90m[1mreimport[22m | common-tree-1_0.png[39m[0m
+[  90% ] [90m[1mreimport[22m | common-tree-1_0_shadow.png[39m[0m
+[  90% ] [90m[1mreimport[22m | common-tree-1_90.png[39m[0m
+[  90% ] [90m[1mreimport[22m | common-tree-1_90_shadow.png[39m[0m
+[  90% ] [90m[1mreimport[22m | common-tree-1_180.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_0.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_0_shadow.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_90.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_90_shadow.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_180.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_180_shadow.png[39m[0m
+[  91% ] [90m[1mreimport[22m | bush-common_270.png[39m[0m
+[  92% ] [90m[1mreimport[22m | bush-common_270_shadow.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_0.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_0_shadow.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_90.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_90_shadow.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_180.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_180_shadow.png[39m[0m
+[  92% ] [90m[1mreimport[22m | flower-patch-mixed_270.png[39m[0m
+[  93% ] [90m[1mreimport[22m | flower-patch-mixed_270_shadow.png[39m[0m
+[  93% ] [90m[1mreimport[22m | rock-medium-1_0.png[39m[0m
+[  93% ] [90m[1mreimport[22m | rock-medium-1_0_shadow.png[39m[0m
+[  93% ] [90m[1mreimport[22m | rock-medium-1_90.png[39m[0m
+[  93% ] [90m[1mreimport[22m | rock-medium-1_90_shadow.png[39m[0m
+[  93% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  93% ] [90m[1mreimport[22m | glyph_a.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_b.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_g.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_h.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_m.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_s.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_x.png[39m[0m
+[  94% ] [90m[1mreimport[22m | glyph_y.png[39m[0m
+[  94% ] [90m[1mreimport[22m | button_hover.png[39m[0m
+[  95% ] [90m[1mreimport[22m | button_normal.png[39m[0m
+[  95% ] [90m[1mreimport[22m | button_pressed.png[39m[0m
+[  95% ] [90m[1mreimport[22m | command_active.png[39m[0m
+[  95% ] [90m[1mreimport[22m | command_disabled.png[39m[0m
+[  95% ] [90m[1mreimport[22m | command_hover.png[39m[0m
+[  95% ] [90m[1mreimport[22m | command_normal.png[39m[0m
+[  95% ] [90m[1mreimport[22m | command_pressed.png[39m[0m
+[  96% ] [90m[1mreimport[22m | hotkey_tag.png[39m[0m
+[  96% ] [90m[1mreimport[22m | minimap_frame.png[39m[0m
+[  96% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  96% ] [90m[1mreimport[22m | food.png[39m[0m
+[  96% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  96% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  96% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  97% ] [90m[1mreimport[22m | food.png[39m[0m
+[  97% ] [90m[1mreimport[22m | gold.png[39m[0m
+[  97% ] [90m[1mreimport[22m | stone.png[39m[0m
+[  97% ] [90m[1mreimport[22m | wood.png[39m[0m
+[  97% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  97% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  97% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  97% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  98% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  98% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  98% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  98% ] [90m[1mreimport[22m | worker.png[39m[0m
+[  98% ] [90m[1mreimport[22m | archer.png[39m[0m
+[  98% ] [90m[1mreimport[22m | cavalry.png[39m[0m
+[  98% ] [90m[1mreimport[22m | infantry.png[39m[0m
+[  99% ] [90m[1mreimport[22m | move_marker_01.png[39m[0m
+[  99% ] [90m[1mreimport[22m | move_marker_02.png[39m[0m
+[  99% ] [90m[1mreimport[22m | move_marker_03.png[39m[0m
+[  99% ] [90m[1mreimport[22m | move_marker_04.png[39m[0m
+[  99% ] [90m[1mreimport[22m | ring_m_blue.png[39m[0m
+[  99% ] [90m[1mreimport[22m | ring_m_red.png[39m[0m
+[  99% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (737 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m

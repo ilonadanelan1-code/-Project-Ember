@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: new campaign creates a persistent ruler hero
+PASS: new ruler starts at level one
+PASS: ruler starts with the correct commander health
+PASS: new campaign initializes a stable ruler roster and active commander ID
+PASS: capital can afford a recruitable lord
+PASS: player can recruit a lord from the city panel
+PASS: lord recruitment charges the quoted cost and adds one roster record
+PASS: the same lord cannot be recruited twice
+PASS: player can recruit the tactical lord
+PASS: player can recruit the frontline lord
+PASS: hero roster caps at the ruler plus three recruited lords
+PASS: unknown lord IDs are rejected
+PASS: recruited lords cannot be purchased twice
+PASS: Mirena starts with Tactics rank one
+PASS: Torvald starts with Might rank one
+PASS: recruited lord can be assigned as the current army commander
+PASS: commander selection activates the chosen lord
+PASS: recruited lord starts with the specialty rank from the catalog
+PASS: active lord progression saves into the hero roster
+PASS: player can return command to the ruler
+PASS: inactive lord retains individual progression after commander switching
+PASS: campaign can start a battle with its commander
+PASS: battle result awards commander experience
+PASS: battle experience can level up the commander
+PASS: commander level-up grants a skill point
+PASS: a defeated commander remains wounded instead of being revived by level-up
+PASS: commander can spend a skill point on leadership
+PASS: leadership rank is recorded
+PASS: spending a skill point reduces the available points
+PASS: hero progression is included in the campaign save
+PASS: campaign with hero progression can be loaded
+PASS: hero identity survives save and load
+PASS: hero roster and selected commander survive save and load
+PASS: recruited lord identity survives save and load
+PASS: inactive lord experience survives save and load
+PASS: hero level survives save and load
+PASS: hero experience survives save and load
+PASS: hero skill ranks survive save and load
+PASS: a wounded commander recovers after the campaign advances a turn
+PASS: inactive lords recover health between campaign turns
+PASS: legacy campaigns can receive a default hero record
+PASS: legacy saves migrate the single player_hero record into a stable one-entry roster
+PASS: commander combat stats scale with level and might
+PASS: commander aura increases nearby allied damage
+PASS: commander aura increases nearby allied movement
+PASS: commander can activate the battle cry
+PASS: battle cry heals nearby allies
+PASS: battle cry grants a temporary combat buff
+PASS: battle cry respects its cooldown
+All hero progression smoke tests passed.

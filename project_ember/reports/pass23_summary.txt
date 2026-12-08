@@ -1,0 +1,15 @@
+Project Ember v0.52.41 — Corrective QA Pass 23
+Engine: Godot 4.7.2 Stable
+Scope: CampaignState legacy city migration and targeted lifecycle checks
+
+Results:
+- Legacy city migration: 16 PASS / 0 FAIL
+- Campaign startup lifecycle: 6 PASS / 0 FAIL
+- Campaign gameplay / economy smoke: 19 PASS / 0 FAIL
+- Android release readiness: 31 PASS / 0 FAIL
+- TOTAL: 72 PASS / 0 FAIL
+
+All four test processes exited 0. Final logs do not contain ObjectDB leak or resources-still-in-use warnings.
+Full project parser/full smoke suite and Android APK export were not run.
+Campaign SAVE_VERSION = 1; Live World SAVE_VERSION = 1.
+Production GDScript count in scripts/: 90 files, 43,348 nonblank non-comment lines, 48,799 total physical lines.

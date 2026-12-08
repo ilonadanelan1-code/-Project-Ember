@@ -1,0 +1,53 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Battle Cry maps to magic cast
+PASS: Army Heal maps to magic cast
+PASS: Breakthrough maps to super attack
+PASS: Fear maps to super attack
+PASS: unknown abilities do not select arbitrary animations
+WARNING: CommanderSpriteLibrary: one or more commander animation strips are missing for blue.
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] get_frames (res://scripts/commander_sprite_library.gd:44)
+         [1] _run (res://tests/commander_sprite_library_smoke_test.gd:37)
+PASS: team 0 correctly reports absent optional commander strips
+PASS: team 0 has a same-faction warrior fallback
+PASS: team 0 commander creates an AnimatedSprite3D
+PASS: team 0 commander uses the expected faction art
+PASS: team 0 commander faces the opposing side
+PASS: team 0 commander has idle animation
+PASS: team 0 commander has run animation
+PASS: team 0 commander has guard animation
+PASS: team 0 commander attack animation starts
+PASS: team 0 moving commander selects run
+PASS: team 0 stationary commander returns to idle
+PASS: team 0 accepts Battle Cry animation
+PASS: team 0 Battle Cry selects an available authored animation
+PASS: team 0 accepts Army Heal animation
+PASS: team 0 Army Heal selects an available authored animation
+PASS: team 0 accepts Breakthrough animation
+PASS: team 0 Breakthrough selects an available authored animation
+PASS: team 0 accepts Fear animation
+PASS: team 0 Fear selects an available authored animation
+PASS: team 0 hold order selects guard stance
+PASS: team 1 correctly reports absent optional commander strips
+PASS: team 1 has a same-faction warrior fallback
+PASS: team 1 commander creates an AnimatedSprite3D
+PASS: team 1 commander uses the expected faction art
+PASS: team 1 commander faces the opposing side
+PASS: team 1 commander has idle animation
+PASS: team 1 commander has run animation
+PASS: team 1 commander has guard animation
+PASS: team 1 commander attack animation starts
+PASS: team 1 moving commander selects run
+PASS: team 1 stationary commander returns to idle
+PASS: team 1 accepts Battle Cry animation
+PASS: team 1 Battle Cry selects an available authored animation
+PASS: team 1 accepts Army Heal animation
+PASS: team 1 Army Heal selects an available authored animation
+PASS: team 1 accepts Breakthrough animation
+PASS: team 1 Breakthrough selects an available authored animation
+PASS: team 1 accepts Fear animation
+PASS: team 1 Fear selects an available authored animation
+PASS: team 1 hold order selects guard stance
+All commander sprite integration tests passed.

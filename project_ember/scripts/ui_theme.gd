@@ -28,7 +28,7 @@ static func create_theme(ui_scale: float = 1.0) -> Theme:
 	theme.set_stylebox("focus", "Button", _skin_focus(scale))
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color"]:
 		theme.set_color(color_name, "Button", Palette.UI_TEXT)
-	theme.set_color("font_disabled_color", "Button", Palette.UI_MUTED.darkened(0.35))
+	theme.set_color("font_disabled_color", "Button", Palette.UI_MUTED)
 	theme.set_font_size("font_size", "Button", int(_dp(14.0)))
 	theme.set_color("font_color", "Label", Palette.UI_TEXT)
 	theme.set_font_size("font_size", "Label", int(_dp(14.0)))
@@ -51,7 +51,7 @@ static func font_size(requested_size: int) -> int:
 
 static func touch_target(requested_size: float = 48.0) -> float:
 	return _dp(maxf(48.0, requested_size))
-static func _panel_style(background: Color, scale: float) -> StyleBoxFlat:
+static func _panel_style(background: Color, _scale: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
 	style.border_color = Palette.UI_GOLD.darkened(0.12)

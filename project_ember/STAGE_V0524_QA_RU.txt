@@ -1,0 +1,44 @@
+PROJECT EMBER v0.52.4 — TERRAIN VIEWPORT STREAMING HOTFIX
+QA record for the candidate source package
+Date: 2026-12-02
+
+SOURCE BASELINE
+- Materialized source archive: Project-Ember-v0.52.3-Performance-Loading-Hotfix.zip
+- Source archive SHA-256: b615006548496522d13e9ced56b8d8f24ab10617b6835d2903df6655255982b1
+- v0.52.4 is built from that exact v0.52.3 source tree.
+- v0.52.3 itself was based on the exact restored v0.52.2 National Borders Stage II archive.
+
+MOTIVATING ANDROID REPORT
+- Build: v0.52.3 candidate, device report captured 2026-12-02 06:48:47.
+- Zoom 0.560, requested LOD transition still rebuilding.
+- 1.0 FPS current, 1.5 FPS average, 2,733 draw calls, 45,239 render objects.
+- Terrain source count: 24,031; last bake: 25,202.1 ms; requested LOD ready: 24,499 ms.
+- Live World _draw: 6.668 ms; world-state bootstrap: 293 ms.
+- The original renderer sampled/baked terrain across the complete active-world rectangle for a visual TileMap even when only a camera window was visible. Zoom-tier changes could trigger another full-world bake.
+
+CHANGES IN v0.52.4
+- Live World TileMap terrain is now sampled and baked inside a camera window, using a 1.10 viewport half-extent factor, a five-hex edge margin and the existing ocean padding.
+- The full strategic world and all game logic remain intact. Only the visual terrain TileMap cache is windowed; CampaignState, world generation, ownership, diplomacy, AI, economy, armies, cities and borders are not cropped.
+- The sampled 4x startup preview counts its local source window without creating a full-resolution terrain dictionary.
+- TileMap population uses 32-cell batches with a 1.5 ms target slice budget.
+- Finished 1x, 2x and 4x camera-window layers are retained independently and reused when returning to the same tier/location while that window still covers the viewport.
+- In-progress bakes are invalidated when the requested LOD changes or the camera leaves the build window. The currently displayed terrain remains visible until an appropriate replacement is ready.
+- The initial 4x preview is allowed to install even if the initial camera requests 1x or 2x detail.
+- Performance reports expose terrain source cells, ground tiles, coverage and cached LOD-window count; the full-world overlay cache metric is no longer mislabeled as viewport cells.
+
+AUTOMATED CHECKS EXECUTED
+- Static QA: 452/452 checks passed.
+- Visual asset validation: 145/145 checks passed.
+- Python static-validator compilation: passed.
+- Asset comparison: all 1,298 files under assets/ are byte-identical to v0.52.3.
+- Campaign SAVE_VERSION remains 1; Live World observer SAVE_VERSION remains 1.
+- Full and changed-only ZIP archives pass zipfile.testzip() with no corrupt entries.
+
+NOT EXECUTED — DO NOT ASSUME PASS
+- Godot GDScript parser or editor import: not run; no Godot executable is installed in the preparation environment.
+- Godot scene/runtime smoke tests and in-engine visual captures: not run.
+- Android FPS, draw calls, GPU memory, terrain bake duration and zoom/pan acceptance: not run; these require the target phone.
+- The prior report used Godot 4.8-rc1, while the project target metadata remains Godot 4.7.2-stable / GL Compatibility. Runtime behavior under the device's 4.8-rc1 editor must be confirmed there.
+
+ACCEPTANCE WARNING
+This ZIP is a source candidate, not an APK and not an Android-accepted release. Static QA and archive integrity do not prove that the 1 FPS symptom is fully fixed. On the phone, test maximum zoom, zoom out to the medium tier, then return to maximum zoom at the same camera position. The repeated tier switch should reuse cached windows rather than increase the bake count. Copy the new performance report for the next optimization pass.

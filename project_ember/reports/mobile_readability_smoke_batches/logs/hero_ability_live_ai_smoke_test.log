@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fresh enemy commander unlocks Rally from the first campaign turn
+PASS: enemy commander unlocks Breakthrough and Fear after turn 15
+PASS: enemy commander unlocks all four abilities after turn 30
+PASS: battle-only enemy skill progression does not mutate the campaign hero record
+PASS: existing enemy skill ranks are preserved by the battle-only profile
+PASS: live AI selects Rally only after its allied front engages
+PASS: selected Rally is accepted by the same live ability system
+PASS: live AI chooses Fear when three or more enemies pressure the front
+PASS: live AI chooses Breakthrough when two friendly combatants are engaged
+PASS: Heal test fixture applies the intended missing health before activation
+PASS: live AI saves Army Heal until at least two allies are meaningfully wounded
+PASS: AI-selected Army Heal activates through the shared system
+PASS: AI-selected Army Heal restores commander and troop health
+PASS: live AI respects hero skill unlock requirements
+All 14 live commander ability AI checks passed.

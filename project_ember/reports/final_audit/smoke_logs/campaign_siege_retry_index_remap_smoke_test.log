@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: retry target after removed index shifts down by one
+PASS: remapping preserves the original retry cooldown turn
+PASS: retry target pointing at the removed city is cleared
+PASS: cooldown is cleared together with a removed retry target
+PASS: retry targets belonging to another defender remain unchanged
+PASS: retry targets before the removed index remain unchanged
+PASS: unrelated cooldown turn remains unchanged
+PASS: player-city retry target follows index compaction
+PASS: player-city retry cooldown retains its expiry turn
+PASS: retry target for a removed player city is cleared
+PASS: removed player-city retry cooldown is reset
+CAMPAIGN_SIEGE_RETRY_INDEX_REMAP_SUMMARY checks=11 failures=0

@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SCRIPT ERROR: Compile Error: Identifier not found: CampaignState
+          at: GDScript::reload (res://scripts/strategy_map.gd:425)
+ERROR: Failed to load script "res://scripts/strategy_map.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Compile Error: Identifier not found: AppSession
+          at: GDScript::reload (res://scripts/combat_test.gd:104)
+ERROR: Failed to load script "res://scripts/combat_test.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Compile Error: Identifier not found: AppSession
+          at: GDScript::reload (res://scripts/live_world.gd:171)
+ERROR: Failed to load script "res://scripts/live_world.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Compile Error: Identifier not found: GameSettings
+          at: GDScript::reload (res://tools/qa/live_world_visual_capture.gd:9)
+ERROR: Failed to load script "res://tools/qa/live_world_visual_capture.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)

@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: fixture finds adjacent land cells for a city and besieger
+PASS: test fixture recreates an eliminated saved kingdom with stale army data
+PASS: AI siege relief counts only living, in-range allies and ignores dead/far forces
+PASS: player siege relief applies the same living-ally rule
+PASS: living allied forces still combine when both are eligible
+PASS: legacy ally records without an alive flag retain the existing default-alive behavior
+PASS: expired alliance contributes no siege relief
+PASS: dead allied force cannot trigger automatic siege relief
+PASS: siege continues progressing when the only apparent relief force is dead
+PASS: siege relief validation does not alter the city's garrison
+AI_SIEGE_RELIEF_LIVE_ALLIES_SUMMARY checks=10 failures=0

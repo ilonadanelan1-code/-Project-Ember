@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: save completion on the snapshot turn leaves zero unsaved turns
+PASS: one turn advanced during async disk IO remains in the autosave counter
+PASS: nine turns advanced during async disk IO are not discarded
+PASS: the autosave threshold is preserved when reached during async disk IO
+PASS: post-snapshot progress is capped at one full autosave interval
+PASS: a restored lower campaign turn cannot create a negative autosave counter
+PASS: an absent snapshot marker safely falls back to zero
+All Live World autosave cadence smoke tests passed.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
