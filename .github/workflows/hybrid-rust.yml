@@ -1,0 +1,70 @@
+name: Project Ember — Hybrid Rust Native Build
+
+on:
+  push:
+    branches:
+      - "release/**"
+    paths:
+      - "project_ember/ci-artifacts/ember-rust-workspace-pass95.tar.gz"
+      - ".github/workflows/hybrid-rust.yml"
+  pull_request:
+    branches:
+      - "main"
+      - "release/**"
+    paths:
+      - "project_ember/ci-artifacts/ember-rust-workspace-pass95.tar.gz"
+      - ".github/workflows/hybrid-rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ember-hybrid-rust-stage4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-linux:
+    name: Rust core tests and Linux x86_64 GDExtension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: project_ember/rust -> target
+
+      - name: Restore the exact Pass95 Rust workspace snapshot
+        run: |
+          mkdir -p project_ember
+          tar -xzf project_ember/ci-artifacts/ember-rust-workspace-pass95.tar.gz -C project_ember
+          test -f project_ember/rust/Cargo.toml
+          test -f project_ember/rust/crates/ember_core/src/spatial_index.rs
+          test -f project_ember/rust/crates/ember_godot_extension/src/lib.rs
+
+      - name: Run portable Rust core unit tests
+        run: cargo test --manifest-path project_ember/rust/Cargo.toml -p ember_core
+
+      - name: Build the complete Rust workspace
+        run: cargo build --manifest-path project_ember/rust/Cargo.toml --workspace --release
+
+      - name: Verify native library artifact
+        run: |
+          test -s project_ember/rust/target/release/libember_godot_extension.so
+          file project_ember/rust/target/release/libember_godot_extension.so
+
+      - name: Upload compiled Linux GDExtension and Cargo lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: ember-rust-linux-x86_64-${{ github.sha }}
+          path: |
+            project_ember/rust/target/release/libember_godot_extension.so
+            project_ember/rust/Cargo.lock
+          if-no-files-found: error
+          retention-days: 14
