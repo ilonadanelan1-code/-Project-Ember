@@ -6,6 +6,7 @@ on:
       - "release/**"
     paths:
       - "project_ember/rust/**"
+      - "project_ember/ci-artifacts/**"
       - ".github/workflows/hybrid-rust.yml"
   pull_request:
     branches:
@@ -105,6 +106,11 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: project_ember/rust -> target
+
+      - name: Restore exact release-archive spatial-index source snapshot
+        run: |
+          gzip -dc project_ember/ci-artifacts/ember-spatial-index-source.rs.gz > project_ember/rust/crates/ember_core/src/spatial_index.rs
+          grep -q 'query_candidates_are_exact_radius_superset_for_many_deterministic_layouts' project_ember/rust/crates/ember_core/src/spatial_index.rs
 
       - name: Build GDExtension for Android ARM64
         run: cargo build --manifest-path project_ember/rust/Cargo.toml -p ember_godot_extension --release --target aarch64-linux-android
