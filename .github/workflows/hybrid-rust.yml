@@ -6,7 +6,6 @@ on:
       - "release/**"
     paths:
       - "project_ember/rust/**"
-      - "project_ember/ci-artifacts/**"
       - ".github/workflows/hybrid-rust.yml"
   pull_request:
     branches:
@@ -21,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ember-hybrid-rust-stage4-${{ github.ref }}
+  group: ember-hybrid-rust-stage5-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,10 +46,11 @@ jobs:
           test -f project_ember/rust/crates/ember_core/src/spatial_index.rs
           test -f project_ember/rust/crates/ember_godot_extension/src/lib.rs
 
-      - name: Restore exact release-archive spatial-index source snapshot
+      - name: Restore exact Stage5 Rust source snapshot
         run: |
-          gzip -dc project_ember/ci-artifacts/ember-spatial-index-source.rs.gz > project_ember/rust/crates/ember_core/src/spatial_index.rs
-          grep -q 'query_candidates_are_exact_radius_superset_for_many_deterministic_layouts' project_ember/rust/crates/ember_core/src/spatial_index.rs
+          tar -xzf project_ember/ci-artifacts/ember-stage5-rust-source.tar.gz -C .
+          echo "904a0c017133d7a025974d12e958bfb4fdbfac18d4dd4e6cb720e9cd4a8affba  project_ember/rust/crates/ember_core/src/spatial_index.rs" | sha256sum --check
+          echo "18cc3b3ab9ad0e91912028579c0f85e91d34fb040218d8f30faa84e165d8ade5  project_ember/rust/crates/ember_godot_extension/src/lib.rs" | sha256sum --check
 
       - name: Run portable Rust core unit tests
         run: cargo test --manifest-path project_ember/rust/Cargo.toml -p ember_core
@@ -107,10 +107,11 @@ jobs:
         with:
           workspaces: project_ember/rust -> target
 
-      - name: Restore exact release-archive spatial-index source snapshot
+      - name: Restore exact Stage5 Rust source snapshot
         run: |
-          gzip -dc project_ember/ci-artifacts/ember-spatial-index-source.rs.gz > project_ember/rust/crates/ember_core/src/spatial_index.rs
-          grep -q 'query_candidates_are_exact_radius_superset_for_many_deterministic_layouts' project_ember/rust/crates/ember_core/src/spatial_index.rs
+          tar -xzf project_ember/ci-artifacts/ember-stage5-rust-source.tar.gz -C .
+          echo "904a0c017133d7a025974d12e958bfb4fdbfac18d4dd4e6cb720e9cd4a8affba  project_ember/rust/crates/ember_core/src/spatial_index.rs" | sha256sum --check
+          echo "18cc3b3ab9ad0e91912028579c0f85e91d34fb040218d8f30faa84e165d8ade5  project_ember/rust/crates/ember_godot_extension/src/lib.rs" | sha256sum --check
 
       - name: Build GDExtension for Android ARM64
         run: cargo build --manifest-path project_ember/rust/Cargo.toml -p ember_godot_extension --release --target aarch64-linux-android
