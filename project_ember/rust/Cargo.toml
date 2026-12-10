@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "crates/ember_core",
+    "crates/ember_godot_extension",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "LicenseRef-Project-Ember-Proprietary"
+
+[workspace.dependencies]
+godot = { version = "=0.5.6", features = ["api-4-7"] }
+ember_core = { path = "crates/ember_core" }

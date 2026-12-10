@@ -1,0 +1,9 @@
+[package]
+name = "ember_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Versioned contracts and deterministic tactical spatial index for Project Ember."
+
+[lib]
+path = "src/lib.rs"
