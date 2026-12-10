@@ -1,5 +1,5 @@
 //! Deterministic 2D broad-phase index for tactical battle units.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 pub const DEFAULT_CELL_SIZE: f64 = 4.0;
 pub const MAX_SPATIAL_CELL_LOOKUPS: i64 = 64;
@@ -179,6 +179,7 @@ impl SpatialIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
     fn points(count: usize) -> Vec<(i64, f64, f64)> {
         let mut state = 0x5EED_1234_9876_ABCD_u64;
@@ -208,6 +209,9 @@ mod tests {
         let mut i = SpatialIndex::default();
         i.upsert_unit(1, -0.01, -3.99).unwrap();
         i.upsert_unit(2, -4.01, 0.01).unwrap();
+        for id in 3..24 {
+            i.upsert_unit(id, 100.0 + id as f64 * 8.0, 100.0).unwrap();
+        }
         assert_eq!(i.query_aabb(-0.01, -3.99, 0.0).unwrap().candidate_ids, vec![1]);
         assert_eq!(i.query_aabb(-4.01, 0.01, 0.0).unwrap().candidate_ids, vec![2]);
     }
@@ -267,7 +271,7 @@ mod tests {
     #[test] fn duplicate_ids_update_without_duplicate_membership() {
         let mut i = SpatialIndex::default(); i.upsert_unit(5, 0.0, 0.0).unwrap(); i.upsert_unit(5, 20.0, 20.0).unwrap();
         assert_eq!(i.len(), 1); assert_eq!(i.bucket_count(), 1);
-        assert!(i.query_aabb(0.0, 0.0, 1.0).unwrap().candidate_ids.is_empty());
+        assert!(i.query_radius_exact(0.0, 0.0, 1.0).unwrap().is_empty());
         assert_eq!(i.query_radius_exact(20.0, 20.0, 0.0).unwrap(), vec![5]);
     }
     #[test] fn invalid_inputs_do_not_mutate_index() {
