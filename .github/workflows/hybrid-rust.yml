@@ -66,3 +66,55 @@ jobs:
             project_ember/rust/Cargo.lock
           if-no-files-found: error
           retention-days: 14
+
+  rust-android-arm64:
+    name: Android ARM64 GDExtension cross-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'ndk;27.2.12479018'
+
+      - name: Install stable Rust toolchain and Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Configure Android NDK linker
+        shell: bash
+        run: |
+          NDK_ROOT="$ANDROID_HOME/ndk/27.2.12479018"
+          NDK_BIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$NDK_BIN/aarch64-linux-android24-clang"
+          echo "ANDROID_NDK_ROOT=$NDK_ROOT" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK_BIN/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+          echo "CC_aarch64_linux_android=$NDK_BIN/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$NDK_BIN/llvm-ar" >> "$GITHUB_ENV"
+
+      - name: Cache Android Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: project_ember/rust -> target
+
+      - name: Build GDExtension for Android ARM64
+        run: cargo build --manifest-path project_ember/rust/Cargo.toml -p ember_godot_extension --release --target aarch64-linux-android
+
+      - name: Verify Android native library
+        run: |
+          LIB="project_ember/rust/target/aarch64-linux-android/release/libember_godot_extension.so"
+          test -s "$LIB"
+          file "$LIB"
+          readelf -h "$LIB" | grep -E 'Class:|Machine:'
+
+      - name: Upload Android ARM64 GDExtension
+        uses: actions/upload-artifact@v4
+        with:
+          name: ember-rust-android-arm64-${{ github.sha }}
+          path: project_ember/rust/target/aarch64-linux-android/release/libember_godot_extension.so
+          if-no-files-found: error
+          retention-days: 14
